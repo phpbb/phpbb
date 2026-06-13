@@ -2147,13 +2147,14 @@ function check_form_key($form_name, $timespan = false)
 
 /**
 * Build Confirm box
+*
 * @param boolean $check True for checking if confirmed (without any additional parameters) and false for displaying the confirm box
 * @param string|array $title Title/Message used for confirm box.
 *		message text is _CONFIRM appended to title.
 *		If title cannot be found in user->lang a default one is displayed
 *		If title_CONFIRM cannot be found in user->lang the text given is used.
-*       If title is an array, the first array value is used as explained per above,
-*       all other array values are sent as parameters to the language function.
+*		 If title is an array, the first array value is used as explained per above,
+*		all other array values are sent as parameters to the language function.
 * @param string $hidden Hidden variables
 * @param string $html_body Template used for confirm box
 * @param string $u_action Custom form action
@@ -2172,13 +2173,32 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 
 	$confirm = ($language->lang('YES') === $request->variable('confirm', '', true, \phpbb\request\request_interface::POST));
 
+	$create_confirm_hmac = function($creation_time, $confirm_key) use ($user)
+	{
+		return hash_hmac('sha256', $user->data['user_id'] . $user->session_id . $user->data['user_form_salt'] . $creation_time, $confirm_key);
+	};
+
 	if ($check && $confirm)
 	{
-		$user_id = $request->variable('confirm_uid', 0);
-		$session_id = $request->variable('sess', '');
-		$confirm_key = $request->variable('confirm_key', '');
+		$confirm_token = $request->variable('confirm_token', '');
+		$confirm_time = $request->variable('confirm_time', 0);
+		$confirm_key = $user->data['user_last_confirm_key'];
 
-		if ($user_id != $user->data['user_id'] || $session_id != $user->session_id || !$confirm_key || !$user->data['user_last_confirm_key'] || $confirm_key != $user->data['user_last_confirm_key'])
+		if (!$confirm_key || !$confirm_token || !$confirm_time)
+		{
+			return false;
+		}
+
+		// Check if the token has expired
+		$timespan = ($config['form_token_lifetime'] == -1) ? -1 : max(30, $config['form_token_lifetime']);
+		if ($timespan !== -1 && (time() - $confirm_time) > $timespan)
+		{
+			return false;
+		}
+
+		$expected_token = $create_confirm_hmac($confirm_time, $confirm_key);
+
+		if (!hash_equals($expected_token, $confirm_token))
 		{
 			return false;
 		}
@@ -2195,14 +2215,14 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		return false;
 	}
 
-	$s_hidden_fields = build_hidden_fields(array(
-		'confirm_uid'	=> $user->data['user_id'],
-		'sess'			=> $user->session_id,
-		'sid'			=> $user->session_id,
-	));
+	$creation_time = time();
+	$confirm_key = gen_rand_string(32);
+	$confirm_token = $create_confirm_hmac($creation_time, $confirm_key);
 
-	// generate activation key
-	$confirm_key = gen_rand_string(10);
+	$s_hidden_fields = build_hidden_fields(array(
+		'confirm_token'	=> $confirm_token,
+		'confirm_time'	=> $creation_time,
+	));
 
 	// generate language strings
 	if (is_array($title))
@@ -2241,7 +2261,6 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 	// re-add sid / transform & to &amp; for user->page (user->page is always using &)
 	$use_page = ($u_action) ? $u_action : str_replace('&', '&amp;', $user->page['page']);
 	$u_action = reapply_sid($phpbb_path_helper->get_valid_page($use_page, $config['enable_mod_rewrite']));
-	$u_action .= ((strpos($u_action, '?') === false) ? '?' : '&amp;') . 'confirm_key=' . $confirm_key;
 
 	$template->assign_vars(array(
 		'MESSAGE_TITLE'		=> $confirm_title,
@@ -2259,14 +2278,13 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 
 	if ($request->is_ajax())
 	{
-		$u_action .= '&confirm_uid=' . $user->data['user_id'] . '&sess=' . $user->session_id . '&sid=' . $user->session_id;
 		$data = array(
 			'MESSAGE_BODY'		=> $template->assign_display('body'),
 			'MESSAGE_TITLE'		=> $confirm_title,
 			'MESSAGE_TEXT'		=> $confirm_text,
 
 			'YES_VALUE'			=> $language->lang('YES'),
-			'S_CONFIRM_ACTION'	=> str_replace('&amp;', '&', $u_action), //inefficient, rewrite whole function
+			'S_CONFIRM_ACTION'	=> str_replace('&amp;', '&', $u_action),
 			'S_HIDDEN_FIELDS'	=> $hidden . $s_hidden_fields
 		);
 
