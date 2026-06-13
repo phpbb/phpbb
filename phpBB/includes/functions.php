@@ -2180,8 +2180,8 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 
 	if ($check && $confirm)
 	{
-		$confirm_token = $request->variable('confirm_token', '');
-		$confirm_time = $request->variable('confirm_time', 0);
+		$confirm_token = $request->variable('confirm_token', '', false, \phpbb\request\request_interface::POST);
+		$confirm_time = $request->variable('confirm_time', 0, false, \phpbb\request\request_interface::POST);
 		$confirm_key = $user->data['user_last_confirm_key'];
 
 		if (!$confirm_key || !$confirm_token || !$confirm_time)
@@ -2205,8 +2205,15 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 
 		// Reset user_last_confirm_key
 		$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = ''
-			WHERE user_id = " . $user->data['user_id'];
+			WHERE user_id = " . (int) $user->data['user_id'] . "
+				AND user_last_confirm_key = '" . $db->sql_escape($confirm_key) . "'";
 		$db->sql_query($sql);
+
+		if ($db->sql_affectedrows() !== 1)
+		{
+			// Confirm key has been changed since the form has been submitted, which should not happen
+			return false;
+		}
 
 		return true;
 	}
@@ -2219,10 +2226,10 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 	$confirm_key = gen_rand_string(32);
 	$confirm_token = $create_confirm_hmac($creation_time, $confirm_key);
 
-	$s_hidden_fields = build_hidden_fields(array(
+	$s_hidden_fields = build_hidden_fields([
 		'confirm_token'	=> $confirm_token,
 		'confirm_time'	=> $creation_time,
-	));
+	]);
 
 	// generate language strings
 	if (is_array($title))
