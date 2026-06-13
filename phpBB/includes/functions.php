@@ -2166,7 +2166,7 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 	global $user, $template, $db, $request;
 	global $config, $language, $phpbb_path_helper, $phpbb_dispatcher;
 
-	if (isset($_POST['cancel']))
+	if ($request->is_set_post('cancel'))
 	{
 		return false;
 	}
@@ -2204,8 +2204,11 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		}
 
 		// Reset user_last_confirm_key
-		$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = ''
-			WHERE user_id = " . (int) $user->data['user_id'] . "
+		$sql_ary = [
+			'user_last_confirm_key' => '',
+		];
+		$sql = 'UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', $sql_ary) . '
+			WHERE user_id = ' . (int) $user->data['user_id'] . "
 				AND user_last_confirm_key = '" . $db->sql_escape($confirm_key) . "'";
 		$db->sql_query($sql);
 
@@ -2235,7 +2238,7 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 	if (is_array($title))
 	{
 		$key = array_shift($title);
-		$count = array_shift($title);
+		$count = (count($title) > 0) ? array_shift($title) : 0;
 		$confirm_title =  $language->is_set($key) ? $language->lang($key, $count, $title) : $language->lang('CONFIRM');
 		$confirm_text = $language->is_set($key . '_CONFIRM') ? $language->lang($key . '_CONFIRM', $count, $title) : $key;
 	}
@@ -2279,8 +2282,11 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		'S_AJAX_REQUEST'	=> $request->is_ajax(),
 	));
 
-	$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = '" . $db->sql_escape($confirm_key) . "'
-		WHERE user_id = " . $user->data['user_id'];
+	$sql_ary = [
+		'user_last_confirm_key' => $confirm_key,
+	];
+	$sql = 'UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', $sql_ary) . '
+		WHERE user_id = ' . (int) $user->data['user_id'];
 	$db->sql_query($sql);
 
 	if ($request->is_ajax())
