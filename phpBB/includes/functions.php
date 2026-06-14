@@ -2038,7 +2038,7 @@ function generate_link_hash($link_name)
 
 	if (!isset($user->data["hash_$link_name"]))
 	{
-		$user->data["hash_$link_name"] = substr(sha1($user->data['user_form_salt'] . $link_name), 0, 8);
+		$user->data["hash_$link_name"] = substr(hash_hmac('sha256', $link_name, $user->data['user_form_salt']), 0, 16);
 	}
 
 	return $user->data["hash_$link_name"];
@@ -2053,7 +2053,7 @@ function generate_link_hash($link_name)
 */
 function check_link_hash($token, $link_name)
 {
-	return $token === generate_link_hash($link_name);
+	return hash_equals(generate_link_hash($link_name), $token);
 }
 
 /**
