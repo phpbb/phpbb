@@ -2067,7 +2067,7 @@ function add_form_key($form_name, $template_variable_suffix = '')
 
 	$now = time();
 	$token_sid = ($user->data['user_id'] == ANONYMOUS && !empty($config['form_token_sid_guests'])) ? $user->session_id : '';
-	$token = sha1($now . $user->data['user_form_salt'] . $form_name . $token_sid);
+	$token = hash_hmac('sha256', (string) $now . '|' . (string) $form_name . '|' . (string) $token_sid, $user->data['user_form_salt']);
 
 	$s_fields = build_hidden_fields(array(
 		'creation_time' => $now,
@@ -2128,12 +2128,12 @@ function check_form_key($form_name, $timespan = false)
 		$diff = time() - $creation_time;
 
 		// If creation_time and the time() now is zero we can assume it was not a human doing this (the check for if ($diff)...
-		if (defined('DEBUG_TEST') || $diff && ($diff <= $timespan || $timespan === -1))
+		if (defined('DEBUG_TEST') || ($diff > 0 && ($diff <= $timespan || $timespan === -1)))
 		{
 			$token_sid = ($user->data['user_id'] == ANONYMOUS && !empty($config['form_token_sid_guests'])) ? $user->session_id : '';
-			$key = sha1($creation_time . $user->data['user_form_salt'] . $form_name . $token_sid);
+			$key = hash_hmac('sha256', (string) $creation_time . '|' . (string) $form_name . '|' . (string) $token_sid, $user->data['user_form_salt']);
 
-			if ($key === $token)
+			if (hash_equals($key, $token))
 			{
 				return true;
 			}
@@ -2175,7 +2175,7 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 
 	$create_confirm_hmac = function($creation_time, $confirm_key) use ($user)
 	{
-		return hash_hmac('sha256', $user->data['user_id'] . $user->session_id . $user->data['user_form_salt'] . $creation_time, $confirm_key);
+		return hash_hmac('sha256', (string) $user->data['user_id'] . '|' . (string) $user->session_id . '|' . (string) $user->data['user_form_salt'] . '|' . (string) $creation_time, (string) $confirm_key);
 	};
 
 	if ($check && $confirm)
