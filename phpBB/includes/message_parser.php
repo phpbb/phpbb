@@ -1565,9 +1565,15 @@ class parse_message extends bbcode_firstpass
 		$cfg['max_attachments'] = ($is_message) ? $config['max_attachments_pm'] : $config['max_attachments'];
 		$forum_id = ($is_message) ? 0 : $forum_id;
 
-		if ($submit && in_array($mode, array('post', 'reply', 'quote', 'edit')) && $upload_file)
+		if ($submit && in_array($mode, array('post', 'reply', 'quote', 'edit')))
 		{
-			if ($num_attachments < $cfg['max_attachments'] || $auth->acl_get('a_') || $auth->acl_get('m_', $forum_id))
+			$bypass_attach_limit = $auth->acl_get('a_') || $auth->acl_get('m_', $forum_id);
+
+			if (!$bypass_attach_limit && $num_attachments > $cfg['max_attachments'])
+			{
+				$error[] = $user->lang('TOO_MANY_ATTACHMENTS', (int) $cfg['max_attachments']);
+			}
+			else if ($upload_file && ($bypass_attach_limit || $num_attachments < $cfg['max_attachments']))
 			{
 				/** @var \phpbb\attachment\manager $attachment_manager */
 				$attachment_manager = $phpbb_container->get('attachment.manager');
@@ -1642,7 +1648,7 @@ class parse_message extends bbcode_firstpass
 					$filedata['post_attach'] = false;
 				}
 			}
-			else
+			else if ($upload_file)
 			{
 				$error[] = $user->lang('TOO_MANY_ATTACHMENTS', (int) $cfg['max_attachments']);
 			}
