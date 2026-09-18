@@ -535,6 +535,8 @@ jobs:
                       db: "postgres"
                     - php: '8.5'
                       db: "postgres"
+                    - php: '8.6'
+                      db: "postgres"
 
         name: Windows - PHP ${{ matrix.php }} - ${{ matrix.db }}
 
