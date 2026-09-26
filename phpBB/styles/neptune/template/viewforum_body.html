@@ -6,10 +6,10 @@
 <!-- Forum Header Information -->
 <div class="mb-6 space-y-4">
 	<!-- Forum Watch / Subscription Link -->
-	{% if S_WATCH_FORUM_LINK and not S_IS_BOT %}
+	{% if U_WATCH_FORUM_LINK and not S_IS_BOT %}
 		<div class="flex justify-end">
-			<a href="{{ U_WATCH_FORUM }}" class="forum-watch-link text-xs" title="{{ S_WATCH_FORUM_TITLE }}" data-ajax="toggle_link" data-toggle-class="icon-fa-bookmark" data-toggle-text="{{ S_WATCH_FORUM_TOGGLE }}">
-				{{ Icon('font', 'bookmark', '', true, 'w-3.5 h-3.5') }}
+			<a href="{{ U_WATCH_FORUM_LINK }}" class="forum-watch-link inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-primary transition-colors" title="{{ S_WATCH_FORUM_TITLE }}" data-ajax="toggle_link" data-toggle-text="{{ S_WATCH_FORUM_TOGGLE }}" data-toggle-url="{{ U_WATCH_FORUM_TOGGLE }}">
+				{{ Icon('font', S_WATCHING_FORUM ? 'bell' : 'bell-slash', '', true, 'far w-3.5 h-3.5') }}
 				<span>{{ S_WATCH_FORUM_TITLE }}</span>
 			</a>
 		</div>
@@ -21,17 +21,19 @@
 			<div>
 				<div class="flex items-center gap-2 mb-1.5">
 					<span class="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-						Forum
+						{{ lang('FORUM') }}
 					</span>
 					{% if S_IS_LOCKED %}
 						<span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-full border border-rose-200/40">
-						Locked
+						{{ lang('FORUM_LOCKED') }}
 					</span>
 					{% endif %}
 				</div>
+				{% EVENT viewforum_forum_title_before %}
 				<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">
-					<a href="{{ U_VIEW_FORUM }}" class="hover:text-primary transition-colors">{{ FORUM_NAME }}</a>
+					{% EVENT viewforum_forum_name_prepend %}<a href="{{ U_VIEW_FORUM }}" class="hover:text-primary transition-colors">{{ FORUM_NAME }}</a>{% EVENT viewforum_forum_name_append %}
 				</h1>
+				{% EVENT viewforum_forum_title_after %}
 				{% if FORUM_DESC %}
 					<p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed max-w-3xl">
 						{{ FORUM_DESC }}
@@ -45,8 +47,14 @@
 				<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-400">
 					{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 				</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" class="w-full ps-9 pe-4 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="w-full ps-9 {% if U_SEARCH_FORUM %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
+					{% if U_SEARCH_FORUM %}
+						<!-- Advanced search, limited to this forum -->
+						<a href="{{ U_SEARCH_FORUM }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary transition-colors">
+							{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
+						</a>
+					{% endif %}
 				</form>
 			{% endif %}
 		</div>
@@ -54,7 +62,7 @@
 		<!-- Forum Moderators (if assigned) -->
 		{% if MODERATORS %}
 			<div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-				<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang('MODERATORS') ~ lang('COLON') }}</span>
+				<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang(S_SINGLE_MODERATOR ? 'MODERATOR' : 'MODERATORS') ~ lang('COLON') }}</span>
 				<span>{{ MODERATORS }}</span>
 			</div>
 		{% endif %}
@@ -94,19 +102,30 @@
 	</div>
 {% endif %}
 
-<!-- Action Bar: Post Topic Button & Pagination (Top) -->
+{# New topic button. In a locked forum it stays a link (moderators may still post) but is muted and shows a lock, as in prosilver #}
+{% set new_topic_button %}
+	{% if S_IS_LOCKED %}
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" role="button">
+			{{ Icon('font', 'lock', '', true, 'w-4 h-4') }}
+			{{ lang('BUTTON_FORUM_LOCKED') }}
+		</a>
+	{% else %}
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('POST_TOPIC') }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" role="button">
+			{{ Icon('font', 'plus', '', true, 'w-4 h-4') }}
+			{{ lang('POST_NEW_TOPIC') }}
+		</a>
+	{% endif %}
+{% endset %}
+
+<!-- Action Bar: Post Topic Button & Pagination (Top), only when there is something to show -->
+{% if S_DISPLAY_POST_INFO or loops.pagination or TOTAL_TOPICS %}
 <div class="flex items-center justify-between flex-wrap gap-4 mb-4 select-none">
 	<!-- Post Topic Button -->
-	<div>
+	<div class="flex items-center gap-2">
 		{% if not S_IS_BOT and S_DISPLAY_POST_INFO %}
-			<a href="{{ U_POST_NEW_TOPIC }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" role="button">
-				{{ Icon('font', 'plus', '', true, 'w-4 h-4') }}
-				{% if S_IS_LOCKED %}
-					{{ lang('FORUM_LOCKED') }}
-				{% else %}
-					{{ lang('POST_NEW_TOPIC') }}
-				{% endif %}
-			</a>
+			{% EVENT viewforum_buttons_top_before %}
+			{{ new_topic_button }}
+			{% EVENT viewforum_buttons_top_after %}
 		{% endif %}
 	</div>
 
@@ -124,21 +143,85 @@
 			</div>
 			{% if loops.pagination %}
 				{% include 'pagination.html' %}
-			{% else %}
-				{% if TOTAL_PAGES > 1 %}
-					<span class="text-xs font-bold text-slate-500 dark:text-slate-400">Page {{ CURRENT_PAGE|default(1) }} of {{ TOTAL_PAGES|default(1) }}</span>
-				{% endif %}
+			{% elseif PAGE_NUMBER %}
+				<span class="text-xs text-slate-500 dark:text-slate-400">{{ PAGE_NUMBER }}</span>
 			{% endif %}
 		</div>
 	</div>
 </div>
+{% endif %}
 
-<!-- Main Topics Table / Container -->
+<!-- No Read Access: notice, plus a login form for guests -->
+{% if S_NO_READ_ACCESS %}
+	<div class="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors space-y-5">
+		<div class="flex items-start gap-3">
+			<div class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+				{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
+			</div>
+			<p class="text-sm font-semibold text-slate-700 dark:text-slate-200 pt-2">{{ lang('NO_READ_ACCESS') }}</p>
+		</div>
+
+		{% if not S_USER_LOGGED_IN and not S_IS_BOT %}
+			<form action="{{ S_LOGIN_ACTION }}" method="post" class="pt-4 border-t border-slate-100 dark:border-slate-800 max-w-md space-y-4">
+				<h2 class="text-sm font-black text-slate-800 dark:text-white">
+					<a href="{{ U_LOGIN_LOGOUT }}" class="hover:text-primary transition-colors">{{ lang('LOGIN') }}</a>
+					{% if S_REGISTER_ENABLED %}
+						<span class="text-slate-400 dark:text-slate-500 mx-1" aria-hidden="true">&bull;</span>
+						<a href="{{ U_REGISTER }}" class="hover:text-primary transition-colors">{{ lang('REGISTER') }}</a>
+					{% endif %}
+				</h2>
+
+				<div class="space-y-1.5">
+					<label for="username" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+					<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" autocomplete="username" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+				</div>
+				<div class="space-y-1.5">
+					<label for="password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
+					<input type="password" name="password" id="password" size="25" autocomplete="current-password" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+				</div>
+				<div class="space-y-2">
+					{% if S_AUTOLOGIN_ENABLED %}
+						<label for="autologin" class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+							<input type="checkbox" name="autologin" id="autologin" checked class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+							<span>{{ lang('LOG_ME_IN') }}</span>
+						</label>
+					{% endif %}
+					<label for="viewonline" class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+						<input type="checkbox" name="viewonline" id="viewonline" class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+						<span>{{ lang('HIDE_ME') }}</span>
+					</label>
+				</div>
+
+				{{ S_LOGIN_REDIRECT }}
+				{{ S_FORM_TOKEN_LOGIN }}
+
+				<input type="submit" name="login" value="{{ lang('LOGIN') }}" class="button1 button button-form inline-flex items-center px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+			</form>
+		{% endif %}
+	</div>
+{% endif %}
+
+{% EVENT viewforum_body_topic_row_before %}
+
+{# Header label, as prosilver: "Active topics" in a category, "Announcements" when the list opens with them #}
+{% set first_topic = loops.topicrow|first %}
+{% if S_DISPLAY_ACTIVE %}
+	{% set topic_list_title = lang('ACTIVE_TOPICS') %}
+{% elseif first_topic and first_topic.S_TOPIC_TYPE_SWITCH == 1 %}
+	{% set topic_list_title = lang('ANNOUNCEMENTS') %}
+{% else %}
+	{% set topic_list_title = lang('TOPICS') %}
+{% endif %}
+
+<!-- Main Topics Table / Container.
+     A category that has subforums but no active topics shows no topic list at all, as in prosilver. -->
+{% if not S_NO_READ_ACCESS and (loops.topicrow|length or S_IS_POSTABLE or not S_HAS_SUBFORUM) %}
 <div class="overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors dynamic-forum-block">
 	<!-- Topics Table Header -->
+	{% if loops.topicrow|length %}
 	<div class="bg-gradient-to-r from-primary to-cosmic px-5 py-3.5 flex items-center justify-between text-white select-none text-xs font-bold uppercase tracking-wider">
 		<div class="flex-1 min-w-0">
-			<span>{{ lang('TOPICS') }}</span>
+			<span{% if S_DISPLAY_ACTIVE %} id="active_topics"{% endif %}>{{ topic_list_title }}</span>
 		</div>
 		<div class="hidden sm:flex items-center gap-6 text-center flex-shrink-0 pe-8">
 			<span class="w-16">{{ lang('REPLIES') }}</span>
@@ -148,113 +231,155 @@
 			<span>{{ lang('LAST_POST') }}</span>
 		</div>
 	</div>
+	{% endif %}
 
 	<!-- Topics Row Loop -->
 	<div class="divide-y divide-slate-100 dark:divide-slate-800">
 		{% for topicrow in loops.topicrow %}
 
-			<!-- Section Divider for Announcements / Sticky Topics if switched -->
-			{% if topicrow.S_TOPIC_TYPE_SWITCH and not topicrow.S_FIRST_ROW %}
+			<!-- Section Divider where the announcements end and normal topics begin.
+			     S_TOPIC_TYPE_SWITCH is -1 (no switch), 1 (announcements start) or 0 (normal topics start). -->
+			{% if topicrow.S_TOPIC_TYPE_SWITCH == 0 and not topicrow.S_FIRST_ROW %}
 				<div class="bg-slate-50 dark:bg-slate-800/60 px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-t border-b border-slate-200/60 dark:border-slate-700/60">
 					{{ lang('TOPICS') }}
 				</div>
 			{% endif %}
 
+			{% EVENT viewforum_body_topicrow_row_before %}
 			<!-- Individual Topic Item -->
-			<div class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
+			<div class="{% if topicrow.S_TOPIC_REPORTED %}reported bg-rose-50 dark:bg-rose-950/40{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
+				{% EVENT viewforum_body_topic_row_prepend %}
 
 				<!-- Topic Details & Status Icon -->
 				<div class="flex items-start gap-4 flex-1 min-w-0">
-					<!-- Topic State Icon -->
-					<div class="mt-0.5 flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all relative
+					<!-- Topic State Icon.
+					     Icon = topic type: announcement > sticky > moved > locked > hot > normal (a locked hot topic shows the lock).
+					     Colour = state: blue tint means unread; read hot topics are orange; moved topics are a dashed outline. -->
+					{#- Colour of the tile once the topic is read. theme.js swaps to it when "Mark topics read" runs, so both states are rendered from here. -#}
 					{% if topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL %}
-						bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400
+						{% set tile_read = 'bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400' %}
 					{% elseif topicrow.S_POST_STICKY %}
-						bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400
-					{% elseif topicrow.S_UNREAD_TOPIC %}
-						bg-primary/15 text-primary shadow-sm
-					{% elseif topicrow.S_TOPIC_LOCKED %}
-						bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500
+						{% set tile_read = 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' %}
+					{% elseif topicrow.S_TOPIC_MOVED %}
+						{% set tile_read = 'border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500' %}
+					{% elseif topicrow.S_TOPIC_HOT and not topicrow.S_TOPIC_LOCKED %}
+						{% set tile_read = 'bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400' %}
 					{% else %}
-						bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500
-					{% endif %}">
+						{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' %}
+					{% endif %}
+					{#- Announcements, stickies and moved topics keep their own colour; the ping alone marks them unread -#}
+					{% set tile_unread = (topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL or topicrow.S_POST_STICKY or topicrow.S_TOPIC_MOVED) ? tile_read : 'bg-primary/15 text-primary shadow-sm' %}
+					<div class="mt-0.5 flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all relative {{ topicrow.S_UNREAD_TOPIC ? tile_unread : tile_read }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}"
+						{%- if topicrow.S_UNREAD_TOPIC %} data-topic-unread data-unread-class="{{ tile_unread }}" data-read-class="{{ tile_read }}" data-read-title="{{ lang(topicrow.S_TOPIC_LOCKED ? 'TOPIC_LOCKED' : 'NO_UNREAD_POSTS') }}"{% endif %}>
 
 						{% if topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL %}
-							<!-- Announcement Megaphone Icon -->
 							{{ Icon('font', 'bullhorn', '', true, 'w-5 h-5') }}
 						{% elseif topicrow.S_POST_STICKY %}
-							<!-- Sticky Pin Icon -->
 							{{ Icon('font', 'thumbtack', '', true, 'w-5 h-5') }}
+						{% elseif topicrow.S_TOPIC_MOVED %}
+							{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_END, '', true, 'w-5 h-5') }}
 						{% elseif topicrow.S_TOPIC_LOCKED %}
-							<!-- Locked Padlock Icon -->
 							{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
+						{% elseif topicrow.S_TOPIC_HOT %}
+							{{ Icon('font', 'fire', '', true, 'w-5 h-5') }}
 						{% else %}
-							<!-- Regular Discussion Bubble -->
 							{{ Icon('font', 'comment-dots', '', true, 'w-5 h-5') }}
 						{% endif %}
+						<span class="sr-only">{{ topicrow.TOPIC_FOLDER_IMG_ALT }}</span>
 
 						<!-- Unread Ping Indicator -->
 						{% if topicrow.S_UNREAD_TOPIC %}
-							<span class="absolute -top-1 -end-1 flex h-3 w-3">
+							<span class="absolute -top-1 -end-1 flex h-3 w-3" data-unread-ping>
 						<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
 						<span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
 					</span>
+						{% endif %}
+
+						<!-- "You posted in this topic" marker (prosilver's .row-item-link-mine) -->
+						{% if topicrow.S_USER_POSTED %}
+							<span class="absolute -bottom-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700" aria-hidden="true">
+								{{ Icon('font', 'user', '', true, 'w-2.5 h-2.5') }}
+							</span>
 						{% endif %}
 					</div>
 
 					<!-- Topic Title & Metadata -->
 					<div class="flex-1 min-w-0">
+						{% EVENT topiclist_row_prepend %}
 						<div class="flex items-center gap-2 flex-wrap">
-							<!-- Topic Type Badges -->
+							<!-- Topic Type Badges (the VIEW_TOPIC_* strings end in ": ", which a badge doesn't need) -->
 							{% if topicrow.S_POST_GLOBAL %}
 								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">
-								{{ lang('GLOBAL_ANNOUNCEMENT') }}
+								{{ lang('VIEW_TOPIC_GLOBAL')|trim(': ', 'right') }}
 							</span>
 							{% elseif topicrow.S_POST_ANNOUNCE %}
 								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">
-								{{ lang('VIEW_TOPIC_ANNOUNCEMENT') }}
+								{{ lang('VIEW_TOPIC_ANNOUNCEMENT')|trim(': ', 'right') }}
 							</span>
 							{% elseif topicrow.S_POST_STICKY %}
 								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 rounded-md">
-								{{ lang('VIEW_TOPIC_STICKY') }}
+								{{ lang('VIEW_TOPIC_STICKY')|trim(': ', 'right') }}
 							</span>
-							{% elseif topicrow.S_TOPIC_POLL %}
+							{% elseif topicrow.S_TOPIC_MOVED %}
+								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-md">
+								{{ lang('VIEW_TOPIC_MOVED')|trim(': ', 'right') }}
+							</span>
+							{% elseif topicrow.S_HAS_POLL %}
 								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/50 rounded-md">
-								{{ lang('VIEW_TOPIC_POLL') }}
+								{{ lang('VIEW_TOPIC_POLL')|trim(': ', 'right') }}
 							</span>
 							{% endif %}
 
+							<!-- Topic Icon (chosen by the poster, if topic icons are enabled) -->
+							{% if topicrow.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
+								<img src="{{ T_ICONS_PATH }}{{ topicrow.TOPIC_ICON_IMG }}" width="{{ topicrow.TOPIC_ICON_IMG_WIDTH }}" height="{{ topicrow.TOPIC_ICON_IMG_HEIGHT }}" alt="" class="flex-shrink-0 h-5 w-auto" />
+							{% endif %}
+
 							<!-- Topic Title Link -->
-							<h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white leading-snug">
-								<a href="{{ topicrow.U_VIEW_TOPIC }}" class="hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
+							<h3 class="text-sm sm:text-base font-bold {% if topicrow.S_TOPIC_MOVED %}text-slate-500 dark:text-slate-400{% else %}text-slate-800 dark:text-white{% endif %} leading-snug">
+								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
 									{{ topicrow.TOPIC_TITLE }}
 								</a>
 							</h3>
 
-							<!-- Unread Post Direct Link -->
-							{% if topicrow.S_UNREAD_TOPIC and not S_IS_BOT %}
-								<a href="{{ topicrow.U_NEWEST_POST }}" title="{{ lang('VIEW_NEWEST_POST') }}" class="text-primary hover:text-primary/80">
-									{{ Icon('font', 'arrow-right', '', true, 'w-3.5 h-3.5') }}
+							<!-- Moderation Markers: unapproved, soft-deleted, reported -->
+							{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
+								{% set unapproved_label = lang(topicrow.S_TOPIC_UNAPPROVED ? 'TOPIC_UNAPPROVED' : 'POSTS_UNAPPROVED') %}
+								<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="text-amber-600 dark:text-amber-400">
+									{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_label }}</span>
+								</a>
+							{% endif %}
+							{% if topicrow.S_TOPIC_DELETED %}
+								<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="text-slate-500 dark:text-slate-400">
+									{{ Icon('font', 'recycle', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_DELETED') }}</span>
+								</a>
+							{% endif %}
+							{% if topicrow.S_TOPIC_REPORTED %}
+								<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="text-rose-600 dark:text-rose-400">
+									{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_REPORTED') }}</span>
 								</a>
 							{% endif %}
 
 							<!-- Attachments Indicator -->
-							{% if topicrow.S_TOPIC_ATTACH %}
+							{% if topicrow.ATTACH_ICON_IMG %}
 								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-400">
 							{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}
 						</span>
 							{% endif %}
 						</div>
+						{% EVENT topiclist_row_topic_title_after %}
 
 						<!-- Author & Creation Info -->
 						<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-							{{ lang('POST_BY_AUTHOR') }} {{ topicrow.TOPIC_AUTHOR_FULL }} &bull; <time datetime="{{ topicrow.FIRST_POST_TIME }}">{{ topicrow.FIRST_POST_TIME }}</time>
+							{% EVENT topiclist_row_topic_by_author_before %}
+							{{ lang('POST_BY_AUTHOR') }} {% EVENT viewforum_body_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT viewforum_body_topic_author_username_append %} &bull; <time datetime="{{ topicrow.FIRST_POST_TIME_RFC3339 }}">{{ topicrow.FIRST_POST_TIME }}</time>
+							{% EVENT topiclist_row_topic_by_author_after %}
 						</p>
 
 						<!-- Topic Internal Multipage Pagination (if thread has multiple pages) -->
 						{% if topicrow.pagination %}
 							<div class="mt-2 flex items-center gap-1">
-								<span class="text-[10px] font-bold uppercase text-slate-400 me-1">{{ lang('GOTO_PAGE') }}:</span>
+								<span class="text-[10px] font-bold uppercase text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
 								{% for page in topicrow.pagination %}
 									{% if page.S_IS_PREV or page.S_IS_NEXT %}
 									{% elseif page.S_IS_ELLIPSIS %}
@@ -267,6 +392,7 @@
 								{% endfor %}
 							</div>
 						{% endif %}
+						{% EVENT topiclist_row_append %}
 					</div>
 				</div>
 
@@ -295,92 +421,109 @@
 					<!-- Last Post Box -->
 					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-400">
 						<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold">
-							<span>{{ topicrow.LAST_POST_AUTHOR_FULL }}</span>
-							<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="text-primary hover:text-primary/80">
-								{{ Icon('font', 'chevron-right', '', true, 'w-3.5 h-3.5') }}
-							</a>
+							<span>{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
+							{% if topicrow.U_LAST_POST and not S_IS_BOT %}
+								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="text-primary hover:text-primary/80">
+									{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
+								</a>
+							{% endif %}
 						</div>
-						<time class="text-[10px] text-slate-400 block">{{ topicrow.LAST_POST_TIME }}</time>
+						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-[10px] text-slate-400 block">{{ topicrow.LAST_POST_TIME }}</time>
 					</div>
 				</div>
 
+				{% EVENT viewforum_body_topic_row_append %}
 			</div>
+			{% EVENT viewforum_body_topic_row_after %}
 		{% else %}
-			<!-- Empty State: No Topics in this forum -->
+			<!-- Empty State: no topics (or none in the selected time frame), or a category without forums -->
 			<div class="text-center py-16 px-4">
-				<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-3">
-					{{ Icon('font', 'file-lines', '', true, 'w-6 h-6') }}
+				<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mx-auto flex items-center justify-center mb-3">
+					{{ Icon('font', S_IS_POSTABLE ? 'file-lines' : 'folder-open', '', true, 'w-6 h-6') }}
 				</div>
-				<h4 class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">{{ lang('NO_TOPICS') }}</h4>
-				<p class="text-xs text-slate-400 max-w-sm mx-auto">There are no topics created in this forum yet. Be the first to start a conversation!</p>
-				{% if not S_IS_BOT and S_DISPLAY_POST_INFO %}
-					<a href="{{ U_POST_NEW_TOPIC }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all mt-4">
-						{{ lang('POST_NEW_TOPIC') }}
-					</a>
+				<p class="text-sm font-bold text-slate-700 dark:text-slate-300">
+					{% if S_IS_POSTABLE %}
+						{{ lang(S_SORT_DAYS ? 'NO_TOPICS_TIME_FRAME' : 'NO_TOPICS') }}
+					{% else %}
+						{{ lang('NO_FORUMS_IN_CATEGORY') }}
+					{% endif %}
+				</p>
+				{% if S_IS_POSTABLE and not S_SORT_DAYS and not S_IS_LOCKED and not S_IS_BOT and S_DISPLAY_POST_INFO %}
+					<div class="inline-flex mt-4">{{ new_topic_button }}</div>
 				{% endif %}
 			</div>
 		{% endfor %}
 	</div>
 </div>
+{% endif %}
 
-<!-- Lower Action Bar: Post Topic Button & Pagination Controls (Bottom) -->
+<!-- Lower Action Bar: Post Topic Button & Pagination Controls (Bottom).
+     As prosilver: only when there are topics and not in the "Active topics" view of a category.
+     Also kept while a time filter is active, so an empty result can be sorted/filtered back. -->
+{% if (loops.topicrow|length or S_SORT_DAYS) and not S_DISPLAY_ACTIVE and not S_NO_READ_ACCESS %}
 <div class="flex items-center justify-between flex-wrap gap-4 mt-6 select-none">
-	<div>
+	<div class="flex items-center gap-2">
 		{% if not S_IS_BOT and S_DISPLAY_POST_INFO %}
-			<a href="{{ U_POST_NEW_TOPIC }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" role="button">
-				{{ Icon('font', 'plus', '', true, 'w-4 h-4') }}
-				{% if S_IS_LOCKED %}{{ lang('FORUM_LOCKED') }}{% else %}{{ lang('POST_NEW_TOPIC') }}{% endif %}
-			</a>
+			{% EVENT viewforum_buttons_bottom_before %}
+			{{ new_topic_button }}
+			{% EVENT viewforum_buttons_bottom_after %}
 		{% endif %}
 	</div>
 
-	<!-- Pagination Controls List -->
-	{% if loops.pagination %}
-		<nav aria-label="Forum pagination">
-			{% include 'pagination.html' %}
-		</nav>
-	{% else %}
-		{% if TOTAL_TOPICS and TOTAL_PAGES > 1 %}
-			<span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
-				Page {{ CURRENT_PAGE|default(1) }} of {{ TOTAL_PAGES|default(1) }}
+	<!-- Pagination and the sort controls for the topic list (same partial as viewtopic) -->
+	<div class="flex items-center gap-3 flex-wrap">
+		{% if loops.pagination %}
+			<nav aria-label="Forum pagination">
+				{% include 'pagination.html' %}
+			</nav>
+		{% elseif TOTAL_TOPICS and PAGE_NUMBER %}
+			<span class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
+				{{ PAGE_NUMBER }}
 			</span>
 		{% endif %}
-	{% endif %}
+		{% if S_SELECT_SORT_DAYS and S_IS_POSTABLE and not S_IS_BOT %}
+			<form method="post" action="{{ S_FORUM_ACTION }}">
+				{% include 'display_options.html' %}
+			</form>
+		{% endif %}
+	</div>
 
 	<!-- Return to Board Index Link -->
 	<a href="{{ U_INDEX }}" class="text-xs font-bold text-slate-500 hover:text-primary flex items-center gap-1 transition-colors">
-		{{ Icon('font', 'chevron-left', '', true, 'w-4 h-4') }}
+		{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4') }}
 		{{ lang('INDEX') }}
 	</a>
 </div>
+{% endif %}
 
-<!-- Forum Display Sorting & Permissions Footer Options -->
-{% if S_DISPLAY_POST_INFO or S_SELECT_SORT_DAYS %}
-	<div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-500 dark:text-slate-400">
-		<!-- Display / Sorting Options -->
-		{% if S_SELECT_SORT_DAYS %}
-			<form method="post" action="{{ S_FORUM_ACTION }}" class="flex items-center flex-wrap gap-2">
-				<span class="font-bold text-slate-700 dark:text-slate-300">{{ lang('DISPLAY_TOPICS') }}:</span>
-				{{ S_SELECT_SORT_DAYS }}
-				{{ S_SELECT_SORT_KEY }}
-				{{ S_SELECT_SORT_DIR }}
-				<button type="submit" name="sort" class="px-3 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white font-bold transition-colors">
-					{{ lang('GO') }}
-				</button>
-			</form>
-		{% endif %}
+<!-- Forum Permissions -->
+{% if S_IS_POSTABLE and loops.rules|length %}
+	<div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end text-xs">
+		<div class="md:text-end space-y-1">
+			<h4 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10px]">{{ lang('FORUM_PERMISSIONS') }}</h4>
+			<p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+				{% for rule in loops.rules %}
+					{{ rule.RULE }}<br />
+				{% endfor %}
+			</p>
+		</div>
+	</div>
+{% endif %}
 
-		<!-- Forum Permissions List -->
-		{% if S_DISPLAY_POST_INFO %}
-			<div class="md:text-end space-y-1">
-				<h4 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10px]">{{ lang('FORUM_PERMISSIONS') }}</h4>
-				<p class="text-[11px] leading-relaxed text-slate-400">
-					{% for rules in rules_list %}
-						{{ rules }}<br />
-					{% endfor %}
-				</p>
-			</div>
-		{% endif %}
+{% EVENT viewforum_body_online_list_before %}
+
+<!-- Who is Online in this forum -->
+{% if S_DISPLAY_ONLINE_LIST and U_VIEWONLINE %}
+	<div class="stat-block online-list mt-6 p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-3 transition-colors duration-200">
+		<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-primary') }}
+			<h4 class="font-bold text-slate-800 dark:text-slate-100">
+				<a href="{{ U_VIEWONLINE }}" class="hover:text-primary transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
+			</h4>
+		</div>
+		<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+			{{ LOGGED_IN_USER_LIST }}
+		</p>
 	</div>
 {% endif %}
 

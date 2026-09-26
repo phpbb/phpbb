@@ -9,7 +9,7 @@
  * Minimal phpbb global.
  *
  * Core scripts loaded via INCLUDEJS -- webpush.js in particular -- expect a global
- * `phpbb` object offering alert(), loadingIndicator() and alertTime. prosilver gets
+ * `phpbb` object offering alert(), closeDarkenWrapper(), loadingIndicator() and alertTime. prosilver gets
  * those from assets/javascript/core.js, which requires jQuery. This style is library
  * free, so only the handful of helpers that are actually needed are implemented
  * natively here. Each one is defined only if it does not exist yet, so additionally
@@ -39,51 +39,148 @@
 	}
 
 	if (typeof phpbb.alert !== 'function') {
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const springEasing = 'cubic-bezier(.34, 1.56, .64, 1)';
+		let activeAlert = null;
+		let alertTimer = null;
+
 		/**
-		 * Display a modal alert box.
+		 * Animation length: phpbb.alertTime, but never so short that the motion can't be
+		 * seen, and none at all when the visitor asked for reduced motion.
 		 *
-		 * @param {string} title Title of the alert
-		 * @param {string} message Message of the alert
-		 * @returns {HTMLElement} Alert element
+		 * @param {number} minimum Shortest duration in milliseconds
+		 * @returns {number} Duration in milliseconds
+		 */
+		const motion = minimum => (reducedMotion.matches ? 0 : Math.max(phpbb.alertTime, minimum));
+
+		/**
+		 * Display a modal alert box, like prosilver's phpbb.alert() in core.js.
+		 *
+		 * Only one alert is shown at a time; a new one replaces the current one. It closes on
+		 * the close button, a click on the backdrop, Enter or Escape. The markup is the
+		 * #phpbb_alert template in footer.html.
+		 *
+		 * @param {string} title Title of the alert (HTML)
+		 * @param {string} message Message of the alert (HTML)
+		 * @returns {HTMLElement|null} Alert element; clicking it closes the alert
 		 */
 		phpbb.alert = (title, message) => {
-			const overlay = document.createElement('div');
-			overlay.className = 'phpbb-alert fixed inset-0 z-100 flex items-center justify-center bg-slate-900/60 px-4';
-			overlay.setAttribute('role', 'alertdialog');
-			overlay.setAttribute('aria-modal', 'true');
+			const template = document.getElementById('phpbb_alert');
+			// When replacing an alert, hand focus back to what had it before the first one
+			const returnFocus = activeAlert ? activeAlert.returnFocus : document.activeElement;
 
-			const box = document.createElement('div');
-			box.className = 'w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 text-slate-800 dark:text-slate-100';
-			box.tabIndex = -1;
+			clearTimeout(alertTimer);
+			if (activeAlert) {
+				activeAlert.dispose();
+			}
 
-			const heading = document.createElement('h3');
-			heading.className = 'text-sm font-bold mb-2';
-			heading.textContent = title;
+			if (!template) {
+				// A page without the footer template: fall back to the browser's alert.
+				// Parsed in an inert <template>, so nothing in the HTML loads or runs.
+				const plain = document.createElement('template');
+				plain.innerHTML = title + '\n\n' + message;
+				window.alert(plain.content.textContent);
+				return null;
+			}
 
-			const text = document.createElement('p');
-			text.className = 'text-xs leading-relaxed text-slate-600 dark:text-slate-300';
-			text.textContent = message;
+			const overlay = template.content.firstElementChild.cloneNode(true);
+			const box = overlay.querySelector('.alert_box');
+			overlay.returnFocus = returnFocus;
 
-			box.append(heading, text);
-			overlay.append(box);
+			overlay.querySelector('.alert_title').innerHTML = title;
+			overlay.querySelector('.alert_text').innerHTML = message;
+
+			fadeOutAndRemove(document.getElementById('loading_indicator'), phpbb.alertTime);
 			document.body.append(overlay);
+			activeAlert = overlay;
+
+			// In: the backdrop fades, the box rises with a slight overshoot, the icon pops in after it
+			overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motion(200), easing: 'ease-out' });
+			if (!reducedMotion.matches) {
+				box.animate([
+					{ opacity: 0, transform: 'translateY(12px) scale(.94)' },
+					{ opacity: 1, transform: 'none' },
+				], { duration: motion(340), easing: springEasing });
+				overlay.querySelector('.alert_icon').animate([
+					{ opacity: 0, transform: 'scale(.4)' },
+					{ opacity: 1, transform: 'none' },
+				], { duration: 360, delay: 120, easing: springEasing, fill: 'backwards' });
+			}
 
 			const keyHandler = (event) => {
-				if (event.key === 'Escape') {
+				const onControl = box.contains(document.activeElement) && document.activeElement.matches('a, button');
+
+				if (event.key === 'Escape' || (event.key === 'Enter' && !onControl)) {
+					event.preventDefault();
+					event.stopPropagation();
 					closeAlert();
 				}
 			};
 
 			function closeAlert() {
+				if (overlay.dataset.closing) {
+					return;
+				}
+				overlay.dataset.closing = 'true';
+				clearTimeout(alertTimer);
 				document.removeEventListener('keydown', keyHandler);
-				fadeOutAndRemove(overlay, phpbb.alertTime);
+
+				if (activeAlert === overlay) {
+					activeAlert = null;
+				}
+				if (returnFocus && returnFocus.isConnected && box.contains(document.activeElement)) {
+					returnFocus.focus({ preventScroll: true });
+				}
+
+				// Out: the box settles back a little while everything fades
+				if (!reducedMotion.matches) {
+					box.animate([{ transform: 'none' }, { transform: 'scale(.97)' }], { duration: motion(160), easing: 'ease-in', fill: 'forwards' });
+				}
+				overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion(180), easing: 'ease-in', fill: 'forwards' })
+					.finished.then(() => overlay.remove());
 			}
 
-			overlay.addEventListener('click', closeAlert);
+			// Clicks inside the box keep it open, as in prosilver; the backdrop and the button close it
+			overlay.addEventListener('click', (event) => {
+				if (!box.contains(event.target)) {
+					closeAlert();
+				}
+			});
+			overlay.querySelector('.alert_close').addEventListener('click', closeAlert);
 			document.addEventListener('keydown', keyHandler);
-			box.focus();
+
+			// Instant removal without animation or focus return, for when a new alert replaces this one
+			overlay.dispose = () => {
+				document.removeEventListener('keydown', keyHandler);
+				overlay.remove();
+				activeAlert = null;
+			};
+			box.focus({ preventScroll: true });
 
 			return overlay;
+		};
+
+		/**
+		 * Close the current alert after a delay, like prosilver's phpbb.closeDarkenWrapper().
+		 * A bar along the bottom of the box runs down over the delay.
+		 *
+		 * @param {number} delay Delay in milliseconds
+		 */
+		phpbb.closeDarkenWrapper = (delay) => {
+			const overlay = activeAlert;
+
+			clearTimeout(alertTimer);
+			if (!overlay) {
+				return;
+			}
+
+			const countdown = overlay.querySelector('.alert_countdown');
+			if (countdown && !reducedMotion.matches) {
+				countdown.hidden = false;
+				countdown.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delay, easing: 'linear', fill: 'forwards' });
+			}
+
+			alertTimer = setTimeout(() => overlay.click(), delay);
 		};
 	}
 
@@ -99,7 +196,7 @@
 			if (!indicator) {
 				indicator = document.createElement('div');
 				indicator.id = 'loading_indicator';
-				indicator.className = 'fixed inset-0 z-100 flex items-center justify-center bg-slate-900/30';
+				indicator.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/30';
 				indicator.innerHTML = '<span class="h-8 w-8 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>';
 				document.body.append(indicator);
 			}
@@ -319,6 +416,132 @@ document.addEventListener('DOMContentLoaded', () => {
 			showBarBrand(!entries[0].isIntersecting);
 		}, { threshold: 0 }).observe(siteHero);
 	}
+
+	// 8. Mark forums read without leaving the page
+	// prosilver does this through jQuery and ajax.js (data-ajax="mark_forums_read"). This
+	// style is library free, so the request and the read-state update are done natively.
+	// Without JavaScript the link still works as a plain link to index.php.
+	const forumReadClasses = [ 'bg-slate-100', 'dark:bg-slate-800', 'text-slate-400', 'dark:text-slate-500' ];
+	const forumUnreadClasses = [ 'bg-sky-100', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'font-bold', 'shadow-xs' ];
+
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('a[data-ajax="mark_forums_read"]');
+
+		if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		event.preventDefault();
+		const indicator = phpbb.loadingIndicator();
+
+		fetch(link.href, {
+			credentials: 'same-origin',
+			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+		})
+			.then(response => response.ok ? response.json() : Promise.reject(response))
+			.then((res) => {
+				indicator.fadeOut(phpbb.alertTime);
+
+				// Forum rows: swap the unread icon styling for the read one and drop the badge
+				document.querySelectorAll('.row-item-link.unread').forEach((icon) => {
+					icon.classList.remove('unread', ...forumUnreadClasses);
+					icon.classList.add('read', ...forumReadClasses);
+					icon.querySelectorAll('[data-unread-badge]').forEach(badge => badge.remove());
+
+					if (res.NO_UNREAD_POSTS) {
+						icon.title = res.NO_UNREAD_POSTS;
+					}
+				});
+
+				// Subforum links
+				document.querySelectorAll('a.subforum.unread').forEach((subforum) => {
+					subforum.classList.remove('unread', 'font-black');
+					subforum.classList.add('read');
+
+					if (res.NO_UNREAD_POSTS && res.UNREAD_POSTS && subforum.title === res.UNREAD_POSTS) {
+						subforum.title = res.NO_UNREAD_POSTS;
+					}
+				});
+
+				// The link carries a one-time mark_time; point every copy at the fresh one
+				if (res.U_MARK_FORUMS) {
+					const href = res.U_MARK_FORUMS.replace(/&amp;/g, '&');
+					document.querySelectorAll('a[data-ajax="mark_forums_read"]').forEach(a => a.setAttribute('href', href));
+				}
+
+				if (res.MESSAGE_TITLE || res.MESSAGE_TEXT) {
+					phpbb.alert(res.MESSAGE_TITLE || '', res.MESSAGE_TEXT || '');
+					phpbb.closeDarkenWrapper(3000);
+				}
+			})
+			.catch(() => {
+				// Anything unexpected: fall back to the plain, non-JS behaviour
+				window.location.href = link.href;
+			});
+	});
+
+	// 9. Mark topics read without leaving the page (viewforum)
+	// prosilver does this through jQuery and ajax.js (data-ajax="mark_topics_read"). The topic
+	// rows carry their read state in the markup (data-read-class, data-read-title and
+	// data-read-href, see viewforum_body.html), so no styling is duplicated here.
+	// Without JavaScript the link still works as a plain link to viewforum.php.
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('a[data-ajax="mark_topics_read"]');
+
+		if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		event.preventDefault();
+		const indicator = phpbb.loadingIndicator();
+
+		fetch(link.href, {
+			credentials: 'same-origin',
+			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+		})
+			.then(response => response.ok ? response.json() : Promise.reject(response))
+			.then((res) => {
+				indicator.fadeOut(phpbb.alertTime);
+
+				// Status tiles: unread colour -> read colour, drop the ping, update the status text
+				document.querySelectorAll('[data-topic-unread]').forEach((tile) => {
+					tile.classList.remove(...tile.dataset.unreadClass.split(/\s+/).filter(Boolean));
+					tile.classList.add(...tile.dataset.readClass.split(/\s+/).filter(Boolean));
+					tile.querySelectorAll('[data-unread-ping]').forEach(ping => ping.remove());
+
+					const readTitle = tile.dataset.readTitle || res.NO_UNREAD_POSTS;
+					if (readTitle) {
+						tile.title = readTitle;
+						const srText = tile.querySelector('.sr-only');
+						if (srText) {
+							srText.textContent = readTitle;
+						}
+					}
+					tile.removeAttribute('data-topic-unread');
+				});
+
+				// Titles pointed at the first unread post; point them at the topic again
+				document.querySelectorAll('a[data-read-href]').forEach((title) => {
+					title.setAttribute('href', title.dataset.readHref);
+					title.removeAttribute('data-read-href');
+				});
+
+				// The link carries a one-time mark_time; point every copy at the fresh one
+				if (res.U_MARK_TOPICS) {
+					const href = res.U_MARK_TOPICS.replace(/&amp;/g, '&');
+					document.querySelectorAll('a[data-ajax="mark_topics_read"]').forEach(a => a.setAttribute('href', href));
+				}
+
+				if (res.MESSAGE_TITLE || res.MESSAGE_TEXT) {
+					phpbb.alert(res.MESSAGE_TITLE || '', res.MESSAGE_TEXT || '');
+					phpbb.closeDarkenWrapper(3000);
+				}
+			})
+			.catch(() => {
+				// Anything unexpected: fall back to the plain, non-JS behaviour
+				window.location.href = link.href;
+			});
+	});
 
 	// 6. phpBB Accessibility Helper - Keyboard Tab Traps and focus landmarks
 	const focusables = document.querySelectorAll('a[href], button, input, textarea, select');

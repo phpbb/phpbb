@@ -687,6 +687,16 @@ video {
 		--odyssey: 218 20% 39%;
 		--cosmos: 219 20% 20%;
 	}
+	/*
+	 * Always reserve the vertical scrollbar's space. Without this, a page short enough
+	 * to need no scrollbar (e.g. a small viewforum) lays out ~15px wider than one that
+	 * scrolls (the index), so centred containers such as the footer change width when
+	 * switching pages. No effect with overlay scrollbars (macOS, mobile).
+	 */
+	html {
+		scrollbar-gutter: stable;
+	}
+
 	* {
   --tw-border-opacity: 1;
   border-color: hsl(var(--border, 218 20% 88%) / var(--tw-border-opacity, 1));
@@ -827,6 +837,86 @@ video {
 /**
 	* Forum footer
 	 */
+/**
+	* Display and sorting options (display_options.html)
+	*
+	* phpBB renders these <select> elements itself (S_SELECT_SORT_DAYS, S_SELECT_SORT_KEY,
+	* S_SELECT_SORT_DIR, S_SORT_OPTIONS, S_ORDER_SELECT), so the template cannot put classes
+	* on them; they are styled from the fieldset instead. The native arrow is removed and
+	* replaced by the .c-select-caret icon the template places over each select.
+	 */
+.display-options select {
+  display: block;
+  height: 2.25rem;
+  width: 100%;
+  cursor: pointer;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  border-radius: var(--radius);
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+  padding-inline-start: 0.75rem;
+  padding-inline-end: 2rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.display-options select:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+}
+.display-options select:focus {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.display-options select:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+.display-options select:hover:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(71 85 105 / var(--tw-border-opacity, 1));
+}
+/* Keep the opened option list dark in the dark theme, too */
+.dark .display-options select {
+		color-scheme: dark;
+	}
+.display-options .c-select-caret {
+  pointer-events: none;
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  inset-inline-end: 0.625rem;
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
+.display-options .c-select-caret:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -859,6 +949,10 @@ video {
 .inset-0 {
   inset: 0px;
 }
+.inset-x-0 {
+  left: 0px;
+  right: 0px;
+}
 .inset-y-0 {
   top: 0px;
   bottom: 0px;
@@ -884,6 +978,9 @@ video {
 .-top-16 {
   top: -4rem;
 }
+.bottom-0 {
+  bottom: 0px;
+}
 .bottom-full {
   bottom: 100%;
 }
@@ -892,6 +989,9 @@ video {
 }
 .end-2 {
   inset-inline-end: 0.5rem;
+}
+.end-2\.5 {
+  inset-inline-end: 0.625rem;
 }
 .end-4 {
   inset-inline-end: 1rem;
@@ -914,6 +1014,9 @@ video {
 .top-0 {
   top: 0px;
 }
+.top-2\.5 {
+  top: 0.625rem;
+}
 .top-4 {
   top: 1rem;
 }
@@ -934,6 +1037,9 @@ video {
 }
 .z-50 {
   z-index: 50;
+}
+.z-\[100\] {
+  z-index: 100;
 }
 .clear-both {
   clear: both;
@@ -1130,6 +1236,9 @@ video {
 .h-9 {
   height: 2.25rem;
 }
+.h-\[3px\] {
+  height: 3px;
+}
 .h-auto {
   height: auto;
 }
@@ -1283,6 +1392,9 @@ video {
 .shrink-0 {
   flex-shrink: 0;
 }
+.origin-left {
+  transform-origin: left;
+}
 .translate-x-0 {
   --tw-translate-x: 0px;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
@@ -1354,6 +1466,9 @@ video {
 .items-center {
   align-items: center;
 }
+.items-baseline {
+  align-items: baseline;
+}
 .items-stretch {
   align-items: stretch;
 }
@@ -1404,6 +1519,9 @@ video {
 }
 .gap-x-4 {
   column-gap: 1rem;
+}
+.gap-x-5 {
+  column-gap: 1.25rem;
 }
 .gap-x-6 {
   column-gap: 1.5rem;
@@ -1541,6 +1659,14 @@ video {
   border-bottom-right-radius: var(--radius);
   border-bottom-left-radius: var(--radius);
 }
+.rounded-e-lg {
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+.rounded-s-lg {
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+}
 .rounded-t-lg {
   border-top-left-radius: var(--radius);
   border-top-right-radius: var(--radius);
@@ -1654,6 +1780,10 @@ video {
 .border-white\/40 {
   border-color: rgb(255 255 255 / 0.4);
 }
+.border-prosilver-500 {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+}
 .border-t-white {
   --tw-border-opacity: 1;
   border-top-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
@@ -1687,6 +1817,10 @@ video {
 .bg-indigo-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(238 242 255 / var(--tw-bg-opacity, 1));
+}
+.bg-orange-100 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 237 213 / var(--tw-bg-opacity, 1));
 }
 .bg-primary {
   --tw-bg-opacity: 1;
@@ -1795,8 +1929,8 @@ video {
 .bg-slate-900\/30 {
   background-color: rgb(15 23 42 / 0.3);
 }
-.bg-slate-900\/60 {
-  background-color: rgb(15 23 42 / 0.6);
+.bg-slate-900\/50 {
+  background-color: rgb(15 23 42 / 0.5);
 }
 .bg-white {
   --tw-bg-opacity: 1;
@@ -1963,17 +2097,32 @@ video {
 .pb-4 {
   padding-bottom: 1rem;
 }
+.pb-5 {
+  padding-bottom: 1.25rem;
+}
 .pb-6 {
   padding-bottom: 1.5rem;
 }
 .pb-8 {
   padding-bottom: 2rem;
 }
+.pe-1 {
+  padding-inline-end: 0.25rem;
+}
+.pe-10 {
+  padding-inline-end: 2.5rem;
+}
+.pe-3 {
+  padding-inline-end: 0.75rem;
+}
 .pe-4 {
   padding-inline-end: 1rem;
 }
 .pe-8 {
   padding-inline-end: 2rem;
+}
+.ps-1 {
+  padding-inline-start: 0.25rem;
 }
 .ps-10 {
   padding-inline-start: 2.5rem;
@@ -2042,6 +2191,9 @@ video {
 .text-\[10px\] {
   font-size: 10px;
 }
+.text-\[11\.5px\] {
+  font-size: 11.5px;
+}
 .text-\[11px\] {
   font-size: 11px;
 }
@@ -2094,6 +2246,10 @@ video {
 }
 .not-italic {
   font-style: normal;
+}
+.tabular-nums {
+  --tw-numeric-spacing: tabular-nums;
+  font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
 }
 .leading-normal {
   line-height: 1.5;
@@ -2148,6 +2304,10 @@ video {
 .text-orange-500 {
   --tw-text-opacity: 1;
   color: rgb(249 115 22 / var(--tw-text-opacity, 1));
+}
+.text-orange-600 {
+  --tw-text-opacity: 1;
+  color: rgb(234 88 12 / var(--tw-text-opacity, 1));
 }
 .text-pink-500 {
   --tw-text-opacity: 1;
@@ -2267,9 +2427,6 @@ video {
 .opacity-75 {
   opacity: 0.75;
 }
-.opacity-80 {
-  opacity: 0.8;
-}
 .shadow {
   --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
@@ -2308,6 +2465,9 @@ video {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
+.outline {
+  outline-style: solid;
+}
 .ring-0 {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);
@@ -2335,6 +2495,9 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
 }
+.ring-prosilver-500\/30 {
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
+}
 .ring-offset-2 {
   --tw-ring-offset-width: 2px;
 }
@@ -2347,6 +2510,11 @@ video {
 }
 .backdrop-blur {
   --tw-backdrop-blur: blur(8px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}
+.backdrop-blur-\[3px\] {
+  --tw-backdrop-blur: blur(3px);
   -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
   backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
 }
@@ -2381,8 +2549,14 @@ video {
 .duration-300 {
   transition-duration: 300ms;
 }
+.ease-in {
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
 .ease-in-out {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ease-out {
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
 
 /**
@@ -2904,6 +3078,11 @@ video {
   --tw-ring-offset-width: 2px;
 }
 
+.focus-visible\:text-prosilver-600:focus-visible {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+
 .disabled\:cursor-not-allowed:disabled {
   cursor: not-allowed;
 }
@@ -3019,6 +3198,10 @@ video {
   background-color: rgb(69 26 3 / 0.2);
 }
 
+.dark\:bg-amber-950\/30:is(.dark *) {
+  background-color: rgb(69 26 3 / 0.3);
+}
+
 .dark\:bg-amber-950\/40:is(.dark *) {
   background-color: rgb(69 26 3 / 0.4);
 }
@@ -3037,6 +3220,14 @@ video {
 
 .dark\:bg-indigo-950\/40:is(.dark *) {
   background-color: rgb(30 27 75 / 0.4);
+}
+
+.dark\:bg-orange-950\/40:is(.dark *) {
+  background-color: rgb(67 20 7 / 0.4);
+}
+
+.dark\:bg-prosilver-500\/15:is(.dark *) {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
 }
 
 .dark\:bg-prosilver-950\/30:is(.dark *) {
@@ -3172,6 +3363,11 @@ video {
   color: rgb(52 211 153 / var(--tw-text-opacity, 1));
 }
 
+.dark\:text-orange-400:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(251 146 60 / var(--tw-text-opacity, 1));
+}
+
 .dark\:text-prosilver-200:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-200, 208.8 68.6% 86.3%) / var(--tw-text-opacity, 1));
@@ -3275,6 +3471,11 @@ video {
 .dark\:ring-slate-900:is(.dark *) {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(15 23 42 / var(--tw-ring-opacity, 1));
+}
+
+.dark\:ring-slate-950:is(.dark *) {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(2 6 23 / var(--tw-ring-opacity, 1));
 }
 
 .dark\:ring-offset-slate-900:is(.dark *) {
@@ -3561,8 +3762,8 @@ video {
     align-items: center;
   }
 
-  .sm\:justify-end {
-    justify-content: flex-end;
+  .sm\:justify-start {
+    justify-content: flex-start;
   }
 
   .sm\:gap-2 {
@@ -3575,6 +3776,12 @@ video {
 
   .sm\:gap-5 {
     gap: 1.25rem;
+  }
+
+  .sm\:truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .sm\:p-4 {
@@ -3614,6 +3821,10 @@ video {
 
   .sm\:text-start {
     text-align: start;
+  }
+
+  .sm\:text-end {
+    text-align: end;
   }
 
   .sm\:text-2xl {
@@ -3733,10 +3944,6 @@ video {
     gap: 1rem;
   }
 
-  .md\:gap-5 {
-    gap: 1.25rem;
-  }
-
   .md\:divide-x > :not([hidden]) ~ :not([hidden]) {
     --tw-divide-x-reverse: 0;
     border-right-width: calc(1px * var(--tw-divide-x-reverse));
@@ -3771,6 +3978,10 @@ video {
 
   .md\:pt-0 {
     padding-top: 0px;
+  }
+
+  .md\:pt-7 {
+    padding-top: 1.75rem;
   }
 
   .md\:text-end {
@@ -3822,6 +4033,10 @@ video {
   }
 }
 
+.rtl\:origin-right:where([dir="rtl"], [dir="rtl"] *) {
+  transform-origin: right;
+}
+
 .rtl\:-translate-x-4:where([dir="rtl"], [dir="rtl"] *) {
   --tw-translate-x: -1rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
@@ -3835,4 +4050,34 @@ video {
 .group:hover .rtl\:group-hover\:translate-x-0\.5:where([dir="rtl"], [dir="rtl"] *) {
   --tw-translate-x: 0.125rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
+.\[\&_a\:hover\]\:underline a:hover {
+  text-decoration-line: underline;
+}
+
+.\[\&_a\]\:font-semibold a {
+  font-weight: 600;
+}
+
+.\[\&_a\]\:text-prosilver-600 a {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+
+.dark\:\[\&_a\]\:text-prosilver-400 a:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+
+.\[\&_img\]\:h-full img {
+  height: 100%;
+}
+
+.\[\&_img\]\:w-full img {
+  width: 100%;
+}
+
+.\[\&_img\]\:object-cover img {
+  object-fit: cover;
 }
