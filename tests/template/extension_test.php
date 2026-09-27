@@ -528,8 +528,31 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 	#[DataProvider('data_template_icon_extension')]
 	public function test_template_icon_extension($vars, $lang_vars, $expected)
 	{
-		$file = 'extension_icon_test.html';
+		// Title passed through lang() in the template
+		$this->run_icon_test('extension_icon_test.html', $vars, $lang_vars, $expected);
+	}
 
+	/**
+	 * @dataProvider data_template_icon_extension
+	 */
+	public function test_template_icon_extension_lang_key($vars, $lang_vars, $expected)
+	{
+		// Title passed as raw language key (or plain string) and translated by Icon()
+		$this->run_icon_test('extension_icon_lang_key_test.html', $vars, $lang_vars, $expected);
+	}
+
+	public function test_template_icon_extension_null_title()
+	{
+		// An undefined template variable as title must not break rendering
+		$this->template->set_filenames(['test' => 'extension_icon_null_title_test.html']);
+
+		$output = str_replace(["\n", "\r", "\t"], '', $this->display('test'));
+
+		$this->assertEquals('<i class="o-icon o-icon-font fa-fw fa-phone fas"></i>', $output);
+	}
+
+	protected function run_icon_test(string $file, array $vars, array $lang_vars, string $expected): void
+	{
 		$this->template->set_filenames(['test' => $file]);
 		$this->template->assign_vars($vars);
 

@@ -14,6 +14,7 @@
 namespace phpbb\template\twig\extension;
 
 use phpbb\template\twig\environment;
+use phpbb\template\twig\extension;
 use Twig\Extension\AbstractExtension;
 
 class icon extends AbstractExtension
@@ -59,17 +60,18 @@ class icon extends AbstractExtension
 	 * @param environment	$environment	Twig environment object
 	 * @param string		$type			Icon type (font|png|svg)
 	 * @param array|string	$icon			Icon name (eg. "bold")
-	 * @param string		$title			Icon title
+	 * @param string|null	$title			Icon title, either a language key or a plain string
 	 * @param bool			$hidden			Hide the icon title from view
 	 * @param string		$classes		Additional classes (eg. "fa-fw")
 	 * @param array			$attributes		Additional attributes for the icon, where the key is the attribute.
 	 *										{'data-ajax': 'mark_forums'} results in ' data-ajax="mark_forums"'
 	 * @return string
 	 */
-	public function icon(environment $environment, string $type, array|string $icon, string $title = '', bool $hidden = false, string $classes = '', array $attributes = []): string
+	public function icon(environment $environment, string $type, array|string $icon, ?string $title = '', bool $hidden = false, string $classes = '', array $attributes = []): string
 	{
 		$type = strtolower($type);
 		$icon = is_array($icon) ? $this->get_first_icon($icon) : $icon;
+		$title = $this->translate_title($environment, $title);
 
 		if (empty($icon))
 		{
@@ -166,6 +168,28 @@ class icon extends AbstractExtension
 		{
 			return $e->getMessage();
 		}
+	}
+
+	/**
+	 * Translate the icon title if it is a language key
+	 *
+	 * @param environment	$environment	Twig environment object
+	 * @param string|null	$title			Language key or plain title
+	 * @return string						Translated title
+	 */
+	protected function translate_title(environment $environment, ?string $title): string
+	{
+		if ($title === null || $title === '')
+		{
+			return '';
+		}
+
+		if (!$environment->hasExtension(extension::class))
+		{
+			return $title;
+		}
+
+		return (string) $environment->getExtension(extension::class)->lang($title);
 	}
 
 	/**
