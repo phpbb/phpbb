@@ -1,0 +1,76 @@
+{# One attachment, rendered by core through parse_attachments() for both places a file shows up:
+   inline in the message ([attachment] BBCode) and in the attachment box under a post.
+
+   In the box (viewtopic_body.html, `.c-attachbox`) the wrapper around each file uses
+   `display: contents`, so the root elements below are grid items there: images become
+   tiles in the grid, while files, audio and video span the full width and are ordered
+   after the images (`col-span-full order-last`). Both utilities are inert outside a grid,
+   so the same markup works inline in the message. #}
+{% EVENT attachment_file_before %}
+
+{% for file in loops._file %}
+	{% set file_meta = file.FILESIZE ~ ' ' ~ file.SIZE_LANG ~ ' · ' ~ file.L_DOWNLOAD_COUNT %}
+	{% set file_alt = file.COMMENT ? file.COMMENT|striptags : file.DOWNLOAD_NAME %}
+
+	{% if file.S_DENIED %}
+		<p class="col-span-full order-last my-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300">[{{ file.DENIED_MESSAGE }}]</p>
+	{% else %}
+		{% EVENT attachment_file_prepend %}
+
+		{% if file.S_THUMBNAIL or file.S_IMAGE %}
+			<figure class="c-attach-tile inline-block align-top max-w-full min-w-0 my-2 [.c-attachbox_&]:my-0 [.c-attachbox_&]:block">
+				<a href="{{ file.S_THUMBNAIL ? file.U_DOWNLOAD_LINK : file.U_INLINE_LINK }}" class="group block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-prosilver-500" title="{{ file.DOWNLOAD_NAME }} ({{ file_meta }})">
+					<img src="{{ file.S_THUMBNAIL ? file.THUMB_IMAGE : file.U_INLINE_LINK }}" alt="{{ file_alt }}" loading="lazy"
+					     class="postimage block max-w-full h-auto max-h-[32rem] [.c-attachbox_&]:w-full [.c-attachbox_&]:h-full [.c-attachbox_&]:aspect-[4/3] [.c-attachbox_&]:object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+				</a>
+				<figcaption class="mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+					{% if file.COMMENT %}<span class="block text-xs text-slate-700 dark:text-slate-200">{{ file.COMMENT }}</span>{% endif %}
+					<span class="block truncate" title="{{ file.DOWNLOAD_NAME }}">{{ file.DOWNLOAD_NAME }}</span>
+					<span class="block tabular-nums">{{ file_meta }}</span>
+				</figcaption>
+			</figure>
+		{% endif %}
+
+		{% if file.S_AUDIO_FILE or file.S_VIDEO_FILE %}
+			<div class="col-span-full order-last my-2 [.c-attachbox_&]:my-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+				{% if file.S_VIDEO_FILE %}
+					<video class="block w-full max-h-[28rem] bg-black" controls preload="metadata">
+						<source src="{{ file.U_DOWNLOAD_LINK }}" type="{{ file.MIMETYPE }}">
+					</video>
+				{% else %}
+					<audio class="block w-full p-3" controls preload="metadata">
+						<source src="{{ file.U_DOWNLOAD_LINK }}" type="{{ file.MIMETYPE }}">
+					</audio>
+				{% endif %}
+				<div class="flex items-center gap-3 px-3 py-2.5 border-t border-slate-100 dark:border-slate-800">
+					{{ Icon('font', file.S_VIDEO_FILE ? 'file-video' : 'file-audio', '', true, 'far w-4 h-4 shrink-0 text-prosilver-600 dark:text-prosilver-400') }}
+					<div class="min-w-0 flex-1">
+						<a href="{{ file.U_DOWNLOAD_LINK }}" download class="postlink block truncate text-sm font-semibold text-prosilver-700 dark:text-prosilver-300 hover:underline">{{ file.DOWNLOAD_NAME }}</a>
+						{% if file.COMMENT %}<div class="text-xs text-slate-600 dark:text-slate-300">{{ file.COMMENT }}</div>{% endif %}
+						<div class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{{ file_meta }}</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
+
+		{% if file.S_FILE %}
+			<div class="col-span-full order-last my-2 [.c-attachbox_&]:my-0 flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+				<span class="w-9 h-9 shrink-0 rounded-lg bg-prosilver-50 dark:bg-prosilver-950/60 text-prosilver-600 dark:text-prosilver-400 flex items-center justify-center [&_img]:max-w-5 [&_img]:max-h-5">
+					{% if file.UPLOAD_ICON %}{{ file.UPLOAD_ICON }}{% else %}{{ Icon('font', 'file', '', true, 'far w-4 h-4') }}{% endif %}
+				</span>
+				<div class="min-w-0 flex-1">
+					<a href="{{ file.U_DOWNLOAD_LINK }}" class="postlink block truncate text-sm font-semibold text-prosilver-700 dark:text-prosilver-300 hover:underline">{{ file.DOWNLOAD_NAME }}</a>
+					{% if file.COMMENT %}<div class="text-xs text-slate-600 dark:text-slate-300">{{ file.COMMENT }}</div>{% endif %}
+					<div class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{{ file_meta }}</div>
+				</div>
+				<a href="{{ file.U_DOWNLOAD_LINK }}" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors" aria-hidden="true" tabindex="-1">
+					{{ Icon('font', 'download', '', true, 'w-4 h-4') }}
+				</a>
+			</div>
+		{% endif %}
+
+		{% EVENT attachment_file_append %}
+	{% endif %}
+{% endfor %}
+
+{% EVENT attachment_file_after %}

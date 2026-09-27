@@ -543,6 +543,178 @@ document.addEventListener('DOMContentLoaded', () => {
 			});
 	});
 
+	// 10. Poll voting without leaving the page (viewtopic)
+	// prosilver does this through jQuery and ajax.js (data-ajax="vote_poll"). The poll markup
+	// carries its state in data attributes (data-results on the form, data-voted and data-most
+	// on each option row, see viewtopic_body.html), so the styling stays in the template and
+	// only the attributes, widths and numbers are updated here. Without JavaScript, or on any
+	// unexpected response, the form is submitted normally.
+	const reducedMotionPref = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.addEventListener('submit', (event) => {
+		const form = event.target.closest('form[data-ajax="vote_poll"]');
+
+		if (!form || event.defaultPrevented) {
+			return;
+		}
+
+		event.preventDefault();
+		const submitter = event.submitter;
+		const data = new FormData(form);
+
+		// The server only counts the vote when the submit button's name is part of the request
+		if (submitter && submitter.name) {
+			data.append(submitter.name, submitter.value);
+		}
+
+		const indicator = phpbb.loadingIndicator();
+		const fallback = () => {
+			indicator.fadeOut(phpbb.alertTime);
+			// A plain submit loses the button name, so add it as a hidden field first
+			if (submitter && submitter.name && !form.querySelector('input[type="hidden"][name="' + submitter.name + '"]')) {
+				const field = document.createElement('input');
+				field.type = 'hidden';
+				field.name = submitter.name;
+				field.value = submitter.value;
+				form.append(field);
+			}
+			HTMLFormElement.prototype.submit.call(form);
+		};
+
+		fetch(form.action, {
+			method: 'POST',
+			body: data,
+			credentials: 'same-origin',
+			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+		})
+			.then(response => response.json())
+			.then((res) => {
+				indicator.fadeOut(phpbb.alertTime);
+
+				// Errors (no option chosen, too many options, poll ended) come back as a message
+				if (typeof res.success === 'undefined') {
+					if (res.MESSAGE_TITLE || res.MESSAGE_TEXT) {
+						phpbb.alert(res.MESSAGE_TITLE || '', res.MESSAGE_TEXT || '');
+					} else {
+						fallback();
+					}
+					return;
+				}
+
+				const rows = form.querySelectorAll('[data-poll-option-id]');
+				const counts = res.vote_counts || {};
+				const userVotes = res.user_votes || {};
+				const total = Number(res.total_votes) || 0;
+				const mostVotes = Math.max(0, ...Array.from(rows, row => Number(counts[row.dataset.pollOptionId]) || 0));
+
+				// Bars grow from zero when the results were not visible before the vote
+				if (form.dataset.results !== 'true' && !reducedMotionPref.matches) {
+					rows.forEach(row => {
+						row.querySelector('.poll-fill').style.width = '0%';
+					});
+				}
+				form.dataset.results = 'true';
+				void form.offsetWidth;
+
+				rows.forEach((row) => {
+					const id = row.dataset.pollOptionId;
+					const count = Number(counts[id]) || 0;
+					const voted = Object.prototype.hasOwnProperty.call(userVotes, id);
+					const percent = total ? Math.round((count / total) * 100) : 0;
+
+					row.dataset.voted = String(voted);
+					row.dataset.most = String(mostVotes > 0 && count === mostVotes);
+					row.title = voted ? (row.dataset.altText || '').trim() : '';
+
+					row.querySelector('.poll-fill').style.width = percent + '%';
+					row.querySelector('.poll_option_percent').textContent = percent ? percent + '%' : (res.NO_VOTES || '0%');
+					row.querySelector('.poll_option_result').textContent = String(count);
+
+					if (!res.can_vote) {
+						row.querySelector('.poll-voted-icon')?.classList.toggle('hidden', !voted);
+					}
+				});
+
+				const totalCount = form.querySelector('.poll_total_vote_cnt');
+				if (totalCount) {
+					totalCount.textContent = String(total);
+				}
+				form.querySelector('.poll_view_results')?.remove();
+
+				// The vote can't be changed: drop the inputs and the submit button
+				if (!res.can_vote) {
+					form.querySelectorAll('.poll_option_select, .poll_vote, .poll_max_votes').forEach(element => element.remove());
+				}
+
+				const confirmation = form.querySelector('.vote-submitted');
+				if (confirmation) {
+					confirmation.classList.remove('hidden');
+					setTimeout(() => confirmation.classList.add('hidden'), 5000);
+				}
+			})
+			.catch(fallback);
+	});
+
+	// 11. Reveal a hidden post (ignored foe or soft-deleted) in place
+	// Without JavaScript the link loads the post with view=show instead.
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('a.display_post[data-post-id]');
+
+		if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		const post = document.getElementById('p' + link.dataset.postId);
+		if (!post) {
+			return;
+		}
+
+		event.preventDefault();
+		post.hidden = false;
+		document.getElementById('post_hidden' + link.dataset.postId)?.remove();
+		post.setAttribute('tabindex', '-1');
+		post.focus({ preventScroll: true });
+		post.scrollIntoView({ block: 'nearest', behavior: reducedMotionPref.matches ? 'auto' : 'smooth' });
+	});
+
+	// 12. "View first unread post" arrived via view=unread: show the post's own URL instead,
+	// as prosilver's core.js does, so reloading or sharing keeps pointing at that post.
+	const unreadAnchor = document.querySelector('#unread[data-url]');
+	if (unreadAnchor && window.history.replaceState) {
+		window.history.replaceState(null, document.title, unreadAnchor.dataset.url.replace(/&amp;/g, '&'));
+	}
+
+	// 13. Floating back-to-top button (viewtopic)
+	// Shown once the reader has scrolled more than a screen; inert while invisible so it is
+	// never focused or announced when it can't be seen.
+	const backToTop = document.querySelector('[data-back-to-top]');
+
+	if (backToTop) {
+		let scrollQueued = false;
+		const syncBackToTop = () => {
+			scrollQueued = false;
+			const show = window.scrollY > window.innerHeight;
+
+			if (backToTop.dataset.visible !== String(show)) {
+				backToTop.dataset.visible = String(show);
+				backToTop.inert = !show;
+			}
+		};
+
+		window.addEventListener('scroll', () => {
+			if (!scrollQueued) {
+				scrollQueued = true;
+				window.requestAnimationFrame(syncBackToTop);
+			}
+		}, { passive: true });
+		syncBackToTop();
+
+		backToTop.addEventListener('click', (event) => {
+			event.preventDefault();
+			window.scrollTo({ top: 0, behavior: reducedMotionPref.matches ? 'auto' : 'smooth' });
+		});
+	}
+
 	// 6. phpBB Accessibility Helper - Keyboard Tab Traps and focus landmarks
 	const focusables = document.querySelectorAll('a[href], button, input, textarea, select');
 	focusables.forEach(elem => {
