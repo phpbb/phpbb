@@ -2261,8 +2261,8 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		'body' => $html_body)
 	);
 
-	// If activation key already exist, we better do not re-use the key (something very strange is going on...)
-	if ($request->variable('confirm_key', ''))
+	// If a confirm token already, we better do not re-use it (something very strange is going on...)
+	if ($request->variable('confirm_token', '', false, \phpbb\request\request_interface::POST))
 	{
 		// This should not occur, therefore we cancel the operation to safe the user
 		return false;

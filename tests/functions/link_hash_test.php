@@ -16,9 +16,11 @@ class phpbb_functions_link_hash_test extends phpbb_test_case
 	/** @var \phpbb\user */
 	protected $user;
 
-	public function setUp()
+	public function setUp(): void
 	{
 		global $user, $phpbb_root_path, $phpEx;
+
+		parent::setUp();
 
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$lang = new \phpbb\language\language($lang_loader);
@@ -42,7 +44,7 @@ class phpbb_functions_link_hash_test extends phpbb_test_case
 	public function test_link_hash($input, $expected)
 	{
 		// Generate link hash
-		$this->assertEmpty($this->user->data["hash_$input"]);
+		$this->assertArrayNotHasKey("hash_$input", $this->user->data);
 		$first_hash = generate_link_hash($input);
 		$this->assertEquals($expected, $first_hash);
 		$this->assertNotEmpty($this->user->data["hash_$input"]);

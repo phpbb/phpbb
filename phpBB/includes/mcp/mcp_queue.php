@@ -1186,8 +1186,7 @@ class mcp_queue
 				$additional_msg = $user->lang['NO_REASON_DISAPPROVAL'];
 
 				$request->overwrite('confirm', null, \phpbb\request\request_interface::POST);
-				$request->overwrite('confirm_key', null, \phpbb\request\request_interface::POST);
-				$request->overwrite('confirm_key', null, \phpbb\request\request_interface::REQUEST);
+				$request->overwrite('confirm_token', null, \phpbb\request\request_interface::POST);
 			}
 			else
 			{
