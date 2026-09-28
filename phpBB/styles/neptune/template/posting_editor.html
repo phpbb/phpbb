@@ -6,6 +6,14 @@
 #}
 <script src="{{ T_ASSETS_PATH }}/javascript/jquery-3.7.1.min.js"></script>
 <script src="{{ T_ASSETS_PATH }}/javascript/editor.js"></script>
+{% INCLUDEJS 'emoji-picker.js' %}
+{#
+	Emoji picker (theme/emoji-picker.js): a toolbar button and a native popover. The button
+	stays hidden until the script has checked that the browser supports popovers.
+#}
+{% set emoji_button %}
+	<button type="button" id="emoji-button" popovertarget="emoji-picker" aria-haspopup="dialog" aria-expanded="false" title="{{ lang('EMOJI') }}" aria-label="{{ lang('EMOJI') }}" class="hidden ms-auto w-8 h-8 items-center justify-center rounded-md text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-prosilver-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-prosilver-400 transition-colors">{{ Icon('font', 'face-smile', '', true) }}</button>
+{% endset %}
 <script>
 	var form_name = 'postform';
 	var text_name = {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}'signature'{% else %}'message'{% endif %};
@@ -97,8 +105,39 @@
 	<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" onclick="bbstyle({{ custom_tags.BBCODE_ID }})" title="{{ custom_tags.BBCODE_HELPLINE }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ custom_tags.BBCODE_TAG }}</button>
 	{% endfor %}
 	{% EVENT posting_editor_buttons_after %}
+	{{ emoji_button }}
+</div>
+{% else %}
+<div class="flex justify-end">
+	{{ emoji_button }}
 </div>
 {% endif %}
+
+<div id="emoji-picker" popover role="dialog" aria-label="{{ lang('EMOJI') }}" tabindex="-1" class="c-emoji-picker"
+	data-src="{{ T_THEME_PATH }}/emoji/" data-lang="{{ S_USER_LANG }}" data-version="{{ T_ASSETS_VERSION }}"
+	data-l-results="{{ lang('EMOJI_RESULTS')|e('html_attr') }}" data-l-no-results="{{ lang('EMOJI_NO_RESULTS')|e('html_attr') }}" data-l-error="{{ lang('EMOJI_LOAD_ERROR')|e('html_attr') }}">
+	<div class="c-emoji-handle" aria-hidden="true"></div>
+	<div class="flex gap-2">
+		<input type="search" id="emoji-search" class="c-emoji-search inputbox c-input h-9 w-full text-sm" placeholder="{{ lang('EMOJI_SEARCH') }}" aria-label="{{ lang('EMOJI_SEARCH') }}" autocomplete="off" spellcheck="false" />
+		<button type="button" class="c-emoji-tone c-tool-button" title="{{ lang('EMOJI_SKIN_TONE') }}" aria-label="{{ lang('EMOJI_SKIN_TONE') }}" aria-pressed="false"></button>
+	</div>
+	<nav class="c-emoji-cats" aria-label="{{ lang('EMOJI_CATEGORIES') }}">
+		<button type="button" data-group="recent" title="{{ lang('EMOJI_RECENT') }}" aria-label="{{ lang('EMOJI_RECENT') }}" hidden>{{ Icon('font', 'clock', '', true) }}</button>
+		<button type="button" data-group="smileys" title="{{ lang('EMOJI_GROUP_SMILEYS') }}" aria-label="{{ lang('EMOJI_GROUP_SMILEYS') }}">{{ Icon('font', 'face-smile', '', true) }}</button>
+		<button type="button" data-group="people" title="{{ lang('EMOJI_GROUP_PEOPLE') }}" aria-label="{{ lang('EMOJI_GROUP_PEOPLE') }}">{{ Icon('font', 'hand', '', true) }}</button>
+		<button type="button" data-group="nature" title="{{ lang('EMOJI_GROUP_NATURE') }}" aria-label="{{ lang('EMOJI_GROUP_NATURE') }}">{{ Icon('font', 'paw', '', true) }}</button>
+		<button type="button" data-group="food" title="{{ lang('EMOJI_GROUP_FOOD') }}" aria-label="{{ lang('EMOJI_GROUP_FOOD') }}">{{ Icon('font', 'mug-hot', '', true) }}</button>
+		<button type="button" data-group="travel" title="{{ lang('EMOJI_GROUP_TRAVEL') }}" aria-label="{{ lang('EMOJI_GROUP_TRAVEL') }}">{{ Icon('font', 'plane', '', true) }}</button>
+		<button type="button" data-group="activities" title="{{ lang('EMOJI_GROUP_ACTIVITIES') }}" aria-label="{{ lang('EMOJI_GROUP_ACTIVITIES') }}">{{ Icon('font', 'futbol', '', true) }}</button>
+		<button type="button" data-group="objects" title="{{ lang('EMOJI_GROUP_OBJECTS') }}" aria-label="{{ lang('EMOJI_GROUP_OBJECTS') }}">{{ Icon('font', 'lightbulb', '', true) }}</button>
+		<button type="button" data-group="symbols" title="{{ lang('EMOJI_GROUP_SYMBOLS') }}" aria-label="{{ lang('EMOJI_GROUP_SYMBOLS') }}">{{ Icon('font', 'heart', '', true) }}</button>
+		<button type="button" data-group="flags" title="{{ lang('EMOJI_GROUP_FLAGS') }}" aria-label="{{ lang('EMOJI_GROUP_FLAGS') }}">{{ Icon('font', 'flag', '', true) }}</button>
+	</nav>
+	<div class="c-emoji-scroll" tabindex="-1">
+		<p class="c-emoji-empty">{{ lang('LOADING') }}</p>
+	</div>
+	<div class="c-emoji-foot" aria-live="polite"></div>
+</div>
 
 {% EVENT posting_editor_message_before %}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">

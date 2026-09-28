@@ -1,0 +1,517 @@
+/**
+ * Emoji picker for the message editor (posting_editor.html).
+ *
+ * A toolbar button opens a native popover (popover="auto": top layer, light dismiss and
+ * Escape come from the browser). From sm up it sits under the button; below that, CSS turns
+ * it into a bottom sheet. The emoji list is loaded on first use from theme/emoji/<lang>.json,
+ * falling back to en.json, so pages that never open the picker pay nothing.
+ *
+ * Data file rows: [emoji, label, keywords "a|b|c", group index, skins?]
+ * skins is 1 when each tone is the emoji (without U+FE0F) followed by the modifier,
+ * otherwise an array of the five toned sequences.
+ *
+ * Recently used emoji and the chosen skin tone are kept per browser in localStorage.
+ * Library free; queued with INCLUDEJS by posting_editor.html.
+ */
+(() => {
+	'use strict';
+
+	const picker = document.getElementById('emoji-picker');
+	const button = document.getElementById('emoji-button');
+
+	if (!picker || !button || !('popover' in HTMLElement.prototype)) {
+		return;
+	}
+
+	const search = picker.querySelector('.c-emoji-search');
+	const scroller = picker.querySelector('.c-emoji-scroll');
+	const foot = picker.querySelector('.c-emoji-foot');
+	const toneButton = picker.querySelector('.c-emoji-tone');
+	const catButtons = [...picker.querySelectorAll('.c-emoji-cats [data-group]')];
+	const phone = window.matchMedia('(max-width: 639px)');
+	const coarse = window.matchMedia('(pointer: coarse)');
+
+	const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
+	const TONE_HAND = '\u{1F44B}';
+	const STORE_KEY = 'phpbb_emoji';
+	const MAX_RECENT = 24;
+	const MAX_RESULTS = 240;
+
+	const labels = {};
+	catButtons.forEach(b => {
+		labels[b.dataset.group] = b.getAttribute('aria-label');
+	});
+
+	let emoji = null;
+	let byChar = new Map();
+	let loading = null;
+	let rendered = false;
+
+	const stored = (() => {
+		try {
+			return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+		} catch (e) {
+			return {};
+		}
+	})();
+	let tone = Number.isInteger(stored.tone) && stored.tone >= 0 && stored.tone < TONES.length ? stored.tone : 0;
+	let recent = Array.isArray(stored.recent) ? stored.recent.filter(c => typeof c === 'string').slice(0, MAX_RECENT) : [];
+
+	const save = () => {
+		try {
+			localStorage.setItem(STORE_KEY, JSON.stringify({ tone, recent }));
+		} catch (e) {
+			// Private mode or storage disabled: the picker still works, it just forgets.
+		}
+	};
+
+	const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+	// Show the button only now that the picker can work.
+	button.classList.remove('hidden');
+	button.classList.add('flex');
+
+	/**
+	 * Load the data file for the board language, falling back to English.
+	 */
+	const load = () => {
+		if (loading) {
+			return loading;
+		}
+
+		const base = picker.dataset.src;
+		const version = picker.dataset.version ? '?assets_version=' + encodeURIComponent(picker.dataset.version) : '';
+		const lang = (picker.dataset.lang || 'en').toLowerCase().split(/[-_]/)[0];
+		const files = lang === 'en' ? ['en'] : [lang, 'en'];
+
+		const tryFile = i => fetch(base + files[i] + '.json' + version)
+			.then(r => {
+				if (!r.ok) {
+					throw new Error(r.status);
+				}
+				return r.json();
+			})
+			.catch(err => {
+				if (i + 1 < files.length) {
+					return tryFile(i + 1);
+				}
+				throw err;
+			});
+
+		loading = tryFile(0).then(data => {
+			emoji = data.emoji.map(([ch, label, kw, g, skins]) => ({
+				ch,
+				label,
+				group: data.groups[g],
+				search: (label + '|' + kw).toLowerCase(),
+				skins: skins || null,
+			}));
+			byChar = new Map(emoji.map(e => [e.ch, e]));
+			recent = recent.filter(c => byChar.has(c));
+		}).catch(() => {
+			loading = null;
+			scroller.innerHTML = '<p class="c-emoji-empty">' + escapeHtml(picker.dataset.lError) + '</p>';
+			throw new Error('emoji data');
+		});
+
+		return loading;
+	};
+
+	const variant = e => {
+		if (!tone || !e.skins) {
+			return e.ch;
+		}
+		return e.skins === 1 ? e.ch.replace(/️/g, '') + TONES[tone] : e.skins[tone - 1];
+	};
+
+	const cell = e => '<button type="button" class="c-emoji" data-ch="' + escapeHtml(e.ch) + '" aria-label="' + escapeHtml(e.label) + '">' + variant(e) + '</button>';
+
+	const section = (id, label, list) => '<section class="c-emoji-section" data-group="' + id + '">'
+		+ '<h3 class="c-emoji-heading" id="emoji-h-' + id + '">' + escapeHtml(label) + '</h3>'
+		+ '<div class="c-emoji-grid" role="group" aria-labelledby="emoji-h-' + id + '">' + list.map(cell).join('') + '</div>'
+		+ '</section>';
+
+	const recentList = () => recent.map(c => byChar.get(c)).filter(Boolean);
+
+	/**
+	 * Render either the category view or the search results.
+	 */
+	const render = () => {
+		if (!emoji) {
+			return;
+		}
+
+		const query = search.value.trim().toLowerCase();
+		let html = '';
+
+		if (query) {
+			const words = query.split(/\s+/);
+			const hits = [];
+
+			for (const e of emoji) {
+				if (!words.every(w => e.search.includes(w))) {
+					continue;
+				}
+				const label = e.search.slice(0, e.search.indexOf('|'));
+				const score = label.startsWith(query) ? 0 : (' ' + label).includes(' ' + words[0]) ? 1 : ('|' + e.search).includes('|' + words[0]) ? 2 : 3;
+				hits.push([score, e]);
+			}
+
+			hits.sort((a, b) => a[0] - b[0]);
+			const list = hits.slice(0, MAX_RESULTS).map(h => h[1]);
+
+			html = list.length
+				? section('results', picker.dataset.lResults, list)
+				: '<p class="c-emoji-empty">' + escapeHtml(picker.dataset.lNoResults) + '</p>';
+			picker.classList.add('is-searching');
+			showInfo(list[0] || null);
+		} else {
+			const r = recentList();
+
+			if (r.length) {
+				html += section('recent', labels.recent, r);
+			}
+
+			const groups = {};
+			emoji.forEach(e => (groups[e.group] = groups[e.group] || []).push(e));
+			catButtons.forEach(b => {
+				const id = b.dataset.group;
+				if (id !== 'recent' && groups[id]) {
+					html += section(id, labels[id] || id, groups[id]);
+				}
+			});
+
+			picker.classList.remove('is-searching');
+			showInfo(null);
+		}
+
+		scroller.innerHTML = html;
+		scroller.scrollTop = 0;
+		rendered = true;
+		catButtons.find(b => b.dataset.group === 'recent').hidden = !recent.length;
+		markCategory();
+	};
+
+	/**
+	 * Refresh only the recently used row, so the scroll position stays put after a pick.
+	 */
+	const renderRecent = () => {
+		if (search.value.trim()) {
+			return;
+		}
+
+		const existing = scroller.querySelector('.c-emoji-section[data-group="recent"]');
+		const r = recentList();
+
+		if (existing) {
+			const before = existing.offsetHeight;
+			existing.querySelector('.c-emoji-grid').innerHTML = r.map(cell).join('');
+			// Keep what is under the pointer in place when the recent row grows.
+			if (scroller.scrollTop > 0) {
+				scroller.scrollTop += existing.offsetHeight - before;
+			}
+		} else if (r.length) {
+			const st = scroller.scrollTop;
+			render();
+			scroller.scrollTop = st + (scroller.querySelector('.c-emoji-section')?.offsetHeight || 0);
+		}
+	};
+
+	const showInfo = e => {
+		foot.innerHTML = e
+			? '<span class="c-emoji-foot-glyph" aria-hidden="true">' + variant(e) + '</span><span class="truncate">' + escapeHtml(e.label) + '</span>'
+			: '';
+	};
+
+	const markCategory = () => {
+		const sections = scroller.querySelectorAll('.c-emoji-section[data-group]');
+		const top = scroller.scrollTop + 8;
+		let current = sections[0]?.dataset.group;
+
+		sections.forEach(s => {
+			if (s.offsetTop - scroller.offsetTop <= top) {
+				current = s.dataset.group;
+			}
+		});
+		// Scrolled to the end: the last section is current even if its heading never reached the top.
+		if (sections.length && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 && scroller.scrollTop > 0) {
+			current = sections[sections.length - 1].dataset.group;
+		}
+		catButtons.forEach(b => b.setAttribute('aria-current', b.dataset.group === current ? 'true' : 'false'));
+	};
+
+	/**
+	 * Insert at the caret of the editor textarea. execCommand keeps the insert on the
+	 * browser's undo stack; setRangeText is the fallback.
+	 */
+	const textarea = () => {
+		const form = document.forms[window.form_name || 'postform'];
+		return (form && form.elements[window.text_name || 'message']) || picker.closest('form')?.querySelector('textarea') || document.querySelector('textarea[name="message"], textarea[name="signature"]');
+	};
+
+	const insert = text => {
+		const ta = textarea();
+		if (!ta) {
+			return;
+		}
+
+		ta.focus({ preventScroll: true });
+		let done = false;
+		try {
+			done = document.execCommand('insertText', false, text);
+		} catch (e) {
+			done = false;
+		}
+		if (!done) {
+			ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+			ta.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+	};
+
+	const pick = btn => {
+		const e = byChar.get(btn.dataset.ch);
+		if (!e) {
+			return;
+		}
+
+		insert(variant(e));
+		recent = [e.ch, ...recent.filter(c => c !== e.ch)].slice(0, MAX_RECENT);
+		save();
+
+		// On a phone the sheet covers the text, so close it. Elsewhere it stays open for
+		// the next pick and focus comes back to the picker.
+		if (phone.matches) {
+			picker.hidePopover();
+			return;
+		}
+
+		renderRecent();
+		catButtons.find(b => b.dataset.group === 'recent').hidden = !recent.length;
+		const again = scroller.querySelector('.c-emoji[data-ch="' + CSS.escape(e.ch) + '"]');
+		(btn.isConnected ? btn : again || search).focus({ preventScroll: true });
+	};
+
+	/**
+	 * Place the popover under the toolbar button, aligned to its end edge, or above it
+	 * when there is no room below. Below sm the CSS bottom sheet takes over.
+	 */
+	const position = () => {
+		scroller.style.height = '';
+
+		if (phone.matches) {
+			picker.style.top = '';
+			picker.style.left = '';
+			return;
+		}
+
+		const r = button.getBoundingClientRect();
+		const w = picker.offsetWidth;
+		let h = picker.offsetHeight;
+		const rtl = getComputedStyle(button).direction === 'rtl';
+		const gap = 6;
+		const margin = 8;
+		const below = window.innerHeight - r.bottom - gap - margin;
+		const above = r.top - gap - margin;
+		let placeAbove = false;
+
+		if (h > below) {
+			if (h <= above) {
+				placeAbove = true;
+			} else {
+				// Fits on neither side: take the roomier one and shorten the emoji list.
+				placeAbove = above > below;
+				const room = placeAbove ? above : below;
+				scroller.style.height = Math.max(160, scroller.clientHeight - (h - room)) + 'px';
+				h = picker.offsetHeight;
+			}
+		}
+
+		let top = placeAbove ? r.top - gap - h : r.bottom + gap;
+		let left = rtl ? r.left : r.right - w;
+		left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
+
+		picker.style.top = Math.max(margin, top) + 'px';
+		picker.style.left = left + 'px';
+	};
+
+	let frame = 0;
+	const reposition = ev => {
+		// The emoji list scrolling inside the picker is not a reason to move it.
+		if (ev && ev.type === 'scroll' && picker.contains(ev.target)) {
+			return;
+		}
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(position);
+	};
+
+	const updateToneButton = () => {
+		toneButton.textContent = TONE_HAND + TONES[tone];
+		toneButton.setAttribute('aria-pressed', tone ? 'true' : 'false');
+	};
+
+	// Events
+
+	button.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+	button.addEventListener('focus', () => load().catch(() => {}), { once: true });
+
+	picker.addEventListener('beforetoggle', ev => {
+		if (ev.newState !== 'open') {
+			return;
+		}
+		if (!rendered) {
+			load().then(() => {
+				render();
+				position();
+			}).catch(() => {});
+		}
+	});
+
+	picker.addEventListener('toggle', ev => {
+		const open = ev.newState === 'open';
+		button.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+		if (open) {
+			position();
+			window.addEventListener('resize', reposition);
+			window.addEventListener('scroll', reposition, true);
+			// On touch screens focusing the search would open the keyboard over the sheet.
+			if (coarse.matches) {
+				picker.focus({ preventScroll: true });
+			} else {
+				search.focus({ preventScroll: true });
+			}
+		} else {
+			window.removeEventListener('resize', reposition);
+			window.removeEventListener('scroll', reposition, true);
+			if (search.value) {
+				search.value = '';
+				render();
+			}
+			if (picker.contains(document.activeElement) || document.activeElement === document.body) {
+				button.focus({ preventScroll: true });
+			}
+		}
+	});
+
+	search.addEventListener('input', render);
+
+	search.addEventListener('keydown', ev => {
+		const first = scroller.querySelector('.c-emoji');
+		if (ev.key === 'ArrowDown' && first) {
+			ev.preventDefault();
+			first.focus();
+		} else if (ev.key === 'Enter') {
+			ev.preventDefault();
+			if (first) {
+				pick(first);
+			}
+		}
+	});
+
+	scroller.addEventListener('click', ev => {
+		const btn = ev.target.closest('.c-emoji');
+		if (btn) {
+			pick(btn);
+		}
+	});
+
+	const infoFrom = ev => {
+		const btn = ev.target.closest('.c-emoji');
+		if (btn) {
+			showInfo(byChar.get(btn.dataset.ch));
+		}
+	};
+	scroller.addEventListener('pointerover', infoFrom);
+	scroller.addEventListener('focusin', infoFrom);
+	scroller.addEventListener('scroll', markCategory, { passive: true });
+
+	// Arrow keys move through the grid; up from the first row goes back to the search.
+	scroller.addEventListener('keydown', ev => {
+		const btn = ev.target.closest('.c-emoji');
+		if (!btn || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(ev.key)) {
+			return;
+		}
+
+		const all = [...scroller.querySelectorAll('.c-emoji')];
+		const grid = btn.parentElement;
+		const cells = [...grid.children];
+		const index = cells.indexOf(btn);
+		const cols = Math.max(1, Math.round(grid.clientWidth / btn.offsetWidth));
+		const rtl = getComputedStyle(scroller).direction === 'rtl';
+		let target = null;
+
+		switch (ev.key) {
+			case 'ArrowRight':
+				target = all[all.indexOf(btn) + (rtl ? -1 : 1)];
+				break;
+			case 'ArrowLeft':
+				target = all[all.indexOf(btn) + (rtl ? 1 : -1)];
+				break;
+			case 'Home':
+				target = all[0];
+				break;
+			case 'End':
+				target = all[all.length - 1];
+				break;
+			case 'ArrowDown': {
+				target = cells[index + cols];
+				if (!target) {
+					const next = grid.closest('.c-emoji-section').nextElementSibling?.querySelectorAll('.c-emoji');
+					if (next && next.length) {
+						target = next[Math.min(index % cols, next.length - 1)];
+					}
+				}
+				break;
+			}
+			case 'ArrowUp': {
+				target = cells[index - cols];
+				if (!target) {
+					const prev = grid.closest('.c-emoji-section').previousElementSibling?.querySelectorAll('.c-emoji');
+					if (prev && prev.length) {
+						const lastRow = Math.floor((prev.length - 1) / cols) * cols;
+						target = prev[Math.min(lastRow + (index % cols), prev.length - 1)];
+					} else {
+						target = search;
+					}
+				}
+				break;
+			}
+		}
+
+		if (target) {
+			ev.preventDefault();
+			target.focus({ preventScroll: true });
+			target.scrollIntoView({ block: 'nearest' });
+		}
+	});
+
+	catButtons.forEach(b => b.addEventListener('click', () => {
+		if (search.value) {
+			search.value = '';
+			render();
+		}
+		const s = scroller.querySelector('.c-emoji-section[data-group="' + b.dataset.group + '"]');
+		if (s) {
+			scroller.scrollTop = s.offsetTop - scroller.offsetTop;
+		}
+		// Mark the clicked category now; a short last section may never reach the top.
+		catButtons.forEach(c => c.setAttribute('aria-current', c === b ? 'true' : 'false'));
+	}));
+
+	toneButton.addEventListener('click', () => {
+		tone = (tone + 1) % TONES.length;
+		save();
+		updateToneButton();
+		const st = scroller.scrollTop;
+		render();
+		scroller.scrollTop = st;
+	});
+
+	phone.addEventListener('change', () => {
+		if (picker.matches(':popover-open')) {
+			position();
+		}
+	});
+
+	updateToneButton();
+})();
