@@ -363,6 +363,52 @@
 	.display-options .c-select-caret {
 		@apply pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-[10px] text-slate-500 dark:text-slate-400;
 	}
+
+	/**
+	* Form controls
+	*
+	* Filled text fields and selects: no border at rest, a darker fill on hover, and on focus
+	* the card colour with a brand border and a soft halo. Every control is h-10 so it lines
+	* up with .button-form. Width stays in the template (w-full max-w-md, w-28, ...), which
+	* the utilities layer lets override these classes.
+	*
+	* Neptune does not load @tailwindcss/forms, so selects and radios/checkboxes are styled
+	* here: the select's native arrow is replaced by an inline caret, and radios/checkboxes
+	* stay native controls, sized up and coloured through accent-color.
+	 */
+	.c-input,
+	.c-select {
+		@apply h-10 rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-500 transition;
+		@apply hover:bg-slate-200/60 focus:border-prosilver-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-prosilver-500/20;
+		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-prosilver-500/35;
+	}
+
+	.c-select {
+		@apply appearance-none cursor-pointer pe-9;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+		background-position: right 0.75rem center;
+		background-repeat: no-repeat;
+		background-size: 0.75rem;
+	}
+
+	[dir="rtl"] .c-select {
+		background-position: left 0.75rem center;
+	}
+
+	.dark .c-select {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	}
+
+	.c-choice {
+		@apply size-4 shrink-0 cursor-pointer accent-prosilver-600 dark:accent-prosilver-500;
+	}
+
+	/* Dark option lists, spinners and unchecked radios/checkboxes in the dark theme */
+	.dark .c-input,
+	.dark .c-select,
+	.dark .c-choice {
+		color-scheme: dark;
+	}
 }
 
 @layer utilities {

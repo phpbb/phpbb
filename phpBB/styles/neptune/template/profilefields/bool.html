@@ -1,14 +1,16 @@
 {% for field in loops.bool %}
 	{% if field.FIELD_LENGTH == 1 %}
-		<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+		<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
 			{% for option in field.options %}
 				<label for="{{ field.FIELD_IDENT }}_{{ option.OPTION_ID }}" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-					<input type="radio" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}_{{ option.OPTION_ID }}" value="{{ option.OPTION_ID }}"{{ option.CHECKED }} class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+					<input type="radio" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}_{{ option.OPTION_ID }}" value="{{ option.OPTION_ID }}"{{ option.CHECKED }} class="c-choice" />
 					<span>{{ option.VALUE }}</span>
 				</label>
 			{% endfor %}
 		</div>
 	{% else %}
-		<input type="checkbox" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}"{% if field.FIELD_VALUE %} checked="checked"{% endif %} class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+		<div class="flex items-center sm:min-h-10">
+			<input type="checkbox" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}"{% if field.FIELD_VALUE %} checked="checked"{% endif %} class="c-choice" />
+		</div>
 	{% endif %}
 {% endfor %}

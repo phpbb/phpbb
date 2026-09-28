@@ -26,7 +26,7 @@
 				{% EVENT ucp_profile_profile_info_before %}
 				{% if S_BIRTHDAYS_ENABLED %}
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
-						<div class="sm:col-span-1">
+						<div class="sm:col-span-1 sm:pt-2.5">
 							<label for="bday_day" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BIRTHDAY') ~ lang('COLON') }}{% EVENT ucp_profile_profile_info_birthday_label_append %}</label>
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('BIRTHDAY_EXPLAIN') }}</span>
 						</div>
@@ -34,15 +34,15 @@
 							<div class="flex flex-wrap items-center gap-3">
 								<label for="bday_day" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
 									<span>{{ lang('DAY') ~ lang('COLON') }}</span>
-									<select name="bday_day" id="bday_day" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_BIRTHDAY_DAY_OPTIONS }}</select>
+									<select name="bday_day" id="bday_day" class="c-select">{{ S_BIRTHDAY_DAY_OPTIONS }}</select>
 								</label>
 								<label for="bday_month" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
 									<span>{{ lang('MONTH') ~ lang('COLON') }}</span>
-									<select name="bday_month" id="bday_month" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_BIRTHDAY_MONTH_OPTIONS }}</select>
+									<select name="bday_month" id="bday_month" class="c-select">{{ S_BIRTHDAY_MONTH_OPTIONS }}</select>
 								</label>
 								<label for="bday_year" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
 									<span>{{ lang('YEAR') ~ lang('COLON') }}</span>
-									<select name="bday_year" id="bday_year" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_BIRTHDAY_YEAR_OPTIONS }}</select>
+									<select name="bday_year" id="bday_year" class="c-select">{{ S_BIRTHDAY_YEAR_OPTIONS }}</select>
 								</label>
 							</div>
 						</div>
@@ -50,7 +50,7 @@
 				{% endif %}
 				{% for profile_fields in loops.profile_fields %}
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
-						<div class="sm:col-span-1">
+						<div class="sm:col-span-1 sm:pt-2.5">
 							<label{% if profile_fields.FIELD_ID %} for="{{ profile_fields.FIELD_ID }}"{% endif %} class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ profile_fields.LANG_NAME }}{{ lang('COLON') }}{% if profile_fields.S_REQUIRED %} <span class="text-red-600 dark:text-red-400">*</span>{% endif %}</label>
 							{% if profile_fields.LANG_EXPLAIN %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ profile_fields.LANG_EXPLAIN }}</span>{% endif %}
 						</div>
