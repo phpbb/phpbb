@@ -217,6 +217,15 @@
 	body {
 		@apply bg-background text-foreground;
 	}
+
+	/*
+	 * Preflight makes every img a block, which puts each smiley in posts, signatures
+	 * and previews on a line of its own. Smilies are part of the text flow.
+	 */
+	img.smilies {
+		display: inline;
+		vertical-align: text-bottom;
+	}
 }
 
 @layer components {

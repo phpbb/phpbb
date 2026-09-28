@@ -708,6 +708,15 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--foreground, 219 20% 20%) / var(--tw-text-opacity, 1));
 }
+
+	/*
+	 * Preflight makes every img a block, which puts each smiley in posts, signatures
+	 * and previews on a line of its own. Smilies are part of the text flow.
+	 */
+	img.smilies {
+		display: inline;
+		vertical-align: text-bottom;
+	}
 .container {
   width: 100%;
   margin-right: auto;
@@ -1430,6 +1439,9 @@ video {
 .w-24 {
   width: 6rem;
 }
+.w-28 {
+  width: 7rem;
+}
 .w-3 {
   width: 0.75rem;
 }
@@ -1477,9 +1489,6 @@ video {
 }
 .w-px {
   width: 1px;
-}
-.w-28 {
-  width: 7rem;
 }
 .min-w-0 {
   min-width: 0px;
@@ -1724,6 +1733,11 @@ video {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+}
+.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.625rem * var(--tw-space-y-reverse));
 }
 .space-y-3 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
@@ -2352,6 +2366,9 @@ video {
 }
 .pt-4 {
   padding-top: 1rem;
+}
+.pt-5 {
+  padding-top: 1.25rem;
 }
 .pt-6 {
   padding-top: 1.5rem;

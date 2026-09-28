@@ -1,20 +1,6 @@
 {% extends "base.html.twig" %}
 
 {% block content %}
-<!-- Posting page editor scripts -->
-<script src="{{ T_ASSETS_PATH }}/javascript/jquery-3.7.1.min.js"></script>
-<script src="{{ T_ASSETS_PATH }}/javascript/editor.js"></script>
-<script>
-	var form_name = 'postform';
-	var text_name = {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}'signature'{% else %}'message'{% endif %};
-	var load_draft = false;
-	var upload = false;
-
-	// Define the bbCode tags
-	var bbcode = new Array();
-	var bbtags = new Array('[b]','[/b]','[i]','[/i]','[u]','[/u]','[quote]','[/quote]','[code]','[/code]','[list]','[/list]','[list=]','[/list]','[img]','[/img]','[url]','[/url]','[size=]','[/size]'{% for custom_tags in loops.custom_tags %}, {{ custom_tags.BBCODE_NAME }}{% endfor %});
-	var imageTag = false;
-</script>
 
 <!-- Posting header summary -->
 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -177,129 +163,8 @@
 			{% endif %}
 		</div>
 
-		<div class="p-5 md:p-6 space-y-5">
-			{% if ERROR %}
-				<div class="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-800/60 text-sm font-semibold text-red-700 dark:text-red-300">
-					{{ ERROR }}
-				</div>
-			{% endif %}
-
-			{% EVENT posting_editor_topic_icons_before %}
-			{% if S_SHOW_TOPIC_ICONS or S_SHOW_PM_ICONS %}
-			<div>
-				<label for="icon" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('ICON') ~ lang('COLON') }}</label>
-				{% EVENT posting_editor_topic_icons_prepend %}
-				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-					<label for="icon" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-						<input type="radio" name="icon" id="icon" value="0" checked="checked" tabindex="1" class="border-slate-300 text-prosilver-600 focus:ring-prosilver-500" />
-						{% if S_SHOW_TOPIC_ICONS %}{{ lang('NO_TOPIC_ICON') }}{% else %}{{ lang('NO_PM_ICON') }}{% endif %}
-					</label>
-					{% for topic_icon in loops.topic_icon %}
-					<label for="icon-{{ topic_icon.ICON_ID }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-						<input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" {{ topic_icon.S_ICON_CHECKED }} tabindex="1" class="border-slate-300 text-prosilver-600 focus:ring-prosilver-500" />
-						<img src="{{ topic_icon.ICON_IMG }}" width="{{ topic_icon.ICON_WIDTH }}" height="{{ topic_icon.ICON_HEIGHT }}" alt="{{ topic_icon.ICON_ALT }}" title="{{ topic_icon.ICON_ALT }}" class="inline" />
-					</label>
-					{% endfor %}
-				</div>
-				{% EVENT posting_editor_topic_icons_append %}
-			</div>
-			{% endif %}
-			{% EVENT posting_editor_topic_icons_after %}
-
-			{% if not S_PRIVMSGS and S_DISPLAY_USERNAME %}
-			<div>
-				<label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('USERNAME') ~ lang('COLON') }}</label>
-				<input type="text" tabindex="1" name="username" id="username" size="25" value="{{ USERNAME }}" class="w-full max-w-sm text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
-			</div>
-			{% endif %}
-
-			{% EVENT posting_editor_subject_before %}
-			{% if S_POST_ACTION or S_PRIVMSGS or S_EDIT_DRAFT %}
-			<div>
-				<label for="subject" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
-				{% EVENT posting_editor_subject_prepend %}
-				<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" tabindex="2" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
-				{% EVENT posting_editor_subject_append %}
-			</div>
-			{% endif %}
-			{% EVENT posting_editor_subject_after %}
-
-			{% if S_BBCODE_ALLOWED %}
-			<div id="format-buttons" class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
-				{% EVENT posting_editor_buttons_before %}
-				<button type="button" accesskey="b" name="addbbcode0" value=" B " onclick="bbstyle(0)" title="{{ lang('BBCODE_B_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">B</button>
-				<button type="button" accesskey="i" name="addbbcode2" value=" i " onclick="bbstyle(2)" title="{{ lang('BBCODE_I_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors italic">I</button>
-				<button type="button" accesskey="u" name="addbbcode4" value=" u " onclick="bbstyle(4)" title="{{ lang('BBCODE_U_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors underline">U</button>
-				{% if S_BBCODE_QUOTE %}
-					<button type="button" accesskey="q" name="addbbcode6" value="Quote" onclick="bbstyle(6)" title="{{ lang('BBCODE_Q_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ lang('QUOTE') }}</button>
-				{% endif %}
-				<button type="button" accesskey="c" name="addbbcode8" value="Code" onclick="bbstyle(8)" title="{{ lang('BBCODE_C_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-mono font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{} Code</button>
-				<button type="button" accesskey="l" name="addbbcode10" value="List" onclick="bbstyle(10)" title="{{ lang('BBCODE_L_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">&#8226; List</button>
-				<button type="button" accesskey="o" name="addbbcode12" value="List=" onclick="bbstyle(12)" title="{{ lang('BBCODE_O_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">1. List</button>
-				<button type="button" accesskey="y" name="addlistitem" value="[*]" onclick="bbstyle(-1)" title="{{ lang('BBCODE_LISTITEM_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">[*]</button>
-				{% if S_BBCODE_IMG %}
-					<button type="button" accesskey="p" name="addbbcode14" value="Img" onclick="bbstyle(14)" title="{{ lang('BBCODE_P_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">IMG</button>
-				{% endif %}
-				{% if S_LINKS_ALLOWED %}
-					<button type="button" accesskey="w" name="addbbcode16" value="URL" onclick="bbstyle(16)" title="{{ lang('BBCODE_W_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ lang('URL') }}</button>
-				{% endif %}
-				<select name="addbbcode18" class="bbcode-size h-8 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 px-1 focus:outline-none focus:ring-2 focus:ring-prosilver-500" onchange="bbfontstyle('[size=' + this.form.addbbcode18.options[this.form.addbbcode18.selectedIndex].value + ']', '[/size]');this.form.addbbcode18.selectedIndex = 2;" title="{{ lang('BBCODE_F_HELP') }}">
-					<option value="50">{{ lang('FONT_TINY') }}</option>
-					<option value="85">{{ lang('FONT_SMALL') }}</option>
-					<option value="100" selected="selected">{{ lang('FONT_NORMAL') }}</option>
-					{% if not MAX_FONT_SIZE or MAX_FONT_SIZE >= 150 %}
-					<option value="150">{{ lang('FONT_LARGE') }}</option>
-						{% if not MAX_FONT_SIZE or MAX_FONT_SIZE >= 200 %}<option value="200">{{ lang('FONT_HUGE') }}</option>{% endif %}
-					{% endif %}
-				</select>
-				{% EVENT posting_editor_buttons_custom_tags_before %}
-				{% for custom_tags in loops.custom_tags %}
-				<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" onclick="bbstyle({{ custom_tags.BBCODE_ID }})" title="{{ custom_tags.BBCODE_HELPLINE }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ custom_tags.BBCODE_TAG }}</button>
-				{% endfor %}
-				{% EVENT posting_editor_buttons_after %}
-			</div>
-			{% endif %}
-
-			{% EVENT posting_editor_message_before %}
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-				<!-- Message editor -->
-				<div class="lg:col-span-9">
-					<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" style="height: 9em;"{% else %}name="message" id="message"{% endif %} rows="15" cols="76" tabindex="4" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" class="w-full resize-y text-sm leading-relaxed bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-3 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
-				</div>
-
-				<!-- Smiley box -->
-				<aside class="lg:col-span-3">
-					<div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
-						{% EVENT posting_editor_smilies_before %}
-						{% if S_SMILIES_ALLOWED and loops.smiley %}
-							<h3 class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
-							<div class="grid grid-cols-4 gap-2">
-								{% for smiley in loops.smiley %}
-								<a href="#postingbox" onclick="insert_text('{{ smiley.A_SMILEY_CODE }}', true); return false;" class="hover:scale-110 transition-transform text-center" title="{{ smiley.SMILEY_DESC }}">
-									<img src="{{ smiley.SMILEY_IMG }}" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="inline" />
-								</a>
-								{% endfor %}
-							</div>
-						{% endif %}
-						{% if S_SHOW_SMILEY_LINK and S_SMILIES_ALLOWED %}
-							<div class="mt-3 text-center"><a href="{{ U_MORE_SMILIES }}" onclick="popup(this.href, 750, 350, '_phpbbsmilies'); return false;" class="text-xs font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('MORE_SMILIES') }}</a></div>
-						{% endif %}
-						{% EVENT posting_editor_smilies_after %}
-						{% if BBCODE_STATUS %}
-						<div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700 text-xs text-slate-400 leading-relaxed">
-							{{ BBCODE_STATUS }}<br />
-							{% if S_BBCODE_ALLOWED %}
-								{{ IMG_STATUS }}<br />
-								{{ URL_STATUS }}<br />
-							{% endif %}
-							{{ SMILIES_STATUS }}
-						</div>
-						{% endif %}
-						{% EVENT posting_editor_bbcode_status_after %}
-					</div>
-				</aside>
-			</div>
-			{% EVENT posting_editor_message_after %}
+		<div class="p-5 md:p-6 flex flex-col gap-5">
+			{% include 'posting_editor.html' %}
 		</div>
 	</div>
 
