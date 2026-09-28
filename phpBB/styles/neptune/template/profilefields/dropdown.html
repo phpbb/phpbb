@@ -1,0 +1,5 @@
+{% for field in loops.dropdown %}
+	<select name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500 max-w-full">
+		{% for option in field.options %}<option value="{{ option.OPTION_ID }}"{{ option.SELECTED }}>{{ option.VALUE }}</option>{% endfor %}
+	</select>
+{% endfor %}

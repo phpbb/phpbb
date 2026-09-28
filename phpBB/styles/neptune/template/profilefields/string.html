@@ -1,0 +1,3 @@
+{% for field in loops.string %}
+	<input type="text" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}" size="{{ field.FIELD_LENGTH }}" maxlength="{{ field.FIELD_MAXLEN }}" value="{{ field.FIELD_VALUE }}" class="inputbox px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors w-full max-w-md" />
+{% endfor %}
