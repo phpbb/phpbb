@@ -1,0 +1,22 @@
+{#
+	Avatar image, or an initial tile when the user has none.
+
+	Neptune counterpart of prosilver's avatar.html with the same parameters, so the core
+	includes keep working (UCP avatar page, group avatar, PM view):
+	  avatar_data  avatar array from the avatar helper (src, width, height, id, username)
+	  avatar_link  optional URL to wrap the avatar in
+	  username     optional name for the initial, defaults to avatar_data.username
+
+	The image keeps its own width/height and is only capped by its container. The class
+	names .avatar and .avatar-placeholder are hooks for theme/avatars.js, not styling.
+#}
+{% set avatar_tag = avatar_link ? 'a' : 'span' %}
+{% if avatar_data.src %}
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar(avatar_data, lang('USER_AVATAR')) }}</{{ avatar_tag }}>
+{% elseif avatar_data.id %}
+	{% set username = username ?: avatar_data.username %}
+	{% set initial = username|striptags|trim(' -+_[]', 'left')|slice(0, 1)|upper %}
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% else %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}" class="avatar-placeholder flex size-16 items-center justify-center rounded-xl bg-slate-200 dark:bg-slate-800 text-xl font-bold text-slate-600 dark:text-slate-300 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500">
+		{% if initial %}<span aria-hidden="true">{{ initial }}</span>{% else %}{{ Icon('font', 'user', '', true) }}{% endif %}
+	</{{ avatar_tag }}>
+{% endif %}

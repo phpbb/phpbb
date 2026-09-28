@@ -418,6 +418,240 @@
 	.dark .c-choice {
 		color-scheme: dark;
 	}
+
+	/**
+	* Square icon button for tool rows (avatar cropper toolbar). Give it an aria-label, as the
+	* icon is its only content.
+	 */
+	.c-tool-button {
+		@apply inline-flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
+		@apply hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500;
+		@apply dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+	}
+
+	/**
+	* Avatar cropper (ucp_avatar_options_upload.html, theme/avatars.js)
+	*
+	* assets/css/cropper.min.css draws the crop frame in a fixed #39f. Re-point it at the brand
+	* ramp so it follows --brand-* like the rest of the style.
+	 */
+	.c-avatar-cropper .cropper-view-box {
+		outline: 2px solid hsl(var(--brand-500) / 0.85);
+	}
+
+	.c-avatar-cropper .cropper-line,
+	.c-avatar-cropper .cropper-point {
+		background-color: hsl(var(--brand-500));
+	}
+
+	.c-avatar-cropper .cropper-modal {
+		@apply bg-slate-950;
+	}
+
+	/**
+	* Secondary button, the quiet partner of .button-form (Cancel next to Submit). A class of
+	* its own because .button-form is unlayered and would win over background utilities.
+	 */
+	.c-button-secondary {
+		@apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
+		@apply bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500 focus-visible:ring-offset-2;
+		@apply dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50;
+	}
+
+	/* Range slider (avatar zoom): native control, brand coloured */
+	.c-range {
+		@apply h-2 cursor-pointer accent-prosilver-600 dark:accent-prosilver-500;
+	}
+
+	.dark .c-range {
+		color-scheme: dark;
+	}
+
+	/**
+	* Modal dialog (avatar crop dialog, ucp_avatar_options_upload.html)
+	*
+	* A native <dialog> opened with showModal(): top layer, focus trap and Escape come from the
+	* browser. Centred card from sm up; below that it fills the screen, so the crop stage gets
+	* the full width on a phone.
+	 */
+	.c-avatar-dialog {
+		@apply m-auto w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
+		@apply dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100;
+		max-height: calc(100dvh - 2rem);
+	}
+
+	.c-avatar-dialog[open] {
+		@apply flex;
+		animation: c-dialog-in 0.18s ease-out;
+	}
+
+	.c-avatar-dialog::backdrop {
+		background: rgb(2 6 23 / 0.6);
+		backdrop-filter: blur(3px);
+	}
+
+	@media (max-width: 639px) {
+		.c-avatar-dialog {
+			@apply max-w-none rounded-none border-0;
+			height: 100dvh;
+			max-height: 100dvh;
+			margin: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-avatar-dialog[open] {
+			animation: none;
+		}
+	}
+
+	@keyframes c-dialog-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem) scale(0.98);
+		}
+	}
+
+	/**
+	* Emoji picker (posting_editor.html, theme/emoji-picker.js)
+	*
+	* A native popover (popover="auto"): the browser puts it in the top layer and closes it on
+	* an outside click or Escape. From sm up the script places it under the toolbar button;
+	* below sm it is a bottom sheet over a dimmed page.
+	 */
+	.c-emoji-picker {
+		@apply m-0 w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl;
+		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+		position: fixed;
+		inset: auto;
+	}
+
+	.c-emoji-picker:popover-open {
+		@apply flex;
+		animation: c-dialog-in 0.14s ease-out;
+	}
+
+	.c-emoji-picker::backdrop {
+		background: transparent;
+	}
+
+	.c-emoji-picker:focus {
+		@apply outline-none;
+	}
+
+	.c-emoji-handle {
+		@apply hidden;
+	}
+
+	.c-emoji-cats {
+		@apply flex gap-0.5 border-b border-slate-200 pb-1 dark:border-slate-700;
+	}
+
+	.c-emoji-picker.is-searching .c-emoji-cats {
+		@apply invisible;
+	}
+
+	.c-emoji-cats button {
+		@apply grid h-8 min-w-0 flex-1 cursor-pointer place-items-center rounded-md text-slate-500 transition-colors;
+		@apply hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500;
+		@apply dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200;
+	}
+
+	.c-emoji-cats button[hidden] {
+		@apply hidden;
+	}
+
+	.c-emoji-cats button[aria-current="true"] {
+		@apply bg-prosilver-50 text-prosilver-600 dark:bg-prosilver-500/15 dark:text-prosilver-400;
+	}
+
+	.c-emoji-scroll {
+		@apply h-64 overflow-y-auto overscroll-contain focus:outline-none;
+	}
+
+	.c-emoji-heading {
+		@apply sticky top-0 z-[1] bg-white px-1 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500;
+		@apply dark:bg-slate-900 dark:text-slate-400;
+	}
+
+	.c-emoji-grid {
+		@apply grid grid-cols-8;
+	}
+
+	.c-emoji,
+	.c-emoji-foot-glyph,
+	.c-emoji-tone {
+		font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+	}
+
+	.c-emoji {
+		@apply grid aspect-square cursor-pointer place-items-center rounded-md text-2xl leading-none transition-colors;
+		@apply hover:bg-slate-100 focus:outline-none focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-prosilver-500;
+		@apply dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800;
+	}
+
+	.c-emoji-tone {
+		@apply size-9 shrink-0 text-lg;
+	}
+
+	.c-emoji-empty {
+		@apply px-2 py-10 text-center text-sm text-slate-500 dark:text-slate-400;
+	}
+
+	.c-emoji-foot {
+		@apply flex h-9 min-w-0 items-center gap-2 border-t border-slate-200 pt-2 text-sm font-semibold text-slate-700;
+		@apply dark:border-slate-700 dark:text-slate-200;
+	}
+
+	.c-emoji-foot-glyph {
+		@apply text-2xl leading-none;
+	}
+
+	@media (max-width: 639px) {
+		.c-emoji-picker {
+			@apply w-full max-w-none rounded-b-none rounded-t-2xl border-x-0 border-b-0 px-4 pt-2;
+			inset: auto 0 0 0;
+			padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		.c-emoji-picker:popover-open {
+			animation: c-sheet-in 0.2s ease-out;
+		}
+
+		.c-emoji-picker::backdrop {
+			background: rgb(2 6 23 / 0.5);
+		}
+
+		.c-emoji-handle {
+			@apply mx-auto mb-1 block h-1 w-9 rounded-full bg-slate-300 dark:bg-slate-600;
+		}
+
+		.c-emoji-scroll {
+			height: 45dvh;
+		}
+
+		.c-emoji {
+			@apply text-[1.625rem];
+		}
+
+		/* A tap inserts and closes the sheet, so the name line would never be read. */
+		.c-emoji-foot {
+			@apply hidden;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-emoji-picker:popover-open {
+			animation: none;
+		}
+	}
+
+	@keyframes c-sheet-in {
+		from {
+			transform: translateY(100%);
+		}
+	}
 }
 
 @layer utilities {

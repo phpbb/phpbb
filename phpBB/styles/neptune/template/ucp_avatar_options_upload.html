@@ -1,74 +1,96 @@
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+{#
+	Upload driver: file field plus the crop dialog (option B, decided 2026-09-28).
+
+	Without JavaScript the file is posted as chosen with the form's Submit, and the server checks
+	its dimensions. With JavaScript, choosing an image opens #avatar-cropper, a native <dialog>
+	(full screen on small screens). Its Submit crops, resamples and saves in one step, so there is
+	no separate "apply, then submit": on the profile page as an AJAX request that ucp_profile
+	answers with JSON, on the group page by handing the cropped file to the group form.
+	Closing the dialog discards the chosen file.
+
+	Cropper.js and Hermite are plain scripts; prosilver's jquery-cropper.js and
+	phpbb-avatars.js need jQuery, which neptune does not load, so theme/avatars.js replaces both.
+#}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 	<div class="sm:col-span-1">
-		<label for="avatar_upload_file" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('UPLOAD_AVATAR_FILE') ~ lang('COLON') }}</label>
+		<label for="avatar_upload_file" class="block sm:pt-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('UPLOAD_AVATAR_FILE') ~ lang('COLON') }}</label>
 	</div>
-	<div class="sm:col-span-2 space-y-2">
+	<div class="sm:col-span-2">
 		<input type="hidden" name="MAX_FILE_SIZE" value="{{ AVATAR_UPLOAD_SIZE }}" />
-		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" class="inputbox autowidth block w-full text-sm text-slate-700 dark:text-slate-300 file:me-3 file:px-4 file:py-2 file:text-sm file:font-bold file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:cursor-pointer transition-colors" />
+		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" aria-haspopup="dialog" class="inputbox block w-full max-w-md text-sm text-slate-700 dark:text-slate-300 file:h-10 file:me-3 file:px-4 file:text-sm file:font-bold file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:cursor-pointer file:transition-colors" />
+
+		<input type="hidden" id="avatar-cropper-data" name="avatar_cropper_data" value=""
+			data-min-width="{{ AVATAR_MIN_WIDTH }}" data-max-width="{{ AVATAR_MAX_WIDTH }}"
+			data-min-height="{{ AVATAR_MIN_HEIGHT }}" data-max-height="{{ AVATAR_MAX_HEIGHT }}"
+			data-allowed-extensions="{{ AVATAR_ALLOWED_EXTENSIONS }}"
+			data-l-error-text="{{ lang('AJAX_ERROR_TEXT') }}" />
 	</div>
 </div>
 
-{% INCLUDECSS T_ASSETS_PATH ~ '/css/cropper.min.css' %}
-{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/cropper.min.js' %}
-{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/jquery-cropper.js' %}
-{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/hermite.js' %}
-{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/phpbb-avatars.js' %}
+<dialog id="avatar-cropper" class="c-avatar-dialog c-avatar-cropper" aria-labelledby="avatar-cropper-title">
+	<div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+		<h3 id="avatar-cropper-title" class="text-base font-bold text-slate-800 dark:text-white">{{ lang('UCP_PROFILE_AVATAR') }}</h3>
+		<button type="button" class="c-tool-button bg-transparent dark:bg-transparent" data-cropper-action="cancel" title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}">
+			{{ Icon('font', 'xmark', '', true) }}
+		</button>
+	</div>
 
-<input type="hidden" id="avatar-cropper-data" name="avatar_cropper_data" value=""
-	data-min-width="{{ AVATAR_MIN_WIDTH }}" data-max-width="{{ AVATAR_MAX_WIDTH }}"
-	data-min-height="{{ AVATAR_MIN_HEIGHT }}" data-max-height="{{ AVATAR_MAX_HEIGHT }}" />
-
-{% apply spaceless %}
-	<div class="avatar-cropper-buttons" id="avatar-cropper-buttons">
-		<div class="button-group inline-flex items-center gap-1 me-2 mt-2">
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('ZOOM_IN') }}" data-cropper-action="zoom,0.1">
-				{{ Icon('font', 'magnifying-glass-plus', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('ZOOM_OUT') }}" data-cropper-action="zoom,-0.1">
-				{{ Icon('font', 'magnifying-glass-minus', '', true) }}
-			</button>
+	<div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+		{# Drag to move, wheel or pinch to zoom; arrow keys move when the stage has focus #}
+		<div class="c-avatar-cropper-stage mx-auto w-full max-w-md aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500" tabindex="0" aria-label="{{ lang('MOVE_LEFT') }}, {{ lang('MOVE_RIGHT') }}, {{ lang('MOVE_UP') }}, {{ lang('MOVE_DOWN') }}" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
+			<img id="avatar-cropper-image" src="" alt="" class="block max-w-full" />
 		</div>
 
-		<div class="button-group inline-flex items-center gap-1 me-2 mt-2">
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('MOVE_LEFT') }}" data-cropper-action="move,-10,0">
-				{{ Icon('font', 'arrow-left', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('MOVE_RIGHT') }}" data-cropper-action="move,10,0">
-				{{ Icon('font', 'arrow-right', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('MOVE_UP') }}" data-cropper-action="move,0,-10">
-				{{ Icon('font', 'arrow-up', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('MOVE_DOWN') }}" data-cropper-action="move,0,10">
-				{{ Icon('font', 'arrow-down', '', true) }}
-			</button>
+		<div class="mx-auto w-full max-w-md flex items-center gap-4">
+			<figure class="shrink-0 flex flex-col items-center gap-1.5">
+				{# Live preview at the stored size; the inline size is the admin's avatar_max_* setting #}
+				<div class="c-avatar-cropper-preview overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700" style="width: {{ AVATAR_MAX_WIDTH }}px; height: {{ AVATAR_MAX_HEIGHT }}px;"></div>
+				<figcaption class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ AVATAR_MAX_WIDTH }}&times;{{ AVATAR_MAX_HEIGHT }} {{ lang('PIXEL') }}</figcaption>
+			</figure>
+
+			<div class="min-w-0 flex-1 space-y-3" role="toolbar" aria-controls="avatar-cropper-image">
+				<div class="flex items-center gap-2">
+					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_OUT') }}" aria-label="{{ lang('ZOOM_OUT') }}" data-cropper-action="zoom,-0.1">
+						{{ Icon('font', 'magnifying-glass-minus', '', true) }}
+					</button>
+					<input type="range" id="avatar-cropper-zoom" min="0" max="100" step="1" value="0" class="c-range min-w-0 flex-1" aria-label="{{ lang('ZOOM_IN') }} / {{ lang('ZOOM_OUT') }}" />
+					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_IN') }}" aria-label="{{ lang('ZOOM_IN') }}" data-cropper-action="zoom,0.1">
+						{{ Icon('font', 'magnifying-glass-plus', '', true) }}
+					</button>
+				</div>
+				<div class="flex flex-wrap items-center gap-1">
+					<button class="c-tool-button" type="button" title="{{ lang('ROTATE_LEFT') }}" aria-label="{{ lang('ROTATE_LEFT') }}" data-cropper-action="rotate,-90">
+						{{ Icon('font', 'rotate-left', '', true) }}
+					</button>
+					<button class="c-tool-button" type="button" title="{{ lang('ROTATE_RIGHT') }}" aria-label="{{ lang('ROTATE_RIGHT') }}" data-cropper-action="rotate,90">
+						{{ Icon('font', 'rotate-right', '', true) }}
+					</button>
+					<button class="c-tool-button" type="button" title="{{ lang('FLIP_HORIZONTALLY') }}" aria-label="{{ lang('FLIP_HORIZONTALLY') }}" data-cropper-action="scaleX">
+						{{ Icon('font', 'arrows-left-right', '', true) }}
+					</button>
+					<button class="c-tool-button" type="button" title="{{ lang('RESET') }}" aria-label="{{ lang('RESET') }}" data-cropper-action="reset">
+						{{ Icon('font', 'rotate', '', true) }}
+					</button>
+				</div>
+			</div>
 		</div>
 
-		<div class="button-group inline-flex items-center gap-1 me-2 mt-2">
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('ROTATE_LEFT') }}" data-cropper-action="rotate,-90">
-				{{ Icon('font', 'rotate-left', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('ROTATE_RIGHT') }}" data-cropper-action="rotate,90">
-				{{ Icon('font', 'rotate-right', '', true) }}
-			</button>
-		</div>
-
-		<div class="button-group inline-flex items-center gap-1 me-2 mt-2">
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('FLIP_HORIZONTALLY') }}" data-cropper-action="scaleX">
-				{{ Icon('font', 'arrows-left-right', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('FLIP_VERTICALLY') }}" data-cropper-action="scaleY">
-				{{ Icon('font', 'arrows-up-down', '', true) }}
-			</button>
-		</div>
-
-		<div class="button-group inline-flex items-center gap-1 mt-2">
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('RESET') }}" data-cropper-action="reset">
-				{{ Icon('font', 'rotate', '', true) }}
-			</button>
-			<button class="button inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500" type="button" title="{{ lang('CLEAR') }}" data-cropper-action="clear">
-				{{ Icon('font', 'xmark', '', true) }}
-			</button>
+		{# The hidden attribute sits on a wrapper without a display utility, which would override it #}
+		<div id="avatar-cropper-error" role="alert" hidden>
+			<div class="mx-auto w-full max-w-md flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300">
+				{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+				<span class="avatar-cropper-error-text"></span>
+			</div>
 		</div>
 	</div>
-{% endapply %}
+
+	<div class="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800">
+		<button type="button" class="c-button-secondary" data-cropper-action="cancel">{{ lang('CANCEL') }}</button>
+		<button type="button" class="button-form" id="avatar-cropper-save">{{ lang('SUBMIT') }}</button>
+	</div>
+</dialog>
+
+{% INCLUDECSS T_ASSETS_PATH ~ '/css/cropper.min.css' %}
+{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/cropper.min.js' %}
+{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/hermite.js' %}
+{% INCLUDEJS 'avatars.js' %}

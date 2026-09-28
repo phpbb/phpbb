@@ -1038,6 +1038,545 @@ video {
 	.dark .c-choice {
 		color-scheme: dark;
 	}
+/**
+	* Square icon button for tool rows (avatar cropper toolbar). Give it an aria-label, as the
+	* icon is its only content.
+	 */
+.c-tool-button {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.c-tool-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+}
+.c-tool-button:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-tool-button:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.c-tool-button:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+.c-tool-button:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+/**
+	* Avatar cropper (ucp_avatar_options_upload.html, theme/avatars.js)
+	*
+	* assets/css/cropper.min.css draws the crop frame in a fixed #39f. Re-point it at the brand
+	* ramp so it follows --brand-* like the rest of the style.
+	 */
+.c-avatar-cropper .cropper-view-box {
+		outline: 2px solid hsl(var(--brand-500) / 0.85);
+	}
+.c-avatar-cropper .cropper-line,
+	.c-avatar-cropper .cropper-point {
+		background-color: hsl(var(--brand-500));
+	}
+.c-avatar-cropper .cropper-modal {
+  --tw-bg-opacity: 1;
+  background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
+}
+/**
+	* Secondary button, the quiet partner of .button-form (Cancel next to Submit). A class of
+	* its own because .button-form is unlayered and would win over background utilities.
+	 */
+.c-button-secondary {
+  display: inline-flex;
+  height: 2.5rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+.c-button-secondary:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+}
+.c-button-secondary:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-button-secondary:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 2px;
+}
+.c-button-secondary:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+.c-button-secondary:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+.c-button-secondary:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
+}
+.c-button-secondary:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+/* Range slider (avatar zoom): native control, brand coloured */
+.c-range {
+  height: 0.5rem;
+  cursor: pointer;
+  accent-color: hsl(var(--brand-600, 211.8 56% 45.5%) / 1);
+}
+.c-range:is(.dark *) {
+  accent-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 1);
+}
+.dark .c-range {
+		color-scheme: dark;
+	}
+/**
+	* Modal dialog (avatar crop dialog, ucp_avatar_options_upload.html)
+	*
+	* A native <dialog> opened with showModal(): top layer, focus trap and Escape come from the
+	* browser. Centred card from sm up; below that it fills the screen, so the crop stage gets
+	* the full width on a phone.
+	 */
+.c-avatar-dialog {
+  margin: auto;
+  width: 100%;
+  max-width: 32rem;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0px;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+  --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.c-avatar-dialog:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 41 59 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+.c-avatar-dialog {
+		max-height: calc(100dvh - 2rem);
+	}
+.c-avatar-dialog[open] {
+  display: flex;
+		animation: c-dialog-in 0.18s ease-out;
+}
+.c-avatar-dialog::backdrop {
+		background: rgb(2 6 23 / 0.6);
+		-webkit-backdrop-filter: blur(3px);
+		        backdrop-filter: blur(3px);
+	}
+@media (max-width: 639px) {
+		.c-avatar-dialog {
+    max-width: none;
+    border-radius: 0px;
+    border-width: 0px;
+			height: 100dvh;
+			max-height: 100dvh;
+			margin: 0;
+  }
+	}
+@media (prefers-reduced-motion: reduce) {
+		.c-avatar-dialog[open] {
+			animation: none;
+		}
+	}
+@keyframes c-dialog-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem) scale(0.98);
+		}
+	}
+/**
+	* Emoji picker (posting_editor.html, theme/emoji-picker.js)
+	*
+	* A native popover (popover="auto"): the browser puts it in the top layer and closes it on
+	* an outside click or Escape. From sm up the script places it under the toolbar button;
+	* below sm it is a bottom sheet over a dimmed page.
+	 */
+.c-emoji-picker {
+  margin: 0px;
+  width: 22rem;
+  max-width: calc(100vw - 1rem);
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0.75rem;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+  --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.c-emoji-picker:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+.c-emoji-picker {
+		position: fixed;
+		inset: auto;
+	}
+.c-emoji-picker:popover-open {
+  display: flex;
+		animation: c-dialog-in 0.14s ease-out;
+}
+.c-emoji-picker::backdrop {
+		background: transparent;
+	}
+.c-emoji-picker:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.webpush-subscribe.c-emoji-handle {
+		max-height: 0;
+		opacity: 0;
+		padding-top: 0;
+		padding-bottom: 0;
+		overflow: hidden;
+	}
+.c-emoji-handle {
+  display: none;
+}
+.c-emoji-cats {
+  display: flex;
+  gap: 0.125rem;
+  border-bottom-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  padding-bottom: 0.25rem;
+}
+.c-emoji-cats:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+}
+.c-emoji-picker.is-searching .c-emoji-cats {
+  visibility: hidden;
+}
+.c-emoji-cats button {
+  display: grid;
+  height: 2rem;
+  min-width: 0px;
+  flex: 1 1 0%;
+  cursor: pointer;
+  place-items: center;
+  border-radius: calc(var(--radius) - 2px);
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.c-emoji-cats button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-emoji-cats button:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.c-emoji-cats button:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+.webpush-subscribe.c-emoji-cats button[hidden] {
+		max-height: 0;
+		opacity: 0;
+		padding-top: 0;
+		padding-bottom: 0;
+		overflow: hidden;
+	}
+.c-emoji-cats button[hidden] {
+  display: none;
+}
+.c-emoji-cats button[aria-current="true"] {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button[aria-current="true"]:is(.dark *) {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+.c-emoji-scroll {
+  height: 16rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.c-emoji-scroll:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-emoji-heading {
+  position: sticky;
+  top: 0px;
+  z-index: 1;
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
+.c-emoji-heading:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}
+.c-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.c-emoji,
+	.c-emoji-foot-glyph,
+	.c-emoji-tone {
+		font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+	}
+.c-emoji {
+  display: grid;
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  place-items: center;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  line-height: 1;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.c-emoji:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}
+.c-emoji:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-emoji:focus-visible {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-inset: inset;
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.c-emoji:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}
+.c-emoji:focus-visible:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}
+.c-emoji-tone {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+.c-emoji-empty {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
+.c-emoji-empty:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}
+.c-emoji-foot {
+  display: flex;
+  height: 2.25rem;
+  min-width: 0px;
+  align-items: center;
+  gap: 0.5rem;
+  border-top-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+.c-emoji-foot:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+.c-emoji-foot-glyph {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  line-height: 1;
+}
+@media (max-width: 639px) {
+		.c-emoji-picker {
+    width: 100%;
+    max-width: none;
+    border-bottom-right-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    border-left-width: 0px;
+    border-right-width: 0px;
+    border-bottom-width: 0px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.5rem;
+			inset: auto 0 0 0;
+			padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+		.c-emoji-picker:popover-open {
+			animation: c-sheet-in 0.2s ease-out;
+		}
+
+		.c-emoji-picker::backdrop {
+			background: rgb(2 6 23 / 0.5);
+		}
+
+		.c-emoji-handle {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 0.25rem;
+    display: block;
+    height: 0.25rem;
+    width: 2.25rem;
+    border-radius: 9999px;
+    --tw-bg-opacity: 1;
+    background-color: rgb(203 213 225 / var(--tw-bg-opacity, 1));
+  }
+
+		.c-emoji-handle:is(.dark *) {
+    --tw-bg-opacity: 1;
+    background-color: rgb(71 85 105 / var(--tw-bg-opacity, 1));
+  }
+
+		.c-emoji-scroll {
+			height: 45dvh;
+		}
+
+		.c-emoji {
+    font-size: 1.625rem;
+  }
+
+		/* A tap inserts and closes the sheet, so the name line would never be read. */
+
+	.webpush-subscribe.c-emoji-foot {
+		max-height: 0;
+		opacity: 0;
+		padding-top: 0;
+		padding-bottom: 0;
+		overflow: hidden;
+	}
+		.c-emoji-foot {
+    display: none;
+  }
+	}
+@media (prefers-reduced-motion: reduce) {
+		.c-emoji-picker:popover-open {
+			animation: none;
+		}
+	}
+@keyframes c-sheet-in {
+		from {
+			transform: translateY(100%);
+		}
+	}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1337,6 +1876,13 @@ video {
 .hidden {
   display: none;
 }
+.aspect-square {
+  aspect-ratio: 1 / 1;
+}
+.size-16 {
+  width: 4rem;
+  height: 4rem;
+}
 .h-1\.5 {
   height: 0.375rem;
 }
@@ -1600,6 +2146,9 @@ video {
 }
 .resize-y {
   resize: vertical;
+}
+.resize {
+  resize: both;
 }
 .scroll-mt-24 {
   scroll-margin-top: 6rem;
@@ -2710,6 +3259,11 @@ video {
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+.ring-1 {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
 .ring-2 {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
@@ -2730,6 +3284,10 @@ video {
 }
 .ring-prosilver-500\/30 {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
+}
+.ring-slate-200 {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(226 232 240 / var(--tw-ring-opacity, 1));
 }
 .ring-white {
   --tw-ring-opacity: 1;
@@ -2935,6 +3493,14 @@ video {
   margin-inline-end: 0.75rem;
 }
 
+.file\:h-10::-webkit-file-upload-button {
+  height: 2.5rem;
+}
+
+.file\:h-10::file-selector-button {
+  height: 2.5rem;
+}
+
 .file\:cursor-pointer::-webkit-file-upload-button {
   cursor: pointer;
 }
@@ -2979,16 +3545,6 @@ video {
   padding-right: 1rem;
 }
 
-.file\:py-2::-webkit-file-upload-button {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
-.file\:py-2::file-selector-button {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
 .file\:text-sm::-webkit-file-upload-button {
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -3015,6 +3571,19 @@ video {
 .file\:text-slate-700::file-selector-button {
   --tw-text-opacity: 1;
   color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+
+.file\:transition-colors::-webkit-file-upload-button {
+  -webkit-transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.file\:transition-colors::file-selector-button {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
 }
 
 .last\:border-0:last-child {
@@ -3454,10 +4023,20 @@ video {
   background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
 }
 
+.has-\[\:checked\]\:ring-2:has(:checked) {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
 .has-\[\:focus-visible\]\:ring-2:has(:focus-visible) {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
+.has-\[\:checked\]\:ring-prosilver-500\/30:has(:checked) {
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
 }
 
 .has-\[\:focus-visible\]\:ring-prosilver-500:has(:focus-visible) {
@@ -3467,6 +4046,16 @@ video {
 
 .group\/qr:has(textarea:not(:placeholder-shown)) .group-has-\[textarea\:not\(\:placeholder-shown\)\]\/qr\:flex {
   display: flex;
+}
+
+.aria-expanded\:bg-white[aria-expanded="true"] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+
+.aria-expanded\:text-prosilver-600[aria-expanded="true"] {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
 
 .data-\[visible\=true\]\:pointer-events-auto[data-visible="true"] {
@@ -3773,6 +4362,10 @@ video {
   background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
 }
 
+.dark\:bg-transparent:is(.dark *) {
+  background-color: transparent;
+}
+
 .dark\:text-amber-100:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(254 243 199 / var(--tw-text-opacity, 1));
@@ -3916,6 +4509,11 @@ video {
 .dark\:ring-prosilver-950:is(.dark *) {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-950, 214.1 64.9% 11.2%) / var(--tw-ring-opacity, 1));
+}
+
+.dark\:ring-slate-700:is(.dark *) {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(51 65 85 / var(--tw-ring-opacity, 1));
 }
 
 .dark\:ring-slate-900:is(.dark *) {
@@ -4103,6 +4701,16 @@ video {
   background-color: hsl(var(--brand-950, 214.1 64.9% 11.2%) / 0.4);
 }
 
+.dark\:aria-expanded\:bg-slate-700[aria-expanded="true"]:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+
+.dark\:aria-expanded\:text-prosilver-400[aria-expanded="true"]:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+
 .dark\:data-\[voted\=true\]\:border-prosilver-500[data-voted="true"]:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
@@ -4278,6 +4886,11 @@ video {
 
   .sm\:p-8 {
     padding: 2rem;
+  }
+
+  .sm\:px-5 {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 
   .sm\:px-6 {
@@ -4646,6 +5259,14 @@ video {
 .dark\:\[\&_a\]\:text-prosilver-400 a:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+
+.\[\&_img\]\:block img {
+  display: block;
+}
+
+.\[\&_img\]\:h-auto img {
+  height: auto;
 }
 
 .\[\&_img\]\:h-full img {

@@ -715,6 +715,29 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	}
 
+	// 11. Settings switched by a <select data-togglable-settings> (UCP avatar type)
+	// prosilver does this in core.js (phpbb.toggleSelectSettings). Each <option> names the block
+	// it belongs to in data-toggle-setting; only the selected option's block is shown, and the
+	// inputs of the hidden blocks are disabled so they are not submitted. Without JavaScript
+	// every block stays visible, each with its own <noscript> heading.
+	document.querySelectorAll('select[data-togglable-settings]').forEach((select) => {
+		const sync = () => {
+			Array.from(select.options).forEach((option) => {
+				const target = option.dataset.toggleSetting ? document.querySelector(option.dataset.toggleSetting) : null;
+
+				if (target) {
+					target.hidden = !option.selected;
+					target.querySelectorAll('input').forEach((field) => {
+						field.disabled = !option.selected;
+					});
+				}
+			});
+		};
+
+		select.addEventListener('change', sync);
+		sync();
+	});
+
 	// 6. phpBB Accessibility Helper - Keyboard Tab Traps and focus landmarks
 	const focusables = document.querySelectorAll('a[href], button, input, textarea, select');
 	focusables.forEach(elem => {
