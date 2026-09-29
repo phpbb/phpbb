@@ -43,7 +43,7 @@
 											<span class="text-[11px] text-slate-500 dark:text-slate-400">
 												{% if attachrow.S_IN_MESSAGE %}{{ lang('PM') ~ lang('COLON') }} {% else %}{{ lang('TOPIC') ~ lang('COLON') }} {% endif %}<a href="{{ attachrow.U_VIEW_TOPIC }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ attachrow.TOPIC_TITLE }}</a>
 											</span>
-											<div class="md:hidden mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+											<div class="md:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400">
 												{{ lang('DOWNLOADS') ~ lang('COLON') }} {{ attachrow.DOWNLOAD_COUNT }} &bull; {{ attachrow.POST_TIME }}
 											</div>
 										</div>
@@ -51,7 +51,7 @@
 									<td class="extra p-3.5 hidden sm:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ attachrow.DOWNLOAD_COUNT }}</td>
 									<td class="time p-3.5 hidden md:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ attachrow.POST_TIME }}</td>
 									<td class="mark p-3.5 pe-4 text-end align-middle">
-										<input type="checkbox" name="attachment[{{ attachrow.ATTACH_ID }}]" value="1"{% if attachrow.S_LOCKED %} disabled title="{{ lang('ATTACHMENT_LOCKED') }}"{% endif %} class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 disabled:opacity-40" />
+										<input type="checkbox" name="attachment[{{ attachrow.ATTACH_ID }}]" value="1" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ attachrow.FILENAME }}"{% if attachrow.S_LOCKED %} disabled title="{{ lang('ATTACHMENT_LOCKED') }}"{% endif %} class="c-choice align-middle disabled:cursor-not-allowed disabled:opacity-40" />
 									</td>
 								</tr>
 							{% endfor %}
@@ -91,8 +91,7 @@
 					<a href="#" onclick="marklist('ucp', 'attachment', false); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
-					<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="delete" value="{{ L_DELETE_MARKED }}" />
-					{{ S_FORM_TOKEN }}
+					<input class="button1 button inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900" type="submit" name="delete" value="{{ lang('DELETE_MARKED') }}" />
 				</div>
 			</div>
 		{% endif %}

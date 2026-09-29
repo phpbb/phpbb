@@ -6,6 +6,33 @@
  */
 
 /**
+ * Check or uncheck every enabled checkbox in a form whose name starts with a prefix.
+ *
+ * The "Mark all" / "Unmark all" links in UCP lists and the memberlist call this as
+ * marklist('ucp', 'attachment', true). prosilver defines it in forum_fn.js with jQuery;
+ * this style loads neither, so it is provided natively here -- unless something else
+ * already defined it.
+ *
+ * @param {string} id Id of the element containing the checkboxes (usually the form)
+ * @param {string} name Name prefix of the checkboxes to toggle
+ * @param {boolean} state true to check, false to uncheck
+ */
+if (typeof window.marklist !== 'function') {
+	window.marklist = (id, name, state) => {
+		const parent = document.getElementById(id);
+		if (!parent) {
+			return;
+		}
+
+		parent.querySelectorAll('input[type="checkbox"][name]').forEach(checkbox => {
+			if (checkbox.name.startsWith(name) && !checkbox.disabled) {
+				checkbox.checked = state;
+			}
+		});
+	};
+}
+
+/**
  * Minimal phpbb global.
  *
  * Core scripts loaded via INCLUDEJS -- webpush.js in particular -- expect a global
