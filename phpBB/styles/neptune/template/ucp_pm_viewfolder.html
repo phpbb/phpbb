@@ -61,8 +61,7 @@
 							</td>
 							<!-- Checkbox Action -->
 							<td class="p-3.5 pe-4 text-end">
-								<input type="checkbox" name="marked_msg_id[]" value="{{ messagerow.MESSAGE_ID }}"
-									   class="rounded border-slate-300 text-prosilver-600 focus:ring-prosilver-500" />
+								<input type="checkbox" name="marked_msg_id[]" value="{{ messagerow.MESSAGE_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ messagerow.SUBJECT }}" />
 							</td>
 						</tr>
 					{% endfor %}

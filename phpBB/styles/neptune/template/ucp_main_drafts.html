@@ -59,7 +59,7 @@
 											{{ draftrow.DATE }}<br />{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
 										</td>
 										<td class="mark p-3.5 pe-4 text-end align-middle">
-											<input type="checkbox" name="d[{{ draftrow.DRAFT_ID }}]" id="d{{ draftrow.DRAFT_ID }}" class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+											<input type="checkbox" name="d[{{ draftrow.DRAFT_ID }}]" id="d{{ draftrow.DRAFT_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ draftrow.DRAFT_SUBJECT }}" />
 										</td>
 									</tr>
 								{% endfor %}

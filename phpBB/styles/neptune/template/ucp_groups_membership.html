@@ -34,14 +34,14 @@
 									<div class="flex items-start justify-between gap-4 p-3 sm:p-4">
 										<div class="list-inner min-w-0 text-sm">
 											{% if S_CHANGE_DEFAULT %}
-												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if leader.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ leader.GROUP_ID }}" class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 me-1.5" />
+												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if leader.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ leader.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
 											{% endif %}
 											<a href="{{ leader.U_VIEW_GROUP }}" class="forumtitle font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline"{% if leader.GROUP_COLOUR %} style="color:#{{ leader.GROUP_COLOUR }}"{% endif %}>{{ leader.GROUP_NAME }}</a>
 											{% if leader.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ leader.GROUP_DESC }}</div>{% endif %}
 											{% if not leader.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ leader.GROUP_STATUS }}</div>{% endif %}
 										</div>
 										<div class="mark flex-shrink-0 pt-0.5">
-											<input type="radio" name="selected" value="{{ leader.GROUP_ID }}"{% if leader.GROUP_SPECIAL %} disabled="disabled"{% endif %} class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 disabled:opacity-50" />
+											<input type="radio" name="selected" value="{{ leader.GROUP_ID }}"{% if leader.GROUP_SPECIAL %} disabled="disabled"{% endif %} class="c-choice disabled:opacity-40" aria-label="{{ lang('SELECT') ~ lang('COLON') }} {{ leader.GROUP_NAME }}" />
 										</div>
 									</div>
 								</li>
@@ -62,14 +62,14 @@
 									<div class="flex items-start justify-between gap-4 p-3 sm:p-4">
 										<div class="list-inner min-w-0 text-sm">
 											{% if S_CHANGE_DEFAULT %}
-												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if member.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ member.GROUP_ID }}" class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 me-1.5" />
+												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if member.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ member.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
 											{% endif %}
 											<a href="{{ member.U_VIEW_GROUP }}" class="forumtitle font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline"{% if member.GROUP_COLOUR %} style="color:#{{ member.GROUP_COLOUR }}"{% endif %}>{{ member.GROUP_NAME }}</a>
 											{% if member.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ member.GROUP_DESC }}</div>{% endif %}
 											{% if not member.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ member.GROUP_STATUS }}</div>{% endif %}
 										</div>
 										<div class="mark flex-shrink-0 pt-0.5">
-											<input type="radio" name="selected" value="{{ member.GROUP_ID }}"{% if member.GROUP_SPECIAL %} disabled="disabled"{% endif %} class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 disabled:opacity-50" />
+											<input type="radio" name="selected" value="{{ member.GROUP_ID }}"{% if member.GROUP_SPECIAL %} disabled="disabled"{% endif %} class="c-choice disabled:opacity-40" aria-label="{{ lang('SELECT') ~ lang('COLON') }} {{ member.GROUP_NAME }}" />
 										</div>
 									</div>
 								</li>
@@ -96,7 +96,7 @@
 											{% if not pending.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ pending.GROUP_STATUS }}</div>{% endif %}
 										</div>
 										<div class="mark flex-shrink-0 pt-0.5">
-											<input type="radio" name="selected" value="{{ pending.GROUP_ID }}"{% if pending.GROUP_SPECIAL %} disabled="disabled"{% endif %} class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 disabled:opacity-50" />
+											<input type="radio" name="selected" value="{{ pending.GROUP_ID }}"{% if pending.GROUP_SPECIAL %} disabled="disabled"{% endif %} class="c-choice disabled:opacity-40" aria-label="{{ lang('SELECT') ~ lang('COLON') }} {{ pending.GROUP_NAME }}" />
 										</div>
 									</div>
 								</li>
@@ -123,7 +123,7 @@
 											{% if not nonmember.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ nonmember.GROUP_STATUS }}</div>{% endif %}
 										</div>
 										<div class="mark flex-shrink-0 pt-0.5">
-											<input type="radio" name="selected" value="{{ nonmember.GROUP_ID }}"{% if not nonmember.S_CAN_JOIN %} disabled="disabled"{% endif %} class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 disabled:opacity-50" />
+											<input type="radio" name="selected" value="{{ nonmember.GROUP_ID }}"{% if not nonmember.S_CAN_JOIN %} disabled="disabled"{% endif %} class="c-choice disabled:opacity-40" aria-label="{{ lang('SELECT') ~ lang('COLON') }} {{ nonmember.GROUP_NAME }}" />
 										</div>
 									</div>
 								</li>

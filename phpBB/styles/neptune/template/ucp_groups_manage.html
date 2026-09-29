@@ -48,15 +48,15 @@
 								<textarea id="group_desc" name="group_desc" rows="5" cols="45" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors">{{ GROUP_DESC }}</textarea>
 								<div class="flex flex-wrap items-center gap-4">
 									<label for="desc_parse_bbcode" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-										<input type="checkbox" class="radio rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="desc_parse_bbcode" id="desc_parse_bbcode"{% if S_DESC_BBCODE_CHECKED %} checked="checked"{% endif %} />
+										<input type="checkbox" class="radio c-check" name="desc_parse_bbcode" id="desc_parse_bbcode"{% if S_DESC_BBCODE_CHECKED %} checked="checked"{% endif %} />
 										<span>{{ lang('PARSE_BBCODE') }}</span>
 									</label>
 									<label for="desc_parse_smilies" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-										<input type="checkbox" class="radio rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="desc_parse_smilies" id="desc_parse_smilies"{% if S_DESC_SMILIES_CHECKED %} checked="checked"{% endif %} />
+										<input type="checkbox" class="radio c-check" name="desc_parse_smilies" id="desc_parse_smilies"{% if S_DESC_SMILIES_CHECKED %} checked="checked"{% endif %} />
 										<span>{{ lang('PARSE_SMILIES') }}</span>
 									</label>
 									<label for="desc_parse_urls" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-										<input type="checkbox" class="radio rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="desc_parse_urls" id="desc_parse_urls"{% if S_DESC_URLS_CHECKED %} checked="checked"{% endif %} />
+										<input type="checkbox" class="radio c-check" name="desc_parse_urls" id="desc_parse_urls"{% if S_DESC_URLS_CHECKED %} checked="checked"{% endif %} />
 										<span>{{ lang('PARSE_URLS') }}</span>
 									</label>
 								</div>
@@ -72,19 +72,19 @@
 								<div class="sm:col-span-2 space-y-2">
 									<div class="flex flex-wrap items-center gap-4">
 										<label for="group_type1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-											<input type="radio" class="radio rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="group_type" id="group_type1" value="{{ GROUP_TYPE_FREE }}"{{ GROUP_FREE }} />
+											<input type="radio" class="radio c-choice" name="group_type" id="group_type1" value="{{ GROUP_TYPE_FREE }}"{{ GROUP_FREE }} />
 											<span>{{ lang('GROUP_OPEN') }}</span>
 										</label>
 										<label for="group_type2" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-											<input type="radio" class="radio rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="group_type" id="group_type2" value="{{ GROUP_TYPE_OPEN }}"{{ GROUP_OPEN }} />
+											<input type="radio" class="radio c-choice" name="group_type" id="group_type2" value="{{ GROUP_TYPE_OPEN }}"{{ GROUP_OPEN }} />
 											<span>{{ lang('GROUP_REQUEST') }}</span>
 										</label>
 										<label for="group_type3" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-											<input type="radio" class="radio rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="group_type" id="group_type3" value="{{ GROUP_TYPE_CLOSED }}"{{ GROUP_CLOSED }} />
+											<input type="radio" class="radio c-choice" name="group_type" id="group_type3" value="{{ GROUP_TYPE_CLOSED }}"{{ GROUP_CLOSED }} />
 											<span>{{ lang('GROUP_CLOSED') }}</span>
 										</label>
 										<label for="group_type4" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-											<input type="radio" class="radio rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" name="group_type" id="group_type4" value="{{ GROUP_TYPE_HIDDEN }}"{{ GROUP_HIDDEN }} />
+											<input type="radio" class="radio c-choice" name="group_type" id="group_type4" value="{{ GROUP_TYPE_HIDDEN }}"{{ GROUP_HIDDEN }} />
 											<span>{{ lang('GROUP_HIDDEN') }}</span>
 										</label>
 									</div>
@@ -214,7 +214,7 @@
 											<td class="posts p-3.5 hidden sm:table-cell">{{ member.USER_POSTS }}</td>
 											<td class="joined p-3.5 hidden md:table-cell whitespace-nowrap text-slate-500 dark:text-slate-400">{{ member.JOINED }}</td>
 											<td class="mark p-3.5 pe-4 text-end">
-												<input type="checkbox" name="mark[]" value="{{ member.USER_ID }}" class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+												<input type="checkbox" name="mark[]" value="{{ member.USER_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ member.USERNAME_FULL|striptags|replace({'"': '&quot;'}) }}" />
 											</td>
 										</tr>
 									{% endif %}
@@ -263,11 +263,11 @@
 							<div class="sm:col-span-2 space-y-2">
 								<div class="flex flex-wrap items-center gap-4">
 									<label for="default1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-										<input type="radio" name="default" id="default1" value="1" class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+										<input type="radio" name="default" id="default1" value="1" class="c-choice" />
 										<span>{{ lang('YES') }}</span>
 									</label>
 									<label for="default0" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-										<input type="radio" name="default" id="default0" value="0" checked="checked" class="rounded-full border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+										<input type="radio" name="default" id="default0" value="0" checked="checked" class="c-choice" />
 										<span>{{ lang('NO') }}</span>
 									</label>
 								</div>

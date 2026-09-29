@@ -58,7 +58,7 @@
 											{% endif %}
 										</td>
 										<td class="mark p-3.5 pe-4 text-end align-middle">
-											<input type="checkbox" name="f[{{ forumrow.FORUM_ID }}]" id="f{{ forumrow.FORUM_ID }}" class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+											<input type="checkbox" name="f[{{ forumrow.FORUM_ID }}]" id="f{{ forumrow.FORUM_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ forumrow.FORUM_NAME }}" />
 										</td>
 									</tr>
 								{% endfor %}
@@ -160,7 +160,7 @@
 											<br />{{ topicrow.LAST_POST_TIME }}
 										</td>
 										<td class="mark p-3.5 pe-4 text-end align-middle">
-											<input type="checkbox" name="t[{{ topicrow.TOPIC_ID }}]" id="t{{ topicrow.TOPIC_ID }}" class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+											<input type="checkbox" name="t[{{ topicrow.TOPIC_ID }}]" id="t{{ topicrow.TOPIC_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ topicrow.TOPIC_TITLE }}" />
 										</td>
 									</tr>
 								{% endfor %}

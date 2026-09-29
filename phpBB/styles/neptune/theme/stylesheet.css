@@ -3212,6 +3212,9 @@ video {
 .align-middle {
   vertical-align: middle;
 }
+.align-\[-2px\] {
+  vertical-align: -2px;
+}
 .font-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
@@ -4171,6 +4174,9 @@ video {
 }
 .disabled\:opacity-50:disabled {
   opacity: 0.5;
+}
+.disabled\:opacity-40:disabled {
+  opacity: 0.4;
 }
 .group[open] .group-open\:rotate-180 {
   --tw-rotate: 180deg;
