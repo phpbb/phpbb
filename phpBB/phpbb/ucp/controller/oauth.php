@@ -374,10 +374,10 @@ class oauth
 
 		foreach ($var_names as $var_name)
 		{
-			if (strpos($var_name, 'login_link_') === 0)
+			if (preg_match('/^login_link_(?<key>[a-zA-Z0-9_]+)$/', $var_name, $matches))
 			{
-				$key_name = substr($var_name, $string_start_length);
-				$login_link_data[$key_name] = $this->request->variable($var_name, '', false, request_interface::GET);
+				$key_name = $matches['key'];
+				$login_link_data[$key_name] = $this->request->variable($var_name, '', true, \phpbb\request\request_interface::GET);
 			}
 		}
 
@@ -453,11 +453,14 @@ class oauth
 	 */
 	protected function get_hidden_fields(array $data): string
 	{
-		$fields = array();
+		$fields = [];
 
 		foreach ($data as $key => $value)
 		{
-			$fields['login_link_' . $key] = $value;
+			if (preg_match('/^[a-zA-Z0-9_]+$/', $key))
+			{
+				$fields['login_link_' . $key] = $value;
+			}
 		}
 
 		return build_hidden_fields($fields);
