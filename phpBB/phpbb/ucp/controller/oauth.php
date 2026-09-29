@@ -370,14 +370,13 @@ class oauth
 	{
 		$var_names = $this->request->variable_names(request_interface::GET);
 		$login_link_data = [];
-		$string_start_length = strlen('login_link_');
 
 		foreach ($var_names as $var_name)
 		{
 			if (preg_match('/^login_link_(?<key>[a-zA-Z0-9_]+)$/', $var_name, $matches))
 			{
 				$key_name = $matches['key'];
-				$login_link_data[$key_name] = $this->request->variable($var_name, '', true, \phpbb\request\request_interface::GET);
+				$login_link_data[$key_name] = $this->request->variable($var_name, '', true, request_interface::GET);
 			}
 		}
 
