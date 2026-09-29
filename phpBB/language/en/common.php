@@ -609,6 +609,7 @@ $lang = array_merge($lang, array(
 	'PAGE_NOT_FOUND'		=> 'The requested page could not be found.',
 	'PAGE_OF'				=> 'Page <strong>%1$d</strong> of <strong>%2$d</strong>',
 	'PAGE_TITLE_NUMBER'		=> 'Page %s',
+	'PAGINATION_RANGE'		=> '<strong>%1$d–%2$d</strong> of %3$d',
 	'PASSWORD'				=> 'Password',
 	'PIXEL'					=> 'px',
 	'PIXELS'				=> array(

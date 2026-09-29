@@ -420,6 +420,89 @@
 	}
 
 	/**
+	* Checkbox (.c-check): a drawn box instead of the native control, so it looks the same
+	* in every browser. Still a real <input type="checkbox">, so labels, forms, marklist()
+	* and screen readers work unchanged. Brand fill with a masked tick, a dash for
+	* :indeterminate, and the same 4px focus halo as .c-input. Radios stay on .c-choice.
+	 */
+	.c-check {
+		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-300 bg-white align-middle transition;
+		@apply hover:border-slate-400 focus-visible:border-prosilver-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-prosilver-500/25;
+		@apply checked:border-prosilver-600 checked:bg-prosilver-600 indeterminate:border-prosilver-600 indeterminate:bg-prosilver-600;
+		@apply disabled:cursor-not-allowed disabled:opacity-40;
+		@apply dark:border-slate-600 dark:bg-slate-800 dark:hover:border-slate-500 dark:checked:border-prosilver-500 dark:checked:bg-prosilver-500 dark:indeterminate:border-prosilver-500 dark:indeterminate:bg-prosilver-500;
+	}
+
+	.c-check::after {
+		content: "";
+		@apply size-[0.7rem] scale-0 bg-white transition-transform duration-100 ease-out;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	.c-check:checked::after {
+		@apply scale-100;
+	}
+
+	.c-check:indeterminate::after {
+		@apply h-0.5 w-[0.55rem] scale-100 rounded-sm;
+		-webkit-mask: none;
+		mask: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-check,
+		.c-check::after {
+			transition: none;
+		}
+	}
+
+	/**
+	* Method chips (ucp_notifications_options.html): a visually hidden checkbox followed by
+	* its <label class="c-chip">. The input stays focusable; the chip shows its state.
+	 */
+	.c-chip-input {
+		@apply absolute size-px opacity-0;
+	}
+
+	.c-chip {
+		@apply inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors;
+		@apply hover:border-slate-300 hover:text-slate-800;
+		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200;
+	}
+
+	.c-chip-input:checked + .c-chip {
+		@apply border-prosilver-300 bg-prosilver-50 text-prosilver-800;
+		@apply dark:border-prosilver-500/60 dark:bg-prosilver-500/15 dark:text-prosilver-200;
+	}
+
+	.c-chip-input:focus-visible + .c-chip {
+		@apply ring-4 ring-prosilver-500/25;
+	}
+
+	.c-chip-input:disabled + .c-chip {
+		@apply cursor-not-allowed opacity-40;
+	}
+
+	/**
+	* Notification titles. FORMATTED_TITLE arrives as HTML from core:
+	* "<strong>Quoted</strong> by <span class="username">…</span> in:". Bold the type, colour
+	* the user, and turn the type red on the rows core flags through STYLING (as prosilver).
+	 */
+	.c-notification-title strong {
+		@apply font-bold text-slate-900 dark:text-white;
+	}
+
+	.c-notification-title .username {
+		@apply font-semibold text-prosilver-700 dark:text-prosilver-400;
+	}
+
+	.notification-reported .c-notification-title strong,
+	.notification-disapproved .c-notification-title strong {
+		@apply text-red-600 dark:text-red-400;
+	}
+
+	/**
 	* Square icon button for tool rows (avatar cropper toolbar). Give it an aria-label, as the
 	* icon is its only content.
 	 */
@@ -694,4 +777,19 @@
 .button-form:focus,
 .button-form-bold:focus {
 	background-image: none;
+}
+
+/* Unlayered like .button-form, whose display would otherwise beat the .hidden utility
+   (webpush.js shows and hides the subscribe buttons with that class).
+   Written as [class~="hidden"]: Tailwind rewrites a literal .hidden class selector in
+   this file as if it were the utility, and emits garbage selectors. */
+.button-form[class~="hidden"],
+.button-form-bold[class~="hidden"] {
+	display: none;
+}
+
+/* Web Push callout: show "Subscribed" while webpush.js shows the unsubscribe button.
+   Unlayered so it beats the .hidden utility the chip starts with. */
+.c-webpush:has(#unsubscribe_webpush:not([class~="hidden"])) .c-webpush-on {
+	display: inline-flex;
 }

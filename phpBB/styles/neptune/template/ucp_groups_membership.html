@@ -18,7 +18,7 @@
 
 		<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
 
-			<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-6">
+			<div class="space-y-6">
 
 				<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_EXPLAIN') }}</p>
 
@@ -80,7 +80,7 @@
 			</div>
 
 			{% if loops.pending %}
-				<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
+				<div class="pt-6 border-t border-slate-200 dark:border-slate-800">
 					<section class="space-y-0">
 						<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
 							<span>{{ lang('GROUP_PENDING') }}</span>
@@ -107,7 +107,7 @@
 			{% endif %}
 
 			{% if loops.nonmember %}
-				<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
+				<div class="pt-6 border-t border-slate-200 dark:border-slate-800">
 					<section class="space-y-0">
 						<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
 							<span>{{ lang('GROUP_NONMEMBER') }}</span>

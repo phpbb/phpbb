@@ -7,7 +7,7 @@
 
 		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
 
-		<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-6">
+		<div class="space-y-6">
 			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('PROFILE_AUTOLOGIN_KEYS') }}</p>
 			{% if ERROR %}
 				<div class="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
@@ -44,7 +44,7 @@
 							<td class="center p-3.5 hidden md:table-cell whitespace-nowrap text-slate-500 dark:text-slate-400">{{ sessions.LOGIN_TIME }}</td>
 							{% EVENT ucp_profile_autologin_keys_tbody_mark_before %}
 							<td class="center mark p-3.5 pe-4 text-end">
-								<input type="checkbox" name="keys[]" value="{{ sessions.KEY }}" id="{{ sessions.KEY }}" class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500" />
+								<input type="checkbox" name="keys[]" value="{{ sessions.KEY }}" id="{{ sessions.KEY }}" class="c-check" />
 							</td>
 							{% EVENT ucp_profile_autologin_keys_tbody_mark_after %}
 						</tr>
@@ -59,15 +59,15 @@
 		</div>
 
 		{% if loops.sessions %}
-			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="text-xs text-slate-500 dark:text-slate-400">
-					<a href="#" onclick="$('#ucp input:checkbox').prop('checked', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('MARK_ALL') }}</a>
+					<a href="#" onclick="marklist('ucp', 'keys', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('MARK_ALL') }}</a>
 					&bull;
-					<a href="#" onclick="$('#ucp input:checkbox').prop('checked', false); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('UNMARK_ALL') }}</a>
+					<a href="#" onclick="marklist('ucp', 'keys', false); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('UNMARK_ALL') }}</a>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{{ S_HIDDEN_FIELDS }}
-					<input type="submit" name="submit" value="{{ L_DELETE_MARKED }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					<input type="submit" name="submit" value="{{ lang('DELETE_MARKED') }}" class="button1 button inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900" />
 					{{ S_FORM_TOKEN }}
 				</div>
 			</div>

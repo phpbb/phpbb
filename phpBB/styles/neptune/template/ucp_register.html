@@ -44,40 +44,40 @@
 					{% EVENT ucp_register_credentials_before %}
 
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-						<div class="sm:col-span-1">
+						<div class="sm:col-span-1 sm:pt-2.5">
 							<label for="username" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USERNAME_EXPLAIN') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="text" tabindex="1" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="off" class="inputbox autowidth w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+							<input type="text" tabindex="1" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-						<div class="sm:col-span-1">
+						<div class="sm:col-span-1 sm:pt-2.5">
 							<label for="new_password" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('PASSWORD_EXPLAIN') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="password" tabindex="2" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="off" class="inputbox autowidth w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+							<input type="password" tabindex="2" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-						<div class="sm:col-span-1">
+						<div class="sm:col-span-1 sm:pt-2.5">
 							<label for="password_confirm" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('CONFIRM_PASSWORD') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="password" tabindex="3" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="off" class="inputbox autowidth w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+							<input type="password" tabindex="3" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-						<div class="sm:col-span-1">
+						<div class="sm:col-span-1 sm:pt-2.5">
 							<label for="email" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="email" tabindex="4" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="off" class="inputbox autowidth w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+							<input type="email" tabindex="4" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -89,11 +89,11 @@
 
 					{% if LANG_OPTIONS %}
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="{{ LANG_OPTIONS.id }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('LANGUAGE') ~ lang('COLON') }}</label>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
-								{{ FormsSelect(LANG_OPTIONS | merge({class: 'px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500'})) }}
+								{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select w-full max-w-md'})) }}
 							</div>
 						</div>
 						<script>
@@ -117,7 +117,7 @@
 
 					{% for profile_fields in loops.profile_fields %}
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label{% if profile_fields.FIELD_ID %} for="{{ profile_fields.FIELD_ID }}"{% endif %} class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ profile_fields.LANG_NAME }}{{ lang('COLON') }}{% if profile_fields.S_REQUIRED %} *{% endif %}</label>
 								{% if profile_fields.LANG_EXPLAIN %}
 									<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ profile_fields.LANG_EXPLAIN }}</span>

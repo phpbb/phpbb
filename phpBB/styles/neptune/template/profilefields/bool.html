@@ -10,7 +10,7 @@
 		</div>
 	{% else %}
 		<div class="flex items-center sm:min-h-10">
-			<input type="checkbox" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}"{% if field.FIELD_VALUE %} checked="checked"{% endif %} class="c-choice" />
+			<input type="checkbox" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}"{% if field.FIELD_VALUE %} checked="checked"{% endif %} class="c-check" />
 		</div>
 	{% endif %}
 {% endfor %}

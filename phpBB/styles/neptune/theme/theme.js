@@ -25,12 +25,41 @@ if (typeof window.marklist !== 'function') {
 		}
 
 		parent.querySelectorAll('input[type="checkbox"][name]').forEach(checkbox => {
-			if (checkbox.name.startsWith(name) && !checkbox.disabled) {
+			if (checkbox.name.startsWith(name) && !checkbox.disabled && checkbox.checked !== state) {
 				checkbox.checked = state;
+				// Setting .checked fires no event; announce it so counters (data-mark-count) follow
+				checkbox.dispatchEvent(new Event('change', { bubbles: true }));
 			}
 		});
 	};
 }
+
+/**
+ * Submit button that counts the ticked boxes of its form: "Mark read (2)".
+ *
+ * <button type="submit" data-mark-count="mark" data-label="Mark read"> watches the checkboxes
+ * whose name starts with "mark" and is disabled while none is ticked. The markup ships the
+ * button enabled, so the form still submits without JavaScript.
+ */
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('button[data-mark-count]').forEach(button => {
+	const form = button.form;
+	if (!form) {
+		return;
+	}
+
+	const prefix = button.dataset.markCount;
+	const label = button.dataset.label || button.textContent.trim();
+	const update = () => {
+		const count = [...form.querySelectorAll('input[type="checkbox"][name]')]
+			.filter(checkbox => checkbox.name.startsWith(prefix) && checkbox.checked).length;
+		button.disabled = count === 0;
+		button.textContent = count ? `${label} (${count})` : label;
+	};
+
+	form.addEventListener('change', update);
+	form.addEventListener('reset', () => setTimeout(update, 0));
+	update();
+}));
 
 /**
  * Minimal phpbb global.

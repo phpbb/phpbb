@@ -8,7 +8,7 @@
 		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
 
 		{% if SIGNATURE_PREVIEW != '' %}
-			<section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
+			<section class="rounded-xl bg-slate-50 dark:bg-slate-800/40 p-4 space-y-2">
 				<h3 class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('SIGNATURE_PREVIEW') }}</h3>
 				<div class="postbody">
 					{# Same look as the signature under a post in viewtopic_body.html #}
@@ -17,7 +17,7 @@
 			</section>
 		{% endif %}
 
-		<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-5">
+		<div class="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-5">
 			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('SIGNATURE_EXPLAIN') }}</p>
 
 			{% set SIG_EDIT = 1 %}
@@ -51,7 +51,7 @@
 			</div>
 		</div>
 
-		<div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+		<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
 			{{ S_HIDDEN_FIELDS }}
 			<input type="submit" name="preview" value="{{ lang('PREVIEW') }}" class="button1 button button-form-bold cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700" />
 			<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button button-form cursor-pointer text-white bg-prosilver-600 hover:bg-prosilver-500 shadow-sm" />

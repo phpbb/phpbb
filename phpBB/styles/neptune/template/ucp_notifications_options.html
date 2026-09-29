@@ -7,72 +7,81 @@
 
 		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ TITLE }}</h2>
 
-		{% if NOTIFICATIONS_WEBPUSH_ENABLE %}
-			<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
-				<fieldset>
-					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-1">
-						<div class="sm:col-span-1">
-							<label for="subscribe_webpush" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('NOTIFY_WEBPUSH_ENABLE') ~ lang('COLON') }}</label>
-							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN') }}</span>
+		<div class="space-y-6">
+
+			{% if NOTIFICATIONS_WEBPUSH_ENABLE %}
+				{#
+					Web Push callout. webpush.js toggles the "hidden" class on the two buttons and
+					disables #subscribe_webpush (and relabels it) when the browser cannot subscribe. The
+					"Subscribed" chip follows that state through :has() in main.css, no script of its own.
+				#}
+				<fieldset class="c-webpush rounded-xl border border-prosilver-200 dark:border-prosilver-500/30 bg-prosilver-50/60 dark:bg-prosilver-500/[0.07] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+					<span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-prosilver-600 dark:text-prosilver-400 shadow-sm">
+						{{ Icon('font', 'bell', '', true, 'w-4 h-4') }}
+					</span>
+					<div class="min-w-0 flex-1 space-y-1">
+						<div class="flex flex-wrap items-center gap-2">
+							<label for="subscribe_webpush" class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('NOTIFY_WEBPUSH_ENABLE') }}</label>
+							<span class="c-webpush-on hidden items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}</span>
 						</div>
-						<div class="sm:col-span-2 flex flex-wrap items-start gap-2">
-							<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
-							<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_UNSUBSCRIBE') }}" class="button1 button button-form hidden inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900">
-						</div>
+						<p class="text-xs text-slate-600 dark:text-slate-400 max-w-prose">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN')|replace({'<br>': ' ', '<br />': ' '}) }}</p>
+					</div>
+					<div class="shrink-0 flex flex-wrap gap-2">
+						<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" class="button1 button button-form" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
+						<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_UNSUBSCRIBE') }}" class="button c-button-secondary hidden">
 					</div>
 				</fieldset>
-			</div>
-		{% endif %}
+			{% endif %}
 
-		<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-			<p class="cp-desc text-sm text-slate-600 dark:text-slate-400">{{ TITLE_EXPLAIN }}</p>
+			<div class="space-y-4">
+				<p class="cp-desc text-sm text-slate-600 dark:text-slate-400">{{ TITLE_EXPLAIN }}</p>
 
-			<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-				<table class="table1 w-full text-start text-xs">
-					<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
-						<tr>
-							<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('NOTIFICATION_TYPE') }}</th>
-							{% for method in loops.notification_methods %}
-								<th scope="col" class="mark p-3.5 text-center whitespace-nowrap">{{ method.NAME }}</th>
-							{% endfor %}
-						</tr>
-					</thead>
-					<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-					{% for notification_type in loops.notification_types %}
-						{% if notification_type.GROUP_NAME %}
-							<tr class="bg3 bg-slate-100 dark:bg-slate-800/70">
-								<td colspan="{{ NOTIFICATION_TYPES_COLS }}" class="p-3 ps-4 text-sm font-black text-slate-800 dark:text-white">{{ notification_type.GROUP_NAME }}</td>
-							</tr>
-						{% else %}
-							<tr class="{% if loop.index is even %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-								<td class="p-3.5 ps-4">
-									<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ notification_type.NAME }}</span>
-									{% if notification_type.EXPLAIN %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ notification_type.EXPLAIN }}</span>{% endif %}
-								</td>
+				{#
+					One section per GROUP_NAME row, one list item per type, one chip per method.
+					The loop is flat (group rows and type rows alternate), so a section is closed
+					before every group row except the first, and once after the loop.
+				#}
+				{% set method_icons = {'notification.method.board': 'bell', 'notification.method.email': 'envelope', 'notification.method.webpush': 'desktop'} %}
+				<div class="space-y-6">
+				{% for notification_type in loops.notification_types %}
+					{% if notification_type.GROUP_NAME %}
+						{% if not loop.first %}</ul></section>{% endif %}
+						<section class="space-y-1">
+							<h3 class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">{{ notification_type.GROUP_NAME }}</h3>
+							<ul class="list-none m-0 p-0 divide-y divide-slate-100 dark:divide-slate-800">
+					{% else %}
+						<li class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-1 py-3">
+							<div class="flex-1 min-w-0">
+								<span id="{{ notification_type.TYPE }}_name" class="block text-sm text-slate-700 dark:text-slate-300">{{ notification_type.NAME }}</span>
+								{% if notification_type.EXPLAIN %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ notification_type.EXPLAIN }}</span>{% endif %}
+							</div>
+							<div class="flex flex-wrap gap-1.5 shrink-0" role="group" aria-labelledby="{{ notification_type.TYPE }}_name">
 								{% for notification_method in notification_type.notification_methods %}
-									<td class="mark p-3.5 text-center align-middle">
-										<input type="checkbox" name="{{ notification_type.TYPE }}_{{ notification_method.METHOD }}"{% if notification_method.SUBSCRIBED %} checked="checked"{% endif %}{% if not notification_method.AVAILABLE %} disabled="disabled"{% endif %} class="rounded border-slate-300 dark:border-slate-700 text-prosilver-600 focus:ring-prosilver-500 disabled:opacity-40" />
-									</td>
+									{% set chip_id = notification_type.TYPE ~ '_' ~ notification_method.METHOD %}
+									<input type="checkbox" name="{{ chip_id }}" id="{{ chip_id }}" class="c-chip-input"{% if notification_method.SUBSCRIBED %} checked="checked"{% endif %}{% if not notification_method.AVAILABLE %} disabled="disabled"{% endif %} />
+									<label for="{{ chip_id }}" class="c-chip">{{ Icon('font', method_icons[notification_method.METHOD]|default('circle-check'), '', true, 'w-3 h-3') }}{{ notification_method.NAME }}</label>
 								{% endfor %}
-							</tr>
-						{% endif %}
-					{% endfor %}
-					</tbody>
-				</table>
+							</div>
+						</li>
+					{% endif %}
+					{% if loop.last %}</ul></section>{% endif %}
+				{% endfor %}
+				</div>
 			</div>
 		</div>
 
-		{% if loops.notification_types or loops.notification_list %}
-			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+		{% if loops.notification_types %}
+			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-					<a href="#" onclick="$('#ucp input:checkbox').prop('checked', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
-					<span>&bull;</span>
-					<a href="#" onclick="$('#ucp input:checkbox').prop('checked', false); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+					<a href="#" onclick="marklist('ucp', '', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+					<span aria-hidden="true">&bull;</span>
+					<a href="#" onclick="marklist('ucp', '', false); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					<input type="hidden" name="form_time" value="{{ FORM_TIME }}" />
 					{{ S_HIDDEN_FIELDS }}
-					<input type="submit" name="submit" value="{% if MODE == 'notification_options' %}{{ lang('SUBMIT') }}{% else %}{{ lang('MARK_READ') }}{% endif %}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					<button type="reset" class="c-button-secondary">{{ lang('RESET') }}</button>
+					<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button button-form" />
 					{{ S_FORM_TOKEN }}
 				</div>
 			</div>

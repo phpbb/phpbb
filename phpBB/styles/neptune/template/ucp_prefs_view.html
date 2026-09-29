@@ -7,7 +7,7 @@
 
 		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
 
-		<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-6">
+		<div class="space-y-6">
 
 			<fieldset>
 				{% if ERROR %}
@@ -165,7 +165,7 @@
 
 		</div>
 
-		<div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+		<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
 			{{ S_HIDDEN_FIELDS }}
 			<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 			{{ S_FORM_TOKEN }}

@@ -7,7 +7,7 @@
 
 		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
 
-		<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+		<div class="panel space-y-4">
 
 			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('ATTACHMENTS_EXPLAIN') }}</p>
 
@@ -51,7 +51,7 @@
 									<td class="extra p-3.5 hidden sm:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ attachrow.DOWNLOAD_COUNT }}</td>
 									<td class="time p-3.5 hidden md:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ attachrow.POST_TIME }}</td>
 									<td class="mark p-3.5 pe-4 text-end align-middle">
-										<input type="checkbox" name="attachment[{{ attachrow.ATTACH_ID }}]" value="1" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ attachrow.FILENAME }}"{% if attachrow.S_LOCKED %} disabled title="{{ lang('ATTACHMENT_LOCKED') }}"{% endif %} class="c-choice align-middle disabled:cursor-not-allowed disabled:opacity-40" />
+										<input type="checkbox" name="attachment[{{ attachrow.ATTACH_ID }}]" value="1" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ attachrow.FILENAME }}"{% if attachrow.S_LOCKED %} disabled title="{{ lang('ATTACHMENT_LOCKED') }}"{% endif %} class="c-check align-middle" />
 									</td>
 								</tr>
 							{% endfor %}
@@ -84,7 +84,7 @@
 		</div>
 
 		{% if S_ATTACHMENT_ROWS %}
-			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
 					<a href="#" onclick="marklist('ucp', 'attachment', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
 					<span>&bull;</span>

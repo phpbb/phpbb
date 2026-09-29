@@ -7,7 +7,7 @@
 
 		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
 
-		<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-6">
+		<div class="panel space-y-6">
 
 			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('WATCHED_EXPLAIN') }}</p>
 
@@ -191,7 +191,7 @@
 		</div>
 
 		{% if loops.topicrow or loops.forumrow %}
-			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
 					<a href="#" onclick="marklist('ucp', 't', true); marklist('ucp', 'f', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
 					<span>&bull;</span>
