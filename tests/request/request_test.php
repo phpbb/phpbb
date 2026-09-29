@@ -261,6 +261,30 @@ class phpbb_request_test extends phpbb_test_case
 		$this->assertEquals($expected, $result);
 	}
 
+	public function test_variable_names_skips_unsafe_names()
+	{
+		$this->request->enable_super_globals();
+		$get_backup = $_GET;
+
+		$_GET = [
+			'valid_name'			=> 'a',
+			'valid-name2'			=> 'b',
+			'123'					=> 'c',
+			'login_link_"><script>'	=> 'd',
+			"login_link_foo\n"		=> 'e',
+			'login_link_fo o'		=> 'f',
+			'login_link_ä'			=> 'g',
+			''						=> 'h',
+		];
+
+		$request = new \phpbb\request\request($this->type_cast_helper);
+		$result = $request->variable_names(\phpbb\request\request_interface::GET);
+		$request->enable_super_globals();
+		$_GET = $get_backup;
+
+		$this->assertSame(['valid_name', 'valid-name2', 123], $result);
+	}
+
 	/**
 	* Makes sure super globals work properly after these tests
 	*/
