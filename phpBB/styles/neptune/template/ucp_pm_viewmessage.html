@@ -11,12 +11,12 @@
 {% if S_DISPLAY_HISTORY and (U_VIEW_PREVIOUS_HISTORY or U_VIEW_NEXT_HISTORY) %}
 	<fieldset class="display-options clearfix flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
 		{% if U_VIEW_PREVIOUS_HISTORY %}
-			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-prosilver-600 dark:text-prosilver-400 hover:underline">
+			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-500 dark:hover:text-prosilver-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_VIEW_NEXT_HISTORY %}
-			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-prosilver-600 dark:text-prosilver-400 hover:underline">
+			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-500 dark:hover:text-prosilver-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
@@ -58,7 +58,7 @@
 			<dl class="w-full border-t border-slate-100 dark:border-slate-800/80 pt-4 space-y-2 text-xs text-slate-500 dark:text-slate-400 m-0">
 				<div class="profile-posts flex items-start justify-between gap-2">
 					<dt class="font-semibold">{{ lang('POSTS') ~ lang('COLON') }}</dt>
-					<dd class="text-end font-mono text-slate-700 dark:text-slate-200 m-0">{% if U_AUTHOR_POSTS != '' %}<a href="{{ U_AUTHOR_POSTS }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ AUTHOR_POSTS }}</a>{% else %}{{ AUTHOR_POSTS }}{% endif %}</dd>
+					<dd class="text-end font-mono text-slate-700 dark:text-slate-200 m-0">{% if U_AUTHOR_POSTS != '' %}<a href="{{ U_AUTHOR_POSTS }}" class="text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-500 dark:hover:text-prosilver-300 transition-colors">{{ AUTHOR_POSTS }}</a>{% else %}{{ AUTHOR_POSTS }}{% endif %}</dd>
 				</div>
 				{% if AUTHOR_JOINED %}
 					<div class="profile-joined flex items-start justify-between gap-2">
@@ -83,13 +83,14 @@
 					<div class="profile-contact flex items-center justify-between gap-2">
 						<dt class="font-semibold">{{ lang('CONTACT') ~ lang('COLON') }}</dt>
 						<dd class="m-0">
-							<div class="dropdown-container dropdown-left relative">
-								<a href="#" class="dropdown-trigger inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="{{ CONTACT_USER }}">
-									{{ Icon('font', 'comment-dots', CONTACT_USER, true, 'far w-4 h-4') }}
-								</a>
-								<div class="dropdown hidden absolute end-0 top-full mt-2 z-50 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl">
-									<div class="pointer"><div class="pointer-inner"></div></div>
-									<div class="dropdown-contents contact-icons flex flex-col gap-1">
+							<div class="relative" data-dropdown>
+								<button type="button" data-dropdown-button aria-expanded="false" aria-haspopup="true" title="{{ CONTACT_USER }}"
+								        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500">
+									{{ Icon('font', 'comment-dots', '', true, 'far w-4') }}
+									<span class="sr-only">{{ CONTACT_USER }}</span>
+								</button>
+								<div data-dropdown-menu class="hidden absolute end-0 top-full mt-2 z-50 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl">
+								<div class="contact-icons flex flex-col gap-1">
 										{% for contact in loops.contact %}
 											{% set REMAINDER = contact.S_ROW_COUNT % 4 %}
 											{% set S_LAST_CELL = ((REMAINDER == 3) or (contact.S_LAST_ROW and contact.S_NUM_ROWS < 4)) %}
@@ -177,8 +178,8 @@
 			<p class="author text-xs text-slate-500 dark:text-slate-400 leading-relaxed pb-3 border-b border-slate-100 dark:border-slate-800/60">
 				<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('SENT_AT') ~ lang('COLON') }}</strong> {{ SENT_DATE }}
 				<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('PM_FROM') ~ lang('COLON') }}</strong> {{ MESSAGE_AUTHOR_FULL }}
-				{% if S_TO_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</strong> {% for to_recipient in loops.to_recipient %}{% if to_recipient.NAME_FULL %}{{ to_recipient.NAME_FULL }}{% else %}<a href="{{ to_recipient.U_VIEW }}"{% if to_recipient.COLOUR %} style="color:{{ to_recipient.COLOUR }};"{% endif %} class="hover:underline"><strong>{{ to_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
-				{% if S_BCC_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</strong> {% for bcc_recipient in loops.bcc_recipient %}{% if bcc_recipient.NAME_FULL %}{{ bcc_recipient.NAME_FULL }}{% else %}<a href="{{ bcc_recipient.U_VIEW }}"{% if bcc_recipient.COLOUR %} style="color:{{ bcc_recipient.COLOUR }};"{% endif %} class="hover:underline"><strong>{{ bcc_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
+				{% if S_TO_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</strong> {% for to_recipient in loops.to_recipient %}{% if to_recipient.NAME_FULL %}{{ to_recipient.NAME_FULL }}{% else %}<a href="{{ to_recipient.U_VIEW }}"{% if to_recipient.COLOUR %} style="color:{{ to_recipient.COLOUR }};"{% endif %} class="hover:opacity-80 transition-opacity"><strong>{{ to_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
+				{% if S_BCC_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</strong> {% for bcc_recipient in loops.bcc_recipient %}{% if bcc_recipient.NAME_FULL %}{{ bcc_recipient.NAME_FULL }}{% else %}<a href="{{ bcc_recipient.U_VIEW }}"{% if bcc_recipient.COLOUR %} style="color:{{ bcc_recipient.COLOUR }};"{% endif %} class="hover:opacity-80 transition-opacity"><strong>{{ bcc_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
 			</p>
 
 			{% EVENT ucp_pm_viewmessage_message_content_before %}
@@ -214,11 +215,6 @@
 				<div id="sig{{ MESSAGE_ID }}" class="signature mt-6 pt-4 border-t border-dashed border-slate-100 dark:border-slate-800/60 text-xs text-slate-400 dark:text-slate-500 leading-relaxed clear-both">{{ SIGNATURE }}</div>
 			{% endif %}
 
-			<div class="back2top flex justify-end pt-2">
-				<a href="#top" class="top inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors" title="{{ lang('BACK_TO_TOP') }}">
-					{{ Icon('font', 'circle-chevron-up', lang('BACK_TO_TOP'), true, 'w-4 h-4') }}
-				</a>
-			</div>
 		</div>
 
 	</div>
@@ -237,12 +233,12 @@
 		{% endif %}
 
 		{% if U_PREVIOUS_PM %}
-			<a href="{{ U_PREVIOUS_PM }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-prosilver-600 dark:text-prosilver-400 hover:underline">
+			<a href="{{ U_PREVIOUS_PM }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-500 dark:hover:text-prosilver-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_NEXT_PM %}
-			<a href="{{ U_NEXT_PM }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-prosilver-600 dark:text-prosilver-400 hover:underline">
+			<a href="{{ U_NEXT_PM }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-500 dark:hover:text-prosilver-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
@@ -266,4 +262,6 @@
 	{% if S_DISPLAY_HISTORY %}{% include 'ucp_pm_history.html' %}{% endif %}
 
 	{% include 'ucp_footer.html' %}
+
+	{% include 'back_to_top.html' %}
 {% endblock %}

@@ -919,6 +919,173 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		}
 	}
 
+	/**
+	 * Controller for test notification requests, with a mocked Web Push method and optional cache
+	 *
+	 * @param \phpbb\notification\method\webpush $webpush_method
+	 * @param \phpbb\cache\driver\driver_interface|null $cache
+	 * @return webpush
+	 */
+	private function get_test_controller($webpush_method, $cache = null): webpush
+	{
+		$this->notification_manager->method('get_method_class')
+			->with('notification.method.webpush')
+			->willReturn($webpush_method);
+
+		$this->form_helper->method('check_form_tokens')->willReturn(true);
+		$this->request->method('is_ajax')->willReturn(true);
+		$this->user->data['user_id'] = 2;
+		$this->user->data['is_bot'] = false;
+		$this->user->data['user_type'] = USER_NORMAL;
+
+		return new webpush(
+			$this->config,
+			$this->controller_helper,
+			$this->db,
+			$this->dispatcher,
+			$this->form_helper,
+			$this->language,
+			$this->notification_manager,
+			$this->path_helper,
+			$this->request,
+			$this->user_loader,
+			$this->user,
+			$this->template,
+			'phpbb_notification_push',
+			'phpbb_push_subscriptions',
+			$cache
+		);
+	}
+
+	private function insert_test_subscription(): void
+	{
+		$sql = 'INSERT INTO phpbb_push_subscriptions ' . $this->db->sql_build_array('INSERT', [
+			'user_id'			=> 2,
+			'endpoint'			=> 'https://fcm.googleapis.com/fcm/send/test_endpoint',
+			'expiration_time'	=> 0,
+			'p256dh'			=> 'test_p256dh',
+			'auth'				=> 'test_auth',
+		]);
+		$this->db->sql_query($sql);
+	}
+
+	public function test_test_unavailable()
+	{
+		$webpush_method = $this->createMock(\phpbb\notification\method\webpush::class);
+		$webpush_method->method('is_available')->willReturn(false);
+		$webpush_method->expects($this->never())->method('send_test');
+
+		$controller = $this->get_test_controller($webpush_method);
+
+		$this->expectException(http_exception::class);
+		$this->expectExceptionMessage('NO_AUTH_OPERATION');
+
+		$controller->test($this->create_symfony_request(['endpoint' => 'https://fcm.googleapis.com/fcm/send/test_endpoint']));
+	}
+
+	public function test_test_unknown_endpoint()
+	{
+		$webpush_method = $this->createMock(\phpbb\notification\method\webpush::class);
+		$webpush_method->method('is_available')->willReturn(true);
+		$webpush_method->expects($this->never())->method('send_test');
+
+		$controller = $this->get_test_controller($webpush_method);
+		$response = $controller->test($this->create_symfony_request(['endpoint' => 'https://fcm.googleapis.com/fcm/send/unknown']));
+		$data = json_decode($response->getContent(), true);
+
+		$this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+		$this->assertFalse($data['success']);
+		$this->assertSame('expired', $data['status']);
+	}
+
+	public function test_test_sent()
+	{
+		$this->insert_test_subscription();
+
+		$webpush_method = $this->createMock(\phpbb\notification\method\webpush::class);
+		$webpush_method->method('is_available')->willReturn(true);
+		$webpush_method->expects($this->once())
+			->method('send_test')
+			->with(
+				$this->callback(function($subscription) {
+					return $subscription['endpoint'] === 'https://fcm.googleapis.com/fcm/send/test_endpoint'
+						&& $subscription['p256dh'] === 'test_p256dh';
+				}),
+				$this->callback(function($payload) {
+					$payload = json_decode($payload, true);
+					return $payload['test'] === true && $payload['heading'] === 'yourdomain.com'
+						&& str_contains($payload['url'], 'mode=notification_options');
+				})
+			)
+			->willReturn('sent');
+
+		$cache = $this->createMock(\phpbb\cache\driver\driver_interface::class);
+		$cache->method('get')->willReturn(false);
+		$cache->expects($this->once())
+			->method('put')
+			->with('_webpush_test_2', $this->greaterThan(0), webpush::TEST_INTERVAL);
+
+		$controller = $this->get_test_controller($webpush_method, $cache);
+		$response = $controller->test($this->create_symfony_request(['endpoint' => 'https://fcm.googleapis.com/fcm/send/test_endpoint']));
+		$data = json_decode($response->getContent(), true);
+
+		$this->assertTrue($data['success']);
+		$this->assertSame('sent', $data['status']);
+		$this->assertSame(webpush::TEST_INTERVAL, $data['retry_after']);
+		$this->assertArrayHasKey('form_tokens', $data);
+	}
+
+	public static function data_test_not_sent(): array
+	{
+		return [
+			'expired'	=> ['expired'],
+			'failed'	=> ['failed'],
+		];
+	}
+
+	/**
+	 * @dataProvider data_test_not_sent
+	 */
+	public function test_test_not_sent(string $status)
+	{
+		$this->insert_test_subscription();
+
+		$webpush_method = $this->createMock(\phpbb\notification\method\webpush::class);
+		$webpush_method->method('is_available')->willReturn(true);
+		$webpush_method->method('send_test')->willReturn($status);
+
+		$controller = $this->get_test_controller($webpush_method);
+		$response = $controller->test($this->create_symfony_request(['endpoint' => 'https://fcm.googleapis.com/fcm/send/test_endpoint']));
+		$data = json_decode($response->getContent(), true);
+
+		$this->assertFalse($data['success']);
+		$this->assertSame($status, $data['status']);
+		$this->assertNotEmpty($data['message']);
+	}
+
+	public function test_test_rate_limited()
+	{
+		$this->insert_test_subscription();
+
+		$webpush_method = $this->createMock(\phpbb\notification\method\webpush::class);
+		$webpush_method->method('is_available')->willReturn(true);
+		$webpush_method->expects($this->never())->method('send_test');
+
+		$cache = $this->createMock(\phpbb\cache\driver\driver_interface::class);
+		$cache->method('get')->with('_webpush_test_2')->willReturn(time() - 5);
+
+		$controller = $this->get_test_controller($webpush_method, $cache);
+		$response = $controller->test($this->create_symfony_request(['endpoint' => 'https://fcm.googleapis.com/fcm/send/test_endpoint']));
+		$data = json_decode($response->getContent(), true);
+
+		$this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $response->getStatusCode());
+		$this->assertSame('wait', $data['status']);
+		$this->assertSame('', $data['message']);
+		$this->assertGreaterThanOrEqual(webpush::TEST_INTERVAL - 6, $data['retry_after']);
+		$this->assertLessThanOrEqual(webpush::TEST_INTERVAL - 5, $data['retry_after']);
+		$this->assertSame((string) $data['retry_after'], $response->headers->get('Retry-After'));
+	}
+
 	private function create_symfony_request(array $data): \phpbb\symfony_request
 	{
 		return $this->create_raw_symfony_request(json_encode($data));

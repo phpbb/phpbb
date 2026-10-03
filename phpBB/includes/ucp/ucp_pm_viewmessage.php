@@ -210,6 +210,29 @@ function view_message($id, $mode, $folder_id, $msg_id, $folder, $message_row)
 
 	$can_edit_pm = ($message_row['message_time'] > time() - ($config['pm_edit_time'] * 60) || !$config['pm_edit_time']) && $folder_id == PRIVMSGS_OUTBOX && $auth->acl_get('u_pm_edit');
 
+	// Only link to the previous / next message when there is one. Messages are ordered by
+	// msg_id, which is unique, the same way the view=previous / view=next redirect in
+	// ucp_pm.php picks the message to show.
+	$adjacent_pm = ['previous' => false, 'next' => false];
+	if ($view != 'print')
+	{
+		$sql = 'SELECT MIN(msg_id) AS first_msg_id, MAX(msg_id) AS last_msg_id
+			FROM ' . PRIVMSGS_TO_TABLE . '
+			WHERE folder_id = ' . $folder_id . '
+				AND user_id = ' . (int) $user->data['user_id'];
+		$result = $db->sql_query($sql);
+		$msg_id_range = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		if ($msg_id_range && $msg_id_range['first_msg_id'] !== null)
+		{
+			$adjacent_pm = [
+				'previous'	=> (int) $msg_id_range['first_msg_id'] < (int) $message_row['msg_id'],
+				'next'		=> (int) $msg_id_range['last_msg_id'] > (int) $message_row['msg_id'],
+			];
+		}
+	}
+
 	$msg_data = array(
 		'MESSAGE_AUTHOR_FULL'		=> get_username_string('full', $author_id, $user_info['username'], $user_info['user_colour'], $user_info['username']),
 		'MESSAGE_AUTHOR_COLOUR'		=> get_username_string('colour', $author_id, $user_info['username'], $user_info['user_colour'], $user_info['username']),
@@ -252,8 +275,8 @@ function view_message($id, $mode, $folder_id, $msg_id, $folder, $message_row)
 		'U_EDIT'			=> $can_edit_pm ? "$url&amp;mode=compose&amp;action=edit&amp;f=$folder_id&amp;p=" . $message_row['msg_id'] : '',
 		'U_POST_REPLY_PM'	=> ($auth->acl_get('u_sendpm') && $author_id != ANONYMOUS) ? "$url&amp;mode=compose&amp;action=reply&amp;f=$folder_id&amp;p=" . $message_row['msg_id'] : '',
 		'U_POST_REPLY_ALL'	=> ($auth->acl_get('u_sendpm') && $author_id != ANONYMOUS) ? "$url&amp;mode=compose&amp;action=reply&amp;f=$folder_id&amp;reply_to_all=1&amp;p=" . $message_row['msg_id'] : '',
-		'U_PREVIOUS_PM'		=> "$url&amp;f=$folder_id&amp;p=" . $message_row['msg_id'] . "&amp;view=previous",
-		'U_NEXT_PM'			=> "$url&amp;f=$folder_id&amp;p=" . $message_row['msg_id'] . "&amp;view=next",
+		'U_PREVIOUS_PM'		=> $adjacent_pm['previous'] ? "$url&amp;f=$folder_id&amp;p=" . $message_row['msg_id'] . "&amp;view=previous" : '',
+		'U_NEXT_PM'			=> $adjacent_pm['next'] ? "$url&amp;f=$folder_id&amp;p=" . $message_row['msg_id'] . "&amp;view=next" : '',
 
 		'U_PM_ACTION'		=> $url . '&amp;mode=compose&amp;f=' . $folder_id . '&amp;p=' . $message_row['msg_id'],
 

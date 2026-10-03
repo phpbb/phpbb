@@ -309,14 +309,14 @@ class ucp_pm
 						$sql_condition = ($view == 'next') ? '>' : '<';
 						$sql_ordering = ($view == 'next') ? 'ASC' : 'DESC';
 
-						$sql = 'SELECT t.msg_id
-							FROM ' . PRIVMSGS_TO_TABLE . ' t, ' . PRIVMSGS_TABLE . ' p, ' . PRIVMSGS_TABLE . " p2
-							WHERE p2.msg_id = $msg_id
-								AND t.folder_id = $folder_id
-								AND t.user_id = " . $user->data['user_id'] . "
-								AND t.msg_id = p.msg_id
-								AND p.message_time $sql_condition p2.message_time
-							ORDER BY p.message_time $sql_ordering";
+						// msg_id is unique, message_time is not: ordering by time skipped
+						// messages sent in the same second
+						$sql = 'SELECT msg_id
+							FROM ' . PRIVMSGS_TO_TABLE . "
+							WHERE folder_id = $folder_id
+								AND user_id = " . (int) $user->data['user_id'] . "
+								AND msg_id $sql_condition $msg_id
+							ORDER BY msg_id $sql_ordering";
 						$result = $db->sql_query_limit($sql, 1);
 						$row = $db->sql_fetchrow($result);
 						$db->sql_freeresult($result);

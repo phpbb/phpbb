@@ -28,6 +28,17 @@ self.addEventListener('push', event => {
 	let pushToken = '';
 	try {
 		const notificationData = event.data.json();
+
+		// Test notification sent from the UCP: everything needed is in the payload
+		if (notificationData.test === true) {
+			event.waitUntil(self.registration.showNotification(notificationData.heading, {
+				body: notificationData.title + '\n' + notificationData.text,
+				data: { url: notificationData.url },
+				tag: 'phpbb-webpush-test',
+			}));
+			return;
+		}
+
 		itemId = notificationData.item_id;
 		typeId = notificationData.type_id;
 		userId = notificationData.user_id;

@@ -37,3 +37,8 @@ phpbb_ucp_push_subscribe_controller:
 phpbb_ucp_push_unsubscribe_controller:
     path: /push/unsubscribe
     defaults: { _controller: phpbb.ucp.controller.webpush:unsubscribe }
+
+phpbb_ucp_push_test_controller:
+    path: /push/test
+    defaults: { _controller: phpbb.ucp.controller.webpush:test }
+    methods: [POST]
