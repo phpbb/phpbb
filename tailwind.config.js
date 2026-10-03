@@ -12,6 +12,14 @@ export default {
 			},
 		},
 		extend: {
+			/*
+			 * Open Sans, bundled with the style (theme/fonts/open-sans, loaded by the @font-face
+			 * rules in theme/main.css). The system UI font shows while it loads and for scripts
+			 * Open Sans does not cover.
+			 */
+			fontFamily: {
+				sans: [ '"Open Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"' ],
+			},
 			colors: {
 				border: 'hsl(var(--border, 218 20% 88%) / <alpha-value>)',
 				input: 'hsl(var(--input, 218 20% 88%) / <alpha-value>)',

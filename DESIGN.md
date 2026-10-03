@@ -167,12 +167,12 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 
 ## Typography
 
-**Body and Display Font:** Open Sans when the reader has it, otherwise the system UI font (as prosilver names Open Sans in its stack without shipping it).
+**Body and Display Font:** Open Sans, bundled with the style, with the system UI font as fallback.
 **Code Font:** the system monospace stack.
 
 **Character:** One humanist sans for everything, at heavy weights for headings and regular for reading. Hierarchy comes from weight and case, not from a second typeface.
 
-Status: this is the decided direction, not yet what the code does. The page shell currently loads Inter and JetBrains Mono from Google Fonts, but no font family is configured, so text renders in the system UI font and the downloaded fonts go unused. Open Sans's heaviest weight is 800, so the 900 weight below falls back to 800 where Open Sans is in use.
+Open Sans ships with the style as local font files (weights 300 to 800, upright and italic), so the page makes no third-party font request. It covers Latin, Cyrillic, Greek, Hebrew and Vietnamese; other scripts, such as Arabic, use the reader's system font. Open Sans's heaviest weight is 800, so the 900 weight below renders at 800.
 
 ### Hierarchy
 - **Headline** (900, 1.25rem rising to 1.5rem from the md breakpoint, tight tracking): the page title, such as the topic or forum name.
