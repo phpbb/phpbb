@@ -1,0 +1,279 @@
+---
+name: Neptune
+description: The default style for phpBB 4.0; a tidy, readable forum built on Tailwind.
+colors:
+  brand-50: "hsl(210 66.7% 96.5%)"
+  brand-100: "hsl(208.7 65.7% 93.1%)"
+  brand-300: "hsl(208.6 71.2% 76.9%)"
+  brand-400: "hsl(208.5 70.2% 67.1%)"
+  brand-500: "hsl(210.9 58.1% 54.1%)"
+  brand-600: "hsl(211.8 56% 45.5%)"
+  brand-700: "hsl(212 60% 36%)"
+  page: "#f8fafc"
+  page-dark: "#020617"
+  card: "#ffffff"
+  card-dark: "#0f172a"
+  field: "#f1f5f9"
+  field-dark: "#1e293b"
+  hairline: "#e2e8f0"
+  hairline-dark: "#1e293b"
+  ink: "#1e293b"
+  ink-dark: "#f1f5f9"
+  ink-body: "#334155"
+  ink-body-dark: "#e2e8f0"
+  ink-muted: "#64748b"
+  ink-muted-dark: "#94a3b8"
+  unread-sky: "#0284c7"
+  notice-amber: "#b45309"
+  danger-red: "#dc2626"
+typography:
+  headline:
+    fontFamily: "'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "clamp(1.25rem, 2.5vw, 1.5rem)"
+    fontWeight: 900
+    lineHeight: 1.25
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.375
+  body:
+    fontFamily: "'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  ui:
+    fontFamily: "'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.43
+  label:
+    fontFamily: "'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 700
+    letterSpacing: "0.05em"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  xl: "12px"
+  2xl: "16px"
+  full: "9999px"
+spacing:
+  xs: "0.5rem"
+  sm: "0.75rem"
+  md: "1rem"
+  lg: "1.5rem"
+  xl: "2rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.brand-600}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.lg}"
+    padding: "8px 16px"
+    height: "40px"
+  button-primary-hover:
+    backgroundColor: "{colors.brand-500}"
+  button-secondary:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "0 16px"
+    height: "40px"
+  button-secondary-hover:
+    backgroundColor: "{colors.hairline}"
+  input:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "0 12px"
+    height: "40px"
+  input-focus:
+    backgroundColor: "{colors.card}"
+  chip:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.full}"
+    padding: "0 12px"
+    height: "32px"
+  chip-checked:
+    backgroundColor: "{colors.brand-50}"
+    textColor: "{colors.brand-700}"
+  card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  nav-item-active:
+    backgroundColor: "{colors.brand-600}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.lg}"
+    padding: "6px 12px"
+---
+
+# Design System: Neptune
+
+## Overview
+
+**Creative North Star: "The Well-Kept Commons"**
+
+Neptune is a tidy shared room. White cards sit on a pale slate page, rows are orderly, and the people and their words stand in front of the chrome. Nothing shouts: one brand blue marks what is active, unread or actionable, and everything else is slate. The room is the same in the dark theme, with near-black slate in place of white.
+
+Density is moderate. Lists (forums, topics, messages) are compact enough to scan; posts and forms are given room to read and write. Structure comes from cards with hairline borders and from small uppercase labels, not from heavy rules, tables or boxed-in panels.
+
+Neptune must not drift toward three looks: prosilver's glossy gradients, bevels and tiny text; a generic SaaS dashboard that reads as an admin panel instead of a place for conversation; or a social-feed clone built around an endless avatar-first stream.
+
+**Key Characteristics:**
+- White cards on a pale slate page; near-black slate in the dark theme.
+- One brand blue, re-colourable by a board through the `--brand-*` properties.
+- Small uppercase labels carry structure; headings are heavy and tight.
+- Hairline borders and a faint shadow, never bevels or gloss.
+- Light and dark themes and both text directions are equal citizens.
+
+## Colors
+
+A slate neutral scale carries almost everything; a single blue ramp carries the brand. Neptune Blue is the name of the default ramp; a board that redefines `--brand-*` replaces it, and every role below follows.
+
+### Primary
+- **Neptune Blue** (brand-600): primary buttons, the selected navigation item, unread-count badges, links on light surfaces. Hover moves one step lighter to brand-500.
+- **Neptune Blue, bright** (brand-500): focus borders and halos, the unread post edge, the right-hand end of the category bar and hero band. In the dark theme it takes over the roles brand-600 has in light.
+- **Neptune Blue, soft** (brand-400): links and usernames on dark surfaces.
+- **Blue tint** (brand-50, brand-100, brand-300): the selected chip, icon tiles and other quiet "this is on" states.
+- **Deep blue** (brand-700): the left-hand start of the hero band gradient and emphasised text on a blue tint.
+
+### Neutral
+- **Page** (page / page-dark): the body background.
+- **Card** (card / card-dark): every panel, the sticky header and the footer.
+- **Field** (field / field-dark): filled inputs, selects, quiet buttons, the read-forum icon tile.
+- **Hairline** (hairline / hairline-dark): card borders and row dividers.
+- **Ink** (ink / ink-dark): headings and primary text.
+- **Body ink** (ink-body / ink-body-dark): post text.
+- **Muted ink** (ink-muted / ink-muted-dark): metadata, timestamps and labels.
+
+### Tertiary
+- **Unread sky** (unread-sky): the unread forum and topic icon tile, on a sky tint.
+- **Notice amber** (notice-amber): notices, announcements and warnings, on an amber tint.
+- **Danger red** (danger-red): destructive buttons, the notification count dot, reported and disapproved content.
+
+### Named Rules
+**The One Blue Rule.** Brand colour is always a `--brand-*` step. No literal hex or other blue stands in for it, so a board that redefines the ramp re-colours the whole style.
+
+**The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (one ramp step to the next, left to right), with no gloss, bevel or sheen. Everything else is a solid fill.
+
+**The Mirror Pair Rule.** Muted text is `ink-muted` on light and `ink-muted-dark` on dark, never the reverse: slate-500 on a dark card is 3.0:1 and slate-400 on white is 2.5:1. All text clears 4.5:1 in both themes.
+
+**The Real Step Rule.** Only real palette steps exist (50, 100 … 900, 950). An invented step produces no colour at all and the element silently inherits its parent's.
+
+## Typography
+
+**Body and Display Font:** Open Sans when the reader has it, otherwise the system UI font (as prosilver names Open Sans in its stack without shipping it).
+**Code Font:** the system monospace stack.
+
+**Character:** One humanist sans for everything, at heavy weights for headings and regular for reading. Hierarchy comes from weight and case, not from a second typeface.
+
+Status: this is the decided direction, not yet what the code does. The page shell currently loads Inter and JetBrains Mono from Google Fonts, but no font family is configured, so text renders in the system UI font and the downloaded fonts go unused. Open Sans's heaviest weight is 800, so the 900 weight below falls back to 800 where Open Sans is in use.
+
+### Hierarchy
+- **Headline** (900, 1.25rem rising to 1.5rem from the md breakpoint, tight tracking): the page title, such as the topic or forum name.
+- **Title** (700 to 900, 1rem to 1.125rem): post subjects and panel headings.
+- **Body** (400, 0.875rem rising to 1rem from md, line-height 1.625): post content.
+- **UI** (400 to 600, 0.875rem; 0.75rem for metadata): rows, forms, navigation, timestamps.
+- **Label** (700 to 800, 0.625rem to 0.6875rem, uppercase, 0.05em tracking): column headings, section labels, status tags.
+
+### Named Rules
+**The Label Rule.** Uppercase is reserved for labels of 11px or less with wide tracking. Sentences, headings and buttons are never uppercased, with one incumbent exception: the category name in its blue bar.
+
+## Layout
+
+One centred column, at most 1280px wide, with side padding of 16px on phones, 24px from 640px and 32px from 1024px. The sticky header and the footer span the full width; their content aligns to the same column.
+
+Pages are a vertical stack of cards with 24px between them. Inside a card, padding is 16px on phones and 20px to 24px above. Rows inside a list card are separated by hairlines, not by gaps.
+
+Responsive behaviour is structural, not just scaling:
+- A post is two columns from 768px (a 14rem poster column beside the content) and stacks below that, with the poster as a compact strip on top.
+- The User Control Panel has a 15rem settings sidebar from 768px; on phones it collapses into a single "Module / Page" disclosure above the content.
+- The header search field and quick links live in the bar from 768px and move into a slide-down panel on phones.
+- Dialogs and the emoji picker are centred cards from 640px and full-width sheets below it.
+
+The vertical scrollbar gutter is always reserved, so pages do not change width between short and long content. All spacing and positioning is direction-aware (start/end), so the layout mirrors for right-to-left languages.
+
+## Elevation & Depth
+
+Flat with hairlines. Depth is conveyed by surface colour (card on page, field on card) and a 1px border; shadows are faint and structural, never decorative.
+
+### Shadow Vocabulary
+- **Resting card** (`box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05)`): cards, panels and primary buttons.
+- **Raised on hover** (`box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): a post card under the pointer.
+- **Floating** (`box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)`): dropdown menus and the page-jump popup.
+- **Modal** (`box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25)`): the alert box, dialogs and the emoji picker, over a blurred slate backdrop (3px blur).
+
+### Named Rules
+**The Hairline First Rule.** A surface is separated by its border and its fill before it gets a shadow. Only things that float above the page (menus, dialogs) get a shadow larger than the resting one.
+
+## Shapes
+
+Soft rectangles on a fixed scale. Cards and popovers have gently curved corners (12px); buttons, fields, icon tiles and navigation items are one step tighter (8px); small tags and tool buttons 4px to 6px; avatars, count badges, chips and status pills are fully round. Dialogs go up to 16px. Borders are 1px hairlines; the one thick edge in the system is the 4px brand stripe on the leading side of an unread post.
+
+## Components
+
+### Buttons
+Plain and confident: solid fills, no gradient, no border.
+- **Shape:** gently curved (8px), 40px tall, bold 14px text, 16px horizontal padding.
+- **Primary:** Neptune Blue fill with white text and the resting shadow; hover lightens to brand-500.
+- **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
+- **Destructive:** Danger red fill with white text, same shape.
+- **Focus:** a 2px brand ring offset from the button by 2px.
+- **Disabled:** 50% opacity, no pointer events.
+
+### Chips
+- **Style:** 32px pill with a hairline border, card fill and muted bold 12px text.
+- **State:** checked turns to a blue tint with a brand border and deep blue text; focus shows a 4px soft brand halo. A chip is a real checkbox with a visible label.
+
+### Cards / Containers
+- **Corner Style:** 12px.
+- **Background:** card on page.
+- **Shadow Strategy:** resting shadow only; see Elevation.
+- **Border:** 1px hairline.
+- **Internal Padding:** 16px to 24px; list cards have no padding and let rows run edge to edge.
+- **Category block:** a list card whose header is a blue bar (brand-600 to brand-500, left to right) with a white uppercase title and small column labels.
+
+### Inputs / Fields
+- **Style:** filled, 40px tall, 8px corners, field fill with no visible border at rest; a slightly darker fill on hover.
+- **Focus:** the fill becomes the card colour, the border turns brand-500 and a 4px soft brand halo appears.
+- **Select:** same as a field, with a small drawn caret that flips side in right-to-left.
+- **Checkbox:** a drawn 18px rounded box; checked is a brand fill with a white tick, with a dash for the indeterminate state.
+- **Radio:** the native control at 16px, coloured with the brand.
+- **Disabled:** 40% opacity.
+
+### Navigation
+- **Header:** a sticky card-coloured bar with a bottom hairline. It holds the menu, search and the user's controls. While the hero band is in view the bar carries no board name; the name slides in when the band scrolls away.
+- **Hero band:** an optional band below the bar stating the board's identity over a brand gradient or a board-supplied image, always with a dark scrim so text stays legible.
+- **Settings sidebar (UCP):** module rows with an icon; the selected module expands to its pages, and the selected page is a solid Neptune Blue row with white semibold text.
+- **Pagination:** 32px bordered buttons on the card colour; hover adds a brand border.
+- **Breadcrumbs:** muted text with chevrons that follow the reading direction.
+
+### Post
+The signature component. A card split into a poster column on a faintly tinted background and a content column. An unread post carries a 4px brand stripe on its leading edge. Actions sit in the post's top corner as quiet icon buttons; the card lifts slightly on hover.
+
+### Letter avatar
+When a member has no avatar, a rounded tile shows their initial on one of five soft tints (rose, amber, violet, emerald, sky), chosen from their id.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep gradients rare and flat: a two-stop brand gradient highlights the category bar and the hero band, nothing else.
+- **Do** take brand colour from the `--brand-*` ramp only, and neutrals from slate.
+- **Do** build pages from cards (12px corners, hairline border, resting shadow) on the page colour.
+- **Do** keep every control 40px tall so buttons, fields and selects line up in a row.
+- **Do** check text contrast at 4.5:1 in both themes, using the muted pair the right way round.
+- **Do** use start/end spacing and direction-aware icons so the layout mirrors in right-to-left languages.
+- **Do** respect `prefers-reduced-motion`: state changes become instant, with no slide or scale.
+
+### Don't:
+- **Don't** bring back prosilver's glossy gradients, bevels or tiny body text, and don't add gradients beyond the category bar and hero band.
+- **Don't** let a page read as a SaaS dashboard: no stat-tile grids, no admin-panel chrome around conversation.
+- **Don't** turn lists into a social feed: no endless avatar-first stream in place of forums, topics and pages.
+- **Don't** use a second accent colour for emphasis. Sky, amber and red are status colours with fixed meanings.
+- **Don't** uppercase anything larger than a label.
+- **Don't** use shadow or palette class names that do not exist in Tailwind 3 (`shadow-xs`, `shadow-2xs`, invented shades); they render as nothing.

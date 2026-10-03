@@ -42,7 +42,7 @@
 										{% else %}
 											<td class="p-3.5 ps-4">
 												<div class="flex items-start gap-2.5">
-													<a class="row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5 text-prosilver-600 dark:text-prosilver-400" href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}">
+													<a class="row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5 text-brand-600 dark:text-brand-400" href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}">
 														{{ Icon('svg', {
 															'globe' : topicrow.S_POST_GLOBAL,
 															'bullhorn' : topicrow.S_POST_ANNOUNCE,
@@ -61,9 +61,9 @@
 													{% endif %}
 													<div class="list-inner min-w-0">
 														{% if topicrow.S_UNREAD_TOPIC %}
-															<a href="{{ topicrow.U_NEWEST_POST }}" class="topictitle unread font-bold text-sm text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ topicrow.TOPIC_TITLE }}</a>
+															<a href="{{ topicrow.U_NEWEST_POST }}" class="topictitle unread font-bold text-sm text-brand-600 dark:text-brand-400 hover:underline">{{ topicrow.TOPIC_TITLE }}</a>
 														{% else %}
-															<a href="{{ topicrow.U_VIEW_TOPIC }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-prosilver-600 dark:hover:text-prosilver-400">{{ topicrow.TOPIC_TITLE }}</a>
+															<a href="{{ topicrow.U_VIEW_TOPIC }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ topicrow.TOPIC_TITLE }}</a>
 														{% endif %}
 														{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
 															<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="ms-1 text-amber-600 dark:text-amber-400">
@@ -81,12 +81,12 @@
 																{% for pagination in topicrow.pagination %}
 																	{% if pagination.S_IS_PREV %}
 																	{% elseif pagination.S_IS_CURRENT %}
-																		<span class="active px-1.5 py-0.5 rounded bg-prosilver-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
+																		<span class="active px-1.5 py-0.5 rounded bg-brand-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
 																	{% elseif pagination.S_IS_ELLIPSIS %}
 																		<span class="ellipsis text-slate-400">{{ lang('ELLIPSIS') }}</span>
 																	{% elseif pagination.S_IS_NEXT %}
 																	{% else %}
-																		<a class="button px-1.5 py-0.5 rounded text-prosilver-600 dark:text-prosilver-400 hover:bg-prosilver-50 dark:hover:bg-slate-800" href="{{ pagination.PAGE_URL }}" role="button">{{ pagination.PAGE_NUMBER }}</a>
+																		<a class="button px-1.5 py-0.5 rounded text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800" href="{{ pagination.PAGE_URL }}" role="button">{{ pagination.PAGE_NUMBER }}</a>
 																	{% endif %}
 																{% endfor %}
 															</div>
@@ -98,14 +98,14 @@
 														<div class="md:hidden mt-1 text-[11px] text-slate-400 dark:text-slate-500">
 															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }} {% endif %}
 															{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo;
-															<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ topicrow.LAST_POST_TIME }}</a>
+															<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ topicrow.LAST_POST_TIME }}</a>
 														</div>
 													</div>
 												</div>
 											</td>
 											<td class="lastpost p-3.5 hidden md:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
 												<dfn class="sr-only">{{ lang('LAST_POST') }} </dfn>{{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }}
-												<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">
+												<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-brand-600 dark:text-brand-400 hover:underline">
 													{{ Icon('font', 'arrow-up-right-from-square', VIEW_LATEST_POST, true, 'w-3 h-3 inline-block') }}
 												</a>
 												<br />{{ topicrow.LAST_POST_TIME }}
@@ -144,12 +144,12 @@
 		{% if loops.topicrow and not S_NO_DISPLAY_BOOKMARKS %}
 			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-					<a href="#" onclick="marklist('ucp', '', true); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+					<a href="#" onclick="marklist('ucp', '', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
 					<span>&bull;</span>
-					<a href="#" onclick="marklist('ucp', '', false); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+					<a href="#" onclick="marklist('ucp', '', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
-					<input type="submit" name="unbookmark" value="{{ lang('REMOVE_BOOKMARK_MARKED') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					<input type="submit" name="unbookmark" value="{{ lang('REMOVE_BOOKMARK_MARKED') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 					{{ S_FORM_TOKEN }}
 				</div>
 			</div>

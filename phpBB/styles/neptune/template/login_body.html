@@ -1,7 +1,7 @@
 {% extends "base.html.twig" %}
 
 {% block content %}
-	<!-- phpBB Modern prosilver Tailwind: login_body.html -->
+	<!-- phpBB Neptune: login_body.html -->
 	<div class="max-w-2xl mx-auto py-6 sm:py-10">
 		<form action="{{ S_LOGIN_ACTION }}" method="post" id="login" data-focus="{% if S_ADMIN_AUTH %}{{ PASSWORD_CREDENTIAL }}{% else %}{{ USERNAME_CREDENTIAL }}{% endif %}" class="space-y-6">
 
@@ -37,10 +37,10 @@
 							{% if S_DISPLAY_FULL_LOGIN and (U_SEND_PASSWORD or U_RESEND_ACTIVATION) %}
 								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
 									{% if U_SEND_PASSWORD %}
-										<a href="{{ U_SEND_PASSWORD }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('FORGOT_PASS') }}</a>
+										<a href="{{ U_SEND_PASSWORD }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FORGOT_PASS') }}</a>
 									{% endif %}
 									{% if U_RESEND_ACTIVATION %}
-										<a href="{{ U_RESEND_ACTIVATION }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('RESEND_ACTIVATION') }}</a>
+										<a href="{{ U_RESEND_ACTIVATION }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('RESEND_ACTIVATION') }}</a>
 									{% endif %}
 								</div>
 							{% endif %}
@@ -74,7 +74,7 @@
 					{{ S_FORM_TOKEN_LOGIN }}
 
 					<div class="flex flex-wrap items-center justify-end gap-2 pt-4">
-						{{ S_HIDDEN_FIELDS }}<input type="submit" name="login" tabindex="6" value="{{ lang('LOGIN') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+						{{ S_HIDDEN_FIELDS }}<input type="submit" name="login" tabindex="6" value="{{ lang('LOGIN') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 					</div>
 				</fieldset>
 
@@ -90,12 +90,12 @@
 					<h3 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('REGISTER') }}</h3>
 					<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{{ lang('LOGIN_INFO') }}</p>
 					<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
-						<a href="{{ U_TERMS_USE }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('TERMS_USE') }}</a>
+						<a href="{{ U_TERMS_USE }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('TERMS_USE') }}</a>
 						<span class="text-slate-300 dark:text-slate-700" aria-hidden="true">|</span>
-						<a href="{{ U_PRIVACY }}" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('PRIVACY') }}</a>
+						<a href="{{ U_PRIVACY }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('PRIVACY') }}</a>
 					</p>
 					<div class="pt-3 border-t border-slate-100 dark:border-slate-800">
-						<a href="{{ U_REGISTER }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900">{{ lang('REGISTER') }}</a>
+						<a href="{{ U_REGISTER }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900">{{ lang('REGISTER') }}</a>
 					</div>
 				</div>
 			{% endif %}

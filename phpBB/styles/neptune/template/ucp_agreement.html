@@ -1,7 +1,7 @@
 {% extends "base.html.twig" %}
 
 {% block content %}
-	<!-- phpBB Modern prosilver Tailwind: ucp_agreement.html -->
+	<!-- phpBB Neptune: ucp_agreement.html -->
 	<div class="max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
 		{% if S_SHOW_COPPA or S_REGISTRATION %}
 
@@ -9,7 +9,7 @@
 				<form method="post" action="{{ S_UCP_ACTION }}" id="register">
 					<div class="flex flex-wrap items-center justify-end gap-2">
 						<label for="{{ LANG_OPTIONS.id }}" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ lang('LANGUAGE') ~ lang('COLON') }}</label>
-						{{ FormsSelect(LANG_OPTIONS | merge({class: 'px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500'})) }}
+						{{ FormsSelect(LANG_OPTIONS | merge({class: 'px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500'})) }}
 						{{ S_HIDDEN_FIELDS }}
 					</div>
 				</form>
@@ -40,10 +40,10 @@
 					<div class="flex flex-wrap items-center justify-end gap-2">
 						{% if S_SHOW_COPPA %}
 							<input type="submit" name="coppa_no" id="coppa_no" value="{{ L_COPPA_NO }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors" />
-							<input type="submit" name="coppa_yes" id="coppa_yes" value="{{ L_COPPA_YES }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<input type="submit" name="coppa_yes" id="coppa_yes" value="{{ L_COPPA_YES }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 						{% else %}
 							<input type="submit" name="agreed" id="agreed" value="{{ lang('AGREE') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors" />
-							<input type="submit" name="not_agreed" value="{{ lang('NOT_AGREE') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<input type="submit" name="not_agreed" value="{{ lang('NOT_AGREE') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 						{% endif %}
 						{{ S_HIDDEN_FIELDS }}
 						{{ S_FORM_TOKEN }}

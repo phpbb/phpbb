@@ -26,7 +26,7 @@
 			<link rel="canonical" href="{{ U_CANONICAL }}">
 		{% endif %}
 
-		<!-- Google Fonts for elevated prosilver typography -->
+		<!-- Google Fonts -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@
 		<!-- Early dark theme detection to avoid FOUC (Flash of Unstyled Content) -->
 		<script>
 			(function () {
-				const savedTheme = localStorage.getItem('prosilver-theme');
+				const savedTheme = localStorage.getItem('neptune-theme');
 				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 				if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
 					document.documentElement.classList.add('dark');
@@ -77,7 +77,7 @@
 <a id="top" class="top-anchor" accesskey="t"></a>
 
 <!-- Accessibility: Skip to Main Content Link -->
-<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-prosilver-600 focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-prosilver-400">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400">
 	{{ lang('SKIP') }}
 </a>
 

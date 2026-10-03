@@ -8,12 +8,12 @@
 	<div class="p-6 {{ card }}">
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 			<div class="min-w-0">
-				<span class="text-[10px] font-bold uppercase tracking-wider text-prosilver-700 dark:text-prosilver-300 bg-prosilver-500/10 px-2 py-0.5 rounded-full">
+				<span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-500/10 px-2 py-0.5 rounded-full">
 					{{ lang('TOPIC') }}
 				</span>
 				{% EVENT viewtopic_topic_title_before %}
 				<h1 class="mt-1.5 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight tracking-tight break-words">
-					{% EVENT viewtopic_topic_title_prepend %}<a href="{{ U_VIEW_TOPIC }}" class="hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors">{{ TOPIC_TITLE }}</a>{% EVENT viewtopic_topic_title_append %}
+					{% EVENT viewtopic_topic_title_prepend %}<a href="{{ U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ TOPIC_TITLE }}</a>{% EVENT viewtopic_topic_title_append %}
 				</h1>
 				{% EVENT viewtopic_topic_title_after %}
 			</div>
@@ -23,10 +23,10 @@
 					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-400">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 					</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="w-full ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="w-full ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
 					{% if U_SEARCH %}
-						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-colors">
+						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
 							{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 						</a>
 					{% endif %}
@@ -64,7 +64,7 @@
 	{% if loops.pagination or TOTAL_POSTS %}
 		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 			{% if U_VIEW_UNREAD_POST and not S_IS_BOT %}
-				<a href="{{ U_VIEW_UNREAD_POST }}" class="inline-flex items-center gap-1.5 font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline">
+				<a href="{{ U_VIEW_UNREAD_POST }}" class="inline-flex items-center gap-1.5 font-bold text-brand-600 dark:text-brand-400 hover:underline">
 					{{ Icon('font', 'arrow-down', '', true, 'w-3.5 h-3.5') }}{{ lang('VIEW_UNREAD_POST') }}
 				</a>
 				<span aria-hidden="true">•</span>
@@ -122,14 +122,14 @@
 					data-most="{{ poll_option.POLL_OPTION_MOST_VOTES and S_DISPLAY_RESULTS ? 'true' : 'false' }}"
 					data-alt-text="{{ lang('POLL_VOTED_OPTION') }}"
 					{% if poll_option.POLL_OPTION_VOTED %} title="{{ lang('POLL_VOTED_OPTION') }}"{% endif %}
-					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-prosilver-500 dark:data-[voted=true]:border-prosilver-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-prosilver-400 has-[:checked]:border-prosilver-500 has-[:checked]:bg-prosilver-50 dark:has-[:checked]:bg-prosilver-950/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-prosilver-500{% endif %}">
-					<span class="poll-fill absolute inset-y-0 start-0 bg-slate-100 dark:bg-slate-800 group-data-[voted=true]:bg-prosilver-100 dark:group-data-[voted=true]:bg-prosilver-900/60 group-data-[results=false]/poll:hidden transition-[width] duration-700 ease-out motion-reduce:transition-none" style="width: {{ poll_option.POLL_OPTION_PCT }}%" aria-hidden="true"></span>
+					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-brand-500 dark:data-[voted=true]:border-brand-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-950/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500{% endif %}">
+					<span class="poll-fill absolute inset-y-0 start-0 bg-slate-100 dark:bg-slate-800 group-data-[voted=true]:bg-brand-100 dark:group-data-[voted=true]:bg-brand-900/60 group-data-[results=false]/poll:hidden transition-[width] duration-700 ease-out motion-reduce:transition-none" style="width: {{ poll_option.POLL_OPTION_PCT }}%" aria-hidden="true"></span>
 					<span class="relative flex items-center gap-3 px-3 py-2.5">
 						{% if S_CAN_VOTE %}
 							<input type="{{ S_IS_MULTI_CHOICE ? 'checkbox' : 'radio' }}" name="vote_id[]" id="vote_{{ poll_option.POLL_OPTION_ID }}" value="{{ poll_option.POLL_OPTION_ID }}"{% if poll_option.POLL_OPTION_VOTED %} checked="checked"{% endif %}
-							       class="poll_option_select w-4 h-4 shrink-0 accent-prosilver-600 focus:outline-none" />
+							       class="poll_option_select w-4 h-4 shrink-0 accent-brand-600 focus:outline-none" />
 						{% endif %}
-						<span class="poll-voted-icon shrink-0 text-prosilver-600 dark:text-prosilver-400{% if S_CAN_VOTE or not poll_option.POLL_OPTION_VOTED %} hidden{% endif %}">
+						<span class="poll-voted-icon shrink-0 text-brand-600 dark:text-brand-400{% if S_CAN_VOTE or not poll_option.POLL_OPTION_VOTED %} hidden{% endif %}">
 							{{ Icon('font', 'circle-check', lang('POLL_VOTED_OPTION'), false, 'w-4 h-4') }}
 						</span>
 						<span class="min-w-0 flex-1 text-sm text-slate-800 dark:text-slate-100 break-words group-data-[voted=true]:font-bold group-data-[most=true]:font-bold">{{ poll_option.POLL_OPTION_CAPTION }}</span>
@@ -145,10 +145,10 @@
 
 		<div class="mt-4 flex items-center gap-3 flex-wrap">
 			{% if S_CAN_VOTE %}
-				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-prosilver-600 hover:bg-prosilver-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
+				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 			{% endif %}
 			{% if not S_DISPLAY_RESULTS %}
-				<a href="{{ U_VIEW_RESULTS }}" class="poll_view_results text-xs font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('VIEW_RESULTS') }}</a>
+				<a href="{{ U_VIEW_RESULTS }}" class="poll_view_results text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_RESULTS') }}</a>
 			{% endif %}
 			<p class="poll_total_votes text-xs text-slate-500 dark:text-slate-400 tabular-nums group-data-[results=false]/poll:hidden sm:ms-auto">
 				{{ lang('TOTAL_VOTES') ~ lang('COLON') }} <strong class="poll_total_vote_cnt text-slate-700 dark:text-slate-200">{{ TOTAL_VOTES }}</strong>
@@ -177,12 +177,12 @@
 			<div id="post_hidden{{ postrow.POST_ID }}" class="{{ card }} flex items-center gap-3 flex-wrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
 				{{ Icon('font', postrow.S_POST_DELETED ? 'trash-can' : 'eye-slash', '', true, 'w-4 h-4 shrink-0 text-slate-400') }}
 				<span class="min-w-0 flex-1">{{ postrow.S_POST_DELETED ? postrow.L_POST_DELETED_MESSAGE : postrow.L_IGNORE_POST }}</span>
-				<a class="display_post shrink-0 text-xs font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline" data-post-id="{{ postrow.POST_ID }}" href="{{ postrow.U_MINI_POST_VIEW }}">{{ lang('POST_DISPLAY') }}</a>
+				<a class="display_post shrink-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline" data-post-id="{{ postrow.POST_ID }}" href="{{ postrow.U_MINI_POST_VIEW }}">{{ lang('POST_DISPLAY') }}</a>
 			</div>
 		{% endif %}
 
 		<article id="p{{ postrow.POST_ID }}"{% if postrow.S_POST_HIDDEN %} hidden{% endif %}
-			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost border-s-4 border-s-prosilver-500 dark:border-s-prosilver-500{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
+			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost border-s-4 border-s-brand-500 dark:border-s-brand-500{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
 			<div class="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
 				<!-- Poster profile -->
@@ -190,7 +190,7 @@
 					<div class="flex md:flex-col items-center md:items-start gap-3 w-full">
 						<div class="relative shrink-0">
 							{% EVENT viewtopic_body_avatar_before %}
-							{% if postrow.U_POST_AUTHOR %}<a href="{{ postrow.U_POST_AUTHOR }}" class="block rounded-xl focus:outline-none focus:ring-2 focus:ring-prosilver-500" tabindex="-1" aria-hidden="true">{% endif %}
+							{% if postrow.U_POST_AUTHOR %}<a href="{{ postrow.U_POST_AUTHOR }}" class="block rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" tabindex="-1" aria-hidden="true">{% endif %}
 							{% if postrow.POSTER_AVATAR.src %}
 								<span class="block w-12 h-12 md:w-16 md:h-16 rounded-xl overflow-hidden bg-slate-200 border-2 border-white dark:border-slate-800 shadow-sm">
 									<img src="{{ postrow.POSTER_AVATAR.src }}" width="{{ postrow.POSTER_AVATAR.width }}" height="{{ postrow.POSTER_AVATAR.height }}" alt="{{ postrow.POSTER_AVATAR.username }}" class="w-full h-full object-cover" />
@@ -222,7 +222,7 @@
 							{% if postrow.RANK_TITLE or postrow.RANK_IMG %}
 								<div class="mt-1 flex flex-col items-start gap-1">
 									{% if postrow.RANK_TITLE %}
-										<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold bg-prosilver-100 dark:bg-prosilver-950/55 text-prosilver-700 dark:text-prosilver-300 rounded-md">{{ postrow.RANK_TITLE }}</span>
+										<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold bg-brand-100 dark:bg-brand-950/55 text-brand-700 dark:text-brand-300 rounded-md">{{ postrow.RANK_TITLE }}</span>
 									{% endif %}
 									{% if postrow.RANK_IMG %}<span class="block [&_img]:max-w-full">{{ postrow.RANK_IMG }}</span>{% endif %}
 								</div>
@@ -237,7 +237,7 @@
 							<div class="profile-posts flex items-center justify-between gap-2">
 								<dt>{{ lang('POSTS') ~ lang('COLON') }}</dt>
 								<dd class="font-mono font-bold text-slate-700 dark:text-slate-200">
-									{% if postrow.U_SEARCH !== '' %}<a href="{{ postrow.U_SEARCH }}" class="underline decoration-dotted underline-offset-2 hover:text-prosilver-600 dark:hover:text-prosilver-400">{{ postrow.POSTER_POSTS }}</a>{% else %}{{ postrow.POSTER_POSTS }}{% endif %}
+									{% if postrow.U_SEARCH !== '' %}<a href="{{ postrow.U_SEARCH }}" class="underline decoration-dotted underline-offset-2 hover:text-brand-600 dark:hover:text-brand-400">{{ postrow.POSTER_POSTS }}</a>{% else %}{{ postrow.POSTER_POSTS }}{% endif %}
 								</dd>
 							</div>
 						{% endif %}
@@ -272,7 +272,7 @@
 						<div class="profile-contact hidden md:flex flex-wrap gap-1.5 w-full pt-3 border-t border-slate-100 dark:border-slate-800/80" role="group" aria-label="{{ postrow.CONTACT_USER }}">
 							{% for contact in postrow.contact %}
 								<a href="{{ contact.U_CONTACT ?: postrow.U_POST_AUTHOR }}" title="{{ contact.NAME }}" aria-label="{{ contact.NAME }}"
-								   class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-prosilver-600 dark:hover:text-prosilver-400 hover:border-prosilver-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-colors">
+								   class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
 									{% EVENT viewtopic_body_contact_icon_prepend %}
 									{% if contact.ID == 'pm' %}
 										{{ Icon('font', 'message', '', true, 'far w-3.5 h-3.5') }}
@@ -350,7 +350,7 @@
 						{% EVENT viewtopic_body_postrow_post_details_before %}
 						<div class="flex items-center justify-between gap-4 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400">
 							<div class="author flex items-center flex-wrap gap-1 md:gap-2 min-w-0">
-								<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST }}" class="font-bold text-slate-700 dark:text-slate-300 hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors">
+								<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST }}" class="font-bold text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
 									#{{ postrow.POST_NUMBER }}
 								</a>
 								<span aria-hidden="true">•</span>
@@ -358,7 +358,7 @@
 								<span aria-hidden="true">•</span>
 								<time datetime="{{ postrow.POST_DATE_RFC3339 }}">{{ postrow.POST_DATE }}</time>
 								{% if postrow.S_UNREAD_POST %}
-									<span class="ms-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-prosilver-600 text-white">{{ lang('UNREAD_POST') }}</span>
+									<span class="ms-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-brand-600 text-white">{{ lang('UNREAD_POST') }}</span>
 								{% endif %}
 							</div>
 							{% EVENT viewtopic_body_postrow_post_details_after %}
@@ -417,7 +417,7 @@
 							{% if postrow.POST_ICON_IMG %}
 								<img src="{{ T_ICONS_PATH }}{{ postrow.POST_ICON_IMG }}" width="{{ postrow.POST_ICON_IMG_WIDTH }}" height="{{ postrow.POST_ICON_IMG_HEIGHT }}" alt="{{ postrow.POST_ICON_IMG_ALT }}" title="{{ postrow.POST_ICON_IMG_ALT }}" class="shrink-0" />
 							{% endif %}
-							<a href="{{ postrow.U_MINI_POST }}" class="{% if postrow.S_FIRST_UNREAD %}first-unread {% endif %}hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors">{{ postrow.POST_SUBJECT }}</a>
+							<a href="{{ postrow.U_MINI_POST }}" class="{% if postrow.S_FIRST_UNREAD %}first-unread {% endif %}hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ postrow.POST_SUBJECT }}</a>
 						</h2>
 
 						{% EVENT viewtopic_body_postrow_content_before %}
@@ -503,14 +503,14 @@
 				</span>
 				<label for="qr_message" class="sr-only">{{ lang('MESSAGE_BODY') }}</label>
 				<textarea name="message" id="qr_message" rows="7" cols="76" tabindex="3" placeholder="{{ lang('POST_REPLY') }}"
-				          class="block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-prosilver-500 focus:ring-2 focus:ring-prosilver-500/30 transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
+				          class="block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
 			</div>
 			{% EVENT quickreply_editor_message_after %}
 			<div class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
-				<input type="submit" accesskey="f" tabindex="6" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-prosilver-600 dark:text-prosilver-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-prosilver-500 rounded" />
-				<input type="submit" accesskey="s" tabindex="7" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-prosilver-600 hover:bg-prosilver-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
+				<input type="submit" accesskey="f" tabindex="6" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
+				<input type="submit" accesskey="s" tabindex="7" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 			</div>
 		</div>
 		{% EVENT quickreply_editor_panel_after %}
@@ -545,12 +545,12 @@
 	{% EVENT viewtopic_dropdown_bottom_custom %}
 
 	{% if U_VIEW_FORUM %}
-		<a href="{{ U_VIEW_FORUM }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 inline-flex items-center gap-1 min-w-0 transition-all">
+		<a href="{{ U_VIEW_FORUM }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1 min-w-0 transition-all">
 			{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4 shrink-0') }}
 			<span class="truncate">{{ lang('RETURN_TO', FORUM_NAME) }}</span>
 		</a>
 	{% else %}
-		<a href="{{ U_INDEX }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 inline-flex items-center gap-1 transition-all">
+		<a href="{{ U_INDEX }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1 transition-all">
 			{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4 shrink-0') }}
 			<span>{{ lang('RETURN_TO_INDEX') }}</span>
 		</a>
@@ -563,9 +563,9 @@
 {% if S_DISPLAY_ONLINE_LIST and U_VIEWONLINE %}
 	<div class="stat-block online-list mt-6 p-5 {{ card }} text-sm text-slate-600 dark:text-slate-300 space-y-3">
 		<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-prosilver-600 dark:text-prosilver-400') }}
+			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-brand-600 dark:text-brand-400') }}
 			<h3 class="font-bold text-slate-800 dark:text-slate-100">
-				<a href="{{ U_VIEWONLINE }}" class="hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
+				<a href="{{ U_VIEWONLINE }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
 			</h3>
 		</div>
 		<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">{{ LOGGED_IN_USER_LIST }}</p>

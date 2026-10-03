@@ -9,11 +9,11 @@
 			<h4 class="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
 				{{ lang('NOTIFICATIONS') }}
 			</h4>
-			<div class="header_settings text-xs font-semibold text-prosilver-600 dark:text-prosilver-400 flex items-center gap-1.5">
-				<a href="{{ U_NOTIFICATION_SETTINGS }}" class="hover:underline hover:text-prosilver-700 dark:hover:text-prosilver-300">{{ lang('SETTINGS') }}</a>
+			<div class="header_settings text-xs font-semibold text-brand-600 dark:text-brand-400 flex items-center gap-1.5">
+				<a href="{{ U_NOTIFICATION_SETTINGS }}" class="hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('SETTINGS') }}</a>
 				{% if loops.notifications|length %}
 					<span class="header_separator text-slate-300 dark:text-slate-600">&bull;</span>
-					<a href="{{ U_MARK_ALL_NOTIFICATIONS }}" data-ajax="notification.mark_all_read" class="hover:underline hover:text-prosilver-700 dark:hover:text-prosilver-300">{{ lang('MARK_ALL_READ') }}</a>
+					<a href="{{ U_MARK_ALL_NOTIFICATIONS }}" data-ajax="notification.mark_all_read" class="hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('MARK_ALL_READ') }}</a>
 				{% endif %}
 			</div>
 		</div>
@@ -39,7 +39,7 @@
 
 				<!-- Accessible Switch Toggle Buttons -->
 				<button type="button" role="switch" aria-checked="false" id="subscribe_webpush" name="subscribe_webpush"
-						class="notification-subscribe-toggle relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 dark:bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-prosilver-500 disabled:cursor-not-allowed disabled:opacity-50"
+						class="notification-subscribe-toggle relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 dark:bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50"
 						title="{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE') }}" aria-label="{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE') }}"
 						data-l-err="{{ lang('INFORMATION')|e('html_attr') }}"
 						data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}"
@@ -47,7 +47,7 @@
 					<span class="pointer-events-none inline-block h-4 w-4 translate-x-0 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"></span>
 				</button>
 				<button type="button" role="switch" aria-checked="true" id="unsubscribe_webpush" name="unsubscribe_webpush"
-						class="notification-subscribe-toggle hidden relative h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-prosilver-600 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-prosilver-500"
+						class="notification-subscribe-toggle hidden relative h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-brand-600 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-500"
 						title="{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}" aria-label="{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}">
 					<span class="pointer-events-none inline-block h-4 w-4 translate-x-4 rtl:-translate-x-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out"></span>
 				</button>
@@ -69,11 +69,11 @@
 						{% if notification.AVATAR.src %}
 							<img src="{{ notification.AVATAR.src }}" width="{{ notification.AVATAR.width }}" height="{{ notification.AVATAR.height }}" alt="{{ notification.AVATAR.title }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover">
 						{% elseif notification.AVATAR.id %}
-							<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-2xs bg-prosilver-600">
+							<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-2xs bg-brand-600">
 								{{ notification.AVATAR.username|striptags|trim(' -+_[]', 'left')|slice(0, 1)|upper|default('U') }}
 							</div>
 						{% else %}
-							<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-2xs bg-prosilver-600">U</div>
+							<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-2xs bg-brand-600">U</div>
 						{% endif %}
 					</div>
 
@@ -81,7 +81,7 @@
 					<div class="notification-text flex-1 min-w-0">
 						<p class="notification-title text-xs leading-snug text-slate-700 dark:text-slate-200">
 							{% if notification.URL %}
-							<a href="{{ notification.URL }}" class="font-bold text-prosilver-700 dark:text-prosilver-400 hover:underline">
+							<a href="{{ notification.URL }}" class="font-bold text-brand-700 dark:text-brand-400 hover:underline">
 								{% endif %}
 								{{ notification.FORMATTED_TITLE|raw }}
 								{% if notification.URL %}
@@ -109,8 +109,8 @@
 
 					<!-- Unread Indicator & Mark Read Button -->
 					{% if notification.UNREAD %}
-						<a href="{{ notification.U_MARK_READ }}" class="mark_read flex-shrink-0 text-slate-300 hover:text-prosilver-600 dark:text-slate-600 dark:hover:text-prosilver-400 p-1" title="{{ lang('MARK_READ') }}" aria-label="{{ lang('MARK_READ') }}" data-ajax="notification.mark_read">
-							<span class="w-2 h-2 rounded-full bg-prosilver-600 block"></span>
+						<a href="{{ notification.U_MARK_READ }}" class="mark_read flex-shrink-0 text-slate-300 hover:text-brand-600 dark:text-slate-600 dark:hover:text-brand-400 p-1" title="{{ lang('MARK_READ') }}" aria-label="{{ lang('MARK_READ') }}" data-ajax="notification.mark_read">
+							<span class="w-2 h-2 rounded-full bg-brand-600 block"></span>
 						</a>
 					{% endif %}
 				</li>
@@ -119,7 +119,7 @@
 
 		<!-- Notification Footer Bar: See All Link -->
 		<div class="footer px-4 py-2.5 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 text-center">
-			<a href="{{ U_VIEW_ALL_NOTIFICATIONS }}" class="text-xs font-bold text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-700 dark:hover:text-prosilver-300 hover:underline transition-colors">
+			<a href="{{ U_VIEW_ALL_NOTIFICATIONS }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 hover:underline transition-colors">
 				{{ lang('SEE_ALL') }}
 			</a>
 		</div>

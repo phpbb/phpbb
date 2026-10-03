@@ -1,0 +1,65 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Primary: members and guests of a phpBB board, reading and posting on phones and desktops. When a design trade-off has to be made, they win.
+
+Secondary, not the tie-breaker: board admins who install phpBB and brand the default style, and style and extension authors who build child styles and extensions on top of it.
+
+## Product Purpose
+
+Neptune is the new default style for phpBB 4.0. It replaces prosilver as what a fresh install looks like and brings phpBB to a modern look, built on Tailwind.
+
+## Positioning
+
+A clean break from prosilver: a modern forum first. Parity with prosilver is desirable, but it can be dropped where it holds the design back. Prosilver is the reference for which template variables, conditions and events exist, not for layout or interaction.
+
+## Operating Context
+
+- Neptune lives in `phpBB/styles/neptune/` (templates in `template/`, CSS in `theme/`) inside the phpBB repository.
+- It covers the board's public and member surfaces: index, forum and topic views, posting, private messages, the User Control Panel, member list, search and notifications.
+- Boards run in many languages, including right-to-left ones, and in light and dark themes.
+- Admins brand a board through a child style; extensions inject markup through template events and include their own CSS and JS.
+
+## Capabilities and Constraints
+
+- Templates are Twig only. The legacy phpBB template syntax is not used in neptune.
+- Tailwind 3.4; `theme/stylesheet.css` is compiled and never hand-edited.
+- Direction-aware: logical (start/end) utilities and flow-aware icons, so RTL languages work.
+- No hardcoded user-facing English; all text comes from language keys.
+- No jQuery and none of prosilver's `core.js`, `forum_fn.js` or `ajax.js`. Ajax actions are implemented natively in `theme.js`.
+- The brand colour resolves through the `--brand-*` custom properties, so a board can be re-coloured without a Tailwind rebuild. Neutrals are the slate scale.
+- The board logo is a single overridable file (`imgs/svg/logo.svg`); the hero band below the bar is optional and replaceable by a child style.
+- The page shell keeps what core and extensions depend on: the cron task, canonical and feed links, the web manifest, extension stylesheets and scripts, body classes, and template events under prosilver's event names. These are functional constraints, not parity for its own sake.
+- Open: how group-coloured usernames are handled in dark mode.
+- Deferred: ACP pages for choosing the base colour, logo and header image.
+
+## Brand Commitments
+
+- The style is named neptune; the product is phpBB.
+- The brand colour ramp is named `brand-*` in the Tailwind config, matching the `--brand-*` properties it resolves through.
+- The default logo derives from the phpBB logo and takes the theme's colour.
+
+## Evidence on Hand
+
+- A local test board populated by phpBB's functional test fixtures, with prosilver installed alongside for comparison.
+- Prosilver's templates in `phpBB/styles/prosilver/` as the reference for variables, conditions and events.
+- No user research, analytics or testimonials are on hand; future work must not invent them.
+
+## Product Principles
+
+1. Readers and posters first. When members' needs conflict with admin or developer convenience, members win.
+2. Modern forum over prosilver habit. Keep a prosilver behaviour because it serves people, not because it existed.
+3. Every language, both directions, both themes. A design that only works in English, left-to-right or light mode is not finished.
+4. Brandable without a build. An admin changes colour and logo through properties and files, not by recompiling.
+5. Stay a platform. Extensions and child styles must keep working on top of the style.
+
+## Accessibility & Inclusion
+
+Text must clear 4.5:1 contrast (WCAG AA, normal text) in both light and dark themes. Motion respects `prefers-reduced-motion`. Right-to-left languages are a first-class requirement.

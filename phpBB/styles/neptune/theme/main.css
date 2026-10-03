@@ -10,7 +10,7 @@
 		 * Brand ramp.
 		 *
 		 * The single source of the style's brand colour. Everything brand-coloured resolves
-		 * through these, either through the `prosilver-*` Tailwind scale or through the
+		 * through these, either through the `brand-*` Tailwind scale or through the
 		 * semantic tokens further down (--primary, --accent, --ring and friends), in both
 		 * the light and the dark theme.
 		 *
@@ -360,7 +360,7 @@
 	 */
 	.display-options select {
 		@apply block w-full h-9 appearance-none rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-8 text-xs font-medium text-slate-800 cursor-pointer transition-colors;
-		@apply hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500;
+		@apply hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500;
 		@apply dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600;
 	}
 
@@ -388,8 +388,8 @@
 	.c-input,
 	.c-select {
 		@apply h-10 rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-500 transition;
-		@apply hover:bg-slate-200/60 focus:border-prosilver-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-prosilver-500/20;
-		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-prosilver-500/35;
+		@apply hover:bg-slate-200/60 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/20;
+		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-brand-500/35;
 	}
 
 	.c-select {
@@ -409,7 +409,7 @@
 	}
 
 	.c-choice {
-		@apply size-4 shrink-0 cursor-pointer accent-prosilver-600 dark:accent-prosilver-500;
+		@apply size-4 shrink-0 cursor-pointer accent-brand-600 dark:accent-brand-500;
 	}
 
 	/* Dark option lists, spinners and unchecked radios/checkboxes in the dark theme */
@@ -427,10 +427,10 @@
 	 */
 	.c-check {
 		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-300 bg-white align-middle transition;
-		@apply hover:border-slate-400 focus-visible:border-prosilver-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-prosilver-500/25;
-		@apply checked:border-prosilver-600 checked:bg-prosilver-600 indeterminate:border-prosilver-600 indeterminate:bg-prosilver-600;
+		@apply hover:border-slate-400 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25;
+		@apply checked:border-brand-600 checked:bg-brand-600 indeterminate:border-brand-600 indeterminate:bg-brand-600;
 		@apply disabled:cursor-not-allowed disabled:opacity-40;
-		@apply dark:border-slate-600 dark:bg-slate-800 dark:hover:border-slate-500 dark:checked:border-prosilver-500 dark:checked:bg-prosilver-500 dark:indeterminate:border-prosilver-500 dark:indeterminate:bg-prosilver-500;
+		@apply dark:border-slate-600 dark:bg-slate-800 dark:hover:border-slate-500 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:indeterminate:border-brand-500 dark:indeterminate:bg-brand-500;
 	}
 
 	.c-check::after {
@@ -472,12 +472,12 @@
 	}
 
 	.c-chip-input:checked + .c-chip {
-		@apply border-prosilver-300 bg-prosilver-50 text-prosilver-800;
-		@apply dark:border-prosilver-500/60 dark:bg-prosilver-500/15 dark:text-prosilver-200;
+		@apply border-brand-300 bg-brand-50 text-brand-800;
+		@apply dark:border-brand-500/60 dark:bg-brand-500/15 dark:text-brand-200;
 	}
 
 	.c-chip-input:focus-visible + .c-chip {
-		@apply ring-4 ring-prosilver-500/25;
+		@apply ring-4 ring-brand-500/25;
 	}
 
 	.c-chip-input:disabled + .c-chip {
@@ -494,7 +494,7 @@
 	}
 
 	.c-notification-title .username {
-		@apply font-semibold text-prosilver-700 dark:text-prosilver-400;
+		@apply font-semibold text-brand-700 dark:text-brand-400;
 	}
 
 	.notification-reported .c-notification-title strong,
@@ -508,7 +508,7 @@
 	 */
 	.c-tool-button {
 		@apply inline-flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
-		@apply hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500;
+		@apply hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
 		@apply dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
 	}
 
@@ -537,14 +537,14 @@
 	 */
 	.c-button-secondary {
 		@apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
-		@apply bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500 focus-visible:ring-offset-2;
+		@apply bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900;
 		@apply disabled:pointer-events-none disabled:opacity-50;
 	}
 
 	/* Range slider (avatar zoom): native control, brand coloured */
 	.c-range {
-		@apply h-2 cursor-pointer accent-prosilver-600 dark:accent-prosilver-500;
+		@apply h-2 cursor-pointer accent-brand-600 dark:accent-brand-500;
 	}
 
 	.dark .c-range {
@@ -637,7 +637,7 @@
 
 	.c-emoji-cats button {
 		@apply grid h-8 min-w-0 flex-1 cursor-pointer place-items-center rounded-md text-slate-500 transition-colors;
-		@apply hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500;
+		@apply hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
 		@apply dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200;
 	}
 
@@ -646,7 +646,7 @@
 	}
 
 	.c-emoji-cats button[aria-current="true"] {
-		@apply bg-prosilver-50 text-prosilver-600 dark:bg-prosilver-500/15 dark:text-prosilver-400;
+		@apply bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400;
 	}
 
 	.c-emoji-scroll {
@@ -670,7 +670,7 @@
 
 	.c-emoji {
 		@apply grid aspect-square cursor-pointer place-items-center rounded-md text-2xl leading-none transition-colors;
-		@apply hover:bg-slate-100 focus:outline-none focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-prosilver-500;
+		@apply hover:bg-slate-100 focus:outline-none focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500;
 		@apply dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800;
 	}
 
@@ -763,7 +763,7 @@
 	@apply ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
 	@apply disabled:pointer-events-none disabled:opacity-50;
 	@apply border-0 shadow-sm cursor-pointer;
-	@apply bg-prosilver-600 hover:bg-prosilver-500 text-white;
+	@apply bg-brand-600 hover:bg-brand-500 text-white;
 	background-image: none;
 	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }

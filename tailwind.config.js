@@ -74,7 +74,7 @@ export default {
 				 * after the comma repeats them so the style still renders if the properties
 				 * are ever absent.
 				 */
-				prosilver: {
+				brand: {
 					50: 'hsl(var(--brand-50, 210 66.7% 96.5%) / <alpha-value>)',
 					100: 'hsl(var(--brand-100, 208.7 65.7% 93.1%) / <alpha-value>)',
 					200: 'hsl(var(--brand-200, 208.8 68.6% 86.3%) / <alpha-value>)',

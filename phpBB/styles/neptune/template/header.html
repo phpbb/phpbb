@@ -20,7 +20,7 @@
 				{% EVENT navbar_header_quick_links_before %}
 				<!-- Quick links (desktop only; on mobile the same items live in the header menu) -->
 				<div class="relative hidden md:block dropdown-container" id="quick-links-parent">
-					<button id="quick-links-button" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">
+					<button id="quick-links-button" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 						{{ Icon('font', 'bars', '', true, 'w-5 h-5') }}
 					</button>
 
@@ -115,7 +115,7 @@
 									<li role="none" class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 									{% if U_ACP %}
 										<li role="none">
-											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-prosilver-700 dark:text-prosilver-400 hover:bg-prosilver-50 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'gears', '', true, 'w-4 h-4 flex-shrink-0') }}
 												{{ lang('ACP') }}
 											</a>
@@ -123,7 +123,7 @@
 									{% endif %}
 									{% if U_MCP %}
 										<li role="none">
-											<a href="{{ U_MCP }}" title="{{ lang('MCP') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-prosilver-700 dark:text-prosilver-400 hover:bg-prosilver-50 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_MCP }}" title="{{ lang('MCP') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'gavel', '', true, 'w-4 h-4 flex-shrink-0') }}
 												{{ lang('MCP') }}
 											</a>
@@ -136,10 +136,10 @@
 				</div>
 				{% EVENT navbar_header_quick_links_after %}
 
-				<a href="{{ U_INDEX }}" title="{{ lang('INDEX') }}" class="c-bar-brand{% if S_SITE_HERO %} c-bar-brand-reveal{% endif %} flex items-center gap-2.5 min-w-0 group focus:outline-none focus:ring-2 focus:ring-prosilver-500 rounded-md p-1">
+				<a href="{{ U_INDEX }}" title="{{ lang('INDEX') }}" class="c-bar-brand{% if S_SITE_HERO %} c-bar-brand-reveal{% endif %} flex items-center gap-2.5 min-w-0 group focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-md p-1">
 					<!-- Board logo. Overridden by a child style shipping its own imgs/svg/logo.svg -->
-					{{ Icon('svg', 'logo', '', true, 'c-logo c-logo-compact h-6 sm:h-7 w-auto flex-shrink-0 text-prosilver-600 dark:text-prosilver-400 group-hover:text-prosilver-500 dark:group-hover:text-prosilver-300 transition-colors', {'aria-hidden': 'true'}) }}
-					<span class="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-white font-sans truncate group-hover:text-prosilver-600 dark:group-hover:text-prosilver-400 transition-colors">
+					{{ Icon('svg', 'logo', '', true, 'c-logo c-logo-compact h-6 sm:h-7 w-auto flex-shrink-0 text-brand-600 dark:text-brand-400 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors', {'aria-hidden': 'true'}) }}
+					<span class="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-white font-sans truncate group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
 						{{ SITENAME }}
 					</span>
 				</a>
@@ -151,11 +151,11 @@
 				<div id="search-box" class="hidden md:block flex-1 max-w-sm mx-8">
 					<form action="{{ U_SEARCH }}" method="get" id="search" role="search" class="relative">
 						<label for="keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-						<input type="search" name="keywords" id="keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
-						<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 focus:outline-none focus-visible:text-prosilver-600 transition-colors">
+						<input type="search" name="keywords" id="keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+						<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
 							{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 						</button>
-						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 focus:outline-none focus-visible:text-prosilver-600 transition-colors">
+						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
 							{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 						</a>
 						{{ S_SEARCH_HIDDEN_FIELDS }}
@@ -169,7 +169,7 @@
 				<!-- Notifications Trigger Dropdown (Logged In) -->
 				{% if S_REGISTERED_USER and S_NOTIFICATIONS_DISPLAY %}
 					<div class="relative dropdown-container" id="notification-dropdown-parent">
-						<button id="notification-button" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ lang('NOTIFICATIONS') }}" title="{{ lang('NOTIFICATIONS') }}" class="p-2 relative rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all shadow-2xs">
+						<button id="notification-button" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ lang('NOTIFICATIONS') }}" title="{{ lang('NOTIFICATIONS') }}" class="p-2 relative rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs">
 							{{ Icon('font', 'bell', '', true, 'w-5 h-5') }}
 							{% if NOTIFICATIONS_COUNT %}
 								<span class="absolute -top-1 -end-1 flex h-5 min-w-[1.25rem] px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-black text-white shadow-xs animate-in zoom-in-50 duration-150">
@@ -184,7 +184,7 @@
 
 				<!-- Private Messages Quick Access (Logged In) -->
 				{% if S_REGISTERED_USER and S_DISPLAY_PM %}
-					<a href="{{ U_PRIVATEMSGS }}" aria-label="{{ lang('PRIVATE_MESSAGES') }}" title="{{ lang('PRIVATE_MESSAGES') }}" class="hidden md:block p-2 relative rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all shadow-2xs">
+					<a href="{{ U_PRIVATEMSGS }}" aria-label="{{ lang('PRIVATE_MESSAGES') }}" title="{{ lang('PRIVATE_MESSAGES') }}" class="hidden md:block p-2 relative rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs">
 						{{ Icon('font', 'envelope', '', true, 'w-5 h-5') }}
 						{% if PRIVATE_MESSAGE_COUNT %}
 							<span class="absolute -top-1 -end-1 flex h-5 min-w-[1.25rem] px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-black text-white shadow-xs animate-in zoom-in-50 duration-150">
@@ -199,9 +199,9 @@
 					{% EVENT navbar_header_user_profile_prepend %}
 					<div class="relative ms-2" id="user-menu-parent">
 						{% EVENT navbar_header_username_prepend %}
-						<button id="user-menu-button" aria-expanded="false" aria-haspopup="true" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">
+						<button id="user-menu-button" aria-expanded="false" aria-haspopup="true" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 							<span class="sr-only">{{ lang('USER_MENU') }}</span>
-							<div class="relative w-8 h-8 rounded-full bg-prosilver-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-sm text-prosilver-700 dark:text-prosilver-300">
+							<div class="relative w-8 h-8 rounded-full bg-brand-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-sm text-brand-700 dark:text-brand-300">
 								<!-- User avatar, or the first letter of the username when none is set -->
 								{% if CURRENT_USER_AVATAR.src %}
 									<span class="block w-8 h-8 rounded-full overflow-hidden [&_img]:w-full [&_img]:h-full [&_img]:object-cover">{{ avatar(CURRENT_USER_AVATAR, lang('USER_AVATAR')) }}</span>
@@ -279,11 +279,11 @@
 				{% elseif not S_IS_BOT %}
 					<!-- Login and Reg Buttons -->
 					<div class="flex items-center gap-2">
-						<a href="{{ U_LOGIN_LOGOUT }}" class="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">
+						<a href="{{ U_LOGIN_LOGOUT }}" class="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 							{{ lang('LOGIN_LOGOUT') }}
 						</a>
 						{% if S_REGISTER_ENABLED and not (S_SHOW_COPPA or S_REGISTRATION) %}
-							<a href="{{ U_REGISTER }}" class="px-4 py-2 text-sm font-semibold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm shadow-prosilver-600/10 hover:shadow-md hover:shadow-prosilver-500/15 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">
+							<a href="{{ U_REGISTER }}" class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm shadow-brand-600/10 hover:shadow-md hover:shadow-brand-500/15 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 								{{ lang('REGISTER') }}
 							</a>
 						{% endif %}
@@ -292,7 +292,7 @@
 				{% endif %}
 
 				<!-- Mobile Main Menu Trigger -->
-				<button id="mobile-menu-button" type="button" aria-expanded="false" class="md:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">
+				<button id="mobile-menu-button" type="button" aria-expanded="false" class="md:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 					<span class="sr-only">{{ lang('NAVIGATION') }}</span>
 					<span id="hamburger-icon" class="block">{{ Icon('font', 'bars', '', true, 'h-5 w-5') }}</span>
 					<span id="close-icon" class="hidden">{{ Icon('font', 'xmark', '', true, 'h-5 w-5') }}</span>
@@ -304,7 +304,7 @@
 	<!-- Mobile Menu Panels (Framework-free) -->
 	<div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 pb-4 transition-colors">
 		<div class="px-4 pt-3 pb-2 space-y-1">
-			<a href="{{ U_INDEX }}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-prosilver-600 dark:text-prosilver-400 bg-prosilver-50 dark:bg-slate-800">
+			<a href="{{ U_INDEX }}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-slate-800">
 				{{ lang('INDEX') }}
 			</a>
 			{% if S_REGISTERED_USER %}
@@ -327,11 +327,11 @@
 			<div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 mt-1">
 				<form action="{{ U_SEARCH }}" method="get" role="search" class="relative">
 					<label for="mobile-keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-					<input type="search" name="keywords" id="mobile-keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all" />
-					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 focus:outline-none focus-visible:text-prosilver-600 transition-colors">
+					<input type="search" name="keywords" id="mobile-keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 					</button>
-					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-400 hover:text-prosilver-600 dark:hover:text-prosilver-400 focus:outline-none focus-visible:text-prosilver-600 transition-colors">
+					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
 						{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 					</a>
 					{{ S_SEARCH_HIDDEN_FIELDS }}
@@ -346,7 +346,7 @@
 					{{ lang('LOGIN_LOGOUT') }}
 				</a>
 			{% elseif not S_IS_BOT %}
-				<a href="{{ U_LOGIN_LOGOUT }}" accesskey="x" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-prosilver-600 dark:text-prosilver-400 hover:bg-slate-50 dark:hover:bg-slate-800">
+				<a href="{{ U_LOGIN_LOGOUT }}" accesskey="x" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-brand-600 dark:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800">
 					{{ lang('LOGIN_LOGOUT') }}
 				</a>
 				{% if S_REGISTER_ENABLED and not (S_SHOW_COPPA or S_REGISTRATION) %}
@@ -387,7 +387,7 @@
 		<ol class="breadcrumbs flex items-center flex-wrap gap-2 text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400" itemscope itemtype="https://schema.org/BreadcrumbList">
 			{% if U_SITE_HOME %}
 				<li class="crumb flex items-center" {{ MICRODATA }}>
-					<a itemprop="item" href="{{ U_SITE_HOME }}" data-navbar-reference="home" class="hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-prosilver-500 rounded-sm">
+					<a itemprop="item" href="{{ U_SITE_HOME }}" data-navbar-reference="home" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
 						{{ Icon('font', 'home', '', true, 'w-4 h-4') }}
 						<span itemprop="name">{{ L_SITE_HOME }}</span>
 					</a>
@@ -399,7 +399,7 @@
 
 			<li class="crumb flex items-center gap-2" {{ MICRODATA }}>
 				{% if U_SITE_HOME %}{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-4 h-4 text-slate-400 dark:text-slate-600') }}{% endif %}
-				<a itemprop="item" href="{{ U_INDEX }}" accesskey="h" data-navbar-reference="index" class="hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-prosilver-500 rounded-sm">
+				<a itemprop="item" href="{{ U_INDEX }}" accesskey="h" data-navbar-reference="index" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
 					{% if not U_SITE_HOME %}{{ Icon('font', 'home', '', true, 'w-4 h-4') }}{% endif %}
 					<span itemprop="name">{{ L_INDEX }}</span>
 				</a>
@@ -410,7 +410,7 @@
 				{% EVENT overall_header_navlink_prepend %}
 				<li class="crumb flex items-center gap-2" {{ MICRODATA }}{% if navlink.MICRODATA %} {{ navlink.MICRODATA }}{% endif %}>
 					{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-4 h-4 text-slate-400 dark:text-slate-600') }}
-					<a itemprop="item" href="{{ navlink.U_BREADCRUMB|default(navlink.U_VIEW_FORUM) }}" class="hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 rounded-sm">
+					<a itemprop="item" href="{{ navlink.U_BREADCRUMB|default(navlink.U_VIEW_FORUM) }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
 						<span itemprop="name">{{ navlink.BREADCRUMB_NAME|default(navlink.FORUM_NAME) }}</span>
 					</a>
 					<meta itemprop="position" content="{{ navlink_position }}">{% set navlink_position = navlink_position + 1 %}

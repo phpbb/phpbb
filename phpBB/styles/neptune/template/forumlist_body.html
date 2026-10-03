@@ -9,7 +9,7 @@
 	{% if forumrow.S_IS_CAT or forumrow.S_FIRST_ROW or forumrow.S_NO_CAT %}
 		<div class="mb-6 overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors duration-200">
 		<!-- Category Title bar -->
-		<div class="p-4 text-white flex items-center justify-between gap-4 select-none bg-gradient-to-r from-prosilver-600 to-prosilver-500">
+		<div class="p-4 text-white flex items-center justify-between gap-4 select-none bg-gradient-to-r from-brand-600 to-brand-500">
 			{% EVENT forumlist_body_category_header_row_prepend %}
 			<h3 class="text-sm sm:text-base font-black tracking-wider uppercase flex items-center gap-2.5 min-w-0">
 				{% if forumrow.S_IS_CAT and forumrow.FORUM_IMAGE %}
@@ -86,7 +86,7 @@
 				<div class="flex items-start gap-3.5 flex-1 min-w-0">
 					<!-- Speech / Status Icon with unread pulsing dot -->
 					<a href="{{ forumrow.U_VIEWFORUM }}" title="{{ forumrow.FORUM_FOLDER_IMG_ALT }}"
-						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-prosilver-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold shadow-xs{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
+						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold shadow-xs{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
 						{% if forumrow.S_LOCKED_FORUM %}
 							<!-- Locked Icon -->
 							{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}

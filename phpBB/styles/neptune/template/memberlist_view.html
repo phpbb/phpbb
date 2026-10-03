@@ -5,7 +5,7 @@
 	<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden select-none">
 
 		<!-- Visual Header Banner -->
-		<div class="h-32 bg-gradient-to-r from-prosilver-700 via-prosilver-600 to-indigo-600 relative">
+		<div class="h-32 bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 relative">
 			{% if S_ONLINE %}
 				<span class="absolute top-4 end-4 bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur border border-emerald-500/20">
 				Online
@@ -35,7 +35,7 @@
 						{{ USERNAME }}
 					</h1>
 					{% if RANK_TITLE %}
-						<div class="inline-flex items-center px-2.5 py-0.5 mt-1.5 text-xs font-semibold bg-prosilver-100 dark:bg-prosilver-950/60 text-prosilver-700 dark:text-prosilver-400 rounded-md">
+						<div class="inline-flex items-center px-2.5 py-0.5 mt-1.5 text-xs font-semibold bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-400 rounded-md">
 							{{ RANK_TITLE }}
 						</div>
 					{% endif %}
@@ -44,7 +44,7 @@
 				<!-- PM Message and custom contact actions -->
 				<div class="flex items-center gap-2">
 					{% if U_PM %}
-						<a href="{{ U_PM }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-prosilver-500 transition-all">
+						<a href="{{ U_PM }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 							{{ Icon('font', 'envelope', '', true, 'w-4 h-4') }}
 							Send Message
 						</a>
@@ -71,7 +71,7 @@
 						{% if ACTIVE_FORUM %}
 							<div class="flex justify-between items-start gap-4">
 								<span class="text-slate-500 dark:text-slate-400 flex-shrink-0">Most active:</span>
-								<strong class="text-end text-prosilver-600 dark:text-prosilver-400 truncate max-w-[190px]" title="{{ ACTIVE_FORUM }}">{{ ACTIVE_FORUM }}</strong>
+								<strong class="text-end text-brand-600 dark:text-brand-400 truncate max-w-[190px]" title="{{ ACTIVE_FORUM }}">{{ ACTIVE_FORUM }}</strong>
 							</div>
 						{% endif %}
 					</div>

@@ -7,13 +7,13 @@
 {% endblock %}
 
 {% block content %}
-	<!-- phpBB Modern prosilver Tailwind: message_body.html -->
+	<!-- phpBB Neptune: message_body.html -->
 	<div class="max-w-3xl mx-auto py-8 sm:py-12">
 		<div class="panel bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden" id="message" role="alert">
 			<div class="inner p-6 sm:p-8">
 				<div class="flex items-start gap-4">
 					<!-- System Notice Icon Badge -->
-					<div class="w-10 h-10 rounded-xl bg-prosilver-50 dark:bg-prosilver-950/50 text-prosilver-600 dark:text-prosilver-400 border border-prosilver-200/60 dark:border-prosilver-800/60 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+					<div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
 						{{ Icon('font', 'circle-info', '', true, 'w-5 h-5') }}
 					</div>
 
@@ -29,7 +29,7 @@
 
 						{% if SCRIPT_NAME == "search" and not S_BOARD_DISABLED and not S_NO_SEARCH and L_RETURN_TO_SEARCH_ADV %}
 							<p class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80">
-								<a href="{{ U_SEARCH }}" class="arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-2 text-sm font-semibold text-prosilver-600 dark:text-prosilver-400 hover:text-prosilver-700 dark:hover:text-prosilver-300 transition-colors group" accesskey="r">
+								<a href="{{ U_SEARCH }}" class="arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-2 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors group" accesskey="r">
 									{{ Icon('font', 'arrow-left', '', true, 'w-4 h-4 transition-transform group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 rtl:rotate-180') }}
 									<span>{{ lang('GO_TO_SEARCH_ADV') }}</span>
 								</a>

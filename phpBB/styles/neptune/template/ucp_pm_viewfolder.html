@@ -14,7 +14,7 @@
 			</div>
 			<div class="flex items-center gap-2">
 				{% if U_POST_NEW_TOPIC %}
-					<a href="{{ U_POST_NEW_TOPIC }}" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm transition-all">
+					<a href="{{ U_POST_NEW_TOPIC }}" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm transition-all">
 						{{ Icon('font', 'plus', '', true, 'w-4') }}
 						{{ lang('POST_NEW_PM')|default('New Message') }}
 					</a>
@@ -41,9 +41,9 @@
 							<td class="p-3.5 ps-4">
 								<div class="flex items-center gap-2.5">
 									{% if messagerow.S_PM_UNREAD %}
-										<span class="w-2.5 h-2.5 rounded-full bg-prosilver-500 ring-4 ring-prosilver-100 dark:ring-prosilver-950 flex-shrink-0" title="{{ lang('UNREAD') }}"></span>
+										<span class="w-2.5 h-2.5 rounded-full bg-brand-500 ring-4 ring-brand-100 dark:ring-brand-950 flex-shrink-0" title="{{ lang('UNREAD') }}"></span>
 									{% endif %}
-									<a href="{{ messagerow.U_VIEW_PM }}" class="font-bold text-slate-800 dark:text-white hover:text-prosilver-600 dark:hover:text-prosilver-400 transition-colors">
+									<a href="{{ messagerow.U_VIEW_PM }}" class="font-bold text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
 										{{ messagerow.SUBJECT }}
 									</a>
 								</div>

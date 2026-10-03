@@ -56,8 +56,8 @@
 					</div>
 					<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
 						{% if S_CHECK_SELECT %}
-							<select name="check_option" id="check_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_CHECK_OPTIONS }}</select>
-							<input type="submit" name="next" value="{{ lang('NEXT_STEP') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<select name="check_option" id="check_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_CHECK_OPTIONS }}</select>
+							<input type="submit" name="next" value="{{ lang('NEXT_STEP') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 						{% else %}
 							<span class="text-sm text-slate-700 dark:text-slate-300">{{ CHECK_CURRENT }}</span><input type="hidden" name="check_option" value="{{ CHECK_OPTION }}" />
 						{% endif %}
@@ -76,8 +76,8 @@
 					</div>
 					<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
 						{% if S_RULE_SELECT %}
-							<select name="rule_option" id="rule_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_RULE_OPTIONS }}</select>
-							<input type="submit" name="next" value="{{ lang('NEXT_STEP') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<select name="rule_option" id="rule_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_RULE_OPTIONS }}</select>
+							<input type="submit" name="next" value="{{ lang('NEXT_STEP') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 						{% else %}
 							<em class="text-sm text-slate-700 dark:text-slate-300">{{ RULE_CURRENT }}</em><input type="hidden" name="rule_option" value="{{ RULE_OPTION }}" />
 						{% endif %}
@@ -98,13 +98,13 @@
 						<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
 							{% if S_COND_SELECT %}
 								{% if S_TEXT_CONDITION %}
-									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" maxlength="250" class="inputbox medium w-full sm:w-64 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
+									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" maxlength="250" class="inputbox medium w-full sm:w-64 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
 								{% elseif S_USER_CONDITION %}
-									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" class="inputbox tiny w-full sm:w-40 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />&nbsp;<span class="text-sm text-slate-600 dark:text-slate-400">[ <a href="{{ U_FIND_USERNAME }}" onclick="find_username(this.href); return false;" class="text-prosilver-600 dark:text-prosilver-400 hover:underline">{{ lang('FIND_USERNAME') }}</a> ]</span>
+									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" class="inputbox tiny w-full sm:w-40 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />&nbsp;<span class="text-sm text-slate-600 dark:text-slate-400">[ <a href="{{ U_FIND_USERNAME }}" onclick="find_username(this.href); return false;" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FIND_USERNAME') }}</a> ]</span>
 								{% elseif S_GROUP_CONDITION %}
-									<input type="hidden" name="rule_string" value="{{ CURRENT_STRING }}" />{% if S_GROUP_OPTIONS %}<select name="rule_group_id" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_GROUP_OPTIONS }}</select>{% else %}<span class="text-sm text-slate-600 dark:text-slate-400">{{ lang('NO_GROUPS') }}</span>{% endif %}
+									<input type="hidden" name="rule_string" value="{{ CURRENT_STRING }}" />{% if S_GROUP_OPTIONS %}<select name="rule_group_id" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_GROUP_OPTIONS }}</select>{% else %}<span class="text-sm text-slate-600 dark:text-slate-400">{{ lang('NO_GROUPS') }}</span>{% endif %}
 								{% endif %}
-								<input type="submit" name="next" value="{{ lang('NEXT_STEP') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+								<input type="submit" name="next" value="{{ lang('NEXT_STEP') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 							{% else %}
 								<strong class="text-sm font-semibold text-slate-800 dark:text-white">{{ COND_CURRENT }}</strong><input type="hidden" name="rule_string" value="{{ CURRENT_STRING }}" /><input type="hidden" name="rule_user_id" value="{{ CURRENT_USER_ID }}" /><input type="hidden" name="rule_group_id" value="{{ CURRENT_GROUP_ID }}" />
 							{% endif %}
@@ -127,8 +127,8 @@
 					</div>
 					<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
 						{% if S_ACTION_SELECT %}
-							<select name="action_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_ACTION_OPTIONS }}</select>
-							<input type="submit" name="add_rule" value="{{ lang('ADD_RULE') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<select name="action_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_ACTION_OPTIONS }}</select>
+							<input type="submit" name="add_rule" value="{{ lang('ADD_RULE') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 						{% else %}
 							<span class="text-sm text-slate-700 dark:text-slate-300">{{ ACTION_CURRENT }}</span><input type="hidden" name="action_option" value="{{ ACTION_OPTION }}" />
 						{% endif %}
@@ -153,8 +153,8 @@
 						{% if S_MAX_FOLDER_REACHED %}
 							<span class="text-sm text-slate-600 dark:text-slate-400">{{ lang('MAX_FOLDER_REACHED') }}</span>
 						{% else %}
-							<input type="text" name="foldername" id="foldername" size="30" maxlength="30" class="inputbox medium w-full sm:w-64 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
-							<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="addfolder" value="{{ lang('ADD') }}" />
+							<input type="text" name="foldername" id="foldername" size="30" maxlength="30" class="inputbox medium w-full sm:w-64 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
+							<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="addfolder" value="{{ lang('ADD') }}" />
 						{% endif %}
 					</div>
 				</div>
@@ -166,7 +166,7 @@
 						<label for="rename_folder_id" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('RENAME_FOLDER') ~ lang('COLON') }}</label>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<select name="rename_folder_id" id="rename_folder_id" class="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_FOLDER_OPTIONS }}</select>
+						<select name="rename_folder_id" id="rename_folder_id" class="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_FOLDER_OPTIONS }}</select>
 					</div>
 				</div>
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
@@ -174,8 +174,8 @@
 						<label for="new_folder_name" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('NEW_FOLDER_NAME') ~ lang('COLON') }}</label>
 					</div>
 					<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
-						<input type="text" name="new_folder_name" id="new_folder_name" maxlength="30" class="inputbox tiny w-full sm:w-40 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:border-prosilver-500 transition-colors" />
-						<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="rename_folder" value="{{ lang('RENAME') }}" />
+						<input type="text" name="new_folder_name" id="new_folder_name" maxlength="30" class="inputbox tiny w-full sm:w-40 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
+						<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="rename_folder" value="{{ lang('RENAME') }}" />
 					</div>
 				</div>
 
@@ -184,13 +184,13 @@
 						<label for="remove_folder_id" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('REMOVE_FOLDER') ~ lang('COLON') }}</label>
 					</div>
 					<div class="sm:col-span-2 space-y-3">
-						<select name="remove_folder_id" id="remove_folder_id" class="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_FOLDER_OPTIONS }}</select>
+						<select name="remove_folder_id" id="remove_folder_id" class="w-full sm:w-auto px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_FOLDER_OPTIONS }}</select>
 						<div class="flex flex-wrap items-center gap-2">
 							<label for="remove_action1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 								<input type="radio" name="remove_action" id="remove_action1" value="1" checked="checked" class="c-choice" />
 								<span>{{ lang('MOVE_DELETED_MESSAGES_TO') ~ lang('COLON') }}</span>
 							</label>
-							<select name="move_to" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_TO_FOLDER_OPTIONS }}</select>
+							<select name="move_to" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_TO_FOLDER_OPTIONS }}</select>
 						</div>
 						<div>
 							<label for="remove_action2" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
@@ -221,7 +221,7 @@
 							<input type="radio" name="full_action" id="full_action2" value="2"{{ S_MOVE_CHECKED }} class="c-choice" />
 							<span>{{ lang('MOVE_TO_FOLDER') ~ lang('COLON') }}</span>
 						</label>
-						<select name="full_move_to" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-prosilver-500">{{ S_FULL_FOLDER_OPTIONS }}</select>
+						<select name="full_move_to" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_FULL_FOLDER_OPTIONS }}</select>
 					</div>
 					<div>
 						<label for="full_action3" class="inline-flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer whitespace-normal">
@@ -240,7 +240,7 @@
 				<div class="sm:col-span-2 space-y-3">
 					<div class="text-sm text-slate-700 dark:text-slate-300">{{ DEFAULT_ACTION }}</div>
 					<div>
-						<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-prosilver-600 hover:bg-prosilver-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-prosilver-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="fullfolder" value="{{ lang('CHANGE') }}" />
+						<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="fullfolder" value="{{ lang('CHANGE') }}" />
 					</div>
 				</div>
 			</div>

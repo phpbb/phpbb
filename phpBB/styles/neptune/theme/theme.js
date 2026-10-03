@@ -1,5 +1,5 @@
 /**
- * phpBB prosilver Modern Theme JS
+ * phpBB Neptune Theme JS
  * Pure vanilla ES6 JavaScript. Framework and library free.
  * Handles: Dark Theme Toggle, Menu Dropdowns, Accessible Keyboard navigations, Hamburger toggling,
  * web push subscribing, and the minimal phpbb helpers required by core scripts.
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	// 1. Colour scheme switch, cycling light -> dark -> auto
 	// An explicit choice is stored as 'light' or 'dark'; auto removes the entry, so the
 	// early detection in base.html.twig and the listener below follow the system setting.
-	const themeStorageKey = 'prosilver-theme';
+	const themeStorageKey = 'neptune-theme';
 	const themeSwitch = document.getElementById('theme-switch');
 	const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 	let currentScheme = 'auto';
@@ -798,10 +798,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	const focusables = document.querySelectorAll('a[href], button, input, textarea, select');
 	focusables.forEach(elem => {
 		elem.addEventListener('focus', () => {
-			elem.classList.add('ring-2', 'ring-prosilver-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'outline-none');
+			elem.classList.add('ring-2', 'ring-brand-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'outline-none');
 		});
 		elem.addEventListener('blur', () => {
-			elem.classList.remove('ring-2', 'ring-prosilver-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'outline-none');
+			elem.classList.remove('ring-2', 'ring-brand-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'outline-none');
 		});
 	});
 

@@ -16,7 +16,7 @@
 #}
 {% set avatar_tag = avatar_link ? 'a' : 'span' %}
 {% if avatar_data.src %}
-	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar(avatar_data, lang('USER_AVATAR')) }}</{{ avatar_tag }}>
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar(avatar_data, lang('USER_AVATAR')) }}</{{ avatar_tag }}>
 {% elseif avatar_data.id %}
 	{% set username = username ?: avatar_data.username %}
 	{% set initial = username|striptags|trim(' -+_[]', 'left')|slice(0, 1)|upper %}
@@ -32,7 +32,7 @@
 	{% else %}
 		{% set avatar_colour = 'avatar-color-' ~ (avatar_data.id % 5) ~ ' ' ~ avatar_tints[avatar_data.id % 5] %}
 	{% endif %}
-	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% else %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}" class="avatar-placeholder {{ avatar_colour }} flex {{ avatar_size ?: 'size-16 text-xl' }} items-center justify-center rounded-xl font-bold select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-prosilver-500">
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% else %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}" class="avatar-placeholder {{ avatar_colour }} flex {{ avatar_size ?: 'size-16 text-xl' }} items-center justify-center rounded-xl font-bold select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
 		{% if initial %}<span aria-hidden="true">{{ initial }}</span>{% else %}{{ Icon('font', 'user', '', true) }}{% endif %}
 	</{{ avatar_tag }}>
 {% endif %}

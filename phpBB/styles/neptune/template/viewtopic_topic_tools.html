@@ -9,7 +9,7 @@
 
 	{% if U_WATCH_TOPIC %}
 		<a href="{{ U_WATCH_TOPIC }}" role="button"
-		   class="watch-topic-link inline-flex items-center justify-center h-9 w-9 rounded-lg border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-prosilver-500 {% if S_WATCHING_TOPIC %}border-prosilver-600 text-prosilver-500 dark:text-prosilver-400 bg-prosilver-50 dark:bg-prosilver-950/40{% else %}border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}"
+		   class="watch-topic-link inline-flex items-center justify-center h-9 w-9 rounded-lg border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 {% if S_WATCHING_TOPIC %}border-brand-600 text-brand-500 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40{% else %}border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}"
 		   title="{{ S_WATCH_TOPIC_TITLE }}"
 		   data-ajax="toggle_link"
 		   data-toggle-text="{{ S_WATCH_TOPIC_TOGGLE }}"
@@ -25,7 +25,7 @@
 
 	{% if U_BOOKMARK_TOPIC %}
 		<a href="{{ U_BOOKMARK_TOPIC }}" role="button"
-		   class="bookmark-link inline-flex items-center justify-center h-9 w-9 rounded-lg border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-prosilver-500 {% if S_BOOKMARKED_TOPIC %}border-prosilver-600 text-prosilver-500 dark:text-prosilver-400 bg-prosilver-50 dark:bg-prosilver-950/40{% else %}border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}"
+		   class="bookmark-link inline-flex items-center justify-center h-9 w-9 rounded-lg border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 {% if S_BOOKMARKED_TOPIC %}border-brand-600 text-brand-500 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40{% else %}border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}"
 		   title="{{ S_BOOKMARK_TOPIC }}"
 		   data-ajax="alt_text"
 		   data-alt-text="{{ S_BOOKMARK_TOGGLE }}"
@@ -39,7 +39,7 @@
 			<button type="button" id="topic-tools-button" data-dropdown-button
 			        aria-expanded="false" aria-haspopup="true"
 			        title="{{ lang('TOPIC_TOOLS') }}" aria-label="{{ lang('TOPIC_TOOLS') }}"
-			        class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-prosilver-500">
+			        class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500">
 				{{ Icon('font', 'ellipsis', '', true, 'w-4 h-4') }}
 			</button>
 
