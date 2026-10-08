@@ -1957,6 +1957,9 @@ video {
 .mt-auto {
   margin-top: auto;
 }
+.ms-0\.5 {
+  margin-inline-start: 0.125rem;
+}
 .block {
   display: block;
 }
@@ -2002,6 +2005,14 @@ video {
 .size-2\.5 {
   width: 0.625rem;
   height: 0.625rem;
+}
+.size-6 {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.size-8 {
+  width: 2rem;
+  height: 2rem;
 }
 .h-1\.5 {
   height: 0.375rem;
@@ -2066,6 +2077,9 @@ video {
 .h-px {
   height: 1px;
 }
+.h-\[min\(44rem\2c calc\(100dvh-2rem\)\)\] {
+  height: min(44rem, calc(100dvh - 2rem));
+}
 .max-h-80 {
   max-height: 20rem;
 }
@@ -2075,8 +2089,14 @@ video {
 .max-h-\[32rem\] {
   max-height: 32rem;
 }
+.max-h-none {
+  max-height: none;
+}
 .min-h-full {
   min-height: 100%;
+}
+.min-h-0 {
+  min-height: 0px;
 }
 .w-10 {
   width: 2.5rem;
@@ -2156,6 +2176,9 @@ video {
 .w-px {
   width: 1px;
 }
+.w-\[min\(56rem\2c calc\(100vw-2rem\)\)\] {
+  width: min(56rem, calc(100vw - 2rem));
+}
 .min-w-0 {
   min-width: 0px;
 }
@@ -2200,6 +2223,9 @@ video {
 }
 .max-w-sm {
   max-width: 24rem;
+}
+.max-w-xs {
+  max-width: 20rem;
 }
 .flex-1 {
   flex: 1 1 0%;
@@ -2380,6 +2406,9 @@ video {
 }
 .gap-y-3 {
   row-gap: 0.75rem;
+}
+.gap-y-4 {
+  row-gap: 1rem;
 }
 .space-y-0 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
@@ -3853,6 +3882,14 @@ video {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
+.backdrop\:bg-slate-950\/60::backdrop {
+  background-color: rgb(2 6 23 / 0.6);
+}
+.backdrop\:backdrop-blur-sm::backdrop {
+  --tw-backdrop-blur: blur(4px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}
 .after\:absolute::after {
   content: var(--tw-content);
   position: absolute;
@@ -3876,6 +3913,9 @@ video {
 }
 .last\:border-0:last-child {
   border-width: 0px;
+}
+.open\:flex[open] {
+  display: flex;
 }
 .hover\:scale-110:hover {
   --tw-scale-x: 1.1;
@@ -4711,6 +4751,9 @@ video {
 .dark\:hover\:bg-slate-800\/70:hover:is(.dark *) {
   background-color: rgb(30 41 59 / 0.7);
 }
+.dark\:hover\:bg-red-950\/60:hover:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.6);
+}
 .dark\:hover\:text-amber-300:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(252 211 77 / var(--tw-text-opacity, 1));
@@ -4903,6 +4946,10 @@ video {
 
   .sm\:grid-cols-\[max-content_1fr\] {
     grid-template-columns: max-content 1fr;
+  }
+
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sm\:flex-row {
@@ -5113,6 +5160,10 @@ video {
 
   .md\:grid-cols-\[15rem_minmax\(0\2c 1fr\)\] {
     grid-template-columns: 15rem minmax(0,1fr);
+  }
+
+  .md\:grid-cols-\[minmax\(0\2c 1fr\)_16rem\] {
+    grid-template-columns: minmax(0,1fr) 16rem;
   }
 
   .md\:grid-rows-\[auto_1fr\] {
@@ -5330,6 +5381,14 @@ video {
 .\[\&_a\]\:text-brand-600 a {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+.\[\&_a\]\:transition-opacity a {
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.\[\&_a\]\:hover\:opacity-80:hover a {
+  opacity: 0.8;
 }
 .dark\:\[\&_a\]\:text-brand-400 a:is(.dark *) {
   --tw-text-opacity: 1;

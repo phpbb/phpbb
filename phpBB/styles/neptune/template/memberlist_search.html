@@ -1,0 +1,76 @@
+{#
+	Member search form: the counterpart of prosilver's memberlist_search.html. Included by
+	memberlist_body.html, both on the member list ("Find a member") and in the search popup that
+	the PM "Find a member" dialog loads. prosilver's jQuery live search (U_LIVE_SEARCH) is not
+	ported; the form works by submitting.
+#}
+{% set search_label = 'block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2' %}
+
+<form method="post" action="{{ S_MODE_ACTION }}" id="search_memberlist" class="space-y-5">
+	<div>
+		{# In the popup the dialog (or the window title) already says "Find a member" #}
+		{% if not S_IN_SEARCH_POPUP %}<h2 class="text-base font-black text-slate-800 dark:text-white mb-1">{{ lang('FIND_USERNAME') }}</h2>{% endif %}
+		<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('FIND_USERNAME_EXPLAIN') }}</p>
+	</div>
+
+	{% EVENT memberlist_search_fields_before %}
+	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+		<div>
+			<label for="username" class="{{ search_label }}">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+			<input type="text" name="username" id="username" value="{{ USERNAME }}" class="inputbox c-input w-full" autocomplete="off" />
+		</div>
+		{% if S_EMAIL_SEARCH_ALLOWED %}
+			<div>
+				<label for="email" class="{{ search_label }}">{{ lang('EMAIL') ~ lang('COLON') }}</label>
+				<input type="text" name="email" id="email" value="{{ EMAIL }}" class="inputbox c-input w-full" />
+			</div>
+		{% endif %}
+		<div>
+			<label for="search_group_id" class="{{ search_label }}">{{ lang('GROUP') ~ lang('COLON') }}</label>
+			<select name="search_group_id" id="search_group_id" class="c-select w-full">{{ S_GROUP_SELECT }}</select>
+		</div>
+		<div>
+			<label for="joined" class="{{ search_label }}">{{ lang('JOINED') ~ lang('COLON') }}</label>
+			<div class="flex gap-2">
+				<select name="joined_select" aria-label="{{ lang('JOINED') }}" class="c-select">{{ S_JOINED_TIME_OPTIONS }}</select>
+				<input type="text" name="joined" id="joined" value="{{ JOINED }}" class="inputbox c-input w-full min-w-0" />
+			</div>
+		</div>
+		{% if S_VIEWONLINE %}
+			<div>
+				<label for="active" class="{{ search_label }}">{{ lang('LAST_ACTIVE') ~ lang('COLON') }}</label>
+				<div class="flex gap-2">
+					<select name="active_select" aria-label="{{ lang('LAST_ACTIVE') }}" class="c-select">{{ S_ACTIVE_TIME_OPTIONS }}</select>
+					<input type="text" name="active" id="active" value="{{ ACTIVE }}" class="inputbox c-input w-full min-w-0" />
+				</div>
+			</div>
+		{% endif %}
+		<div>
+			<label for="count" class="{{ search_label }}">{{ lang('POSTS') ~ lang('COLON') }}</label>
+			<div class="flex gap-2">
+				<select name="count_select" aria-label="{{ lang('POSTS') }}" class="c-select">{{ S_COUNT_OPTIONS }}</select>
+				<input type="number" min="0" name="count" id="count" value="{{ COUNT }}" class="inputbox c-input w-28" />
+			</div>
+		</div>
+		{% if S_IP_SEARCH_ALLOWED %}
+			<div>
+				<label for="ip" class="{{ search_label }}">{{ lang('POST_IP') ~ lang('COLON') }}</label>
+				<input type="text" name="ip" id="ip" value="{{ IP }}" class="inputbox c-input w-full" />
+			</div>
+		{% endif %}
+		{% EVENT memberlist_search_sorting_options_before %}
+		<div>
+			<label for="sk" class="{{ search_label }}">{{ lang('SORT_BY') ~ lang('COLON') }}</label>
+			<div class="flex gap-2">
+				<select name="sk" id="sk" class="c-select w-full">{{ S_SORT_OPTIONS }}</select>
+				<select name="sd" aria-label="{{ lang('ORDER') }}" class="c-select">{{ S_ORDER_SELECT }}</select>
+			</div>
+		</div>
+		{% EVENT memberlist_search_fields_after %}
+	</div>
+
+	<div class="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800">
+		<input type="submit" name="submit" value="{{ lang('SEARCH') }}" class="button1 button button-form cursor-pointer" />
+		{{ S_FORM_TOKEN }}
+	</div>
+</form>

@@ -1,0 +1,16 @@
+{#
+	"Find a member" dialog: opened by any <a data-member-search> on the page (theme.js), which
+	loads the member search (memberlist.php?mode=searchuser) into the iframe. Include it
+	outside any <form>: the close button relies on its own method="dialog" form.
+#}
+<dialog id="member-search-dialog" aria-labelledby="member-search-title" class="open:flex flex-col w-[min(56rem,calc(100vw-2rem))] h-[min(44rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm">
+	<div class="flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800">
+		<h2 id="member-search-title" class="text-sm font-black text-slate-800 dark:text-white">{{ lang('FIND_USERNAME') }}</h2>
+		<form method="dialog">
+			<button type="submit" title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}" class="inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer">
+				{{ Icon('font', 'xmark', '', true, 'w-4') }}
+			</button>
+		</form>
+	</div>
+	<iframe title="{{ lang('FIND_USERNAME') }}" src="about:blank" class="block w-full flex-1 min-h-0 border-0 bg-slate-50 dark:bg-slate-950"></iframe>
+</dialog>

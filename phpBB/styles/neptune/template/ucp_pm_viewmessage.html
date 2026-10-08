@@ -33,6 +33,13 @@
 					{% EVENT ucp_pm_viewmessage_avatar_before %}
 					{% include 'avatar.html' with {'avatar_data': AUTHOR_AVATAR} only %}
 					{% EVENT ucp_pm_viewmessage_avatar_after %}
+
+					{# Same badge as viewtopic_body.html: bottom-end corner of the avatar #}
+					{% if S_ONLINE %}
+						<span class="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-emerald-500 border border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}">
+							<span class="sr-only">{{ lang('ONLINE') }}</span>
+						</span>
+					{% endif %}
 				</div>
 				<div class="min-w-0">
 					<div class="text-sm md:text-base font-bold text-slate-800 dark:text-white break-words">
@@ -40,7 +47,6 @@
 							{% EVENT ucp_pm_viewmessage_author_full_before %}
 							{{ MESSAGE_AUTHOR_FULL }}
 							{% EVENT ucp_pm_viewmessage_author_full_after %}
-							{% if S_ONLINE %} {{ Icon('font', 'circle', lang('ONLINE'), true, 'c-online-icon w-2.5 h-2.5 text-emerald-500') }}{% endif %}
 						{% endapply %}
 					</div>
 

@@ -1,0 +1,53 @@
+{#
+	PM compose: the counterpart of prosilver's posting_pm_layout.html, included by
+	posting_body.html when S_PRIVMSGS. Rendered inside the UCP shell like every other PM page:
+	ucp_header.html opens <form id="postform"> (core sets S_COMPOSE_PM) and ucp_footer.html adds
+	the form token and closes it, so this file has no <form> of its own. The sidebar already
+	highlights "Compose message", so the page title appears once, as the card's heading.
+#}
+{% include 'ucp_header.html' %}
+
+<div class="flex flex-col gap-6">
+	<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
+
+	{% if S_DRAFT_LOADED %}
+		<div class="p-4 rounded-xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/60 text-sm text-brand-800 dark:text-brand-200">
+			<strong class="font-black uppercase tracking-wider">{{ lang('INFORMATION') }}</strong>
+			<div class="mt-1 leading-relaxed">{{ lang('DRAFT_LOADED_PM') }}</div>
+		</div>
+	{% endif %}
+
+	{% if S_SHOW_DRAFTS %}<div>{% include 'drafts.html' %}</div>{% endif %}
+
+	{% if S_DISPLAY_PREVIEW %}{% include 'posting_preview.html' %}{% endif %}
+
+	{% EVENT posting_pm_layout_include_pm_header_before %}
+	{% include 'posting_pm_header.html' %}
+	{% EVENT posting_pm_layout_include_pm_header_after %}
+
+	<div id="postingbox" class="flex flex-col gap-5{% if not S_SHOW_DRAFTS %} pt-6 border-t border-slate-200 dark:border-slate-800{% endif %}">
+		{% include 'posting_editor.html' %}
+	</div>
+
+	{% include 'posting_options.html' %}
+
+	{% if S_SHOW_ATTACH_BOX and FILTERS %}
+		<div id="attach-panel" class="pt-6 border-t border-slate-200 dark:border-slate-800">
+			<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ATTACHMENTS') }}</h3>
+			{{ FILTERS }}
+		</div>
+	{% endif %}
+
+	{% if not S_SHOW_DRAFTS %}
+		<div class="pt-5 border-t border-slate-200 dark:border-slate-800">
+			{% include 'posting_submit.html' %}
+		</div>
+	{% endif %}
+
+	{% if S_DISPLAY_HISTORY %}<div>{% include 'ucp_pm_history.html' %}</div>{% endif %}
+</div>
+
+{% include 'ucp_footer.html' %}
+
+{# Outside the form: the dialog has its own method="dialog" form #}
+{% include 'member_search_dialog.html' %}

@@ -62,6 +62,97 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
 }));
 
 /**
+ * Posting keys (posting page, PM compose): Ctrl/Cmd+Enter submits, plain Enter doesn't.
+ *
+ * The form's submit button carries .default-submit-action. prosilver submits with
+ * Ctrl/Cmd+Enter from editor.js, which in this style throws before it gets that far. In a
+ * one-line field a plain Enter would make the browser click the form's *first* submit button
+ * -- a friend's "Add" in the UCP sidebar, "Save draft" when posting -- so it is swallowed,
+ * unless the field names its own button with data-enter-click="selector" (the PM recipient
+ * field: "Add").
+ */
+document.addEventListener('keydown', (event) => {
+	if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) {
+		return;
+	}
+
+	const field = event.target;
+	const isTextarea = field instanceof HTMLTextAreaElement;
+	if (!(isTextarea || field instanceof HTMLInputElement) || !field.form) {
+		return;
+	}
+
+	const submit = field.form.querySelector('.default-submit-action');
+	if (!submit) {
+		return;
+	}
+
+	if (event.ctrlKey || event.metaKey) {
+		event.preventDefault();
+		submit.click();
+		return;
+	}
+
+	if (isTextarea || [ 'submit', 'button', 'reset', 'image', 'checkbox', 'radio', 'file' ].includes(field.type)) {
+		return;
+	}
+
+	event.preventDefault();
+	if (field.dataset.enterClick) {
+		field.form.querySelector(field.dataset.enterClick)?.click();
+	}
+});
+
+/**
+ * "Find a member" in a dialog instead of a popup window (PM recipients).
+ *
+ * <a data-member-search href="memberlist.php?mode=searchuser&form=…&field=…"> loads the
+ * search into the iframe of <dialog id="member-search-dialog"> (member_search_dialog.html).
+ * Without JavaScript, or with a modifier key, the link opens the page as usual. The search
+ * page (memberlist_body.html, S_IN_SEARCH_POPUP) writes the chosen names into this page's
+ * field and then fires 'phpbb:member-search-done' on this window.
+ */
+document.addEventListener('click', (event) => {
+	const link = event.target.closest?.('a[data-member-search]');
+	const dialog = document.getElementById('member-search-dialog');
+	if (!link || typeof dialog?.showModal !== 'function' || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+		return;
+	}
+
+	event.preventDefault();
+	dialog.querySelector('iframe').src = link.href;
+	dialog.returnFocusTo = link;
+	dialog.showModal();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+	const dialog = document.getElementById('member-search-dialog');
+	if (!dialog) {
+		return;
+	}
+
+	// A click on the backdrop lands on the dialog element itself
+	dialog.addEventListener('click', (event) => {
+		if (event.target === dialog) {
+			dialog.close();
+		}
+	});
+
+	dialog.addEventListener('close', () => {
+		dialog.querySelector('iframe').src = 'about:blank';
+		dialog.returnFocusTo?.focus();
+		dialog.returnFocusTo = null;
+	});
+
+	window.addEventListener('phpbb:member-search-done', (event) => {
+		const { form, field } = event.detail || {};
+		const target = document.forms[form]?.elements[field];
+		dialog.returnFocusTo = target || dialog.returnFocusTo;
+		dialog.close();
+	});
+});
+
+/**
  * Minimal phpbb global.
  *
  * Core scripts loaded via INCLUDEJS -- webpush.js in particular -- expect a global
