@@ -6,17 +6,17 @@
 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
 	<div>
 		{% if S_PRIVMSGS %}
-			<div class="flex items-center gap-2.5 text-xs text-slate-400 mb-1.5">
-				<span class="font-bold uppercase tracking-wider text-brand-500">{{ lang('TITLE') }}</span>
+			<div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+				<span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">{{ lang('TITLE') }}</span>
 			</div>
 			<h1 class="text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight">{{ lang('TITLE') }}</h1>
 		{% else %}
-			<div class="flex items-center gap-2.5 text-xs text-slate-400 mb-1.5">
-				<a href="{{ U_INDEX }}" class="font-bold uppercase tracking-wider text-brand-500 hover:underline">{{ SITENAME }}</a>
+			<div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+				<a href="{{ U_INDEX }}" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 hover:underline">{{ SITENAME }}</a>
 				<span>•</span>
-				<a href="{{ U_VIEW_FORUM }}" class="font-bold uppercase tracking-wider text-brand-500 hover:underline">{{ FORUM_NAME }}</a>
+				<a href="{{ U_VIEW_FORUM }}" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 hover:underline">{{ FORUM_NAME }}</a>
 				<span>•</span>
-				<span>Posting</span>
+				<span>{{ lang('POST_A') }}</span>
 			</div>
 			<h1 class="text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight">
 				{% if TOPIC_TITLE %}{{ TOPIC_TITLE }}{% else %}{{ FORUM_NAME }}{% endif %}
@@ -25,7 +25,7 @@
 	</div>
 
 	{% if not S_PRIVMSGS %}
-		<a href="{{ U_VIEW_FORUM }}" class="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-brand-600 transition-all">
+		<a href="{{ U_VIEW_FORUM }}" class="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-all">
 			{{ Icon('font', 'chevron-left', '', true, 'w-4 h-4') }}{#
 				<path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
 			</svg>#}
@@ -61,15 +61,15 @@
 		{% if loops.draftrow %}
 		<div class="mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
 			<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-				<h2 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">{{ lang('LOAD_DRAFT') }}</h2>
-				<p class="mt-1 text-xs text-slate-400">{{ lang('LOAD_DRAFT_EXPLAIN') }}</p>
+				<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ lang('LOAD_DRAFT') }}</h2>
+				<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ lang('LOAD_DRAFT_EXPLAIN') }}</p>
 			</div>
 			<ul class="divide-y divide-slate-100 dark:divide-slate-800">
 				{% for draftrow in loops.draftrow %}
 				<li class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
 					<div class="min-w-0">
 						<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="font-bold text-sm text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ draftrow.DRAFT_SUBJECT }}</a>
-						<div class="mt-0.5 text-xs text-slate-400">
+						<div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
 							{% if not S_PRIVMSGS %}
 								{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="hover:text-brand-600">{{ draftrow.TITLE }}</a>
 								{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="hover:text-brand-600">{{ draftrow.TITLE }}</a>
@@ -79,7 +79,7 @@
 							<span class="sm:hidden">{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong>{{ draftrow.DATE }}</strong></span>
 						</div>
 					</div>
-					<div class="text-xs text-slate-400 hidden sm:block"><span>{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong class="font-mono">{{ draftrow.DATE }}</strong></span></div>
+					<div class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block"><span>{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong class="font-mono">{{ draftrow.DATE }}</strong></span></div>
 				</li>
 				{% endfor %}
 			</ul>
@@ -90,13 +90,13 @@
 	<!-- Post review (existing replies shown to avoid double posting) -->
 	{% if S_POST_REVIEW %}
 		<div class="mb-6">
-			<h2 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-3">{{ lang('POST_REVIEW') }}</h2>
-			<p class="text-xs text-slate-400 mb-3">{{ lang('POST_REVIEW_EXPLAIN') }}</p>
+			<h2 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-3">{{ lang('POST_REVIEW') }}</h2>
+			<p class="text-xs text-slate-500 dark:text-slate-400 mb-3">{{ lang('POST_REVIEW_EXPLAIN') }}</p>
 			<div class="space-y-4">
 				{% for post_review_row in loops.post_review_row %}
 				<article class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
 					<h3 class="font-bold text-sm"><a href="{{ post_review_row.U_MINI_POST }}" class="text-slate-700 dark:text-slate-200 hover:text-brand-600 transition-colors">{{ post_review_row.POST_SUBJECT }}</a></h3>
-					<p class="mt-1 text-xs text-slate-400">
+					<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
 						{% if S_IS_BOT %}<span title="{{ post_review_row.MINI_POST }}">{{ post_review_row.MINI_POST }}</span>
 						{% else %}<a href="{{ post_review_row.U_MINI_POST }}" title="{{ post_review_row.MINI_POST }}" class="hover:text-brand-600">{{ post_review_row.MINI_POST }}</a>{% endif %}
 						{{ lang('POST_BY_AUTHOR') }} {% EVENT posting_review_row_post_author_username_prepend %}<strong class="text-slate-600 dark:text-slate-300">{{ post_review_row.POST_AUTHOR_FULL }}</strong>{% EVENT posting_review_row_post_author_username_append %} &raquo; {{ post_review_row.POST_DATE }}
@@ -104,7 +104,7 @@
 					<div class="content mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{{ post_review_row.MESSAGE }}</div>
 					{% if post_review_row.S_HAS_ATTACHMENTS %}
 						{% if loops.post_review_row.attachment %}
-						<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+						<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
 							<strong>{{ lang('ATTACHMENTS') }}</strong>
 							{% for attachment in post_review_row.attachment %}<div class="mt-1">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 						</div>
@@ -122,7 +122,7 @@
 		{% if S_HAS_POLL_OPTIONS %}
 		<article class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5 mb-4">
 			<h2 class="font-black text-sm text-slate-800 dark:text-white">{{ lang('PREVIEW') ~ lang('COLON') }} {{ POLL_QUESTION }}</h2>
-			<p class="mt-1 text-xs text-slate-400">{% if L_POLL_LENGTH %}{{ lang('POLL_LENGTH') }}<br />{% endif %}{{ lang('MAX_VOTES') }}</p>
+			<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{% if L_POLL_LENGTH %}{{ lang('POLL_LENGTH') }}<br />{% endif %}{{ lang('MAX_VOTES') }}</p>
 			<div class="mt-4 space-y-2">
 				{% for poll_option in loops.poll_option %}
 					<div class="flex items-center gap-2 text-sm">
@@ -141,12 +141,12 @@
 			<div class="content mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{{ PREVIEW_MESSAGE }}</div>
 			{% EVENT posting_preview_content_after %}
 			{% if loops.attachment %}
-			<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+			<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
 				<strong>{{ lang('ATTACHMENTS') }}</strong>
 				{% for attachment in loops.attachment %}<div class="mt-1">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 			</div>
 			{% endif %}
-			{% if PREVIEW_SIGNATURE %}<div class="mt-4 pt-3 border-t border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400 italic">{{ PREVIEW_SIGNATURE }}</div>{% endif %}
+			{% if PREVIEW_SIGNATURE %}<div class="mt-4 pt-3 border-t border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 italic">{{ PREVIEW_SIGNATURE }}</div>{% endif %}
 		</article>
 	</div>
 	{% endif %}
@@ -154,11 +154,11 @@
 	<!-- Posting editor panel -->
 	<div id="postingbox" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
 		<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-			<h2 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">{{ S_PRIVMSGS ? lang('TITLE') : lang('POST_A') }}</h2>
+			<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ S_PRIVMSGS ? lang('TITLE') : lang('POST_A') }}</h2>
 			{% if S_DISPLAY_REVIEW or S_EDIT_DRAFT %}
 				<div class="text-xs font-bold">
-					{% if S_EDIT_DRAFT %}<a href="{{ S_UCP_ACTION }}" class="text-slate-400 hover:text-brand-600 me-3">{{ lang('BACK_TO_DRAFTS') }}</a>{% endif %}
-					{% if S_DISPLAY_REVIEW %}<a href="#review" class="text-slate-400 hover:text-brand-600">{{ lang('TOPIC_REVIEW') }}</a>{% endif %}
+					{% if S_EDIT_DRAFT %}<a href="{{ S_UCP_ACTION }}" class="text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 me-3">{{ lang('BACK_TO_DRAFTS') }}</a>{% endif %}
+					{% if S_DISPLAY_REVIEW %}<a href="#review" class="text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ lang('TOPIC_REVIEW') }}</a>{% endif %}
 				</div>
 			{% endif %}
 		</div>
@@ -176,10 +176,10 @@
 	<div id="tabs" class="mt-6 flex items-center gap-1 border-b border-slate-200 dark:border-slate-800" data-show-panel="{{ SHOW_PANEL ? SHOW_PANEL : 'options-panel' }}" role="tablist">
 		<a href="#options-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-600 dark:text-slate-300 border-b-2 border-brand-600 dark:border-brand-400 transition-colors">{{ lang('OPTIONS') }}</a>
 		{% if S_SHOW_ATTACH_BOX and FILTERS %}
-			<a href="#attach-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">{{ lang('ATTACHMENTS') }}</a>
+			<a href="#attach-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">{{ lang('ATTACHMENTS') }}</a>
 		{% endif %}
 		{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
-			<a href="#poll-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">{{ lang('ADD_POLL') }}</a>
+			<a href="#poll-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">{{ lang('ADD_POLL') }}</a>
 		{% endif %}
 		{% EVENT posting_editor_add_panel_tab %}
 	</div>
@@ -201,7 +201,7 @@
 	<!-- Options panel -->
 	{% if not S_SHOW_DRAFTS and not S_UCP_ACTION %}
 	<div id="options-panel" class="mt-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
-		<h3 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-4">{{ lang('OPTIONS') }}</h3>
+		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('OPTIONS') }}</h3>
 		{% EVENT posting_editor_options_prepend %}
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-sm text-slate-600 dark:text-slate-300">
 			{% if S_BBCODE_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="disable_bbcode" id="disable_bbcode"{{ S_BBCODE_CHECKED }} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" /> {{ lang('DISABLE_BBCODE') }}</label>{% endif %}
@@ -219,7 +219,7 @@
 
 		{% if S_TYPE_TOGGLE %}
 		<div class="mb-4">
-			<span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{% if S_EDIT_POST %}{{ lang('CHANGE_TOPIC_TO') }}{% else %}{{ lang('POST_TOPIC_AS') }}{% endif %}{{ lang('COLON') }}</span>
+			<span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{% if S_EDIT_POST %}{{ lang('CHANGE_TOPIC_TO') }}{% else %}{{ lang('POST_TOPIC_AS') }}{% endif %}{{ lang('COLON') }}</span>
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 				{% for topic_type in loops.topic_type %}
 				<label for="topic_type-{{ topic_type.VALUE }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><input type="radio" name="topic_type" id="topic_type-{{ topic_type.VALUE }}" value="{{ topic_type.VALUE }}"{{ topic_type.S_CHECKED }} class="border-slate-300 text-brand-600 focus:ring-brand-500" /> {{ topic_type.L_TOPIC_TYPE }}</label>
@@ -230,18 +230,18 @@
 
 		{% if S_TOPIC_TYPE_ANNOUNCE or S_TOPIC_TYPE_STICKY %}
 		<div class="flex flex-col sm:flex-row sm:items-center gap-2 max-w-md text-sm">
-			<label for="topic_time_limit" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR') ~ lang('COLON') }}</label>
+			<label for="topic_time_limit" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR') ~ lang('COLON') }}</label>
 			<label for="topic_time_limit" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
 				<input type="number" min="0" max="999" name="topic_time_limit" id="topic_time_limit" value="{{ TOPIC_TIME_LIMIT }}" class="w-24 text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 px-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" /> {{ lang('DAYS') }}
 			</label>
-			<span class="text-xs text-slate-400">{{ lang('STICK_TOPIC_FOR_EXPLAIN') }}</span>
+			<span class="text-xs text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR_EXPLAIN') }}</span>
 		</div>
 		{% endif %}
 
 		{% if S_SOFTDELETE_ALLOWED or S_DELETE_ALLOWED %}
 		<hr class="my-4 border-slate-100 dark:border-slate-800" />
 		<div class="text-sm text-slate-600 dark:text-slate-300">
-			<span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('DELETE_POST') ~ lang('COLON') }}</span>
+			<span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('DELETE_POST') ~ lang('COLON') }}</span>
 			{% if S_SOFTDELETE_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="delete" id="delete" {{ S_SOFTDELETE_CHECKED }} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" /> {{ lang('DELETE_POST_WARN') }}</label>{% endif %}
 			{% if S_DELETE_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="delete_permanent" id="delete_permanent" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" /> {{ lang('DELETE_POST_PERMANENTLY') }}</label>{% endif %}
 		</div>
@@ -249,7 +249,7 @@
 
 		{% if S_EDIT_REASON %}
 		<div class="mt-4 max-w-md">
-			<label for="edit_reason" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('EDIT_REASON') ~ lang('COLON') }}</label>
+			<label for="edit_reason" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('EDIT_REASON') ~ lang('COLON') }}</label>
 			<input type="text" name="edit_reason" id="edit_reason" value="{{ EDIT_REASON }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 		</div>
 		{% endif %}
@@ -259,7 +259,7 @@
 	<!-- Attachments panel -->
 	{% if S_SHOW_ATTACH_BOX and FILTERS %}
 	<div id="attach-panel" class="mt-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
-		<h3 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-4">{{ lang('ATTACHMENTS') }}</h3>
+		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ATTACHMENTS') }}</h3>
 		{{ FILTERS }}
 		{% EVENT posting_layout_include_panel_body %}
 	</div>
@@ -268,8 +268,8 @@
 	<!-- Poll panel -->
 	{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
 	<div id="poll-panel" class="mt-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
-		<h3 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-4">{{ lang('ADD_POLL') }}</h3>
-		{% if S_SHOW_POLL_BOX %}<p class="text-xs text-slate-400 mb-4">{{ lang('ADD_POLL_EXPLAIN') }}</p>{% endif %}
+		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ADD_POLL') }}</h3>
+		{% if S_SHOW_POLL_BOX %}<p class="text-xs text-slate-500 dark:text-slate-400 mb-4">{{ lang('ADD_POLL_EXPLAIN') }}</p>{% endif %}
 
 		{% if S_POLL_DELETE %}
 		<div class="mb-4 text-sm text-slate-600 dark:text-slate-300">
@@ -280,23 +280,23 @@
 		{% if S_SHOW_POLL_BOX %}
 		<div class="space-y-4 max-w-md">
 			<div>
-				<label for="poll_title" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_QUESTION') ~ lang('COLON') }}</label>
+				<label for="poll_title" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_QUESTION') ~ lang('COLON') }}</label>
 				<input type="text" name="poll_title" id="poll_title" maxlength="100" value="{{ POLL_TITLE }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 			</div>
 			<div>
-				<label for="poll_option_text" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS') ~ lang('COLON') }}</label>
-				<p class="text-xs text-slate-400 mb-2">{{ lang('POLL_OPTIONS_EXPLAIN') }}</p>
+				<label for="poll_option_text" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS') ~ lang('COLON') }}</label>
+				<p class="text-xs text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS_EXPLAIN') }}</p>
 				<textarea name="poll_option_text" id="poll_option_text" rows="5" cols="35" class="w-full resize-y text-sm leading-relaxed bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">{{ POLL_OPTIONS }}</textarea>
 			</div>
 			<div class="flex items-center gap-3">
-				<label for="poll_max_options" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('POLL_MAX_OPTIONS') ~ lang('COLON') }}</label>
+				<label for="poll_max_options" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('POLL_MAX_OPTIONS') ~ lang('COLON') }}</label>
 				<input type="number" min="0" max="999" name="poll_max_options" id="poll_max_options" value="{{ POLL_MAX_OPTIONS }}" class="w-24 text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 px-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
-				<span class="text-xs text-slate-400">{{ lang('POLL_MAX_OPTIONS_EXPLAIN') }}</span>
+				<span class="text-xs text-slate-500 dark:text-slate-400">{{ lang('POLL_MAX_OPTIONS_EXPLAIN') }}</span>
 			</div>
 			<div class="flex items-center gap-3">
-				<label for="poll_length" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('POLL_FOR') ~ lang('COLON') }}</label>
+				<label for="poll_length" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('POLL_FOR') ~ lang('COLON') }}</label>
 				<label for="poll_length" class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><input type="number" min="0" max="999" name="poll_length" id="poll_length" value="{{ POLL_LENGTH }}" class="w-24 text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 px-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" /> {{ lang('DAYS') }}</label>
-				<span class="text-xs text-slate-400">{{ lang('POLL_FOR_EXPLAIN') }}</span>
+				<span class="text-xs text-slate-500 dark:text-slate-400">{{ lang('POLL_FOR_EXPLAIN') }}</span>
 			</div>
 			{% if S_POLL_VOTE_CHANGE %}
 			<div class="text-sm text-slate-600 dark:text-slate-300">
@@ -312,19 +312,19 @@
 	<!-- Topic review while replying -->
 	{% if S_DISPLAY_REVIEW %}
 	<div id="review" class="mt-8">
-		<h2 class="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 mb-3">{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} {{ TOPIC_TITLE }}</h2>
+		<h2 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-3">{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} {{ TOPIC_TITLE }}</h2>
 		<div class="space-y-4">
 			{% for topic_review_row in loops.topic_review_row %}
 			<article id="pr{{ topic_review_row.POST_ID }}" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
 				{% if topic_review_row.S_IGNORE_POST or topic_review_row.S_POST_DELETED %}
-					<div class="text-xs font-semibold text-slate-400">
+					<div class="text-xs font-semibold text-slate-500 dark:text-slate-400">
 						{% if topic_review_row.S_IGNORE_POST %}{{ topic_review_row.L_IGNORE_POST }}{% else %}{{ topic_review_row.L_DELETE_POST }}{% endif %}
 						<a class="hover:text-brand-600 underline" href="{{ topic_review_row.U_MINI_POST }}">{{ lang('POST_DISPLAY') }}</a>
 					</div>
 				{% else %}
 					<h3 class="font-bold text-sm"><a href="{{ topic_review_row.U_MINI_POST }}" class="text-slate-700 dark:text-slate-200 hover:text-brand-600 transition-colors">{{ topic_review_row.POST_SUBJECT }}</a></h3>
 					{% EVENT posting_topic_review_row_post_details_before %}
-					<p class="mt-1 text-xs text-slate-400">
+					<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
 						{% if S_IS_BOT %}<span title="{{ topic_review_row.MINI_POST }}">{{ topic_review_row.MINI_POST }}</span>
 						{% else %}<a href="{{ topic_review_row.U_MINI_POST }}" title="{{ topic_review_row.MINI_POST }}" class="hover:text-brand-600">{{ topic_review_row.MINI_POST }}</a>{% endif %}
 						{{ lang('POST_BY_AUTHOR') }} {% EVENT posting_topic_review_row_post_author_username_prepend %}<strong class="text-slate-600 dark:text-slate-300">{{ topic_review_row.POST_AUTHOR_FULL }}</strong>{% EVENT posting_topic_review_row_post_author_username_append %} &raquo; {{ topic_review_row.POST_DATE }}
@@ -334,21 +334,21 @@
 					{% EVENT posting_topic_review_row_content_after %}
 					{% if topic_review_row.S_HAS_ATTACHMENTS %}
 						{% if loops.topic_review_row.attachment %}
-						<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+						<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
 							<strong>{{ lang('ATTACHMENTS') }}</strong>
 							{% for attachment in topic_review_row.attachment %}<div class="mt-1">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 						</div>
 						{% endif %}
 					{% endif %}
 					{% if topic_review_row.POSTER_QUOTE and topic_review_row.DECODED_MESSAGE %}
-						<a href="#postingbox" onclick="addquote({{ topic_review_row.POST_ID }}, '{{ topic_review_row.POSTER_QUOTE }}', '{{ lang('WROTE')|e('js') }}', {post_id:{{ topic_review_row.POST_ID }},time:{{ topic_review_row.POST_TIME }},user_id:{{ topic_review_row.USER_ID }}});" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-brand-600 transition-colors">{{ lang('QUOTE') }} {{ topic_review_row.POST_AUTHOR }}</a>
+						<a href="#postingbox" onclick="addquote({{ topic_review_row.POST_ID }}, '{{ topic_review_row.POSTER_QUOTE }}', '{{ lang('WROTE')|e('js') }}', {post_id:{{ topic_review_row.POST_ID }},time:{{ topic_review_row.POST_TIME }},user_id:{{ topic_review_row.USER_ID }}});" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('QUOTE') }} {{ topic_review_row.POST_AUTHOR }}</a>
 						<div id="message_{{ topic_review_row.POST_ID }}" style="display: none;">{{ topic_review_row.DECODED_MESSAGE }}</div>
 					{% endif %}
 				{% endif %}
 			</article>
 			{% endfor %}
 		</div>
-		<div class="mt-3"><a href="#postingbox" class="text-xs font-bold text-slate-400 hover:text-brand-600 transition-colors">&uarr; {{ lang('BACK_TO_TOP') }}</a></div>
+		<div class="mt-3"><a href="#postingbox" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">&uarr; {{ lang('BACK_TO_TOP') }}</a></div>
 	</div>
 	{% endif %}
 

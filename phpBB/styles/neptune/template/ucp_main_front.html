@@ -32,7 +32,7 @@
 												}, '', true, 'w-5 h-5') }}
 											</a>
 											{% if topicrow.TOPIC_ICON_IMG and topicrow.S_TOPIC_ICONS %}
-												<img src="{{ T_ICONS_PATH ~ topicrow.TOPIC_ICON_IMG }}" alt="" class="w-4 h-4 flex-shrink-0">
+												<img src="{{ T_ICONS_PATH ~ topicrow.TOPIC_ICON_IMG }}" alt="" loading="lazy" class="w-4 h-4 flex-shrink-0">
 											{% endif %}
 											{% if topicrow.S_UNREAD %}
 												<a href="{{ topicrow.U_NEWEST_POST }}" class="font-bold text-sm text-brand-600 dark:text-brand-400 hover:underline truncate">{{ topicrow.TOPIC_TITLE }}</a>
@@ -50,7 +50,7 @@
 													{% elseif not pagination.S_IS_PREV and not pagination.S_IS_NEXT and not pagination.S_IS_ELLIPSIS %}
 														<a href="{{ pagination.PAGE_URL }}" class="px-1.5 py-0.5 rounded text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800">{{ pagination.PAGE_NUMBER }}</a>
 													{% elseif pagination.S_IS_ELLIPSIS %}
-														<span class="text-slate-400">{{ lang('ELLIPSIS') }}</span>
+														<span class="text-slate-500 dark:text-slate-400">{{ lang('ELLIPSIS') }}</span>
 													{% endif %}
 												{% endfor %}
 											</div>

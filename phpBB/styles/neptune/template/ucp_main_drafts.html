@@ -49,7 +49,7 @@
 													{% elseif S_PRIVMSGS %}
 													{% else %}{{ lang('NO_TOPIC_FORUM') }}{% endif %}
 												</span>
-												<div class="sm:hidden mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+												<div class="sm:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400">
 													{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong class="text-slate-600 dark:text-slate-300">{{ draftrow.DATE }}</strong><br />
 													{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
 												</div>

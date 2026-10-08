@@ -8,7 +8,7 @@
 	<!-- Forum Watch / Subscription Link -->
 	{% if U_WATCH_FORUM_LINK and not S_IS_BOT %}
 		<div class="flex justify-end">
-			<a href="{{ U_WATCH_FORUM_LINK }}" class="forum-watch-link inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-primary transition-colors" title="{{ S_WATCH_FORUM_TITLE }}" data-ajax="toggle_link" data-toggle-text="{{ S_WATCH_FORUM_TOGGLE }}" data-toggle-url="{{ U_WATCH_FORUM_TOGGLE }}">
+			<a href="{{ U_WATCH_FORUM_LINK }}" class="forum-watch-link inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" title="{{ S_WATCH_FORUM_TITLE }}" data-ajax="toggle_link" data-toggle-text="{{ S_WATCH_FORUM_TOGGLE }}" data-toggle-url="{{ U_WATCH_FORUM_TOGGLE }}">
 				{{ Icon('font', S_WATCHING_FORUM ? 'bell' : 'bell-slash', '', true, 'far w-3.5 h-3.5') }}
 				<span>{{ S_WATCH_FORUM_TITLE }}</span>
 			</a>
@@ -20,18 +20,18 @@
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 			<div>
 				<div class="flex items-center gap-2 mb-1.5">
-					<span class="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+					<span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-full">
 						{{ lang('FORUM') }}
 					</span>
 					{% if S_IS_LOCKED %}
-						<span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-full border border-rose-200/40">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded-full border border-red-200/40">
 						{{ lang('FORUM_LOCKED') }}
 					</span>
 					{% endif %}
 				</div>
 				{% EVENT viewforum_forum_title_before %}
 				<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight">
-					{% EVENT viewforum_forum_name_prepend %}<a href="{{ U_VIEW_FORUM }}" class="hover:text-primary transition-colors">{{ FORUM_NAME }}</a>{% EVENT viewforum_forum_name_append %}
+					{% EVENT viewforum_forum_name_prepend %}<a href="{{ U_VIEW_FORUM }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ FORUM_NAME }}</a>{% EVENT viewforum_forum_name_append %}
 				</h1>
 				{% EVENT viewforum_forum_title_after %}
 				{% if FORUM_DESC %}
@@ -44,14 +44,14 @@
 			<!-- Quick Forum Search (if enabled) -->
 			{% if S_DISPLAY_SEARCHBOX %}
 				<form method="get" id="forum-search" action="{{ S_SEARCHBOX_ACTION }}" class="relative min-w-[240px]">
-				<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-400">
+				<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 					{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 				</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="w-full ps-9 {% if U_SEARCH_FORUM %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="w-full ps-9 {% if U_SEARCH_FORUM %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
 					{% if U_SEARCH_FORUM %}
 						<!-- Advanced search, limited to this forum -->
-						<a href="{{ U_SEARCH_FORUM }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary transition-colors">
+						<a href="{{ U_SEARCH_FORUM }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
 							{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 						</a>
 					{% endif %}
@@ -93,7 +93,7 @@
 	<div class="mb-8">
 		{% if not S_IS_BOT and U_MARK_FORUMS %}
 			<div class="flex justify-end mb-2">
-				<a href="{{ U_MARK_FORUMS }}" class="text-xs font-semibold text-slate-500 hover:text-primary transition-colors" data-ajax="mark_forums_read">
+				<a href="{{ U_MARK_FORUMS }}" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" data-ajax="mark_forums_read">
 					{{ lang('MARK_SUBFORUMS_READ') }}
 				</a>
 			</div>
@@ -132,7 +132,7 @@
 	<!-- Pagination and Mark Read -->
 	<div class="flex items-center gap-4 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 		{% if not S_IS_BOT and U_MARK_TOPICS and loops.topicrow|length %}
-			<a href="{{ U_MARK_TOPICS }}" class="hover:text-primary transition-colors font-semibold" data-ajax="mark_topics_read">
+			<a href="{{ U_MARK_TOPICS }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors font-semibold" data-ajax="mark_topics_read">
 				{{ lang('MARK_TOPICS_READ') }}
 			</a>
 		{% endif %}
@@ -164,10 +164,10 @@
 		{% if not S_USER_LOGGED_IN and not S_IS_BOT %}
 			<form action="{{ S_LOGIN_ACTION }}" method="post" class="pt-4 border-t border-slate-100 dark:border-slate-800 max-w-md space-y-4">
 				<h2 class="text-sm font-black text-slate-800 dark:text-white">
-					<a href="{{ U_LOGIN_LOGOUT }}" class="hover:text-primary transition-colors">{{ lang('LOGIN') }}</a>
+					<a href="{{ U_LOGIN_LOGOUT }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('LOGIN') }}</a>
 					{% if S_REGISTER_ENABLED %}
-						<span class="text-slate-400 dark:text-slate-500 mx-1" aria-hidden="true">&bull;</span>
-						<a href="{{ U_REGISTER }}" class="hover:text-primary transition-colors">{{ lang('REGISTER') }}</a>
+						<span class="text-slate-500 dark:text-slate-400 mx-1" aria-hidden="true">&bull;</span>
+						<a href="{{ U_REGISTER }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('REGISTER') }}</a>
 					{% endif %}
 				</h2>
 
@@ -219,7 +219,7 @@
 <div class="overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors dynamic-forum-block">
 	<!-- Topics Table Header -->
 	{% if loops.topicrow|length %}
-	<div class="bg-gradient-to-r from-primary to-cosmic px-5 py-3.5 flex items-center justify-between text-white select-none text-xs font-bold uppercase tracking-wider">
+	<div class="bg-gradient-to-r from-brand-600 to-brand-500 px-5 py-3.5 flex items-center justify-between text-white select-none text-[11px] font-bold uppercase tracking-wider">
 		<div class="flex-1 min-w-0">
 			<span{% if S_DISPLAY_ACTIVE %} id="active_topics"{% endif %}>{{ topic_list_title }}</span>
 		</div>
@@ -247,7 +247,7 @@
 
 			{% EVENT viewforum_body_topicrow_row_before %}
 			<!-- Individual Topic Item -->
-			<div class="{% if topicrow.S_TOPIC_REPORTED %}reported bg-rose-50 dark:bg-rose-950/40{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
+			<div class="{% if topicrow.S_TOPIC_REPORTED %}reported bg-red-50 dark:bg-red-950/40{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
 				{% EVENT viewforum_body_topic_row_prepend %}
 
 				<!-- Topic Details & Status Icon -->
@@ -268,7 +268,7 @@
 						{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' %}
 					{% endif %}
 					{#- Announcements, stickies and moved topics keep their own colour; the ping alone marks them unread -#}
-					{% set tile_unread = (topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL or topicrow.S_POST_STICKY or topicrow.S_TOPIC_MOVED) ? tile_read : 'bg-primary/15 text-primary shadow-sm' %}
+					{% set tile_unread = (topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL or topicrow.S_POST_STICKY or topicrow.S_TOPIC_MOVED) ? tile_read : 'bg-brand-500/15 text-brand-600 dark:text-brand-400 shadow-sm' %}
 					<div class="mt-0.5 flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all relative {{ topicrow.S_UNREAD_TOPIC ? tile_unread : tile_read }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}"
 						{%- if topicrow.S_UNREAD_TOPIC %} data-topic-unread data-unread-class="{{ tile_unread }}" data-read-class="{{ tile_read }}" data-read-title="{{ lang(topicrow.S_TOPIC_LOCKED ? 'TOPIC_LOCKED' : 'NO_UNREAD_POSTS') }}"{% endif %}>
 
@@ -290,8 +290,8 @@
 						<!-- Unread Ping Indicator -->
 						{% if topicrow.S_UNREAD_TOPIC %}
 							<span class="absolute -top-1 -end-1 flex h-3 w-3" data-unread-ping>
-						<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-						<span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+						<span class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75"></span>
+						<span class="relative inline-flex rounded-full h-3 w-3 bg-brand-500"></span>
 					</span>
 						{% endif %}
 
@@ -309,35 +309,35 @@
 						<div class="flex items-center gap-2 flex-wrap">
 							<!-- Topic Type Badges (the VIEW_TOPIC_* strings end in ": ", which a badge doesn't need) -->
 							{% if topicrow.S_POST_GLOBAL %}
-								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">
+								<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">
 								{{ lang('VIEW_TOPIC_GLOBAL')|trim(': ', 'right') }}
 							</span>
 							{% elseif topicrow.S_POST_ANNOUNCE %}
-								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">
+								<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">
 								{{ lang('VIEW_TOPIC_ANNOUNCEMENT')|trim(': ', 'right') }}
 							</span>
 							{% elseif topicrow.S_POST_STICKY %}
-								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 rounded-md">
+								<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 rounded-md">
 								{{ lang('VIEW_TOPIC_STICKY')|trim(': ', 'right') }}
 							</span>
 							{% elseif topicrow.S_TOPIC_MOVED %}
-								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-md">
+								<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-md">
 								{{ lang('VIEW_TOPIC_MOVED')|trim(': ', 'right') }}
 							</span>
 							{% elseif topicrow.S_HAS_POLL %}
-								<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/50 rounded-md">
+								<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-100 dark:bg-brand-500/15 rounded-md">
 								{{ lang('VIEW_TOPIC_POLL')|trim(': ', 'right') }}
 							</span>
 							{% endif %}
 
 							<!-- Topic Icon (chosen by the poster, if topic icons are enabled) -->
 							{% if topicrow.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
-								<img src="{{ T_ICONS_PATH }}{{ topicrow.TOPIC_ICON_IMG }}" width="{{ topicrow.TOPIC_ICON_IMG_WIDTH }}" height="{{ topicrow.TOPIC_ICON_IMG_HEIGHT }}" alt="" class="flex-shrink-0 h-5 w-auto" />
+								<img src="{{ T_ICONS_PATH }}{{ topicrow.TOPIC_ICON_IMG }}" width="{{ topicrow.TOPIC_ICON_IMG_WIDTH }}" height="{{ topicrow.TOPIC_ICON_IMG_HEIGHT }}" loading="lazy" alt="" class="flex-shrink-0 h-5 w-auto" />
 							{% endif %}
 
 							<!-- Topic Title Link -->
 							<h3 class="text-sm sm:text-base font-bold {% if topicrow.S_TOPIC_MOVED %}text-slate-500 dark:text-slate-400{% else %}text-slate-800 dark:text-white{% endif %} leading-snug">
-								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
+								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
 									{{ topicrow.TOPIC_TITLE }}
 								</a>
 							</h3>
@@ -355,14 +355,14 @@
 								</a>
 							{% endif %}
 							{% if topicrow.S_TOPIC_REPORTED %}
-								<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="text-rose-600 dark:text-rose-400">
+								<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="text-red-600 dark:text-red-400">
 									{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_REPORTED') }}</span>
 								</a>
 							{% endif %}
 
 							<!-- Attachments Indicator -->
 							{% if topicrow.ATTACH_ICON_IMG %}
-								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-400">
+								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-500 dark:text-slate-400">
 							{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}
 						</span>
 							{% endif %}
@@ -379,13 +379,13 @@
 						<!-- Topic Internal Multipage Pagination (if thread has multiple pages) -->
 						{% if topicrow.pagination %}
 							<div class="mt-2 flex items-center gap-1">
-								<span class="text-[10px] font-bold uppercase text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
+								<span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
 								{% for page in topicrow.pagination %}
 									{% if page.S_IS_PREV or page.S_IS_NEXT %}
 									{% elseif page.S_IS_ELLIPSIS %}
-										<span class="text-[11px] text-slate-400 px-1">&hellip;</span>
+										<span class="text-[11px] text-slate-500 dark:text-slate-400 px-1">&hellip;</span>
 									{% else %}
-										<a href="{{ page.PAGE_URL }}" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white text-slate-600 dark:text-slate-300 transition-colors">
+										<a href="{{ page.PAGE_URL }}" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors">
 											{{ page.PAGE_NUMBER }}
 										</a>
 									{% endif %}
@@ -404,7 +404,7 @@
 							<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">
 								{{ topicrow.REPLIES }}
 							</div>
-							<div class="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 mt-0.5">
+							<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">
 								{{ lang('REPLIES') }}
 							</div>
 						</div>
@@ -412,23 +412,23 @@
 							<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">
 								{{ topicrow.VIEWS }}
 							</div>
-							<div class="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 mt-0.5">
+							<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">
 								{{ lang('VIEWS') }}
 							</div>
 						</div>
 					</div>
 
 					<!-- Last Post Box -->
-					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-400">
+					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-500 dark:text-slate-400">
 						<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold">
 							<span>{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
 							{% if topicrow.U_LAST_POST and not S_IS_BOT %}
-								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="text-primary hover:text-primary/80">
+								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
 									{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
 								</a>
 							{% endif %}
 						</div>
-						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-[10px] text-slate-400 block">{{ topicrow.LAST_POST_TIME }}</time>
+						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-xs text-slate-500 dark:text-slate-400 block">{{ topicrow.LAST_POST_TIME }}</time>
 					</div>
 				</div>
 
@@ -489,7 +489,7 @@
 	</div>
 
 	<!-- Return to Board Index Link -->
-	<a href="{{ U_INDEX }}" class="text-xs font-bold text-slate-500 hover:text-primary flex items-center gap-1 transition-colors">
+	<a href="{{ U_INDEX }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 flex items-center gap-1 transition-colors">
 		{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4') }}
 		{{ lang('INDEX') }}
 	</a>
@@ -500,7 +500,7 @@
 {% if S_IS_POSTABLE and loops.rules|length %}
 	<div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end text-xs">
 		<div class="md:text-end space-y-1">
-			<h4 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10px]">{{ lang('FORUM_PERMISSIONS') }}</h4>
+			<h4 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px]">{{ lang('FORUM_PERMISSIONS') }}</h4>
 			<p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
 				{% for rule in loops.rules %}
 					{{ rule.RULE }}<br />
@@ -516,9 +516,9 @@
 {% if S_DISPLAY_ONLINE_LIST and U_VIEWONLINE %}
 	<div class="stat-block online-list mt-6 p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-3 transition-colors duration-200">
 		<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-primary') }}
+			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-brand-500') }}
 			<h4 class="font-bold text-slate-800 dark:text-slate-100">
-				<a href="{{ U_VIEWONLINE }}" class="hover:text-primary transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
+				<a href="{{ U_VIEWONLINE }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
 			</h4>
 		</div>
 		<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">

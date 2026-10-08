@@ -166,7 +166,7 @@
 										<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors {% if leader.S_ROW_COUNT is even %}bg1{% else %}bg2{% endif %}">
 											<td class="name p-3.5 ps-4 font-semibold text-slate-800 dark:text-white">
 												{{ leader.USERNAME_FULL }}
-												<div class="sm:hidden text-[11px] text-slate-400 mt-1">
+												<div class="sm:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1">
 													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if leader.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} &bull; {{ leader.USER_POSTS }} &bull; {{ leader.JOINED }}
 												</div>
 											</td>
@@ -206,7 +206,7 @@
 										<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors {% if member.S_ROW_COUNT is even %}bg1{% else %}bg2{% endif %}">
 											<td class="name p-3.5 ps-4 font-semibold text-slate-800 dark:text-white">
 												{{ member.USERNAME_FULL }}
-												<div class="sm:hidden text-[11px] text-slate-400 mt-1">
+												<div class="sm:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1">
 													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if member.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} &bull; {{ member.USER_POSTS }} &bull; {{ member.JOINED }}
 												</div>
 											</td>

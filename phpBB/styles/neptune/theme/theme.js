@@ -478,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	// style is library free, so the request and the read-state update are done natively.
 	// Without JavaScript the link still works as a plain link to index.php.
 	const forumReadClasses = [ 'bg-slate-100', 'dark:bg-slate-800', 'text-slate-400', 'dark:text-slate-500' ];
-	const forumUnreadClasses = [ 'bg-sky-100', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'font-bold', 'shadow-xs' ];
+	const forumUnreadClasses = [ 'bg-sky-100', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'font-bold' ];
 
 	document.addEventListener('click', (event) => {
 		const link = event.target.closest('a[data-ajax="mark_forums_read"]');
@@ -805,4 +805,48 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 	});
 
+	// 14. Group colours on dark surfaces
+	// Usernames and group names carry the admin's group colour inline (core writes
+	// style="color: #AA0000"). A colour picked for a white page can be unreadable on the
+	// dark theme, so there each one is mixed towards white just far enough to reach 4.5:1.
+	// The check is against slate-800, the lightest dark surface names sit on, so it holds on
+	// the card and the page too. The light theme keeps the admin's colour untouched.
+	const groupColourSelector = '.username-coloured, .group-coloured';
+	const darkestSurface = [ 30, 41, 59 ];
+	const channel = (value) => {
+		const v = value / 255;
+		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	};
+	const luminance = (rgb) => (0.2126 * channel(rgb[0])) + (0.7152 * channel(rgb[1])) + (0.0722 * channel(rgb[2]));
+	const contrastRatio = (a, b) => {
+		const [ lighter, darker ] = [ luminance(a), luminance(b) ].sort((x, y) => y - x);
+		return (lighter + 0.05) / (darker + 0.05);
+	};
+	const parseRgb = (value) => {
+		const match = /rgba?\(([^)]+)\)/.exec(value || '');
+		return match ? match[1].split(/[\s,/]+/).filter(Boolean).slice(0, 3).map(Number) : null;
+	};
+	const adjustGroupColours = () => {
+		const isDark = document.documentElement.classList.contains('dark');
+		document.querySelectorAll(groupColourSelector).forEach((el) => {
+			if (el.dataset.groupColour === undefined) {
+				if (!el.style.color) {
+					return;
+				}
+				el.dataset.groupColour = el.style.color;
+			}
+			el.style.color = el.dataset.groupColour;
+			const own = parseRgb(el.dataset.groupColour);
+			if (!isDark || !own) {
+				return;
+			}
+			let mixed = own;
+			for (let share = 0.05; contrastRatio(mixed, darkestSurface) < 4.5 && share <= 1; share += 0.05) {
+				mixed = own.map(v => Math.round(v + ((255 - v) * share)));
+			}
+			el.style.color = `rgb(${mixed.join(' ')})`;
+		});
+	};
+	adjustGroupColours();
+	new MutationObserver(adjustGroupColours).observe(document.documentElement, { attributes: true, attributeFilter: [ 'class' ] });
 });

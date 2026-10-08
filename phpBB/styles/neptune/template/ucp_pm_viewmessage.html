@@ -46,7 +46,7 @@
 
 					{% EVENT ucp_pm_viewmessage_rank_before %}
 					{% if RANK_IMG or RANK_TITLE %}
-						<div class="profile-rank rank-img inline-flex flex-col items-start gap-1 mt-1 text-[10px] font-semibold">
+						<div class="profile-rank rank-img inline-flex flex-col items-start gap-1 mt-1 text-xs font-semibold">
 							{% if RANK_TITLE %}<span class="inline-flex items-center px-2 py-0.5 bg-brand-100 dark:bg-brand-950/55 text-brand-700 dark:text-brand-400 rounded-md">{{ RANK_TITLE }}</span>{% endif %}
 							{% if RANK_IMG %}<span>{{ RANK_IMG }}</span>{% endif %}
 						</div>
@@ -188,7 +188,7 @@
 
 			{% if S_HAS_ATTACHMENTS %}
 				<dl class="attachbox rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 p-4 space-y-2 m-0">
-					<dt class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+					<dt class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
 						{{ lang('ATTACHMENTS') }}
 					</dt>
 					{% for attachment in loops.attachment %}
@@ -212,7 +212,7 @@
 			{% endif %}
 
 			{% if SIGNATURE %}
-				<div id="sig{{ MESSAGE_ID }}" class="signature mt-6 pt-4 border-t border-dashed border-slate-100 dark:border-slate-800/60 text-xs text-slate-400 dark:text-slate-500 leading-relaxed clear-both">{{ SIGNATURE }}</div>
+				<div id="sig{{ MESSAGE_ID }}" class="signature mt-6 pt-4 border-t border-dashed border-slate-100 dark:border-slate-800/60 text-xs text-slate-500 dark:text-slate-400 leading-relaxed clear-both">{{ SIGNATURE }}</div>
 			{% endif %}
 
 		</div>

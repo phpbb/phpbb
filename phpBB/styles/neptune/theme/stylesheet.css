@@ -494,15 +494,12 @@ video {
   display: none;
 }
 	:root {
-		/* phpBB Color Palette with #4688ce base */
-
 		/*
 		 * Brand ramp.
 		 *
 		 * The single source of the style's brand colour. Everything brand-coloured resolves
-		 * through these, either through the `brand-*` Tailwind scale or through the
-		 * semantic tokens further down (--primary, --accent, --ring and friends), in both
-		 * the light and the dark theme.
+		 * through these by way of the `brand-*` Tailwind scale, in both the light and the
+		 * dark theme. Neutrals are Tailwind's slate scale; there are no other colour tokens.
 		 *
 		 * Because the scale is indirected through custom properties, redefining --brand-*
 		 * after this stylesheet re-colours the whole style without a Tailwind rebuild.
@@ -520,90 +517,7 @@ video {
 		--brand-900: 213 61% 21%;
 		--brand-950: 214.1 64.9% 11.2%;
 
-		/* Cosmic 2.0 (based on #4688ce -> 211 58% 54%) */
-		--cosmic: var(--brand-500);
-
-		/* Odyssey: 218 20% 39% */
-		--odyssey: 218 20% 39%;
-
-		/* Cosmos: 219 20% 20% */
-		--cosmos: 219 20% 20%;
-
-		/* Base colors */
-		--background: 0 0% 98%;
-		--foreground: 219 20% 20%;
-
-		/* Forum-specific colors - using Cosmos for headers */
-		--forum-header: 219 20% 20%;
-		--forum-header-foreground: 0 0% 98%;
-
-		--forum-footer: 219 20% 20%;
-		--forum-footer-background: 0 0% 98%;
-
-		--card: 0 0% 100%;
-		--card-foreground: 219 20% 20%;
-		--card-hover: 218 20% 97%;
-
-		--popover: 0 0% 100%;
-		--popover-foreground: 219 20% 20%;
-
-		/* Primary - Cosmic 2.0 (#4688ce base) */
-		--primary: var(--brand-500);
-		--primary-foreground: 0 0% 100%;
-		--primary-hover: var(--brand-600);
-
-		/* Secondary - Odyssey based */
-		--secondary: 218 20% 95%;
-		--secondary-foreground: 219 20% 20%;
-		--secondary-hover: 218 20% 90%;
-
-		/* Muted elements - Odyssey tones */
-		--muted: 218 20% 95%;
-		--muted-foreground: 218 20% 60%;
-
-		/* Accent for highlights */
-		--accent: var(--brand-500);
-		--accent-foreground: 0 0% 100%;
-
-		/* Topic states - using Cosmic 2.0 (#4688ce) */
-		--topic-unread: var(--brand-500);
-		--topic-sticky: 38 92% 50%;
-		--topic-locked: 218 20% 40%;
-		--topic-new: 142 71% 45%;
-
-		/* States */
-		--danger: 1 61% 66%;
-		--info: var(--brand-500);
-
-		/* User badges */
-		--badge-admin: 0 84% 60%;
-		--badge-mod: 142 71% 45%;
-		--badge-user: 218 20% 50%;
-
-		--destructive: 0 84% 60%;
-		--destructive-foreground: 0 0% 100%;
-
-		--border: 218 20% 88%;
-		--input: 218 20% 88%;
-		--ring: var(--brand-500);
-
 		--radius: 0.5rem;
-
-		/* Spacing system */
-		--forum-spacing-xs: 0.5rem;
-		--forum-spacing-sm: 0.75rem;
-		--forum-spacing-md: 1rem;
-		--forum-spacing-lg: 1.5rem;
-		--forum-spacing-xl: 2rem;
-
-		--sidebar-background: 0 0% 98%;
-		--sidebar-foreground: 240 5.3% 26.1%;
-		--sidebar-primary: 240 5.9% 10%;
-		--sidebar-primary-foreground: 0 0% 98%;
-		--sidebar-accent: 240 4.8% 95.9%;
-		--sidebar-accent-foreground: 240 5.9% 10%;
-		--sidebar-border: 220 13% 91%;
-		--sidebar-ring: var(--brand-500);
 
 		--scrollbar-thumb: 0 0% 0% / 0.1;
 
@@ -625,67 +539,10 @@ video {
 	}
 
 	.dark {
-		/* Dark mode - using Cosmos as base */
-		--background: 219 20% 14%;
-		--foreground: 0 0% 98%;
-
-		--forum-header: 219 20% 10%;
-		--forum-header-foreground: 0 0% 98%;
-
-		--forum-footer: 219 20% 10%;
-		--forum-footer-foreground: 0 0% 98%;
-
-		--card: 219 20% 18%;
-		--card-foreground: 0 0% 98%;
-		--card-hover: 219 20% 22%;
-
-		--popover: 219 20% 18%;
-		--popover-foreground: 0 0% 98%;
-
-		/* Primary - Cosmic 2.0 in dark mode */
-		--primary: var(--brand-600);
-		--primary-foreground: 211 20% 90%;
-		--primary-hover: var(--brand-500);
-
-		/* Secondary - Odyssey based */
-		--secondary: 218 20% 24%;
-		--secondary-foreground: 0 0% 98%;
-		--secondary-hover: 218 20% 28%;
-
-		--muted: 218 20% 24%;
-		--muted-foreground: 218 20% 60%;
-
-		--accent: var(--brand-500);
-		--accent-foreground: 0 0% 100%;
-
-		--topic-unread: var(--brand-500);
-		--topic-sticky: 38 92% 50%;
-		--topic-locked: 218 20% 50%;
-		--topic-new: 142 71% 45%;
-
-		/* States */
-		--danger: 1 61% 66%;
-		--info: var(--brand-500);
-
-		--badge-admin: 0 84% 60%;
-		--badge-mod: 142 71% 45%;
-		--badge-user: 218 20% 60%;
-
-		--destructive: 0 84% 60%;
-		--destructive-foreground: 0 0% 100%;
-
-		--border: 218 20% 28%;
-		--input: 218 20% 28%;
-		--ring: var(--brand-500);
-
 		--scrollbar-thumb: 0 0% 0% / 0.5;
 
 		--header-image: none;
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
-
-		--cosmic: var(--brand-500);
-		--odyssey: 218 20% 39%;
-		--cosmos: 219 20% 20%;
 	}
 	/*
 	 * Always reserve the vertical scrollbar's space. Without this, a page short enough
@@ -697,16 +554,32 @@ video {
 		scrollbar-gutter: stable;
 	}
 
+	/*
+	 * Default border colour: the hairline (DESIGN.md), so a bare `border` needs no colour
+	 * class. :where() keeps the dark rule at zero specificity, like `*`, so any other rule
+	 * (a utility, a component, an extension's stylesheet) still overrides it.
+	 */
 	* {
   --tw-border-opacity: 1;
-  border-color: hsl(var(--border, 218 20% 88%) / var(--tw-border-opacity, 1));
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
 }
+
+	:where(.dark, .dark *) {
+		border-color: #1e293b;
+	}
 
 	body {
   --tw-bg-opacity: 1;
-  background-color: hsl(var(--background, 0 0% 98%) / var(--tw-bg-opacity, 1));
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
-  color: hsl(var(--foreground, 219 20% 20%) / var(--tw-text-opacity, 1));
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+
+	:where(.dark) body {
+  --tw-bg-opacity: 1;
+  background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
 
 	/*
@@ -743,9 +616,6 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
-}
-.forum-watch-link:hover {
-  color: hsl(var(--accent-foreground, 0 0% 100%) / 0.8);
 }
 /**
 	* Board logo
@@ -843,9 +713,6 @@ video {
 			transition: none;
 		}
 	}
-/**
-	* Forum footer
-	 */
 /**
 	* Display and sorting options (display_options.html)
 	*
@@ -1959,6 +1826,14 @@ video {
   margin-top: 0.5rem !important;
   margin-bottom: 0.5rem !important;
 }
+.-my-1\.5 {
+  margin-top: -0.375rem;
+  margin-bottom: -0.375rem;
+}
+.-my-3 {
+  margin-top: -0.75rem;
+  margin-bottom: -0.75rem;
+}
 .mx-1 {
   margin-left: 0.25rem;
   margin-right: 0.25rem;
@@ -1994,6 +1869,9 @@ video {
 .my-6 {
   margin-top: 1.5rem;
   margin-bottom: 1.5rem;
+}
+.-me-2\.5 {
+  margin-inline-end: -0.625rem;
 }
 .-ms-2 {
   margin-inline-start: -0.5rem;
@@ -2236,11 +2114,11 @@ video {
 .w-3\.5 {
   width: 0.875rem;
 }
-.w-36 {
-  width: 9rem;
-}
 .w-4 {
   width: 1rem;
+}
+.w-44 {
+  width: 11rem;
 }
 .w-48 {
   width: 12rem;
@@ -2725,19 +2603,15 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(254 202 202 / var(--tw-border-opacity, 1));
 }
+.border-red-200\/40 {
+  border-color: rgb(254 202 202 / 0.4);
+}
 .border-red-200\/80 {
   border-color: rgb(254 202 202 / 0.8);
 }
-.border-rose-200 {
+.border-red-300 {
   --tw-border-opacity: 1;
-  border-color: rgb(254 205 211 / var(--tw-border-opacity, 1));
-}
-.border-rose-200\/40 {
-  border-color: rgb(254 205 211 / 0.4);
-}
-.border-rose-300 {
-  --tw-border-opacity: 1;
-  border-color: rgb(253 164 175 / var(--tw-border-opacity, 1));
+  border-color: rgb(252 165 165 / var(--tw-border-opacity, 1));
 }
 .border-slate-100 {
   --tw-border-opacity: 1;
@@ -2821,6 +2695,9 @@ video {
 .bg-brand-500\/10 {
   background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.1);
 }
+.bg-brand-500\/15 {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
+}
 .bg-brand-600 {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-bg-opacity, 1));
@@ -2844,23 +2721,9 @@ video {
 .bg-emerald-500\/10 {
   background-color: rgb(16 185 129 / 0.1);
 }
-.bg-indigo-50 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(238 242 255 / var(--tw-bg-opacity, 1));
-}
 .bg-orange-100 {
   --tw-bg-opacity: 1;
   background-color: rgb(255 237 213 / var(--tw-bg-opacity, 1));
-}
-.bg-primary {
-  --tw-bg-opacity: 1;
-  background-color: hsl(var(--primary, 203 100% 26%) / var(--tw-bg-opacity, 1));
-}
-.bg-primary\/10 {
-  background-color: hsl(var(--primary, 203 100% 26%) / 0.1);
-}
-.bg-primary\/15 {
-  background-color: hsl(var(--primary, 203 100% 26%) / 0.15);
 }
 .bg-purple-100 {
   --tw-bg-opacity: 1;
@@ -2880,10 +2743,6 @@ video {
 .bg-rose-100 {
   --tw-bg-opacity: 1;
   background-color: rgb(255 228 230 / var(--tw-bg-opacity, 1));
-}
-.bg-rose-50 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 241 242 / var(--tw-bg-opacity, 1));
 }
 .bg-sky-100 {
   --tw-bg-opacity: 1;
@@ -2977,23 +2836,8 @@ video {
   --tw-gradient-to: hsl(var(--brand-700, 212 60% 36%) / 0) var(--tw-gradient-to-position);
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
-.from-primary {
-  --tw-gradient-from: hsl(var(--primary, 203 100% 26%) / 1) var(--tw-gradient-from-position);
-  --tw-gradient-to: hsl(var(--primary, 203 100% 26%) / 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-.via-brand-600 {
-  --tw-gradient-to: hsl(var(--brand-600, 211.8 56% 45.5%) / 0)  var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), hsl(var(--brand-600, 211.8 56% 45.5%) / 1) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
 .to-brand-500 {
   --tw-gradient-to: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 1) var(--tw-gradient-to-position);
-}
-.to-cosmic {
-  --tw-gradient-to: hsl(var(--cosmic, 198 100% 44%) / 1) var(--tw-gradient-to-position);
-}
-.to-indigo-600 {
-  --tw-gradient-to: #4f46e5 var(--tw-gradient-to-position);
 }
 .object-cover {
   object-fit: cover;
@@ -3191,6 +3035,9 @@ video {
 .pt-2 {
   padding-top: 0.5rem;
 }
+.pt-2\.5 {
+  padding-top: 0.625rem;
+}
 .pt-3 {
   padding-top: 0.75rem;
 }
@@ -3233,9 +3080,6 @@ video {
 .text-3xl {
   font-size: 1.875rem;
   line-height: 2.25rem;
-}
-.text-\[10px\] {
-  font-size: 10px;
 }
 .text-\[11\.5px\] {
   font-size: 11.5px;
@@ -3315,10 +3159,6 @@ video {
 .tracking-wider {
   letter-spacing: 0.05em;
 }
-.text-amber-500 {
-  --tw-text-opacity: 1;
-  color: rgb(245 158 11 / var(--tw-text-opacity, 1));
-}
 .text-amber-600 {
   --tw-text-opacity: 1;
   color: rgb(217 119 6 / var(--tw-text-opacity, 1));
@@ -3363,10 +3203,6 @@ video {
   --tw-text-opacity: 1;
   color: rgb(4 120 87 / var(--tw-text-opacity, 1));
 }
-.text-indigo-500 {
-  --tw-text-opacity: 1;
-  color: rgb(99 102 241 / var(--tw-text-opacity, 1));
-}
 .text-orange-500 {
   --tw-text-opacity: 1;
   color: rgb(249 115 22 / var(--tw-text-opacity, 1));
@@ -3374,14 +3210,6 @@ video {
 .text-orange-600 {
   --tw-text-opacity: 1;
   color: rgb(234 88 12 / var(--tw-text-opacity, 1));
-}
-.text-pink-500 {
-  --tw-text-opacity: 1;
-  color: rgb(236 72 153 / var(--tw-text-opacity, 1));
-}
-.text-primary {
-  --tw-text-opacity: 1;
-  color: hsl(var(--primary, 203 100% 26%) / var(--tw-text-opacity, 1));
 }
 .text-purple-600 {
   --tw-text-opacity: 1;
@@ -3402,14 +3230,6 @@ video {
 .text-red-800 {
   --tw-text-opacity: 1;
   color: rgb(153 27 27 / var(--tw-text-opacity, 1));
-}
-.text-rose-500 {
-  --tw-text-opacity: 1;
-  color: rgb(244 63 94 / var(--tw-text-opacity, 1));
-}
-.text-rose-600 {
-  --tw-text-opacity: 1;
-  color: rgb(225 29 72 / var(--tw-text-opacity, 1));
 }
 .text-rose-700 {
   --tw-text-opacity: 1;
@@ -3472,6 +3292,14 @@ video {
 }
 .text-white\/90 {
   color: rgb(255 255 255 / 0.9);
+}
+.text-pink-500 {
+  --tw-text-opacity: 1;
+  color: rgb(236 72 153 / var(--tw-text-opacity, 1));
+}
+.text-rose-500 {
+  --tw-text-opacity: 1;
+  color: rgb(244 63 94 / var(--tw-text-opacity, 1));
 }
 .underline {
   text-decoration-line: underline;
@@ -3843,7 +3671,6 @@ video {
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
-  --tw-ring-offset-color: hsl(var(--background, 0 0% 98%) / 1);
 }
 .button-form:focus-visible,
 .button-form-bold:focus-visible {
@@ -3853,8 +3680,12 @@ video {
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
   --tw-ring-opacity: 1;
-  --tw-ring-color: hsl(var(--ring, 198 100% 38%) / var(--tw-ring-opacity, 1));
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
   --tw-ring-offset-width: 2px;
+}
+.button-form:focus-visible:is(.dark *),
+.button-form-bold:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
 }
 .button-form:disabled,
 .button-form-bold:disabled {
@@ -4022,6 +3853,27 @@ video {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
+.after\:absolute::after {
+  content: var(--tw-content);
+  position: absolute;
+}
+.after\:-inset-2\.5::after {
+  content: var(--tw-content);
+  inset: -0.625rem;
+}
+.after\:-inset-x-2\.5::after {
+  content: var(--tw-content);
+  left: -0.625rem;
+  right: -0.625rem;
+}
+.after\:-top-2\.5::after {
+  content: var(--tw-content);
+  top: -0.625rem;
+}
+.after\:bottom-0::after {
+  content: var(--tw-content);
+  bottom: 0px;
+}
 .last\:border-0:last-child {
   border-width: 0px;
 }
@@ -4070,9 +3922,13 @@ video {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-bg-opacity, 1));
 }
-.hover\:bg-primary:hover {
+.hover\:bg-brand-600:hover {
   --tw-bg-opacity: 1;
-  background-color: hsl(var(--primary, 203 100% 26%) / var(--tw-bg-opacity, 1));
+  background-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-bg-opacity, 1));
+}
+.hover\:bg-red-100:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-red-50:hover {
   --tw-bg-opacity: 1;
@@ -4081,14 +3937,6 @@ video {
 .hover\:bg-red-500:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-rose-100:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 228 230 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-rose-50:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 241 242 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-sky-100\/40:hover {
   background-color: rgb(224 242 254 / 0.4);
@@ -4129,6 +3977,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(217 119 6 / var(--tw-text-opacity, 1));
 }
+.hover\:text-amber-800:hover {
+  --tw-text-opacity: 1;
+  color: rgb(146 64 14 / var(--tw-text-opacity, 1));
+}
 .hover\:text-brand-500:hover {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-text-opacity, 1));
@@ -4141,32 +3993,13 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-700, 212 60% 36%) / var(--tw-text-opacity, 1));
 }
-.hover\:text-indigo-600:hover {
-  --tw-text-opacity: 1;
-  color: rgb(79 70 229 / var(--tw-text-opacity, 1));
-}
 .hover\:text-orange-500:hover {
   --tw-text-opacity: 1;
   color: rgb(249 115 22 / var(--tw-text-opacity, 1));
 }
-.hover\:text-primary:hover {
-  --tw-text-opacity: 1;
-  color: hsl(var(--primary, 203 100% 26%) / var(--tw-text-opacity, 1));
-}
-.hover\:text-primary\/80:hover {
-  color: hsl(var(--primary, 203 100% 26%) / 0.8);
-}
 .hover\:text-red-600:hover {
   --tw-text-opacity: 1;
   color: rgb(220 38 38 / var(--tw-text-opacity, 1));
-}
-.hover\:text-rose-600:hover {
-  --tw-text-opacity: 1;
-  color: rgb(225 29 72 / var(--tw-text-opacity, 1));
-}
-.hover\:text-sky-600:hover {
-  --tw-text-opacity: 1;
-  color: rgb(2 132 199 / var(--tw-text-opacity, 1));
 }
 .hover\:text-slate-600:hover {
   --tw-text-opacity: 1;
@@ -4298,17 +4131,9 @@ video {
 .focus\:ring-brand-500\/30:focus {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
 }
-.focus\:ring-primary:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: hsl(var(--primary, 203 100% 26%) / var(--tw-ring-opacity, 1));
-}
 .focus\:ring-red-500:focus {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity, 1));
-}
-.focus\:ring-rose-500:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(244 63 94 / var(--tw-ring-opacity, 1));
 }
 .focus\:ring-white\/40:focus {
   --tw-ring-color: rgb(255 255 255 / 0.4);
@@ -4501,6 +4326,10 @@ video {
 .dark\:border-brand-800\/60:is(.dark *) {
   border-color: hsl(var(--brand-800, 213.2 60.3% 27.6%) / 0.6);
 }
+.dark\:border-red-800:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(153 27 27 / var(--tw-border-opacity, 1));
+}
 .dark\:border-red-800\/60:is(.dark *) {
   border-color: rgb(153 27 27 / 0.6);
 }
@@ -4508,12 +4337,8 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(127 29 29 / var(--tw-border-opacity, 1));
 }
-.dark\:border-rose-800:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(159 18 57 / var(--tw-border-opacity, 1));
-}
-.dark\:border-rose-900\/50:is(.dark *) {
-  border-color: rgb(136 19 55 / 0.5);
+.dark\:border-red-900\/50:is(.dark *) {
+  border-color: rgb(127 29 29 / 0.5);
 }
 .dark\:border-slate-600:is(.dark *) {
   --tw-border-opacity: 1;
@@ -4595,9 +4420,6 @@ video {
 .dark\:bg-emerald-950\/50:is(.dark *) {
   background-color: rgb(2 44 34 / 0.5);
 }
-.dark\:bg-indigo-950\/40:is(.dark *) {
-  background-color: rgb(30 27 75 / 0.4);
-}
 .dark\:bg-orange-950\/40:is(.dark *) {
   background-color: rgb(67 20 7 / 0.4);
 }
@@ -4613,17 +4435,14 @@ video {
 .dark\:bg-red-950\/20:is(.dark *) {
   background-color: rgb(69 10 10 / 0.2);
 }
+.dark\:bg-red-950\/30:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.3);
+}
 .dark\:bg-red-950\/40:is(.dark *) {
   background-color: rgb(69 10 10 / 0.4);
 }
 .dark\:bg-rose-500\/15:is(.dark *) {
   background-color: rgb(244 63 94 / 0.15);
-}
-.dark\:bg-rose-950\/30:is(.dark *) {
-  background-color: rgb(76 5 25 / 0.3);
-}
-.dark\:bg-rose-950\/40:is(.dark *) {
-  background-color: rgb(76 5 25 / 0.4);
 }
 .dark\:bg-sky-500\/15:is(.dark *) {
   background-color: rgb(14 165 233 / 0.15);
@@ -4754,10 +4573,6 @@ video {
   --tw-text-opacity: 1;
   color: rgb(253 164 175 / var(--tw-text-opacity, 1));
 }
-.dark\:text-rose-400:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(251 113 133 / var(--tw-text-opacity, 1));
-}
 .dark\:text-sky-100:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(224 242 254 / var(--tw-text-opacity, 1));
@@ -4861,18 +4676,21 @@ video {
 .dark\:hover\:bg-red-950\/20:hover:is(.dark *) {
   background-color: rgb(69 10 10 / 0.2);
 }
-.dark\:hover\:bg-rose-950\/30:hover:is(.dark *) {
-  background-color: rgb(76 5 25 / 0.3);
+.dark\:hover\:bg-red-950\/30:hover:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.3);
 }
-.dark\:hover\:bg-rose-950\/40:hover:is(.dark *) {
-  background-color: rgb(76 5 25 / 0.4);
+.dark\:hover\:bg-red-950\/40:hover:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.4);
 }
-.dark\:hover\:bg-rose-950\/50:hover:is(.dark *) {
-  background-color: rgb(76 5 25 / 0.5);
+.dark\:hover\:bg-red-950\/50:hover:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.5);
 }
 .dark\:hover\:bg-slate-700:hover:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+.dark\:hover\:bg-slate-700\/60:hover:is(.dark *) {
+  background-color: rgb(51 65 85 / 0.6);
 }
 .dark\:hover\:bg-slate-800:hover:is(.dark *) {
   --tw-bg-opacity: 1;
@@ -4893,6 +4711,10 @@ video {
 .dark\:hover\:bg-slate-800\/70:hover:is(.dark *) {
   background-color: rgb(30 41 59 / 0.7);
 }
+.dark\:hover\:text-amber-300:hover:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(252 211 77 / var(--tw-text-opacity, 1));
+}
 .dark\:hover\:text-amber-400:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(251 191 36 / var(--tw-text-opacity, 1));
@@ -4905,10 +4727,6 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
-.dark\:hover\:text-indigo-400:hover:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(129 140 248 / var(--tw-text-opacity, 1));
-}
 .dark\:hover\:text-orange-400:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(251 146 60 / var(--tw-text-opacity, 1));
@@ -4916,14 +4734,6 @@ video {
 .dark\:hover\:text-red-400:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(248 113 113 / var(--tw-text-opacity, 1));
-}
-.dark\:hover\:text-rose-400:hover:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(251 113 133 / var(--tw-text-opacity, 1));
-}
-.dark\:hover\:text-sky-400:hover:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(56 189 248 / var(--tw-text-opacity, 1));
 }
 .dark\:hover\:text-slate-200:hover:is(.dark *) {
   --tw-text-opacity: 1;
@@ -5069,10 +4879,6 @@ video {
 
   .sm\:w-40 {
     width: 10rem;
-  }
-
-  .sm\:w-44 {
-    width: 11rem;
   }
 
   .sm\:w-64 {
@@ -5249,6 +5055,10 @@ video {
     grid-row-start: 2;
   }
 
+  .md\:mt-0\.5 {
+    margin-top: 0.125rem;
+  }
+
   .md\:block {
     display: block;
   }
@@ -5275,6 +5085,10 @@ video {
 
   .md\:w-16 {
     width: 4rem;
+  }
+
+  .md\:w-44 {
+    width: 11rem;
   }
 
   .md\:w-56 {
@@ -5363,6 +5177,12 @@ video {
 
   .md\:self-auto {
     align-self: auto;
+  }
+
+  .md\:truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .md\:border-0 {

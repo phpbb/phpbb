@@ -35,7 +35,7 @@
 											<td class="p-3.5 ps-4">
 												<strong class="font-bold text-slate-800 dark:text-white">{{ lang('DELETED_TOPIC') }}</strong>
 											</td>
-											<td class="lastpost p-3.5 hidden md:table-cell text-slate-400 dark:text-slate-500">&nbsp;</td>
+											<td class="lastpost p-3.5 hidden md:table-cell text-slate-500 dark:text-slate-400">&nbsp;</td>
 											<td class="mark p-3.5 pe-4 text-end align-middle">
 												<input type="checkbox" name="t[{{ topicrow.TOPIC_ID }}]" id="t{{ topicrow.TOPIC_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ topicrow.TOPIC_TITLE }}" />
 											</td>
@@ -57,7 +57,7 @@
 														<span class="row-item-link-mine sr-only">{{ lang('AUTHOR') }}</span>
 													{% endif%}
 													{% if topicrow.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
-														<img class="row-item-sub w-4 h-4 flex-shrink-0 mt-1" src="{{ T_ICONS_PATH }}{{ topicrow.TOPIC_ICON_IMG }}" alt="">
+														<img class="row-item-sub w-4 h-4 flex-shrink-0 mt-1" src="{{ T_ICONS_PATH }}{{ topicrow.TOPIC_ICON_IMG }}" alt="" loading="lazy">
 													{% endif %}
 													<div class="list-inner min-w-0">
 														{% if topicrow.S_UNREAD_TOPIC %}
@@ -83,7 +83,7 @@
 																	{% elseif pagination.S_IS_CURRENT %}
 																		<span class="active px-1.5 py-0.5 rounded bg-brand-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
 																	{% elseif pagination.S_IS_ELLIPSIS %}
-																		<span class="ellipsis text-slate-400">{{ lang('ELLIPSIS') }}</span>
+																		<span class="ellipsis text-slate-500 dark:text-slate-400">{{ lang('ELLIPSIS') }}</span>
 																	{% elseif pagination.S_IS_NEXT %}
 																	{% else %}
 																		<a class="button px-1.5 py-0.5 rounded text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800" href="{{ pagination.PAGE_URL }}" role="button">{{ pagination.PAGE_NUMBER }}</a>
@@ -95,7 +95,7 @@
 															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }} {% endif %}
 															{{ lang('POST_BY_AUTHOR') }} {{ topicrow.TOPIC_AUTHOR_FULL }} &raquo; {{ topicrow.FIRST_POST_TIME }}
 														</div>
-														<div class="md:hidden mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+														<div class="md:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400">
 															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }} {% endif %}
 															{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo;
 															<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ topicrow.LAST_POST_TIME }}</a>

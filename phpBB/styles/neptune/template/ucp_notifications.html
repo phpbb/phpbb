@@ -13,7 +13,7 @@
 				{% if loops.notification_list %}<span class="inline-flex items-center h-6 px-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums" title="{{ lang('NOTIFICATIONS') }}"><span class="sr-only">{{ lang('NOTIFICATIONS') ~ lang('COLON') }} </span>{{ TOTAL_COUNT }}</span>{% endif %}
 			</h2>
 			{% if loops.notification_list and U_MARK_ALL %}
-				<a href="{{ U_MARK_ALL }}" class="mark inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+				<a href="{{ U_MARK_ALL }}" class="mark inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
 					{{ Icon('font', 'check-double', '', true, 'w-3.5 h-3.5') }}
 					{{ lang('NOTIFICATIONS_MARK_ALL_READ') }}
 				</a>
@@ -59,7 +59,7 @@
 											{% if notification_list.UNREAD %}
 												<input type="checkbox" name="mark[]" value="{{ notification_list.NOTIFICATION_ID }}" class="c-check" aria-label="{{ lang('MARK_READ') ~ lang('COLON') }} {{ notification_list.FORMATTED_TITLE|striptags|replace({'"': '&quot;'}) }}" />
 											{% else %}
-												<span class="inline-flex text-slate-400 dark:text-slate-500">{{ Icon('font', 'check', '', true, 'w-3.5 h-3.5') }}</span>
+												<span class="inline-flex text-slate-500 dark:text-slate-400">{{ Icon('font', 'check', '', true, 'w-3.5 h-3.5') }}</span>
 											{% endif %}
 										</td>
 									</tr>

@@ -26,6 +26,10 @@ colors:
   unread-sky: "#0284c7"
   notice-amber: "#b45309"
   danger-red: "#dc2626"
+  announce-purple: "#9333ea"
+  online-emerald: "#047857"
+  hot-orange: "#ea580c"
+  tint-rose: "#f43f5e"
 typography:
   headline:
     fontFamily: "'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
@@ -155,6 +159,12 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 - **Unread sky** (unread-sky): the unread forum and topic icon tile, on a sky tint.
 - **Notice amber** (notice-amber): notices, announcements and warnings, on an amber tint.
 - **Danger red** (danger-red): destructive buttons, the notification count dot, reported and disapproved content.
+- **Announcement purple** (announce-purple): announcement and global-announcement topics, as the topic icon tile and its tag, on a purple tint.
+- **Online emerald** (online-emerald): presence and success. The online dot and badge (on posts, private messages and profiles), the index statistics icon, and confirmations such as a submitted vote or enabled push notifications, on an emerald tint. A poll is not a status: its tag is brand.
+- **Hot orange** (hot-orange): hot topics, as the topic icon tile on an orange tint.
+- **Rose tint** (tint-rose): one of the five letter-avatar tints, and the birthday icon on the board index. Decorative, not a status.
+
+**Group colours.** Usernames and group names keep the colour a board admin gave their group. In the dark theme, `theme.js` mixes any that fall below 4.5:1 against slate-800 towards white, just far enough to pass; the light theme shows them as set.
 
 ### Named Rules
 **The One Blue Rule.** Brand colour is always a `--brand-*` step. No literal hex or other blue stands in for it, so a board that redefines the ramp re-colours the whole style.
@@ -274,6 +284,6 @@ When a member has no avatar, a rounded tile shows their initial on one of five s
 - **Don't** bring back prosilver's glossy gradients, bevels or tiny body text, and don't add gradients beyond the category bar and hero band.
 - **Don't** let a page read as a SaaS dashboard: no stat-tile grids, no admin-panel chrome around conversation.
 - **Don't** turn lists into a social feed: no endless avatar-first stream in place of forums, topics and pages.
-- **Don't** use a second accent colour for emphasis. Sky, amber and red are status colours with fixed meanings.
+- **Don't** use a second accent colour for emphasis. Sky, amber, red, purple, emerald and orange are status colours with fixed meanings; no other hue is used except the letter-avatar tints, and rose (one of those tints) for the birthday icon.
 - **Don't** uppercase anything larger than a label.
 - **Don't** use shadow or palette class names that do not exist in Tailwind 3 (`shadow-xs`, `shadow-2xs`, invented shades); they render as nothing.

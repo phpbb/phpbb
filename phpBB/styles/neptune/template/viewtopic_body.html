@@ -8,7 +8,7 @@
 	<div class="p-6 {{ card }}">
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 			<div class="min-w-0">
-				<span class="text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-500/10 px-2 py-0.5 rounded-full">
+				<span class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-500/10 px-2 py-0.5 rounded-full">
 					{{ lang('TOPIC') }}
 				</span>
 				{% EVENT viewtopic_topic_title_before %}
@@ -20,7 +20,7 @@
 
 			{% if S_DISPLAY_SEARCHBOX %}
 				<form method="get" id="topic-search" action="{{ S_SEARCHBOX_ACTION }}" role="search" class="relative w-full md:w-auto md:min-w-[240px] shrink-0">
-					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-400">
+					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 					</span>
 					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="w-full ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
@@ -193,7 +193,7 @@
 							{% if postrow.U_POST_AUTHOR %}<a href="{{ postrow.U_POST_AUTHOR }}" class="block rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" tabindex="-1" aria-hidden="true">{% endif %}
 							{% if postrow.POSTER_AVATAR.src %}
 								<span class="block w-12 h-12 md:w-16 md:h-16 rounded-xl overflow-hidden bg-slate-200 border-2 border-white dark:border-slate-800 shadow-sm">
-									<img src="{{ postrow.POSTER_AVATAR.src }}" width="{{ postrow.POSTER_AVATAR.width }}" height="{{ postrow.POSTER_AVATAR.height }}" alt="{{ postrow.POSTER_AVATAR.username }}" class="w-full h-full object-cover" />
+									<img src="{{ postrow.POSTER_AVATAR.src }}" loading="lazy" width="{{ postrow.POSTER_AVATAR.width }}" height="{{ postrow.POSTER_AVATAR.height }}" alt="{{ postrow.POSTER_AVATAR.username }}" class="w-full h-full object-cover" />
 								</span>
 							{% else %}
 								<span class="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-lg md:text-xl text-slate-600 dark:text-slate-300 border-2 border-white dark:border-slate-800 shadow-sm select-none">
@@ -222,7 +222,7 @@
 							{% if postrow.RANK_TITLE or postrow.RANK_IMG %}
 								<div class="mt-1 flex flex-col items-start gap-1">
 									{% if postrow.RANK_TITLE %}
-										<span class="inline-flex items-center px-2 py-0.5 text-[10px] font-semibold bg-brand-100 dark:bg-brand-950/55 text-brand-700 dark:text-brand-300 rounded-md">{{ postrow.RANK_TITLE }}</span>
+										<span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-brand-100 dark:bg-brand-950/55 text-brand-700 dark:text-brand-300 rounded-md">{{ postrow.RANK_TITLE }}</span>
 									{% endif %}
 									{% if postrow.RANK_IMG %}<span class="block [&_img]:max-w-full">{{ postrow.RANK_IMG }}</span>{% endif %}
 								</div>
@@ -327,7 +327,7 @@
 								<strong>{{ lang('POST_DELETED_ACTION') }}</strong>
 								<span class="ms-auto flex gap-2">
 									{% if postrow.S_DELETE_PERMANENT %}
-										<input type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500" />
+										<input type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500" />
 									{% endif %}
 									<input type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500" />
 								</span>
@@ -338,7 +338,7 @@
 
 						{% if postrow.S_POST_REPORTED %}
 							{% if postrow.U_MCP_REPORT %}
-								<a href="{{ postrow.U_MCP_REPORT }}" class="mb-4 flex items-center gap-2 p-3 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 text-sm font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/50 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-colors">
+								<a href="{{ postrow.U_MCP_REPORT }}" class="mb-4 flex items-center gap-2 p-3 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 text-sm font-bold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/50 focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors">
 									{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 shrink-0') }}
 									{{ lang('POST_REPORTED') }}
 									{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3 h-3 ms-auto') }}
@@ -358,7 +358,7 @@
 								<span aria-hidden="true">•</span>
 								<time datetime="{{ postrow.POST_DATE_RFC3339 }}">{{ postrow.POST_DATE }}</time>
 								{% if postrow.S_UNREAD_POST %}
-									<span class="ms-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-brand-600 text-white">{{ lang('UNREAD_POST') }}</span>
+									<span class="ms-1 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-brand-600 text-white">{{ lang('UNREAD_POST') }}</span>
 								{% endif %}
 							</div>
 							{% EVENT viewtopic_body_postrow_post_details_after %}
@@ -382,7 +382,7 @@
 									{% endif %}
 
 									{% if postrow.U_DELETE %}
-										<a href="{{ postrow.U_DELETE }}" title="{{ lang('DELETE_POST') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-all">
+										<a href="{{ postrow.U_DELETE }}" title="{{ lang('DELETE_POST') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-all">
 											{{ Icon('font', 'xmark', lang('BUTTON_DELETE'), true, 'w-3.5 h-3.5') }}
 										</a>
 									{% endif %}
@@ -415,7 +415,7 @@
 						{% EVENT viewtopic_body_post_subject_before %}
 						<h2 class="flex items-center gap-2 mb-4 text-base md:text-lg font-bold text-slate-800 dark:text-white leading-snug break-words">
 							{% if postrow.POST_ICON_IMG %}
-								<img src="{{ T_ICONS_PATH }}{{ postrow.POST_ICON_IMG }}" width="{{ postrow.POST_ICON_IMG_WIDTH }}" height="{{ postrow.POST_ICON_IMG_HEIGHT }}" alt="{{ postrow.POST_ICON_IMG_ALT }}" title="{{ postrow.POST_ICON_IMG_ALT }}" class="shrink-0" />
+								<img src="{{ T_ICONS_PATH }}{{ postrow.POST_ICON_IMG }}" loading="lazy" width="{{ postrow.POST_ICON_IMG_WIDTH }}" height="{{ postrow.POST_ICON_IMG_HEIGHT }}" alt="{{ postrow.POST_ICON_IMG_ALT }}" title="{{ postrow.POST_ICON_IMG_ALT }}" class="shrink-0" />
 							{% endif %}
 							<a href="{{ postrow.U_MINI_POST }}" class="{% if postrow.S_FIRST_UNREAD %}first-unread {% endif %}hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ postrow.POST_SUBJECT }}</a>
 						</h2>
@@ -533,7 +533,7 @@
 			{% if loops.pagination %}
 				{% include 'pagination.html' %}
 			{% else %}
-				<span class="font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-lg">{{ PAGE_NUMBER }}</span>
+				<span class="font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-lg">{{ PAGE_NUMBER }}</span>
 			{% endif %}
 			{% if (S_NUM_POSTS > 1 or loops.pagination) and not S_IS_BOT %}
 				<form method="post" action="{{ S_TOPIC_ACTION }}">
