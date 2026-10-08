@@ -807,46 +807,102 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// 14. Group colours on dark surfaces
 	// Usernames and group names carry the admin's group colour inline (core writes
-	// style="color: #AA0000"). A colour picked for a white page can be unreadable on the
-	// dark theme, so there each one is mixed towards white just far enough to reach 4.5:1.
-	// The check is against slate-800, the lightest dark surface names sit on, so it holds on
-	// the card and the page too. The light theme keeps the admin's colour untouched.
+	// style="color: #AA0000"). On the dark theme a colour picked for a white page can be
+	// unreadable, so any that falls below 3.5:1 against slate-800 (the lightest dark surface
+	// names sit on) has its OKLCH lightness raised just far enough to reach it. Hue and
+	// saturation are kept, so a red stays red instead of turning pink. Names inserted later
+	// by script are adjusted as they arrive. The light theme keeps the admin's colour untouched.
 	const groupColourSelector = '.username-coloured, .group-coloured';
-	const darkestSurface = [ 30, 41, 59 ];
-	const channel = (value) => {
-		const v = value / 255;
-		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	const groupColourTarget = 3.5;
+	const darkSurface = [ 30, 41, 59 ];
+	const toLinear = (v) => {
+		const c = v / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 	};
-	const luminance = (rgb) => (0.2126 * channel(rgb[0])) + (0.7152 * channel(rgb[1])) + (0.0722 * channel(rgb[2]));
+	const fromLinear = (v) => {
+		const c = Math.min(1, Math.max(0, v));
+		return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : (1.055 * (c ** (1 / 2.4))) - 0.055));
+	};
+	const luminance = (rgb) => {
+		const [ r, g, b ] = rgb.map(toLinear);
+		return (0.2126 * r) + (0.7152 * g) + (0.0722 * b);
+	};
 	const contrastRatio = (a, b) => {
 		const [ lighter, darker ] = [ luminance(a), luminance(b) ].sort((x, y) => y - x);
 		return (lighter + 0.05) / (darker + 0.05);
+	};
+	const toOklab = (rgb) => {
+		const [ r, g, b ] = rgb.map(toLinear);
+		const l = Math.cbrt((0.4122214708 * r) + (0.5363325363 * g) + (0.0514459929 * b));
+		const m = Math.cbrt((0.2119034982 * r) + (0.6806995451 * g) + (0.1073969566 * b));
+		const s = Math.cbrt((0.0883024619 * r) + (0.2817188376 * g) + (0.6299787005 * b));
+		return [
+			(0.2104542553 * l) + (0.7936177850 * m) - (0.0040720468 * s),
+			(1.9779984951 * l) - (2.4285922050 * m) + (0.4505937099 * s),
+			(0.0259040371 * l) + (0.7827717662 * m) - (0.8086757660 * s),
+		];
+	};
+	const oklabToLinear = (L, a, b) => {
+		const l = (L + (0.3963377774 * a) + (0.2158037573 * b)) ** 3;
+		const m = (L - (0.1055613458 * a) - (0.0638541728 * b)) ** 3;
+		const s = (L - (0.0894841775 * a) - (1.2914855480 * b)) ** 3;
+		return [
+			(4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s),
+			(-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s),
+			(-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s),
+		];
+	};
+	// Raise OKLCH lightness in small steps, trimming chroma only where the colour would
+	// leave the sRGB gamut, until the colour reaches the target contrast.
+	const liftForDark = (rgb) => {
+		if (contrastRatio(rgb, darkSurface) >= groupColourTarget) {
+			return rgb;
+		}
+		const [ L0, a0, b0 ] = toOklab(rgb);
+		const chroma = Math.hypot(a0, b0);
+		const hue = Math.atan2(b0, a0);
+		for (let L = L0; L <= 1; L += 0.005) {
+			let c = chroma;
+			let lin = oklabToLinear(L, c * Math.cos(hue), c * Math.sin(hue));
+			while (c > 0 && lin.some(v => v < -1e-4 || v > 1 + 1e-4)) {
+				c = Math.max(0, c - 0.002);
+				lin = oklabToLinear(L, c * Math.cos(hue), c * Math.sin(hue));
+			}
+			const out = lin.map(fromLinear);
+			if (contrastRatio(out, darkSurface) >= groupColourTarget) {
+				return out;
+			}
+		}
+		return [ 255, 255, 255 ];
 	};
 	const parseRgb = (value) => {
 		const match = /rgba?\(([^)]+)\)/.exec(value || '');
 		return match ? match[1].split(/[\s,/]+/).filter(Boolean).slice(0, 3).map(Number) : null;
 	};
-	const adjustGroupColours = () => {
-		const isDark = document.documentElement.classList.contains('dark');
-		document.querySelectorAll(groupColourSelector).forEach((el) => {
-			if (el.dataset.groupColour === undefined) {
-				if (!el.style.color) {
-					return;
-				}
-				el.dataset.groupColour = el.style.color;
-			}
-			el.style.color = el.dataset.groupColour;
-			const own = parseRgb(el.dataset.groupColour);
-			if (!isDark || !own) {
+	const adjustGroupColour = (el, isDark) => {
+		if (el.dataset.groupColour === undefined) {
+			if (!el.style.color) {
 				return;
 			}
-			let mixed = own;
-			for (let share = 0.05; contrastRatio(mixed, darkestSurface) < 4.5 && share <= 1; share += 0.05) {
-				mixed = own.map(v => Math.round(v + ((255 - v) * share)));
-			}
-			el.style.color = `rgb(${mixed.join(' ')})`;
-		});
+			el.dataset.groupColour = el.style.color;
+		}
+		const own = parseRgb(el.dataset.groupColour);
+		el.style.color = (isDark && own) ? `rgb(${liftForDark(own).join(' ')})` : el.dataset.groupColour;
+	};
+	const adjustGroupColours = (root = document) => {
+		const isDark = document.documentElement.classList.contains('dark');
+		if (root.matches?.(groupColourSelector)) {
+			adjustGroupColour(root, isDark);
+		}
+		root.querySelectorAll?.(groupColourSelector).forEach(el => adjustGroupColour(el, isDark));
 	};
 	adjustGroupColours();
-	new MutationObserver(adjustGroupColours).observe(document.documentElement, { attributes: true, attributeFilter: [ 'class' ] });
+	new MutationObserver(() => adjustGroupColours()).observe(document.documentElement, { attributes: true, attributeFilter: [ 'class' ] });
+	new MutationObserver((mutations) => {
+		mutations.forEach(mutation => mutation.addedNodes.forEach((node) => {
+			if (node.nodeType === Node.ELEMENT_NODE) {
+				adjustGroupColours(node);
+			}
+		}));
+	}).observe(document.body, { childList: true, subtree: true });
 });

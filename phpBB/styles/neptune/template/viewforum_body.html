@@ -473,9 +473,7 @@
 	<!-- Pagination and the sort controls for the topic list (same partial as viewtopic) -->
 	<div class="flex items-center gap-3 flex-wrap">
 		{% if loops.pagination %}
-			<nav aria-label="Forum pagination">
-				{% include 'pagination.html' %}
-			</nav>
+			{% include 'pagination.html' %}
 		{% elseif TOTAL_TOPICS and PAGE_NUMBER %}
 			<span class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
 				{{ PAGE_NUMBER }}

@@ -148,6 +148,7 @@
 							<div class="forum-subs flex items-center gap-2 mt-1.5 flex-wrap">
 								<span class="text-[11px] uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400">{{ forumrow.L_SUBFORUM_STR ~ lang('COLON') }}</span>
 								{% for subforum in forumrow.subforum %}
+									<span class="inline-flex items-center">
 									{% EVENT forumlist_body_subforum_link_prepend %}
 									<a href="{{ subforum.U_SUBFORUM }}" class="subforum {% if subforum.S_UNREAD %}unread{% else %}read{% endif %} text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline transition-colors inline-flex items-center gap-1 {% if subforum.S_UNREAD %}font-black{% endif %}"
 										title="{% if subforum.IS_LINK %}{{ lang('FORUM_LINK') }}{% elseif subforum.S_UNREAD %}{{ lang('UNREAD_POSTS') }}{% else %}{{ lang('NO_UNREAD_POSTS') }}{% endif %}">
@@ -157,8 +158,9 @@
 											{{ Icon('font', 'file', '', true, 'far w-3 h-3 opacity-70') }}
 										{% endif %}
 										{{ subforum.SUBFORUM_NAME }}
-									</a>{% if not loop.last %}<span class="text-slate-300 dark:text-slate-600">{{ lang('COMMA_SEPARATOR') }}</span>{% endif %}
+									</a>{% if not loop.last %}<span class="text-slate-500 dark:text-slate-400">{{ lang('COMMA_SEPARATOR') }}</span>{% endif %}
 									{% EVENT forumlist_body_subforum_link_append %}
+									</span>
 								{% endfor %}
 							</div>
 							{% EVENT forumlist_body_subforums_after %}

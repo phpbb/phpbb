@@ -106,7 +106,7 @@
 					<!-- Action Bar Top: Alphabetical Jump Index & Pagination Summary -->
 					<div class="action-bar bar-top flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
 						<div class="member-search flex items-center gap-1 flex-wrap text-xs">
-							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-[11px] tracking-wider">{{ lang('INDEX')|default('Index') }}:</span>
+							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-[11px] tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
 							{% for first_char in loops.first_char %}
 								<a href="{{ first_char.U_SORT }}" class="px-1.5 py-0.5 font-bold rounded text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800 transition-colors">
 									{{ first_char.DESC }}
@@ -243,7 +243,7 @@
 											{% endif %}
 										</div>
 									{% else %}
-										<span class="text-slate-300 dark:text-slate-600">&mdash;</span>
+										<span class="text-slate-500 dark:text-slate-400">&mdash;</span>
 									{% endfor %}
 								</td>
 
@@ -253,7 +253,7 @@
 
 								{% if S_VIEWONLINE %}
 									<td class="active px-4 py-3.5 hidden lg:table-cell text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-										{{ memberrow.LAST_ACTIVE|default('&mdash;') }}
+										{{ memberrow.LAST_ACTIVE }}
 									</td>
 								{% endif %}
 
