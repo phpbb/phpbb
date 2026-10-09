@@ -1960,6 +1960,9 @@ video {
 .ms-0\.5 {
   margin-inline-start: 0.125rem;
 }
+.-mb-px {
+  margin-bottom: -1px;
+}
 .block {
   display: block;
 }
@@ -2553,6 +2556,10 @@ video {
 .rounded-t-xl {
   border-top-left-radius: 0.75rem;
   border-top-right-radius: 0.75rem;
+}
+.rounded-t {
+  border-top-left-radius: 0.25rem;
+  border-top-right-radius: 0.25rem;
 }
 .border {
   border-width: 1px;
@@ -4410,6 +4417,10 @@ video {
 .dark\:border-slate-900:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
+}
+.dark\:border-brand-500:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
 }
 .dark\:border-s-brand-500:is(.dark *) {
   --tw-border-opacity: 1;

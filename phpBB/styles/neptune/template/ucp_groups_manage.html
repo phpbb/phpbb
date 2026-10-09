@@ -5,7 +5,14 @@
 
 	<div class="space-y-6">
 		<div>
-			<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight"{% if GROUP_COLOUR %} style="color:#{{ GROUP_COLOUR }};"{% endif %}>{{ lang('USERGROUPS') }}{% if GROUP_NAME %} :: {{ GROUP_NAME }}{% endif %}</h2>
+			{# Group views: the group's name as the title, in its colour (.group-coloured: theme.js lifts it in dark). List of groups: the page name. #}
+			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight break-words">
+				{% if GROUP_NAME %}
+					{% if GROUP_COLOUR %}<span class="group-coloured" style="color: #{{ GROUP_COLOUR }};">{{ GROUP_NAME }}</span>{% else %}{{ GROUP_NAME }}{% endif %}
+				{% else %}
+					{{ lang('UCP_USERGROUPS_MANAGE') }}
+				{% endif %}
+			</h2>
 		</div>
 
 		<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
@@ -27,25 +34,25 @@
 
 					<fieldset>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="group_name" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_NAME') ~ lang('COLON') }}</label>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
 								{% if S_SPECIAL_GROUP %}
-									<strong class="text-sm font-bold text-slate-800 dark:text-white"{% if GROUP_COLOUR %} style="color: #{{ GROUP_COLOUR }};"{% endif %}>{{ GROUP_NAME }}</strong>
+									<strong class="block sm:pt-2.5 text-sm font-bold text-slate-800 dark:text-white{% if GROUP_COLOUR %} group-coloured{% endif %}"{% if GROUP_COLOUR %} style="color: #{{ GROUP_COLOUR }};"{% endif %}>{{ GROUP_NAME }}</strong>
 									<input name="group_name" type="hidden" value="{{ GROUP_INTERNAL_NAME }}" />
 								{% else %}
-									<input name="group_name" type="text" id="group_name" value="{{ GROUP_INTERNAL_NAME }}" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
+									<input name="group_name" type="text" id="group_name" value="{{ GROUP_INTERNAL_NAME }}" class="inputbox c-input w-full max-w-md" />
 								{% endif %}
 							</div>
 						</div>
 
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800{% if S_SPECIAL_GROUP %} last:border-0{% endif %}">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="group_desc" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_DESC') ~ lang('COLON') }}</label>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
-								<textarea id="group_desc" name="group_desc" rows="5" cols="45" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors">{{ GROUP_DESC }}</textarea>
+								<textarea id="group_desc" name="group_desc" rows="5" cols="45" class="inputbox c-input h-auto py-2 w-full">{{ GROUP_DESC }}</textarea>
 								<div class="flex flex-wrap items-center gap-4">
 									<label for="desc_parse_bbcode" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 										<input type="checkbox" class="radio c-check" name="desc_parse_bbcode" id="desc_parse_bbcode"{% if S_DESC_BBCODE_CHECKED %} checked="checked"{% endif %} />
@@ -65,12 +72,12 @@
 
 						{% if not S_SPECIAL_GROUP %}
 							<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
-								<div class="sm:col-span-1">
+								<div class="sm:col-span-1 sm:pt-2.5">
 									<label for="group_type1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_TYPE') ~ lang('COLON') }}</label>
 									<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('GROUP_TYPE_EXPLAIN') }}</span>
 								</div>
 								<div class="sm:col-span-2 space-y-2">
-									<div class="flex flex-wrap items-center gap-4">
+									<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
 										<label for="group_type1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 											<input type="radio" class="radio c-choice" name="group_type" id="group_type1" value="{{ GROUP_TYPE_FREE }}"{{ GROUP_FREE }} />
 											<span>{{ lang('GROUP_OPEN') }}</span>
@@ -103,25 +110,25 @@
 					<fieldset>
 						{% EVENT ucp_group_settings_before %}
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="group_colour" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_COLOR') ~ lang('COLON') }}</label>
 								<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('GROUP_COLOR_EXPLAIN') }}</span>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
 								<div class="flex flex-wrap items-center gap-2">
-									<input name="group_colour" type="text" id="group_colour" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow w-24 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
-									<span class="inline-block w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700" style="background-color: #{{ GROUP_COLOUR }};">&nbsp;&nbsp;&nbsp;</span>
-									<span class="text-sm text-slate-500 dark:text-slate-400">[ <a href="#" id="color_palette_toggle" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('COLOUR_SWATCH') }}</a> ]</span>
+									<input name="group_colour" type="text" id="group_colour" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow c-input w-28 uppercase tabular-nums" />
+									<span class="inline-block size-10 rounded-lg border border-slate-200 dark:border-slate-700" style="background-color: #{{ GROUP_COLOUR }};" aria-hidden="true"></span>
+									<a href="#" id="color_palette_toggle" class="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('COLOUR_SWATCH') }}</a>
 								</div>
 								<div id="color_palette_placeholder" class="color_palette_placeholder hidden" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour"></div>
 							</div>
 						</div>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="group_rank" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_RANK') ~ lang('COLON') }}</label>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
-								<select name="group_rank" id="group_rank" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_RANK_OPTIONS }}</select>
+								<select name="group_rank" id="group_rank" class="c-select w-full max-w-md">{{ S_RANK_OPTIONS }}</select>
 							</div>
 						</div>
 						{% EVENT ucp_group_settings_after %}
@@ -132,7 +139,7 @@
 
 				<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
 					{{ S_HIDDEN_FIELDS }}
-					<input type="submit" name="update" value="{{ lang('SUBMIT') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					<input type="submit" name="update" value="{{ lang('SUBMIT') }}" class="button1 button button-form" />
 					{{ S_FORM_TOKEN }}
 				</div>
 
@@ -157,8 +164,7 @@
 										<th scope="col" class="name p-3.5 ps-4">{{ lang('GROUP_LEAD') }}</th>
 										<th scope="col" class="info p-3.5 hidden sm:table-cell">{{ lang('GROUP_DEFAULT') }}</th>
 										<th scope="col" class="posts p-3.5 hidden sm:table-cell">{{ lang('POSTS') }}</th>
-										<th scope="col" class="joined p-3.5 hidden md:table-cell">{{ lang('JOINED') }}</th>
-										<th scope="col" class="mark p-3.5 pe-4 text-end">{{ lang('MARK') }}</th>
+										<th scope="col" class="joined p-3.5 pe-4 hidden md:table-cell">{{ lang('JOINED') }}</th>
 									</tr>
 								</thead>
 								<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -172,8 +178,7 @@
 											</td>
 											<td class="p-3.5 hidden sm:table-cell">{% if leader.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>
 											<td class="posts p-3.5 hidden sm:table-cell">{{ leader.USER_POSTS }}</td>
-											<td class="joined p-3.5 hidden md:table-cell whitespace-nowrap text-slate-500 dark:text-slate-400">{{ leader.JOINED }}</td>
-											<td class="mark p-3.5 pe-4 text-end">&nbsp;</td>
+											<td class="joined p-3.5 pe-4 hidden md:table-cell whitespace-nowrap text-slate-500 dark:text-slate-400">{{ leader.JOINED }}</td>
 										</tr>
 									{% endfor %}
 								</tbody>
@@ -238,8 +243,8 @@
 
 				<fieldset class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-800">
 					<div class="flex flex-wrap items-center gap-2">
-						<select name="action" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"><option value="">{{ lang('SELECT_OPTION') }}</option>{{ S_ACTION_OPTIONS }}</select>
-						<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="update" value="{{ lang('SUBMIT') }}" />
+						<select name="action" class="c-select" aria-label="{{ lang('SELECT_OPTION') }}"><option value="">{{ lang('SELECT_OPTION') }}</option>{{ S_ACTION_OPTIONS }}</select>
+						<input class="button1 button button-form" type="submit" name="update" value="{{ lang('SUBMIT') }}" />
 					</div>
 					<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
 						<a href="#" onclick="marklist('ucp', 'mark', true); return false;" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('MARK_ALL') }}</a>
@@ -256,12 +261,12 @@
 
 					<fieldset>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="default0" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USER_GROUP_DEFAULT') ~ lang('COLON') }}</label>
 								<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USER_GROUP_DEFAULT_EXPLAIN') }}</span>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
-								<div class="flex flex-wrap items-center gap-4">
+								<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
 									<label for="default1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 										<input type="radio" name="default" id="default1" value="1" class="c-choice" />
 										<span>{{ lang('YES') }}</span>
@@ -274,13 +279,13 @@
 							</div>
 						</div>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
-							<div class="sm:col-span-1">
+							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="usernames" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
 								<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USERNAMES_EXPLAIN') }}</span>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
-								<textarea name="usernames" id="usernames" rows="3" cols="30" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"></textarea>
-								<strong><a href="{{ U_FIND_USERNAME }}" onclick="find_username(this.href); return false;" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5 h-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
+								<textarea name="usernames" id="usernames" rows="3" cols="30" class="inputbox c-input h-auto py-2 w-full"></textarea>
+								<strong><a href="{{ U_FIND_USERNAME }}" onclick="find_username(this.href); return false;" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
 							</div>
 						</div>
 					</fieldset>
@@ -288,7 +293,7 @@
 				</div>
 
 				<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
-					<input class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="addusers" value="{{ lang('SUBMIT') }}" />
+					<input class="button1 button button-form" type="submit" name="addusers" value="{{ lang('SUBMIT') }}" />
 					{{ S_FORM_TOKEN }}
 				</div>
 
@@ -316,7 +321,7 @@
 									<li class="row {% if leader.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %}">
 										<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3 sm:p-4">
 											<div class="list-inner min-w-0 text-sm">
-												<a href="{{ leader.U_EDIT }}" class="topictitle font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if leader.GROUP_COLOUR %} style="color: #{{ leader.GROUP_COLOUR }};"{% endif %}>{{ leader.GROUP_NAME }}</a>
+												<a href="{{ leader.U_EDIT }}" class="topictitle font-bold text-brand-600 dark:text-brand-400 hover:underline{% if leader.GROUP_COLOUR %} group-coloured{% endif %}"{% if leader.GROUP_COLOUR %} style="color: #{{ leader.GROUP_COLOUR }};"{% endif %}>{{ leader.GROUP_NAME }}</a>
 												{% if leader.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ leader.GROUP_DESC }}</div>{% endif %}
 											</div>
 											<div class="flex flex-shrink-0 items-center gap-3 text-xs">
