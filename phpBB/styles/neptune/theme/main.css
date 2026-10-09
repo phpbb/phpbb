@@ -554,6 +554,45 @@
 	}
 
 	/**
+	* Native colour picker shown as a 40px tile (Manage groups » group colour, theme.js
+	* "Native colour picker"). [data-empty] = the hex field is blank, so no colour is set.
+	 */
+	.c-colour-input {
+		@apply size-10 shrink-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-transparent p-0;
+		@apply dark:border-slate-700;
+	}
+
+	.c-colour-input::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+
+	.c-colour-input::-webkit-color-swatch {
+		border: 0;
+		border-radius: calc(0.5rem - 1px);
+	}
+
+	.c-colour-input::-moz-color-swatch {
+		border: 0;
+		border-radius: calc(0.5rem - 1px);
+	}
+
+	.c-colour-input[data-empty] {
+		@apply border-dashed border-slate-400 dark:border-slate-500;
+	}
+
+	.c-colour-input[data-empty]::-webkit-color-swatch {
+		opacity: 0;
+	}
+
+	.c-colour-input[data-empty]::-moz-color-swatch {
+		opacity: 0;
+	}
+
+	.c-colour-input:focus-visible {
+		@apply outline-none ring-4 ring-brand-500/25 border-brand-500;
+	}
+
+	/**
 	* Modal dialog (avatar crop dialog, ucp_avatar_options_upload.html)
 	*
 	* A native <dialog> opened with showModal(): top layer, focus trap and Escape come from the

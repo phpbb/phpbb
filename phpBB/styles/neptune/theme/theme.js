@@ -153,6 +153,41 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
+ * Native colour picker beside a hex field (Manage groups » group colour).
+ *
+ * <input type="color" data-colour-for="group_colour"> opens the browser's own picker and is
+ * kept in step with the text field it names, which holds the hex without "#" (core's format)
+ * and may be empty ("user default"). A colour input can't be empty, so while the field is
+ * blank the picker carries data-empty and main.css draws it as an empty tile instead of
+ * black. Replaces prosilver's jQuery web-safe palette (core.js phpbb.registerPalette()).
+ */
+document.addEventListener('DOMContentLoaded', () => {
+	const isHex = (value) => /^[0-9a-f]{6}$/i.test(value);
+
+	document.querySelectorAll('input[type="color"][data-colour-for]').forEach((picker) => {
+		const field = document.getElementById(picker.dataset.colourFor);
+		if (!field) {
+			return;
+		}
+
+		const fromField = () => {
+			const value = field.value.trim();
+			picker.toggleAttribute('data-empty', !isHex(value));
+			if (isHex(value)) {
+				picker.value = `#${value.toLowerCase()}`;
+			}
+		};
+		fromField();
+		field.addEventListener('input', fromField);
+
+		picker.addEventListener('input', () => {
+			field.value = picker.value.slice(1).toUpperCase();
+			picker.removeAttribute('data-empty');
+		});
+	});
+});
+
+/**
  * Minimal phpbb global.
  *
  * Core scripts loaded via INCLUDEJS -- webpush.js in particular -- expect a global

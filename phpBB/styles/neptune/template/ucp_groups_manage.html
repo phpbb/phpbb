@@ -117,10 +117,9 @@
 							<div class="sm:col-span-2 space-y-2">
 								<div class="flex flex-wrap items-center gap-2">
 									<input name="group_colour" type="text" id="group_colour" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow c-input w-28 uppercase tabular-nums" />
-									<span class="inline-block size-10 rounded-lg border border-slate-200 dark:border-slate-700" style="background-color: #{{ GROUP_COLOUR }};" aria-hidden="true"></span>
-									<a href="#" id="color_palette_toggle" class="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('COLOUR_SWATCH') }}</a>
+									{# Native picker, kept in step with the hex field by theme.js; without JS it just isn't submitted #}
+									<input type="color" class="c-colour-input" data-colour-for="group_colour" value="#{{ GROUP_COLOUR ?: '000000' }}"{% if not GROUP_COLOUR %} data-empty{% endif %} title="{{ lang('GROUP_COLOR') }}" aria-label="{{ lang('GROUP_COLOR') }}" />
 								</div>
-								<div id="color_palette_placeholder" class="color_palette_placeholder hidden" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour"></div>
 							</div>
 						</div>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
@@ -285,7 +284,7 @@
 							</div>
 							<div class="sm:col-span-2 space-y-2">
 								<textarea name="usernames" id="usernames" rows="3" cols="30" class="inputbox c-input h-auto py-2 w-full"></textarea>
-								<strong><a href="{{ U_FIND_USERNAME }}" onclick="find_username(this.href); return false;" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
+								<strong><a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
 							</div>
 						</div>
 					</fieldset>
@@ -347,4 +346,7 @@
 	</div>
 
 	{% include 'ucp_footer.html' %}
+
+	{# Outside the form: the dialog has its own method="dialog" form #}
+	{% include 'member_search_dialog.html' %}
 {% endblock %}

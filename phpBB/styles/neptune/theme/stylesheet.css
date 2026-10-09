@@ -1269,6 +1269,65 @@ video {
 		color-scheme: dark;
 	}
 /**
+	* Native colour picker shown as a 40px tile (Manage groups » group colour, theme.js
+	* "Native colour picker"). [data-empty] = the hex field is blank, so no colour is set.
+	 */
+.c-colour-input {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  border-radius: var(--radius);
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+  background-color: transparent;
+  padding: 0px;
+}
+.c-colour-input:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+}
+.c-colour-input::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+.c-colour-input::-webkit-color-swatch {
+		border: 0;
+		border-radius: calc(0.5rem - 1px);
+	}
+.c-colour-input::-moz-color-swatch {
+		border: 0;
+		border-radius: calc(0.5rem - 1px);
+	}
+.c-colour-input[data-empty] {
+  border-style: dashed;
+  --tw-border-opacity: 1;
+  border-color: rgb(148 163 184 / var(--tw-border-opacity, 1));
+}
+.c-colour-input[data-empty]:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(100 116 139 / var(--tw-border-opacity, 1));
+}
+.c-colour-input[data-empty]::-webkit-color-swatch {
+		opacity: 0;
+	}
+.c-colour-input[data-empty]::-moz-color-swatch {
+		opacity: 0;
+	}
+.c-colour-input:focus-visible {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.25);
+}
+/**
 	* Modal dialog (avatar crop dialog, ucp_avatar_options_upload.html)
 	*
 	* A native <dialog> opened with showModal(): top layer, focus trap and Escape come from the
@@ -1912,6 +1971,9 @@ video {
 .me-auto {
   margin-inline-end: auto;
 }
+.ms-0\.5 {
+  margin-inline-start: 0.125rem;
+}
 .ms-1 {
   margin-inline-start: 0.25rem;
 }
@@ -1956,12 +2018,6 @@ video {
 }
 .mt-auto {
   margin-top: auto;
-}
-.ms-0\.5 {
-  margin-inline-start: 0.125rem;
-}
-.-mb-px {
-  margin-bottom: -1px;
 }
 .block {
   display: block;
@@ -2071,6 +2127,9 @@ video {
 .h-\[3px\] {
   height: 3px;
 }
+.h-\[min\(44rem\2c calc\(100dvh-2rem\)\)\] {
+  height: min(44rem, calc(100dvh - 2rem));
+}
 .h-auto {
   height: auto;
 }
@@ -2079,9 +2138,6 @@ video {
 }
 .h-px {
   height: 1px;
-}
-.h-\[min\(44rem\2c calc\(100dvh-2rem\)\)\] {
-  height: min(44rem, calc(100dvh - 2rem));
 }
 .max-h-80 {
   max-height: 20rem;
@@ -2095,11 +2151,11 @@ video {
 .max-h-none {
   max-height: none;
 }
-.min-h-full {
-  min-height: 100%;
-}
 .min-h-0 {
   min-height: 0px;
+}
+.min-h-full {
+  min-height: 100%;
 }
 .w-10 {
   width: 2.5rem;
@@ -2170,17 +2226,21 @@ video {
 .w-9 {
   width: 2.25rem;
 }
+.w-\[min\(56rem\2c calc\(100vw-2rem\)\)\] {
+  width: min(56rem, calc(100vw - 2rem));
+}
 .w-auto {
   width: auto;
+}
+.w-fit {
+  width: -moz-fit-content;
+  width: fit-content;
 }
 .w-full {
   width: 100%;
 }
 .w-px {
   width: 1px;
-}
-.w-\[min\(56rem\2c calc\(100vw-2rem\)\)\] {
-  width: min(56rem, calc(100vw - 2rem));
 }
 .min-w-0 {
   min-width: 0px;
@@ -2557,10 +2617,6 @@ video {
   border-top-left-radius: 0.75rem;
   border-top-right-radius: 0.75rem;
 }
-.rounded-t {
-  border-top-left-radius: 0.25rem;
-  border-top-right-radius: 0.25rem;
-}
 .border {
   border-width: 1px;
 }
@@ -2631,9 +2687,6 @@ video {
 .border-brand-600 {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-border-opacity, 1));
-}
-.border-emerald-500\/20 {
-  border-color: rgb(16 185 129 / 0.2);
 }
 .border-red-200 {
   --tw-border-opacity: 1;
@@ -2742,10 +2795,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(209 250 229 / var(--tw-bg-opacity, 1));
 }
-.bg-emerald-400 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(52 211 153 / var(--tw-bg-opacity, 1));
-}
 .bg-emerald-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(236 253 245 / var(--tw-bg-opacity, 1));
@@ -2753,9 +2802,6 @@ video {
 .bg-emerald-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1));
-}
-.bg-emerald-500\/10 {
-  background-color: rgb(16 185 129 / 0.1);
 }
 .bg-orange-100 {
   --tw-bg-opacity: 1;
@@ -3231,17 +3277,9 @@ video {
   --tw-text-opacity: 1;
   color: rgb(16 185 129 / var(--tw-text-opacity, 1));
 }
-.text-emerald-600 {
-  --tw-text-opacity: 1;
-  color: rgb(5 150 105 / var(--tw-text-opacity, 1));
-}
 .text-emerald-700 {
   --tw-text-opacity: 1;
   color: rgb(4 120 87 / var(--tw-text-opacity, 1));
-}
-.text-orange-500 {
-  --tw-text-opacity: 1;
-  color: rgb(249 115 22 / var(--tw-text-opacity, 1));
 }
 .text-orange-600 {
   --tw-text-opacity: 1;
@@ -3267,13 +3305,13 @@ video {
   --tw-text-opacity: 1;
   color: rgb(153 27 27 / var(--tw-text-opacity, 1));
 }
+.text-rose-500 {
+  --tw-text-opacity: 1;
+  color: rgb(244 63 94 / var(--tw-text-opacity, 1));
+}
 .text-rose-700 {
   --tw-text-opacity: 1;
   color: rgb(190 18 60 / var(--tw-text-opacity, 1));
-}
-.text-sky-500 {
-  --tw-text-opacity: 1;
-  color: rgb(14 165 233 / var(--tw-text-opacity, 1));
 }
 .text-sky-600 {
   --tw-text-opacity: 1;
@@ -3328,14 +3366,6 @@ video {
 }
 .text-white\/90 {
   color: rgb(255 255 255 / 0.9);
-}
-.text-pink-500 {
-  --tw-text-opacity: 1;
-  color: rgb(236 72 153 / var(--tw-text-opacity, 1));
-}
-.text-rose-500 {
-  --tw-text-opacity: 1;
-  color: rgb(244 63 94 / var(--tw-text-opacity, 1));
 }
 .underline {
   text-decoration-line: underline;
@@ -3461,11 +3491,6 @@ video {
 }
 .filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-}
-.backdrop-blur {
-  --tw-backdrop-blur: blur(8px);
-  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
-  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
 }
 .backdrop-blur-\[3px\] {
   --tw-backdrop-blur: blur(3px);
@@ -4418,10 +4443,6 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
 }
-.dark\:border-brand-500:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
-}
 .dark\:border-s-brand-500:is(.dark *) {
   --tw-border-opacity: 1;
   border-inline-start-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
@@ -4464,12 +4485,6 @@ video {
 }
 .dark\:bg-emerald-500\/15:is(.dark *) {
   background-color: rgb(16 185 129 / 0.15);
-}
-.dark\:bg-emerald-500\/20:is(.dark *) {
-  background-color: rgb(16 185 129 / 0.2);
-}
-.dark\:bg-emerald-950\/50:is(.dark *) {
-  background-color: rgb(2 44 34 / 0.5);
 }
 .dark\:bg-orange-950\/40:is(.dark *) {
   background-color: rgb(67 20 7 / 0.4);
@@ -4736,6 +4751,9 @@ video {
 .dark\:hover\:bg-red-950\/50:hover:is(.dark *) {
   background-color: rgb(69 10 10 / 0.5);
 }
+.dark\:hover\:bg-red-950\/60:hover:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.6);
+}
 .dark\:hover\:bg-slate-700:hover:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
@@ -4761,9 +4779,6 @@ video {
 }
 .dark\:hover\:bg-slate-800\/70:hover:is(.dark *) {
   background-color: rgb(30 41 59 / 0.7);
-}
-.dark\:hover\:bg-red-950\/60:hover:is(.dark *) {
-  background-color: rgb(69 10 10 / 0.6);
 }
 .dark\:hover\:text-amber-300:hover:is(.dark *) {
   --tw-text-opacity: 1;
@@ -4951,16 +4966,16 @@ video {
     max-width: 380px;
   }
 
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .sm\:grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sm\:grid-cols-\[max-content_1fr\] {
     grid-template-columns: max-content 1fr;
-  }
-
-  .sm\:grid-cols-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sm\:flex-row {
