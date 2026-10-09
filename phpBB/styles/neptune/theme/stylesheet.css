@@ -2073,6 +2073,10 @@ video {
   width: 2rem;
   height: 2rem;
 }
+.size-7 {
+  width: 1.75rem;
+  height: 1.75rem;
+}
 .h-1\.5 {
   height: 0.375rem;
 }
@@ -2376,6 +2380,9 @@ video {
 }
 .grid-cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid-cols-\[max-content_minmax\(0\2c 1fr\)\] {
+  grid-template-columns: max-content minmax(0,1fr);
 }
 .flex-row {
   flex-direction: row;
@@ -3367,6 +3374,10 @@ video {
 .text-white\/90 {
   color: rgb(255 255 255 / 0.9);
 }
+.text-emerald-600 {
+  --tw-text-opacity: 1;
+  color: rgb(5 150 105 / var(--tw-text-opacity, 1));
+}
 .underline {
   text-decoration-line: underline;
 }
@@ -3559,6 +3570,9 @@ video {
 }
 .ease-out {
   transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+.\[overflow-wrap\:anywhere\] {
+  overflow-wrap: anywhere;
 }
 
 /**
@@ -4443,6 +4457,9 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
 }
+.dark\:border-amber-500\/30:is(.dark *) {
+  border-color: rgb(245 158 11 / 0.3);
+}
 .dark\:border-s-brand-500:is(.dark *) {
   --tw-border-opacity: 1;
   border-inline-start-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
@@ -4574,6 +4591,9 @@ video {
 }
 .dark\:bg-violet-500\/20:is(.dark *) {
   background-color: rgb(139 92 246 / 0.2);
+}
+.dark\:bg-amber-500\/10:is(.dark *) {
+  background-color: rgb(245 158 11 / 0.1);
 }
 .dark\:text-amber-100:is(.dark *) {
   --tw-text-opacity: 1;
@@ -5398,6 +5418,20 @@ video {
 .\[\&\:not\(\:placeholder-shown\)\]\:resize-y:not(:placeholder-shown) {
   resize: vertical;
 }
+.\[\&\>section\+section\]\:border-t>section+section {
+  border-top-width: 1px;
+}
+.\[\&\>section\+section\]\:border-slate-200>section+section {
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+}
+.\[\&\>section\+section\]\:pt-6>section+section {
+  padding-top: 1.5rem;
+}
+.dark\:\[\&\>section\+section\]\:border-slate-800>section+section:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 41 59 / var(--tw-border-opacity, 1));
+}
 .\[\&_a\:hover\]\:underline a:hover {
   text-decoration-line: underline;
 }
@@ -5443,6 +5477,9 @@ video {
 }
 .\[\&_img\]\:object-cover img {
   object-fit: cover;
+}
+.\[\&_strong\]\:font-bold strong {
+  font-weight: 700;
 }
 .\[\&_strong\]\:text-slate-800 strong {
   --tw-text-opacity: 1;
