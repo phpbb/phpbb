@@ -35,6 +35,10 @@
 		<script>
 			(function () {
 				document.documentElement.classList.add('js-nav-pending');
+				// Fallback: never leave the phone menu empty if theme.js fails to load or run
+				window.addEventListener('load', function () {
+					document.documentElement.classList.remove('js-nav-pending');
+				});
 				const savedTheme = localStorage.getItem('neptune-theme');
 				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 				if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {

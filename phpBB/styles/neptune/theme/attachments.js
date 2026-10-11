@@ -101,6 +101,11 @@
 	const dropzone = $('[data-attach-dropzone]');
 	const rowTemplate = $('[data-attach-row-tpl]');
 	const status = $('[data-attach-status]');
+	// The live region sits in #attach-panel, which is [hidden] while another posting tab is
+	// open, and a hidden live region is never announced: move it to the form itself.
+	if (status) {
+		form.append(status);
+	}
 	const message = form.elements.message instanceof HTMLTextAreaElement ? form.elements.message : null;
 	if (!list || !listContainer || !multi || !browse || !input || !rowTemplate) {
 		return;
@@ -248,8 +253,10 @@
 
 	const limitReached = () => config.maxFiles > 0 && data.length + pending.size >= config.maxFiles;
 
+	// aria-disabled rather than disabled: the button stays in the tab order and says why
+	// on activation, instead of silently dropping out of it at the attachment limit
 	const updateBrowse = () => {
-		browse.disabled = limitReached();
+		browse.setAttribute('aria-disabled', limitReached() ? 'true' : 'false');
 	};
 
 	// The fields every request carries: the list, the comments and the form key
@@ -470,7 +477,7 @@
 			$('[data-attach-size]', row).textContent = formatSize(blob.size);
 
 			const target = uniqueName(file.name);
-			const chunkSize = config.chunkSize > 0 ? config.chunkSize : blob.size;
+			const chunkSize = config.chunkSize > 0 ? config.chunkSize : Math.max(blob.size, 1);
 			const chunks = Math.max(1, Math.ceil(blob.size / chunkSize));
 			let answer = null;
 
@@ -605,7 +612,14 @@
 	multi.hidden = false;
 	sync();
 
-	browse.addEventListener('click', () => input.click());
+	browse.addEventListener('click', () => {
+		if (limitReached()) {
+			alertError([ lang.TOO_MANY ]);
+			announce(toText(lang.TOO_MANY));
+			return;
+		}
+		input.click();
+	});
 	input.addEventListener('change', () => {
 		addFiles([ ...input.files ]);
 		input.value = '';
@@ -636,7 +650,7 @@
 				return;
 			}
 			event.preventDefault();
-			event.dataTransfer.dropEffect = browse.disabled ? 'none' : 'copy';
+			event.dataTransfer.dropEffect = limitReached() ? 'none' : 'copy';
 			highlight(target, true);
 		};
 		target.addEventListener('dragenter', over);
@@ -652,7 +666,7 @@
 			}
 			event.preventDefault();
 			highlight(target, false);
-			if (browse.disabled) {
+			if (limitReached()) {
 				alertError([ lang.TOO_MANY ]);
 				return;
 			}

@@ -74,7 +74,7 @@
 	{# Shown by attachments.js. The file input has no name, so it never submits with the form. #}
 	<div id="attach-panel-multi" hidden data-attach-multi>
 		<div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 transition-colors data-[drag-over]:border-brand-500 data-[drag-over]:bg-brand-50 dark:data-[drag-over]:border-brand-400 dark:data-[drag-over]:bg-brand-950/40" data-attach-dropzone>
-			<button type="button" id="add_files" class="button-form shrink-0 gap-2 disabled:opacity-50 disabled:cursor-not-allowed" data-attach-browse>{{ Icon('font', 'paperclip', '', true) }}{{ lang('PLUPLOAD_ADD_FILES') }}</button>
+			<button type="button" id="add_files" class="button-form shrink-0 gap-2 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed" data-attach-browse>{{ Icon('font', 'paperclip', '', true) }}{{ lang('PLUPLOAD_ADD_FILES') }}</button>
 			<p class="text-sm text-slate-500 dark:text-slate-400">{{ lang('PLUPLOAD_DRAG_TEXTAREA') }}</p>
 			<input type="file" multiple{% if ALLOWED_ATTACHMENTS %} accept="{{ ALLOWED_ATTACHMENTS }}"{% endif %} class="sr-only" tabindex="-1" aria-hidden="true" data-attach-input />
 		</div>

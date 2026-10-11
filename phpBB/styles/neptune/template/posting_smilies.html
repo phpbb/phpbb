@@ -19,9 +19,9 @@
 		<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm">
 			<div class="flex flex-wrap gap-1" data-smilies>
 				{% for smiley in loops.smiley %}
-					<a href="#" data-smiley="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
-						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_CODE }}" />
-					</a>
+					<button type="button" data-smiley="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="cursor-pointer inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_DESC }}" />
+					</button>
 				{% endfor %}
 			</div>
 		</div>

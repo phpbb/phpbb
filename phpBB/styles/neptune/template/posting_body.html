@@ -229,7 +229,7 @@
 
 	<!-- Topic review while replying -->
 	{% if S_DISPLAY_REVIEW %}
-	<div id="review" class="mt-8">
+	<div id="review" data-bbcode-enabled="{{ S_BBCODE_ALLOWED ? 1 : 0 }}" class="mt-8">
 		<h2 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-3">{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} {{ TOPIC_TITLE }}</h2>
 		<div class="space-y-4">
 			{% for topic_review_row in loops.topic_review_row %}

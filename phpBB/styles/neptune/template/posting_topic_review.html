@@ -10,7 +10,7 @@
 		</button>
 	</div>
 
-	<div id="topicreview" class="topicreview max-h-[36rem] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+	<div id="topicreview" data-bbcode-enabled="{{ S_BBCODE_ALLOWED ? 1 : 0 }}" class="topicreview max-h-[36rem] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
 		{% for topic_review_row in loops.topic_review_row %}
 			{% if topic_review_row.S_IGNORE_POST or topic_review_row.S_POST_DELETED %}
 				<div class="post post-ignore flex flex-wrap items-center justify-between gap-2 p-4 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400">

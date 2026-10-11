@@ -145,9 +145,9 @@
 				<h3 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
 				<div class="grid grid-cols-4 gap-2">
 					{% for smiley in loops.smiley %}
-					<a href="#postingbox" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="hover:scale-110 transition-transform text-center" title="{{ smiley.SMILEY_DESC }}">
-						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="inline" />
-					</a>
+					<button type="button" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="text-center rounded-md cursor-pointer motion-safe:transition-transform motion-safe:hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title="{{ smiley.SMILEY_DESC }}">
+						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_DESC }}" class="inline" />
+					</button>
 					{% endfor %}
 				</div>
 			{% endif %}
@@ -165,7 +165,7 @@
 				<dialog id="smilies-dialog" data-frame-dialog-host data-modeless data-draggable aria-labelledby="smilies-dialog-title" class="open:flex flex-col fixed z-50 m-0 inset-x-4 bottom-4 top-auto w-auto md:start-auto md:end-6 md:top-24 md:bottom-auto md:w-[min(30rem,calc(100vw-3rem))] h-[min(19rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5">
 					<div data-drag-handle class="flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800 select-none">
 						<h2 id="smilies-dialog-title" class="text-sm font-black text-slate-800 dark:text-white">{{ lang('SMILIES') }}</h2>
-						<button type="button" data-dialog-close title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}" class="inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer">
+						<button type="button" data-dialog-close title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}" class="relative after:absolute after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer">
 							{{ Icon('font', 'xmark', '', true, 'w-4') }}
 						</button>
 					</div>

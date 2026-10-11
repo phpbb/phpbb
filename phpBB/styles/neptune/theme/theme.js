@@ -480,6 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		};
 		handle.addEventListener('pointerup', endDrag);
 		handle.addEventListener('pointercancel', endDrag);
+		handle.addEventListener('lostpointercapture', endDrag);
 	});
 
 	window.addEventListener('phpbb:frame-dialog-close', () => {
@@ -1658,17 +1659,18 @@ document.addEventListener('DOMContentLoaded', () => {
 (() => {
 	const nav = document.getElementById('cp-nav');
 	const wide = window.matchMedia('(min-width: 768px)');
+	if (nav && !wide.matches) {
+		nav.open = false;
+	}
+	// First, before anything below can throw (base.html.twig also drops it on load)
+	document.documentElement.classList.remove('js-nav-pending');
 	if (nav) {
-		if (!wide.matches) {
-			nav.open = false;
-		}
-		wide.addEventListener('change', (event) => {
+		wide.addEventListener?.('change', (event) => {
 			if (event.matches) {
 				nav.open = true;
 			}
 		});
 	}
-	document.documentElement.classList.remove('js-nav-pending');
 })();
 
 /**
@@ -1784,6 +1786,12 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 	list.addEventListener('keydown', (event) => {
 		const i = tabs.indexOf(document.activeElement);
 		if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) {
+			return;
+		}
+		// The posting tabs are links, which Space would scroll past: activate like a button
+		if (event.key === ' ') {
+			event.preventDefault();
+			show(panelId(tabs[i]));
 			return;
 		}
 		const rtl = getComputedStyle(root).direction === 'rtl';
@@ -1993,7 +2001,7 @@ const framedPage = (() => {
 	}
 
 	document.addEventListener('click', (event) => {
-		const smiley = event.target.closest('a[data-smiley]');
+		const smiley = event.target.closest('[data-smiley]');
 		if (smiley) {
 			event.preventDefault();
 			if (host && typeof host.insert_text === 'function') {
