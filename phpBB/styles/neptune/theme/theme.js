@@ -1248,12 +1248,12 @@ document.addEventListener('DOMContentLoaded', () => {
 	// 14. Group colours on dark surfaces
 	// Usernames and group names carry the admin's group colour inline (core writes
 	// style="color: #AA0000"). On the dark theme a colour picked for a white page can be
-	// unreadable, so any that falls below 3.5:1 against slate-800 (the lightest dark surface
+	// unreadable, so any that falls below 4.5:1 against slate-800 (the lightest dark surface
 	// names sit on) has its OKLCH lightness raised just far enough to reach it. Hue and
 	// saturation are kept, so a red stays red instead of turning pink. Names inserted later
 	// by script are adjusted as they arrive. The light theme keeps the admin's colour untouched.
 	const groupColourSelector = '.username-coloured, .group-coloured';
-	const groupColourTarget = 3.5;
+	const groupColourTarget = 4.5;
 	const darkSurface = [ 30, 41, 59 ];
 	const toLinear = (v) => {
 		const c = v / 255;

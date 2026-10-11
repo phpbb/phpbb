@@ -37,7 +37,7 @@ A clean break from prosilver: a modern forum first. Parity with prosilver is des
 - The brand colour resolves through the `--brand-*` custom properties, so a board can be re-coloured without a Tailwind rebuild. Neutrals are the slate scale.
 - The board logo is a single overridable file (`imgs/svg/logo.svg`); the hero band below the bar is optional and replaceable by a child style.
 - The page shell keeps what core and extensions depend on: the cron task, canonical and feed links, the web manifest, extension stylesheets and scripts, body classes, and template events under prosilver's event names. These are functional constraints, not parity for its own sake.
-- Group-coloured usernames keep the admin's colour; in the dark theme `theme.js` lifts any below 3.5:1 by lightness only, keeping the hue.
+- Group-coloured usernames keep the admin's colour; in the dark theme `theme.js` lifts any below 4.5:1 by lightness only, keeping the hue.
 - Deferred: ACP pages for choosing the base colour, logo and header image.
 
 ## Brand Commitments

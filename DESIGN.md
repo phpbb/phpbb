@@ -164,14 +164,14 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 - **Hot orange** (hot-orange): hot topics, as the topic icon tile on an orange tint.
 - **Rose tint** (tint-rose): one of the five letter-avatar tints, and the birthday icon on the board index. Decorative, not a status.
 
-**Group colours.** Usernames and group names keep the colour a board admin gave their group. The light theme shows it as set. In the dark theme, `theme.js` raises the OKLCH lightness of any colour below 3.5:1 against slate-800 just far enough to reach it, keeping hue and saturation so a red stays red rather than turning pastel; names inserted later by script are adjusted too. 3.5:1 is a deliberate exception to the 4.5:1 text rule: usernames are always bold, and a stronger lift moves the colour too far from the one the admin chose.
+**Group colours.** Usernames and group names keep the colour a board admin gave their group. The light theme shows it as set. In the dark theme, `theme.js` raises the OKLCH lightness of any colour below 4.5:1 against slate-800 just far enough to reach it, keeping hue and saturation so a red stays red rather than turning pastel (admin red #AA0000 becomes #F55C4C); names inserted later by script are adjusted too. Group colours follow the same 4.5:1 rule as all other text: usernames are bold but only 14px, which WCAG still counts as normal text.
 
 ### Named Rules
 **The One Blue Rule.** Brand colour is always a `--brand-*` step. No literal hex or other blue stands in for it, so a board that redefines the ramp re-colours the whole style.
 
 **The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (one ramp step to the next, left to right), with no gloss, bevel or sheen. Everything else is a solid fill.
 
-**The Mirror Pair Rule.** Muted text is `ink-muted` on light and `ink-muted-dark` on dark, never the reverse: slate-500 on a dark card is 3.0:1 and slate-400 on white is 2.5:1. All text clears 4.5:1 in both themes, except admin-set group colours in the dark theme (3.5:1, see Group colours).
+**The Mirror Pair Rule.** Muted text is `ink-muted` on light and `ink-muted-dark` on dark, never the reverse: slate-500 on a dark card is 3.0:1 and slate-400 on white is 2.5:1. All text clears 4.5:1 in both themes, admin-set group colours included (lifted in the dark theme, see Group colours).
 
 **The Labelled Tile Rule.** Topic and forum status tiles are decorative: the status is always present as text, in a screen-reader-only label and the tile's `title` (for example `TOPIC_FOLDER_IMG_ALT`), so the tile colour supports the meaning rather than carrying it. Tile icons are therefore exempt from the 3:1 non-text contrast rule (WCAG 1.4.11) and keep their -600 light-theme colours. The exemption holds only while the label is there: any new or changed tile must keep its sr-only status text. Icons that are links or controls on their own, such as the unapproved marker, still need 3:1.
 

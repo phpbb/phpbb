@@ -12,7 +12,7 @@
 						{{ lang('JUMP_TO_PAGE') ~ lang('COLON') }}
 					</div>
 					<div class="page-jump-form flex items-center gap-1.5">
-						<input type="number" name="page-number" min="1" max="999999" title="{{ lang('JUMP_PAGE_NUMBER') }}" class="inputbox w-20 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" data-per-page="{{ PER_PAGE }}" data-base-url="{{ BASE_URL|e('html_attr') }}" data-start-name="{{ START_NAME }}" />
+						<input type="number" name="page-number" min="1" max="999999" title="{{ lang('JUMP_PAGE') }}" class="inputbox w-20 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" data-per-page="{{ PER_PAGE }}" data-base-url="{{ BASE_URL|e('html_attr') }}" data-start-name="{{ START_NAME }}" />
 						<input type="button" class="button2 px-2.5 py-1 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg cursor-pointer transition-colors shadow-sm" value="{{ lang('GO') }}" />
 					</div>
 				</div>
