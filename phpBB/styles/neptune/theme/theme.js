@@ -153,6 +153,149 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
+ * A page in a dialog instead of a popup window (posting » More smilies).
+ *
+ * <a data-frame-dialog="smilies-dialog" href="…"> loads its href into the iframe of the
+ * <dialog data-frame-dialog-host> it names. Without JavaScript, or with a modifier key, the
+ * link opens the page in a new tab as usual (target="_blank" rel="opener"). The iframe keeps
+ * its page between openings. The framed page closes the dialog by firing
+ * 'phpbb:frame-dialog-close' on this window (Escape inside an iframe never reaches the
+ * dialog); [data-dialog-close] buttons close it too.
+ *
+ * By default the dialog is modal (backdrop, rest of the page inert, a backdrop click closes).
+ * With data-modeless it opens like prosilver's popup window instead: no backdrop, and the page
+ * behind stays visible and usable, so the smilies can be watched landing in the textarea.
+ * With data-draggable as well, its [data-drag-handle] moves it on devices with a fine pointer
+ * (mouse or trackpad) and a viewport of at least 768px; the position is kept until reload.
+ */
+document.addEventListener('click', (event) => {
+	const link = event.target.closest?.('a[data-frame-dialog]');
+	if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+		return;
+	}
+
+	const dialog = document.getElementById(link.dataset.frameDialog);
+	const frame = dialog?.querySelector('iframe');
+	if (!frame || typeof dialog.showModal !== 'function') {
+		return;
+	}
+
+	event.preventDefault();
+	if (frame.dataset.src !== link.href) {
+		frame.dataset.src = link.href;
+		frame.src = link.href;
+	}
+	dialog.returnFocusTo = link;
+	if (dialog.open) {
+		dialog.querySelector('[data-dialog-close]')?.focus();
+	} else if (dialog.hasAttribute('data-modeless')) {
+		dialog.show();
+	} else {
+		dialog.showModal();
+	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+	const dialogs = document.querySelectorAll('dialog[data-frame-dialog-host]');
+	if (!dialogs.length) {
+		return;
+	}
+
+	const canDrag = window.matchMedia('(pointer: fine) and (min-width: 768px)');
+
+	dialogs.forEach((dialog) => {
+		dialog.addEventListener('click', (event) => {
+			// A click on the backdrop lands on the dialog element itself (modal only)
+			if ((event.target === dialog && !dialog.hasAttribute('data-modeless')) || event.target.closest('[data-dialog-close]')) {
+				dialog.close();
+			}
+		});
+
+		// A modeless dialog gets no cancel event from Escape
+		if (dialog.hasAttribute('data-modeless')) {
+			dialog.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && !event.defaultPrevented) {
+					event.preventDefault();
+					dialog.close();
+				}
+			});
+		}
+
+		dialog.addEventListener('close', () => {
+			dialog.returnFocusTo?.focus();
+			dialog.returnFocusTo = null;
+		});
+
+		const handle = dialog.hasAttribute('data-draggable') && dialog.querySelector('[data-drag-handle]');
+		if (!handle) {
+			return;
+		}
+
+		const frame = dialog.querySelector('iframe');
+		const setCursor = () => {
+			handle.style.cursor = canDrag.matches ? 'move' : '';
+		};
+		setCursor();
+		canDrag.addEventListener('change', () => {
+			setCursor();
+			// Back to the stylesheet's placement when the drag no longer applies (window narrowed)
+			if (!canDrag.matches) {
+				[ 'left', 'top', 'right', 'bottom', 'margin' ].forEach((prop) => dialog.style.removeProperty(prop));
+			}
+		});
+
+		let drag = null;
+
+		handle.addEventListener('pointerdown', (event) => {
+			if (!canDrag.matches || event.button !== 0 || event.target.closest('button, a, input, select, textarea')) {
+				return;
+			}
+			const rect = dialog.getBoundingClientRect();
+			drag = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+			// Pin the current spot in px; from here on left/top alone place the dialog
+			Object.assign(dialog.style, { left: `${rect.left}px`, top: `${rect.top}px`, right: 'auto', bottom: 'auto', margin: '0' });
+			handle.setPointerCapture(event.pointerId);
+			// The iframe would swallow pointer events whenever the pointer outruns the handle
+			if (frame) {
+				frame.style.pointerEvents = 'none';
+			}
+			document.documentElement.style.userSelect = 'none';
+			event.preventDefault();
+		});
+
+		handle.addEventListener('pointermove', (event) => {
+			if (!drag || event.pointerId !== drag.id) {
+				return;
+			}
+			// Keep at least the handle on screen
+			const maxLeft = window.innerWidth - dialog.offsetWidth;
+			const maxTop = window.innerHeight - handle.offsetHeight;
+			const left = Math.min(Math.max(event.clientX - drag.dx, 0), Math.max(maxLeft, 0));
+			const top = Math.min(Math.max(event.clientY - drag.dy, 0), Math.max(maxTop, 0));
+			dialog.style.left = `${left}px`;
+			dialog.style.top = `${top}px`;
+		});
+
+		const endDrag = (event) => {
+			if (!drag || event.pointerId !== drag.id) {
+				return;
+			}
+			drag = null;
+			if (frame) {
+				frame.style.pointerEvents = '';
+			}
+			document.documentElement.style.userSelect = '';
+		};
+		handle.addEventListener('pointerup', endDrag);
+		handle.addEventListener('pointercancel', endDrag);
+	});
+
+	window.addEventListener('phpbb:frame-dialog-close', () => {
+		dialogs.forEach((dialog) => dialog.open && dialog.close());
+	});
+});
+
+/**
  * Native colour picker beside a hex field (Manage groups » group colour).
  *
  * <input type="color" data-colour-for="group_colour"> opens the browser's own picker and is

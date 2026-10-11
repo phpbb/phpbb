@@ -1,0 +1,110 @@
+{% extends "base.html.twig" %}
+
+{#
+	"More smilies" (posting.php?mode=smilies, generate_smilies('window') in functions_posting.php).
+	Shown in the iframe of the posting page's smilies dialog (posting_editor.html, theme.js "A page
+	in a dialog"), or, opened without JavaScript or with a modifier key, in a tab that has the
+	posting page as its opener. Either way the smilies go into that page's textarea through its own
+	insert_text() from editor.js, so this page loads no editor script. The counterpart of
+	prosilver's posting_smilies.html, which needs a popup window.
+#}
+
+{% block header %}{% endblock %}
+
+{% block content %}
+	<!-- phpBB Neptune: posting_smilies.html -->
+	<div class="space-y-4">
+		<h1 class="sr-only">{{ lang('SMILIES') }}</h1>
+
+		<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm">
+			<div class="flex flex-wrap gap-1" data-smilies>
+				{% for smiley in loops.smiley %}
+					<a href="#" data-smiley="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_CODE }}" />
+					</a>
+				{% endfor %}
+			</div>
+		</div>
+
+		{# Pagination and, for the tab case only, a close button (the dialog has its own). The
+		   row is rendered only when it has something to show; [hidden] sits on a plain wrapper
+		   because c-button-secondary's and flex's display would override it. #}
+		<div data-smilies-footer{% if not loops.pagination %} hidden{% endif %}>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				{% if loops.pagination %}
+					<div class="pagination">
+						{% include 'pagination.html' %}
+					</div>
+				{% endif %}
+				<div data-smilies-close-wrap hidden class="ms-auto">
+					<button type="button" data-smilies-close class="c-button-secondary">{{ lang('CLOSE_WINDOW') }}</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		(function () {
+			var framed = window.parent !== window;
+			var host = framed ? window.parent : window.opener;
+
+			function close() {
+				if (framed) {
+					window.parent.dispatchEvent(new window.parent.CustomEvent('phpbb:frame-dialog-close'));
+				} else {
+					window.close();
+				}
+			}
+
+			// In the dialog the base template's "Skip to content" link would be the first Tab stop
+			if (framed) {
+				var skip = document.querySelector('a[href="#main-content"]');
+				if (skip) {
+					skip.remove();
+				}
+			}
+
+			if (!framed) {
+				document.querySelector('[data-smilies-footer]').hidden = false;
+				document.querySelector('[data-smilies-close-wrap]').hidden = false;
+			}
+
+			document.addEventListener('click', function (event) {
+				var smiley = event.target.closest('a[data-smiley]');
+				if (smiley) {
+					event.preventDefault();
+					// The host's insert_text() works on its own document; the dialog stays open for more
+					if (host && typeof host.insert_text === 'function') {
+						host.insert_text(smiley.getAttribute('data-smiley'), true);
+						// insert_text() focuses the host's textarea; in the modeless dialog that would
+						// pull keyboard users out of the smilies, so hand focus back to this one
+						// (keyboard activation only: detail is 0 for Enter, the click count otherwise)
+						if (framed && event.detail === 0) {
+							window.focus();
+							smiley.focus({ preventScroll: true });
+						}
+					}
+				} else if (event.target.closest('[data-smilies-close]')) {
+					close();
+				}
+			});
+
+			// Escape with focus inside the dialog's iframe never reaches the dialog itself
+			if (framed) {
+				document.addEventListener('keydown', function (event) {
+					if (event.key === 'Escape') {
+						close();
+					}
+				});
+			}
+		})();
+	</script>
+{% endblock %}
+
+{% block footer %}
+	{# No site footer inside the dialog; theme.js still drives the pagination's page jump. #}
+	<script src="{{ T_THEME_PATH }}/theme.js?assets_version={{ T_ASSETS_VERSION }}"></script>
+	{{ definition.SCRIPTS }}
+	{{ CODES_FOOTER }}
+	{% EVENT overall_footer_body_after %}
+{% endblock %}

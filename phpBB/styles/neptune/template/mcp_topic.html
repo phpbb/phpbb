@@ -222,6 +222,25 @@
 			tabs.forEach(function (t) {
 				t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
 			});
+			// Roving tabindex: only the active tab is in the Tab order, so the arrow keys (flipped
+			// for right-to-left), Home and End move between tabs and select them (WAI-ARIA tabs).
+			root.querySelector('[role="tablist"]').addEventListener('keydown', function (event) {
+				var list = Array.prototype.slice.call(tabs);
+				var i = list.indexOf(document.activeElement);
+				if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) { return; }
+				var rtl = getComputedStyle(root).direction === 'rtl';
+				var to = {
+					ArrowRight: rtl ? i - 1 : i + 1,
+					ArrowLeft: rtl ? i + 1 : i - 1,
+					Home: 0,
+					End: list.length - 1
+				}[event.key];
+				if (to === undefined) { return; }
+				event.preventDefault();
+				var next = list[(to + list.length) % list.length];
+				show(next.getAttribute('data-tab'));
+				next.focus();
+			});
 			show(root.getAttribute('data-active'));
 		})();
 	</script>

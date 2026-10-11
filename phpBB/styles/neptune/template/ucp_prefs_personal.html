@@ -120,16 +120,43 @@
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
 					<div class="sm:col-span-1 sm:pt-2.5">
-						<label for="dateformat" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BOARD_DATE_FORMAT') ~ lang('COLON') }}</label>
-						<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('BOARD_DATE_FORMAT_EXPLAIN') }}</span>
+						<label for="dateoptions" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BOARD_DATE_FORMAT') ~ lang('COLON') }}</label>
+						<span id="dateformat_explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('BOARD_DATE_FORMAT_EXPLAIN') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<select name="dateoptions" id="dateoptions" onchange="if(this.value=='custom'){phpbb.toggleDisplay('custom_date',1);}else{phpbb.toggleDisplay('custom_date',-1);} if (this.value == 'custom') { document.getElementById('dateformat').value = default_dateformat; } else { document.getElementById('dateformat').value = this.value; }" class="c-select">
+						<select name="dateoptions" id="dateoptions" class="c-select">
 							{{ S_DATEFORMAT_OPTIONS }}
 						</select>
-						<div id="custom_date" style="display:none;">
-							<input type="text" name="dateformat" id="dateformat" value="{{ DATE_FORMAT }}" maxlength="64" class="inputbox narrow c-input w-full max-w-md" />
+						{# Visible without JavaScript; the script below hides it unless "Custom…" is chosen. #}
+						<div id="custom_date">
+							<input type="text" name="dateformat" id="dateformat" value="{{ DATE_FORMAT }}" maxlength="64" aria-label="{{ lang('CUSTOM_DATEFORMAT') }}" aria-describedby="dateformat_explain" class="inputbox narrow c-input w-full max-w-md" />
 						</div>
+						<script>
+							/*
+							 * Date format: core preselects the saved preset, or the last option ("custom")
+							 * when the saved format isn't one. Only the text field is submitted, so it
+							 * stays visible without JavaScript; here it is shown only for "custom", and
+							 * picking a preset copies it into the field. Replaces prosilver's inline
+							 * onchange and window.onload, which relied on phpbb.toggleDisplay() (core.js).
+							 */
+							(function () {
+								var select = document.getElementById('dateoptions');
+								var custom = document.getElementById('custom_date');
+								var field = document.getElementById('dateformat');
+								var fallback = '{{ A_DEFAULT_DATEFORMAT }}';
+
+								function sync(fromUser) {
+									var isCustom = select.value === 'custom';
+									custom.hidden = !isCustom;
+									if (fromUser) {
+										field.value = isCustom ? fallback : select.value;
+									}
+								}
+
+								select.addEventListener('change', function () { sync(true); });
+								sync(false);
+							})();
+						</script>
 					</div>
 				</div>
 
@@ -144,40 +171,6 @@
 			{{ S_FORM_TOKEN }}
 		</div>
 	</form>
-
-	<script>
-		var date_format = '{{ A_DATE_FORMAT }}';
-		var default_dateformat = '{{ A_DEFAULT_DATEFORMAT }}';
-
-		function customDates()
-		{
-			var e = document.getElementById('dateoptions');
-
-			e.selectedIndex = e.length - 1;
-
-			// Loop and match date_format in menu
-			for (var i = 0; i < e.length; i++)
-			{
-				if (e.options[i].value == date_format)
-				{
-					e.selectedIndex = i;
-					break;
-				}
-			}
-
-			// Show/hide custom field
-			if (e.selectedIndex == e.length - 1)
-			{
-				phpbb.toggleDisplay('custom_date',1);
-			}
-			else
-			{
-				phpbb.toggleDisplay('custom_date',-1);
-			}
-		}
-
-		window.onload = customDates;
-	</script>
 
 	{% include 'ucp_footer.html' %}
 {% endblock %}

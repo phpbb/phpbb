@@ -1,7 +1,8 @@
-{# Fragment: PM message history / thread review, included by ucp_pm_viewmessage.html #}
+{# Fragment: PM message history / thread review, included by ucp_pm_viewmessage.html.
+   prosilver's "Expand view" link is left out on purpose: #topicreview here has no height
+   limit, so there is nothing to expand (and its viewableArea() lives in forum_fn.js). #}
 <h3 id="review" class="review flex flex-wrap items-center justify-between gap-2 mt-8 pb-3 border-b border-slate-200 dark:border-slate-800 text-sm font-black text-slate-800 dark:text-white">
 	<span>{{ lang('MESSAGE_HISTORY') ~ lang('COLON') }}</span>
-	<span class="right-box"><a href="#review" onclick="viewableArea(getElementById('topicreview'), true); var rev_text = getElementById('review').getElementsByTagName('a').item(0).firstChild; if (rev_text.data == '{{ lang_js('EXPAND_VIEW') }}'){rev_text.data = '{{ lang_js('COLLAPSE_VIEW') }}'; } else if (rev_text.data == '{{ lang_js('COLLAPSE_VIEW') }}'){rev_text.data = '{{ lang_js('EXPAND_VIEW') }}'};" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('EXPAND_VIEW') }}</a></span>
 </h3>
 
 {% EVENT ucp_pm_history_review_before %}
