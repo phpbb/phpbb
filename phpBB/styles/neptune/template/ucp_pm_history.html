@@ -6,10 +6,7 @@
 </h3>
 
 {% EVENT ucp_pm_history_review_before %}
-<div id="topicreview" class="topicreview mt-4 space-y-4">
-	<script>
-		bbcodeEnabled = {{ S_BBCODE_ALLOWED }};
-	</script>
+<div id="topicreview" class="topicreview mt-4 space-y-4" data-bbcode-enabled="{{ S_BBCODE_ALLOWED ? 1 : 0 }}">
 	{% for history_row in loops.history_row %}
 		<div class="post {% if history_row.S_ROW_COUNT is even %}bg1{% else %}bg2{% endif %} bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
 			<div class="inner p-4 sm:p-5">
@@ -26,7 +23,7 @@
 							<ul class="post-buttons flex items-center gap-1 list-none p-0 m-0 flex-shrink-0">
 								{% EVENT ucp_pm_history_post_buttons_before %}
 								<li>
-									<a {% if history_row.U_QUOTE %}href="{{ history_row.U_QUOTE }}"{% else %}href="#postingbox" onclick="addquote({{ history_row.MSG_ID }}, '{{ history_row.MESSAGE_AUTHOR_QUOTE }}', '{{ lang_js('WROTE') }}', {time:{{ history_row.MESSAGE_TIME }},user_id:{{ history_row.USER_ID }}});"{% endif %} title="{{ lang('QUOTE') }} {{ history_row.MESSAGE_AUTHOR }}" class="button button-icon-only inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 transition-colors">
+									<a {% if history_row.U_QUOTE %}href="{{ history_row.U_QUOTE }}"{% else %}href="#postingbox" data-quote="{{ history_row.MSG_ID }}" data-quote-author="{{ history_row.MESSAGE_AUTHOR }}" data-quote-wrote="{{ lang('WROTE') }}" data-quote-time="{{ history_row.MESSAGE_TIME }}" data-quote-user-id="{{ history_row.USER_ID }}"{% endif %} title="{{ lang('QUOTE') }} {{ history_row.MESSAGE_AUTHOR }}" class="button button-icon-only inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 transition-colors">
 										{{ Icon('font', 'quote-left', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('QUOTE') }} {{ history_row.MESSAGE_AUTHOR }}</span>
 									</a>
 								</li>

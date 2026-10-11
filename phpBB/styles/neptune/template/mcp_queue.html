@@ -28,7 +28,7 @@
 
 			{% if TOPIC_ID %}
 				<label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-sm text-slate-800 dark:text-slate-200 cursor-pointer">
-					<input type="checkbox" class="c-check" name="t" value="{{ TOPIC_ID }}" checked onchange="this.form.submit()" />
+					<input type="checkbox" class="c-check" name="t" value="{{ TOPIC_ID }}" checked data-submit-on-change />
 					<strong class="font-semibold">{{ L_ONLY_TOPIC }}</strong>
 				</label>
 			{% endif %}
@@ -111,9 +111,9 @@
 		{% if loops.postrow %}
 			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-					<a href="#" onclick="marklist('mcp', '{{ mark_name }}', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+					<button type="button" data-marklist="mcp" data-marklist-name="{{ mark_name }}" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
 					<span aria-hidden="true">&bull;</span>
-					<a href="#" onclick="marklist('mcp', '{{ mark_name }}', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+					<button type="button" data-marklist="mcp" data-marklist-name="{{ mark_name }}" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{% if S_RESTORE %}

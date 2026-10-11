@@ -84,16 +84,6 @@
 				{% endif %}
 			</nav>
 		</details>
-		<script>
-			(function () {
-				// Expanded by default so the menu works without JavaScript; collapse it on phones
-				// before first paint, and force it open again when the window grows to md.
-				var nav = document.getElementById('cp-nav');
-				var mq = window.matchMedia('(min-width: 768px)');
-				if (!mq.matches) { nav.open = false; }
-				mq.addEventListener('change', function (e) { if (e.matches) { nav.open = true; } });
-			})();
-		</script>
 	</div>
 
 	<div id="cp-main" class="cp-main mcp-main md:col-start-2 md:row-start-1 self-start min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">

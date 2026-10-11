@@ -23,7 +23,7 @@
 		</h2>
 
 		{# ---- Panels: display options / split / merge ------------------------------------------ #}
-		<section class="space-y-4" data-mcp-tabs data-active="{{ active_panel }}">
+		<section class="space-y-4" data-mcp-tabs data-active="{{ active_panel }}" data-tab-on="{{ tab_on }}" data-tab-off="{{ tab_off }}">
 			<div class="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60" role="tablist" aria-label="{{ lang('DISPLAY_OPTIONS') }}">
 				<button type="button" role="tab" id="display-panel-tab" aria-controls="display-panel" data-tab="display-panel" class="{{ tab }} {{ active_panel == 'display-panel' ? tab_on : tab_off }}">{{ Icon('font', 'sliders', '', true, 'w-3.5 h-3.5') }}{{ lang('DISPLAY_OPTIONS') }}</button>
 				{% if S_CAN_SPLIT %}
@@ -174,9 +174,9 @@
 
 			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-					<a href="#" onclick="marklist('mcp', 'post', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+					<button type="button" data-marklist="mcp" data-marklist-name="post" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
 					<span aria-hidden="true">&bull;</span>
-					<a href="#" onclick="marklist('mcp', 'post', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+					<button type="button" data-marklist="mcp" data-marklist-name="post" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					<label for="topic_action" class="sr-only">{{ lang('SELECT_ACTION') }}</label>
@@ -199,51 +199,6 @@
 		{{ S_FORM_TOKEN }}
 	</form>
 
-	<script>
-		(function () {
-			// Tabs for the display / split / merge panels. They only switch visibility: they must
-			// not preselect an action, or "Go" in the display panel would also submit a split/merge.
-			var root = document.querySelector('[data-mcp-tabs]');
-			if (!root) { return; }
-			var on = {{ tab_on|json_encode|raw }}.split(' ');
-			var off = {{ tab_off|json_encode|raw }}.split(' ');
-			var tabs = root.querySelectorAll('[data-tab]');
-			function show(id) {
-				tabs.forEach(function (t) {
-					var active = t.getAttribute('data-tab') === id;
-					t.setAttribute('aria-selected', active ? 'true' : 'false');
-					t.tabIndex = active ? 0 : -1;
-					on.forEach(function (c) { t.classList.toggle(c, active); });
-					off.forEach(function (c) { t.classList.toggle(c, !active); });
-					var panel = document.getElementById(t.getAttribute('data-tab'));
-					if (panel) { panel.hidden = !active; }
-				});
-			}
-			tabs.forEach(function (t) {
-				t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
-			});
-			// Roving tabindex: only the active tab is in the Tab order, so the arrow keys (flipped
-			// for right-to-left), Home and End move between tabs and select them (WAI-ARIA tabs).
-			root.querySelector('[role="tablist"]').addEventListener('keydown', function (event) {
-				var list = Array.prototype.slice.call(tabs);
-				var i = list.indexOf(document.activeElement);
-				if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) { return; }
-				var rtl = getComputedStyle(root).direction === 'rtl';
-				var to = {
-					ArrowRight: rtl ? i - 1 : i + 1,
-					ArrowLeft: rtl ? i + 1 : i - 1,
-					Home: 0,
-					End: list.length - 1
-				}[event.key];
-				if (to === undefined) { return; }
-				event.preventDefault();
-				var next = list[(to + list.length) % list.length];
-				show(next.getAttribute('data-tab'));
-				next.focus();
-			});
-			show(root.getAttribute('data-active'));
-		})();
-	</script>
 
 	{% include 'mcp_footer.html' %}
 {% endblock %}

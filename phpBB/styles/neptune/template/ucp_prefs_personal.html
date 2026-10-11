@@ -124,39 +124,13 @@
 						<span id="dateformat_explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('BOARD_DATE_FORMAT_EXPLAIN') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<select name="dateoptions" id="dateoptions" class="c-select">
+						<select name="dateoptions" id="dateoptions" data-default-format="{{ A_DEFAULT_DATEFORMAT|e('html_attr') }}" class="c-select">
 							{{ S_DATEFORMAT_OPTIONS }}
 						</select>
-						{# Visible without JavaScript; the script below hides it unless "Custom…" is chosen. #}
+						{# Visible without JavaScript; theme.js ("Date format") hides it unless "Custom…" is chosen. #}
 						<div id="custom_date">
 							<input type="text" name="dateformat" id="dateformat" value="{{ DATE_FORMAT }}" maxlength="64" aria-label="{{ lang('CUSTOM_DATEFORMAT') }}" aria-describedby="dateformat_explain" class="inputbox narrow c-input w-full max-w-md" />
 						</div>
-						<script>
-							/*
-							 * Date format: core preselects the saved preset, or the last option ("custom")
-							 * when the saved format isn't one. Only the text field is submitted, so it
-							 * stays visible without JavaScript; here it is shown only for "custom", and
-							 * picking a preset copies it into the field. Replaces prosilver's inline
-							 * onchange and window.onload, which relied on phpbb.toggleDisplay() (core.js).
-							 */
-							(function () {
-								var select = document.getElementById('dateoptions');
-								var custom = document.getElementById('custom_date');
-								var field = document.getElementById('dateformat');
-								var fallback = '{{ A_DEFAULT_DATEFORMAT }}';
-
-								function sync(fromUser) {
-									var isCustom = select.value === 'custom';
-									custom.hidden = !isCustom;
-									if (fromUser) {
-										field.value = isCustom ? fallback : select.value;
-									}
-								}
-
-								select.addEventListener('change', function () { sync(true); });
-								sync(false);
-							})();
-						</script>
 					</div>
 				</div>
 

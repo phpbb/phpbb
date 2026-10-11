@@ -43,62 +43,6 @@
 		</div>
 	</div>
 
-	<script>
-		(function () {
-			var framed = window.parent !== window;
-			var host = framed ? window.parent : window.opener;
-
-			function close() {
-				if (framed) {
-					window.parent.dispatchEvent(new window.parent.CustomEvent('phpbb:frame-dialog-close'));
-				} else {
-					window.close();
-				}
-			}
-
-			// In the dialog the base template's "Skip to content" link would be the first Tab stop
-			if (framed) {
-				var skip = document.querySelector('a[href="#main-content"]');
-				if (skip) {
-					skip.remove();
-				}
-			}
-
-			if (!framed) {
-				document.querySelector('[data-smilies-footer]').hidden = false;
-				document.querySelector('[data-smilies-close-wrap]').hidden = false;
-			}
-
-			document.addEventListener('click', function (event) {
-				var smiley = event.target.closest('a[data-smiley]');
-				if (smiley) {
-					event.preventDefault();
-					// The host's insert_text() works on its own document; the dialog stays open for more
-					if (host && typeof host.insert_text === 'function') {
-						host.insert_text(smiley.getAttribute('data-smiley'), true);
-						// insert_text() focuses the host's textarea; in the modeless dialog that would
-						// pull keyboard users out of the smilies, so hand focus back to this one
-						// (keyboard activation only: detail is 0 for Enter, the click count otherwise)
-						if (framed && event.detail === 0) {
-							window.focus();
-							smiley.focus({ preventScroll: true });
-						}
-					}
-				} else if (event.target.closest('[data-smilies-close]')) {
-					close();
-				}
-			});
-
-			// Escape with focus inside the dialog's iframe never reaches the dialog itself
-			if (framed) {
-				document.addEventListener('keydown', function (event) {
-					if (event.key === 'Escape') {
-						close();
-					}
-				});
-			}
-		})();
-	</script>
 {% endblock %}
 
 {% block footer %}

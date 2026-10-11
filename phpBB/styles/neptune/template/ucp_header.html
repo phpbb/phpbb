@@ -96,16 +96,6 @@
 				</ul>
 			</nav>
 		</details>
-		<script>
-			(function () {
-				// Expanded by default so the menu works without JavaScript; collapse it on phones
-				// before first paint, and force it open again when the window grows to md.
-				var nav = document.getElementById('cp-nav');
-				var mq = window.matchMedia('(min-width: 768px)');
-				if (!mq.matches) { nav.open = false; }
-				mq.addEventListener('change', function (e) { if (e.matches) { nav.open = true; } });
-			})();
-		</script>
 	</div>
 
 	{% if loops.friends_online or loops.friends_offline or S_SHOW_COLOUR_LEGEND %}

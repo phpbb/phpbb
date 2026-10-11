@@ -77,9 +77,9 @@
 			{% if loops.draftrow %}
 				<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 					<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-						<a href="#" onclick="marklist('postform', '', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+						<button type="button" data-marklist="postform" data-marklist-name="" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
 						<span>&bull;</span>
-						<a href="#" onclick="marklist('postform', '', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+						<button type="button" data-marklist="postform" data-marklist-name="" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 					</div>
 					<div class="flex flex-wrap items-center justify-end gap-2">
 						<input class="button1 button inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900" type="submit" name="delete" value="{{ lang('DELETE_MARKED') }}" />

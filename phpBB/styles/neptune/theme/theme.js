@@ -35,6 +35,96 @@ if (typeof window.marklist !== 'function') {
 }
 
 /**
+ * Declarative replacements for prosilver's inline event handlers.
+ *
+ * Neptune templates carry no on*="…" attributes: they mark elements with data-* attributes
+ * and the delegated listeners below do the work, so a template never calls a function that
+ * the page might not load (the dead popup() / find_username() calls of the 10-11 audit).
+ *
+ * - <button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1">
+ *   checks (state 1) or unchecks (state 0) the boxes of form #ucp whose names start with one
+ *   of the space-separated prefixes; an empty name means every box ("Mark all / Unmark all").
+ * - <input type="checkbox" data-submit-on-change> submits its form when toggled.
+ */
+document.addEventListener('click', (event) => {
+	const button = event.target.closest?.('[data-marklist]');
+	if (!button) {
+		return;
+	}
+
+	event.preventDefault();
+	const state = button.dataset.marklistState === '1';
+	(button.dataset.marklistName || '').split(' ').forEach((name) => {
+		window.marklist(button.dataset.marklist, name, state);
+	});
+});
+
+document.addEventListener('change', (event) => {
+	const field = event.target;
+	if (!field.matches?.('[data-submit-on-change]') || !field.form) {
+		return;
+	}
+
+	if (typeof field.form.requestSubmit === 'function') {
+		field.form.requestSubmit();
+	} else {
+		field.form.submit();
+	}
+});
+
+/**
+ * Message editor bindings (posting_editor.html, the topic review in posting_body.html and the
+ * PM history on the compose page). They call editor.js, which only those pages load, and do
+ * nothing where it is absent.
+ *
+ * - [data-bbcode="0"]          toolbar button: bbstyle(0)
+ * - select[data-bbcode-size]   font size: wraps the selection in [size=…], then resets
+ * - [data-insert-smiley=":)"]  smiley box: insert_text(':)', true)
+ * - [data-quote="12"]          quote button: addquote(12, data-quote-author, data-quote-wrote,
+ *                              { post_id (if data-quote-post-id), time, user_id })
+ *
+ * editor.js's storeCaret() and initInsertions() only matter in Internet Explorer, which the
+ * style doesn't support, so the textarea needs no handlers at all.
+ */
+document.addEventListener('click', (event) => {
+	const bbcode = event.target.closest?.('[data-bbcode]');
+	if (bbcode && typeof window.bbstyle === 'function') {
+		event.preventDefault();
+		window.bbstyle(Number(bbcode.dataset.bbcode));
+		return;
+	}
+
+	const smiley = event.target.closest?.('[data-insert-smiley]');
+	if (smiley && typeof window.insert_text === 'function') {
+		event.preventDefault();
+		window.insert_text(smiley.dataset.insertSmiley, true);
+		return;
+	}
+
+	const quote = event.target.closest?.('[data-quote]');
+	if (quote && typeof window.addquote === 'function') {
+		event.preventDefault();
+		const attributes = { time: Number(quote.dataset.quoteTime), user_id: Number(quote.dataset.quoteUserId) };
+		if (quote.dataset.quotePostId) {
+			attributes.post_id = Number(quote.dataset.quotePostId);
+		}
+		window.addquote(Number(quote.dataset.quote), quote.dataset.quoteAuthor, quote.dataset.quoteWrote, attributes);
+	}
+});
+
+document.addEventListener('change', (event) => {
+	const select = event.target;
+	if (!select.matches?.('select[data-bbcode-size]') || typeof window.bbfontstyle !== 'function') {
+		return;
+	}
+
+	window.bbfontstyle(`[size=${select.value}]`, '[/size]');
+	// Back to the default ("Normal"), so picking the same size again works
+	const preset = [ ...select.options ].findIndex((option) => option.defaultSelected);
+	select.selectedIndex = Math.max(preset, 0);
+});
+
+/**
  * Submit button that counts the ticked boxes of its form: "Mark read (2)".
  *
  * <button type="submit" data-mark-count="mark" data-label="Mark read"> watches the checkboxes
@@ -69,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
  * one-line field a plain Enter would make the browser click the form's *first* submit button
  * -- a friend's "Add" in the UCP sidebar, "Save draft" when posting -- so it is swallowed,
  * unless the field names its own button with data-enter-click="selector" (the PM recipient
- * field: "Add").
+ * field: "Add"), which is handled first and also works in forms without a default action.
  */
 document.addEventListener('keydown', (event) => {
 	if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) {
@@ -79,6 +169,14 @@ document.addEventListener('keydown', (event) => {
 	const field = event.target;
 	const isTextarea = field instanceof HTMLTextAreaElement;
 	if (!(isTextarea || field instanceof HTMLInputElement) || !field.form) {
+		return;
+	}
+
+	// A one-line field that names its own button (data-enter-click="selector") clicks that one
+	// on Enter, in any form (MCP user notes: the keyword search's "Search", not "Submit")
+	if (!isTextarea && field.dataset.enterClick && !event.ctrlKey && !event.metaKey) {
+		event.preventDefault();
+		field.form.querySelector(field.dataset.enterClick)?.click();
 		return;
 	}
 
@@ -98,9 +196,6 @@ document.addEventListener('keydown', (event) => {
 	}
 
 	event.preventDefault();
-	if (field.dataset.enterClick) {
-		field.form.querySelector(field.dataset.enterClick)?.click();
-	}
 });
 
 /**
@@ -1175,3 +1270,447 @@ document.addEventListener('DOMContentLoaded', () => {
 		}));
 	}).observe(document.body, { childList: true, subtree: true });
 });
+
+/* =========================================================================================
+ * Page scripts
+ *
+ * Behaviour that used to live in <script> blocks inside templates. Each section runs only
+ * when its markup is on the page; values that came from Twig arrive as data-* attributes.
+ * The one inline script left is the dark-mode check in base.html.twig, which must run in
+ * <head> before the first paint.
+ * ========================================================================================= */
+
+/**
+ * Message editor globals for editor.js (posting_editor.html). editor.js reads form_name and
+ * text_name (the form and textarea it writes into) and bbtags (the BBCode pairs indexed by
+ * the toolbar's data-bbcode numbers). Set here, before editor.js's jQuery ready handler runs.
+ * Custom BBCodes carry core's BBCODE_NAME ("'[tag]', '[/tag]'") in data-bbcode-name.
+ */
+(() => {
+	const textarea = document.querySelector('textarea[data-editor]');
+	if (!textarea || !textarea.form) {
+		return;
+	}
+
+	window.form_name = textarea.form.id;
+	window.text_name = textarea.name;
+
+	const bbtags = [ '[b]', '[/b]', '[i]', '[/i]', '[u]', '[/u]', '[quote]', '[/quote]', '[code]', '[/code]',
+		'[list]', '[/list]', '[list=]', '[/list]', '[img]', '[/img]', '[url]', '[/url]', '[size=]', '[/size]' ];
+	document.querySelectorAll('[data-bbcode][data-bbcode-name]').forEach((button) => {
+		const id = Number(button.dataset.bbcode);
+		const [ open = '', close = '' ] = [ ...button.dataset.bbcodeName.matchAll(/'([^']*)'/g) ].map((match) => match[1]);
+		bbtags[id] = open;
+		bbtags[id + 1] = close;
+	});
+	window.bbtags = bbtags;
+})();
+
+/**
+ * PM history on the compose page: editor.js's addquote() checks bbcodeEnabled, which core
+ * sets per message box (S_BBCODE_ALLOWED). <div id="topicreview" data-bbcode-enabled="0|1">
+ */
+(() => {
+	const review = document.querySelector('[data-bbcode-enabled]');
+	if (review) {
+		window.bbcodeEnabled = review.dataset.bbcodeEnabled === '1';
+	}
+})();
+
+/**
+ * Web push options for assets/javascript/webpush.js, which reads the global
+ * phpbbWebpushOptions when the DOM is ready. ucp_notifications_webpush.html puts them in
+ * <meta name="phpbb-webpush-options" content="{json}"> in <head>; webpush.js is output
+ * after theme.js (definition.SCRIPTS in footer.html), so the global exists in time.
+ */
+(() => {
+	const meta = document.querySelector('meta[name="phpbb-webpush-options"]');
+	if (meta && typeof window.phpbbWebpushOptions === 'undefined') {
+		try {
+			window.phpbbWebpushOptions = JSON.parse(meta.content);
+		} catch (error) {
+			console.error('Invalid web push options', error);
+		}
+	}
+})();
+
+/**
+ * Font Awesome from the CDN, with the bundled copy as fallback (S_ALLOW_CDN). The <link
+ * id="font-awesome" data-fallback="…/font-awesome.min.css"> in base.html.twig names it.
+ */
+(() => {
+	const cdn = document.getElementById('font-awesome');
+	if (!cdn || !cdn.dataset.fallback) {
+		return;
+	}
+
+	const probe = document.createElement('span');
+	probe.className = 'fa';
+	probe.style.display = 'none';
+	document.body.appendChild(probe);
+	if (getComputedStyle(probe).fontFamily !== '"Font Awesome 6 Free"') {
+		const link = document.createElement('link');
+		link.rel = 'stylesheet';
+		link.href = cdn.dataset.fallback;
+		cdn.after(link);
+		cdn.remove();
+	}
+	probe.remove();
+})();
+
+/**
+ * Cookie notice (S_COOKIE_NOTICE). The texts sit on the cookieconsent <script> tag in
+ * footer.html as data-message / data-dismiss / data-link / data-href; the colours come from
+ * the brand ramp, so the banner follows --brand-* like the rest of the style.
+ */
+(() => {
+	const config = document.querySelector('script[data-cookie-consent]');
+	if (!config || typeof window.cookieconsent !== 'object') {
+		return;
+	}
+
+	window.addEventListener('load', () => {
+		const rootStyle = getComputedStyle(document.documentElement);
+		const brand = (step) => `hsl(${rootStyle.getPropertyValue(`--brand-${step}`).trim()})`;
+
+		window.cookieconsent.initialise({
+			palette: {
+				popup: { background: brand(800) },
+				button: { background: brand(100), text: brand(900) },
+			},
+			theme: 'classic',
+			content: {
+				message: config.dataset.message,
+				dismiss: config.dataset.dismiss,
+				link: config.dataset.link,
+				href: config.dataset.href,
+			},
+		});
+	});
+})();
+
+/**
+ * UCP / MCP side menu (<details id="cp-nav" open>). Open in the markup so it works without
+ * JavaScript; collapsed on phones, and forced open again when the window grows to md. The
+ * head script in base.html.twig adds .js-nav-pending, which main.css uses to hide the menu's
+ * contents on phones until this has run, so phones never see it flash open.
+ */
+(() => {
+	const nav = document.getElementById('cp-nav');
+	const wide = window.matchMedia('(min-width: 768px)');
+	if (nav) {
+		if (!wide.matches) {
+			nav.open = false;
+		}
+		wide.addEventListener('change', (event) => {
+			if (event.matches) {
+				nav.open = true;
+			}
+		});
+	}
+	document.documentElement.classList.remove('js-nav-pending');
+})();
+
+/**
+ * Language switch on registration (ucp_agreement.html, ucp_register.html): picking a language
+ * stores it in the language cookie and reloads the form in it. <form data-lang-switch=
+ * "{cookie name}_lang" data-lang-switch-path="/" data-lang-select="{select id}">. Core sees
+ * change_lang and ignores the rest of the submission.
+ */
+document.addEventListener('change', (event) => {
+	const form = event.target.form;
+	if (!form?.dataset.langSwitch || event.target.id !== form.dataset.langSelect) {
+		return;
+	}
+
+	const lang = event.target.value;
+	document.cookie = `${form.dataset.langSwitch}=${lang}; path=${form.dataset.langSwitchPath}`;
+	form.elements.change_lang.value = lang;
+	// form.submit may be shadowed by a field named "submit" (ucp_register.html)
+	HTMLFormElement.prototype.submit.call(form);
+});
+
+/**
+ * Date format (ucp_prefs_personal.html): core preselects the saved preset, or the last option
+ * ("custom") when the saved format isn't one. Only the text field is submitted, so it is
+ * visible without JavaScript; here it is shown only for "custom", and picking a preset copies
+ * it into the field. <select id="dateoptions" data-default-format="{A_DEFAULT_DATEFORMAT}">;
+ * the A_ value is addslashes()ed for JavaScript strings, so it is unescaped here.
+ */
+(() => {
+	const select = document.getElementById('dateoptions');
+	const custom = document.getElementById('custom_date');
+	const field = document.getElementById('dateformat');
+	if (!select || !custom || !field) {
+		return;
+	}
+
+	const fallback = (select.dataset.defaultFormat || '').replace(/\\(.)/g, '$1');
+	const sync = (fromUser) => {
+		const isCustom = select.value === 'custom';
+		custom.hidden = !isCustom;
+		if (fromUser) {
+			field.value = isCustom ? fallback : select.value;
+		}
+	};
+	select.addEventListener('change', () => sync(true));
+	sync(false);
+})();
+
+/**
+ * MCP topic view tabs (mcp_topic.html): display options / split / merge. They only switch
+ * visibility: they must not preselect an action, or "Go" in the display panel would also
+ * submit a split/merge. Roving tabindex with arrow keys (flipped for right-to-left), Home and
+ * End, as WAI-ARIA tabs. <section data-mcp-tabs data-active="…" data-tab-on="…" data-tab-off="…">
+ */
+(() => {
+	const root = document.querySelector('[data-mcp-tabs]');
+	if (!root) {
+		return;
+	}
+
+	const on = (root.dataset.tabOn || '').split(' ').filter(Boolean);
+	const off = (root.dataset.tabOff || '').split(' ').filter(Boolean);
+	const tabs = [ ...root.querySelectorAll('[data-tab]') ];
+	const show = (id) => {
+		tabs.forEach((tab) => {
+			const active = tab.dataset.tab === id;
+			tab.setAttribute('aria-selected', active ? 'true' : 'false');
+			tab.tabIndex = active ? 0 : -1;
+			on.forEach((name) => tab.classList.toggle(name, active));
+			off.forEach((name) => tab.classList.toggle(name, !active));
+			const panel = document.getElementById(tab.dataset.tab);
+			if (panel) {
+				panel.hidden = !active;
+			}
+		});
+	};
+
+	tabs.forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.tab)));
+	root.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
+		const i = tabs.indexOf(document.activeElement);
+		if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) {
+			return;
+		}
+		const rtl = getComputedStyle(root).direction === 'rtl';
+		const to = {
+			ArrowRight: rtl ? i - 1 : i + 1,
+			ArrowLeft: rtl ? i + 1 : i - 1,
+			Home: 0,
+			End: tabs.length - 1,
+		}[event.key];
+		if (to === undefined) {
+			return;
+		}
+		event.preventDefault();
+		const next = tabs[(to + tabs.length) % tabs.length];
+		show(next.dataset.tab);
+		next.focus();
+	});
+	show(root.dataset.active);
+})();
+
+/**
+ * Expand / collapse for height-limited post bodies (mcp_post.html #post_details,
+ * posting_topic_review.html #topicreview): <button data-expand-target="id"
+ * data-expand-label="…" data-collapse-label="…" class="hidden">. The button shows only while
+ * the box overflows, re-checked as images load and the box or its contents change size.
+ */
+(() => {
+	document.querySelectorAll('[data-expand-target]').forEach((button) => {
+		const box = document.getElementById(button.dataset.expandTarget);
+		if (!box) {
+			return;
+		}
+
+		const check = () => {
+			if (!box.classList.contains('!max-h-none')) {
+				button.classList.toggle('hidden', box.scrollHeight <= box.clientHeight + 2);
+			}
+		};
+		if (typeof ResizeObserver === 'function') {
+			const observer = new ResizeObserver(check);
+			observer.observe(box);
+			[ ...box.children ].forEach((child) => observer.observe(child));
+		}
+		box.addEventListener('load', check, true);
+		window.addEventListener('load', check);
+		check();
+
+		button.addEventListener('click', () => {
+			const open = box.classList.toggle('!max-h-none');
+			const label = open ? button.dataset.collapseLabel : button.dataset.expandLabel;
+			button.setAttribute('aria-expanded', open ? 'true' : 'false');
+			button.title = label;
+			const sr = button.querySelector('.sr-only');
+			if (sr) {
+				sr.textContent = label;
+			}
+		});
+	});
+})();
+
+/**
+ * MCP ban (mcp_ban.html). "Until -> " (value -1) reveals the date field, which only accepts
+ * future dates; the unban list shows the length and reasons of the first selected entry
+ * (<option data-length data-reason data-give-reason>).
+ */
+(() => {
+	const length = document.getElementById('banlength');
+	const other = document.getElementById('banlengthother');
+	if (length && other) {
+		const sync = () => {
+			const show = length.value === '-1';
+			other.classList.toggle('hidden', !show);
+			other.classList.toggle('inline-flex', show);
+		};
+		length.addEventListener('change', sync);
+		const date = document.getElementById('banlengthother_input');
+		if (date) {
+			const now = new Date();
+			date.min = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 10);
+		}
+		sync();
+	}
+
+	const unban = document.getElementById('unban');
+	if (unban) {
+		const fields = {
+			length: document.getElementById('unbanlength'),
+			reason: document.getElementById('unbanreason'),
+			giveReason: document.getElementById('unbangivereason'),
+		};
+		unban.addEventListener('change', () => {
+			const option = unban.selectedIndex > -1 ? unban.options[unban.selectedIndex] : null;
+			Object.keys(fields).forEach((key) => {
+				if (fields[key]) {
+					fields[key].textContent = (option && option.dataset[key]) || '–';
+				}
+			});
+		});
+	}
+})();
+
+/**
+ * Pages shown inside a dialog's iframe (member search, more smilies) or, without JavaScript
+ * on the opener, in a tab opened from it: helpers shared by the two sections below.
+ */
+const framedPage = (() => {
+	const framed = window.parent !== window;
+	return {
+		framed,
+		host: framed ? window.parent : window.opener,
+		// The base template's "Skip to content" link would be the first Tab stop in the dialog
+		dropSkipLink: () => document.querySelector('a[href="#main-content"]')?.remove(),
+		// Escape inside an iframe never reaches the parent's dialog
+		forwardEscape: (eventName) => document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') {
+				window.parent.dispatchEvent(new window.parent.CustomEvent(eventName));
+			}
+		}),
+	};
+})();
+
+/**
+ * Member search page in the "Find a member" dialog (memberlist_body.html, S_IN_SEARCH_POPUP),
+ * the counterpart of prosilver's insert_marked_users() / insert_single_user(). The chosen names
+ * go into the host page's field named by <form id="results" data-form-name data-field-name>;
+ * a textarea collects one name per line, an input takes the last one.
+ */
+(() => {
+	const results = document.querySelector('form#results[data-form-name]');
+	if (!results) {
+		return;
+	}
+
+	const { framed, host } = framedPage;
+	const field = () => {
+		const form = host && host.document.forms[results.dataset.formName];
+		return form ? form.elements[results.dataset.fieldName] : null;
+	};
+	const insert = (target, value) => {
+		if (target) {
+			target.value = (target.value.length && target.type === 'textarea') ? `${target.value}\n${value}` : value;
+		}
+	};
+	const done = () => {
+		if (framed) {
+			window.parent.dispatchEvent(new window.parent.CustomEvent('phpbb:member-search-done', {
+				detail: { form: results.dataset.formName, field: results.dataset.fieldName },
+			}));
+		} else {
+			window.close();
+		}
+	};
+
+	if (framed) {
+		framedPage.dropSkipLink();
+		framedPage.forwardEscape('phpbb:member-search-done');
+	}
+
+	// "Select" next to one member
+	document.addEventListener('click', (event) => {
+		const button = event.target.closest('[data-insert-user]');
+		if (button) {
+			event.preventDefault();
+			insert(field(), button.dataset.insertUser);
+			done();
+		}
+	});
+
+	// "Select marked": every ticked name, instead of submitting the form
+	results.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const target = field();
+		results.querySelectorAll('input[name="user"]:checked').forEach((box) => insert(target, box.value));
+		done();
+	});
+})();
+
+/**
+ * More smilies (posting_smilies.html), in the posting page's modeless smilies dialog or a tab.
+ * A smiley goes into the host page's textarea through its own insert_text() (editor.js); the
+ * dialog stays open for more.
+ */
+(() => {
+	if (!document.querySelector('[data-smilies]')) {
+		return;
+	}
+
+	const { framed, host } = framedPage;
+	const close = () => {
+		if (framed) {
+			window.parent.dispatchEvent(new window.parent.CustomEvent('phpbb:frame-dialog-close'));
+		} else {
+			window.close();
+		}
+	};
+
+	if (framed) {
+		framedPage.dropSkipLink();
+		framedPage.forwardEscape('phpbb:frame-dialog-close');
+	} else {
+		// Only the tab needs its own close button; the dialog has one
+		document.querySelector('[data-smilies-footer]').hidden = false;
+		document.querySelector('[data-smilies-close-wrap]').hidden = false;
+	}
+
+	document.addEventListener('click', (event) => {
+		const smiley = event.target.closest('a[data-smiley]');
+		if (smiley) {
+			event.preventDefault();
+			if (host && typeof host.insert_text === 'function') {
+				host.insert_text(smiley.dataset.smiley, true);
+				// insert_text() focuses the host's textarea, which in the modeless dialog would
+				// pull keyboard users out of the smilies: hand focus back (keyboard only; detail
+				// is 0 for Enter and the click count otherwise)
+				if (framed && event.detail === 0) {
+					window.focus();
+					smiley.focus({ preventScroll: true });
+				}
+			}
+		} else if (event.target.closest('[data-smilies-close]')) {
+			close();
+		}
+	});
+})();

@@ -13,69 +13,7 @@
 		<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm">
 			{% include 'memberlist_search.html' ignore missing %}
 		</div>
-		<script>
-			/*
-			 * Search popup helpers, the counterpart of prosilver's forum_fn.js insertUser() /
-			 * insert_marked_users() / insert_single_user(). The page runs in the "Find a member"
-			 * dialog's iframe (member_search_dialog.html) or, opened without JavaScript, as a
-			 * window with an opener. The chosen names go into the opener's form field; a
-			 * textarea collects one name per line, an input takes the last one.
-			 */
-			(function () {
-				var framed = window.parent !== window;
-				var host = framed ? window.parent : window.opener;
-
-				function target(formId) {
-					var results = document.querySelector(formId);
-					var form = host && results && host.document.forms[results.dataset.formName];
-					return { results: results, field: form ? form.elements[results.dataset.fieldName] : null };
-				}
-
-				function insert(field, value) {
-					if (field) {
-						field.value = (field.value.length && field.type === 'textarea') ? field.value + '\n' + value : value;
-					}
-				}
-
-				function done(results) {
-					if (framed) {
-						window.parent.dispatchEvent(new window.parent.CustomEvent('phpbb:member-search-done', {
-							detail: { form: results.dataset.formName, field: results.dataset.fieldName }
-						}));
-					} else {
-						window.close();
-					}
-				}
-
-				window.insert_single_user = function (formId, user) {
-					var t = target(formId);
-					insert(t.field, user);
-					done(t.results);
-				};
-
-				// Escape with focus inside the dialog's iframe never reaches the dialog itself
-				if (framed) {
-					document.addEventListener('keydown', function (event) {
-						if (event.key === 'Escape') {
-							window.parent.dispatchEvent(new window.parent.CustomEvent('phpbb:member-search-done'));
-						}
-					});
-				}
-
-				window.insert_marked_users = function (formId, users) {
-					var t = target(formId);
-					// form.user is one checkbox, a RadioNodeList, or undefined
-					var list = !users ? [] : (users.length === undefined ? [ users ] : users);
-					Array.prototype.forEach.call(list, function (box) {
-						if (box.checked) {
-							insert(t.field, box.value);
-						}
-					});
-					done(t.results);
-				};
-			})();
-		</script>
-		<form method="post" id="results" action="{{ S_MODE_ACTION }}" onsubmit="insert_marked_users('#results', this.user); return false;" data-form-name="{{ S_FORM_NAME }}" data-field-name="{{ S_FIELD_NAME }}" class="space-y-4">
+		<form method="post" id="results" action="{{ S_MODE_ACTION }}" data-form-name="{{ S_FORM_NAME }}" data-field-name="{{ S_FIELD_NAME }}" class="space-y-4">
 			{% else %}
 			<div class="panel bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm" id="memberlist_search"{% if not S_SEARCH_USER %} style="display: none;"{% endif %}>
 				{% include 'memberlist_search.html' ignore missing %}
@@ -276,7 +214,7 @@
 
 											{% if S_IN_SEARCH_POPUP %}
 												<div class="mt-1 text-xs">
-													<a href="#" onclick="insert_single_user('#results', '{{ memberrow.A_USERNAME }}'); return false;" class="font-bold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ lang('SELECT') }}</a>
+													<button type="button" data-insert-user="{{ memberrow.USERNAME }}" class="font-bold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('SELECT') }}</button>
 												</div>
 											{% endif %}
 										</div>
@@ -338,9 +276,9 @@
 					<fieldset class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800">
 						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button button-form-bold px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors" />
 						<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-							<a href="#" onclick="marklist('results', 'user', true); return false;" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('MARK_ALL') }}</a>
+							<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="1" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
 							<span>&bull;</span>
-							<a href="#" onclick="marklist('results', 'user', false); return false;" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('UNMARK_ALL') }}</a>
+							<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="0" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 						</div>
 					</fieldset>
 				{% endif %}

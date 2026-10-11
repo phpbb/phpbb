@@ -246,6 +246,17 @@
 	}
 }
 
+/**
+ * UCP/MCP side menu (<details id="cp-nav" open>): theme.js collapses it on phones. Until it
+ * has run, the head script's .js-nav-pending hides the menu's contents there, so phones never
+ * see it flash open. Without JavaScript the class never appears and the menu stays open.
+ */
+@media (max-width: 767.98px) {
+	.js-nav-pending #cp-nav > :not(summary) {
+		display: none;
+	}
+}
+
 @layer components {
 	/**
 	* Viewforum

@@ -27,11 +27,14 @@
 		{% endif %}
 
 		<!-- Font Awesome icons -->
-		<link id="font-awesome" href="{{ T_FONT_AWESOME_LINK }}" rel="stylesheet">
+		<link id="font-awesome" href="{{ T_FONT_AWESOME_LINK }}" rel="stylesheet"{% if S_ALLOW_CDN %} data-fallback="{{ T_ASSETS_PATH ~ '/css/font-awesome.min.css' }}"{% endif %}>
 
-		<!-- Early dark theme detection to avoid FOUC (Flash of Unstyled Content) -->
+		<!-- Early dark theme detection to avoid FOUC (Flash of Unstyled Content). The only inline
+		     script in the style: it has to run before the first paint. It also flags the page for
+		     the phone menu collapse in theme.js (.js-nav-pending, see main.css). -->
 		<script>
 			(function () {
+				document.documentElement.classList.add('js-nav-pending');
 				const savedTheme = localStorage.getItem('neptune-theme');
 				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 				if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {

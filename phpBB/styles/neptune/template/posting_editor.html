@@ -14,17 +14,6 @@
 {% set emoji_button %}
 	<button type="button" id="emoji-button" popovertarget="emoji-picker" aria-haspopup="dialog" aria-expanded="false" title="{{ lang('EMOJI') }}" aria-label="{{ lang('EMOJI') }}" class="hidden ms-auto w-8 h-8 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 transition-colors">{{ Icon('font', 'face-smile', '', true) }}</button>
 {% endset %}
-<script>
-	var form_name = 'postform';
-	var text_name = {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}'signature'{% else %}'message'{% endif %};
-	var load_draft = false;
-	var upload = false;
-
-	// Define the bbCode tags
-	var bbcode = new Array();
-	var bbtags = new Array('[b]','[/b]','[i]','[/i]','[u]','[/u]','[quote]','[/quote]','[code]','[/code]','[list]','[/list]','[list=]','[/list]','[img]','[/img]','[url]','[/url]','[size=]','[/size]'{% for custom_tags in loops.custom_tags %}, {{ custom_tags.BBCODE_NAME }}{% endfor %});
-	var imageTag = false;
-</script>
 
 {% if ERROR %}
 	<div class="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-800/60 text-sm font-semibold text-red-700 dark:text-red-300">
@@ -75,23 +64,23 @@
 {% if S_BBCODE_ALLOWED %}
 <div id="format-buttons" class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
 	{% EVENT posting_editor_buttons_before %}
-	<button type="button" accesskey="b" name="addbbcode0" value=" B " onclick="bbstyle(0)" title="{{ lang('BBCODE_B_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">B</button>
-	<button type="button" accesskey="i" name="addbbcode2" value=" i " onclick="bbstyle(2)" title="{{ lang('BBCODE_I_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors italic">I</button>
-	<button type="button" accesskey="u" name="addbbcode4" value=" u " onclick="bbstyle(4)" title="{{ lang('BBCODE_U_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors underline">U</button>
+	<button type="button" accesskey="b" name="addbbcode0" value=" B " data-bbcode="0" title="{{ lang('BBCODE_B_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">B</button>
+	<button type="button" accesskey="i" name="addbbcode2" value=" i " data-bbcode="2" title="{{ lang('BBCODE_I_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors italic">I</button>
+	<button type="button" accesskey="u" name="addbbcode4" value=" u " data-bbcode="4" title="{{ lang('BBCODE_U_HELP') }}" class="w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors underline">U</button>
 	{% if S_BBCODE_QUOTE %}
-		<button type="button" accesskey="q" name="addbbcode6" value="Quote" onclick="bbstyle(6)" title="{{ lang('BBCODE_Q_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ lang('QUOTE') }}</button>
+		<button type="button" accesskey="q" name="addbbcode6" value="Quote" data-bbcode="6" title="{{ lang('BBCODE_Q_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ lang('QUOTE') }}</button>
 	{% endif %}
-	<button type="button" accesskey="c" name="addbbcode8" value="Code" onclick="bbstyle(8)" title="{{ lang('BBCODE_C_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{} Code</button>
-	<button type="button" accesskey="l" name="addbbcode10" value="List" onclick="bbstyle(10)" title="{{ lang('BBCODE_L_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">&#8226; List</button>
-	<button type="button" accesskey="o" name="addbbcode12" value="List=" onclick="bbstyle(12)" title="{{ lang('BBCODE_O_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">1. List</button>
-	<button type="button" accesskey="y" name="addlistitem" value="[*]" onclick="bbstyle(-1)" title="{{ lang('BBCODE_LISTITEM_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">[*]</button>
+	<button type="button" accesskey="c" name="addbbcode8" value="Code" data-bbcode="8" title="{{ lang('BBCODE_C_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{} Code</button>
+	<button type="button" accesskey="l" name="addbbcode10" value="List" data-bbcode="10" title="{{ lang('BBCODE_L_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">&#8226; List</button>
+	<button type="button" accesskey="o" name="addbbcode12" value="List=" data-bbcode="12" title="{{ lang('BBCODE_O_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">1. List</button>
+	<button type="button" accesskey="y" name="addlistitem" value="[*]" data-bbcode="-1" title="{{ lang('BBCODE_LISTITEM_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">[*]</button>
 	{% if S_BBCODE_IMG %}
-		<button type="button" accesskey="p" name="addbbcode14" value="Img" onclick="bbstyle(14)" title="{{ lang('BBCODE_P_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">IMG</button>
+		<button type="button" accesskey="p" name="addbbcode14" value="Img" data-bbcode="14" title="{{ lang('BBCODE_P_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">IMG</button>
 	{% endif %}
 	{% if S_LINKS_ALLOWED %}
-		<button type="button" accesskey="w" name="addbbcode16" value="URL" onclick="bbstyle(16)" title="{{ lang('BBCODE_W_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ lang('URL') }}</button>
+		<button type="button" accesskey="w" name="addbbcode16" value="URL" data-bbcode="16" title="{{ lang('BBCODE_W_HELP') }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ lang('URL') }}</button>
 	{% endif %}
-	<select name="addbbcode18" class="bbcode-size h-8 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500" onchange="bbfontstyle('[size=' + this.form.addbbcode18.options[this.form.addbbcode18.selectedIndex].value + ']', '[/size]');this.form.addbbcode18.selectedIndex = 2;" title="{{ lang('BBCODE_F_HELP') }}">
+	<select name="addbbcode18" class="bbcode-size h-8 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500" data-bbcode-size title="{{ lang('BBCODE_F_HELP') }}">
 		<option value="50">{{ lang('FONT_TINY') }}</option>
 		<option value="85">{{ lang('FONT_SMALL') }}</option>
 		<option value="100" selected="selected">{{ lang('FONT_NORMAL') }}</option>
@@ -102,7 +91,7 @@
 	</select>
 	{% EVENT posting_editor_buttons_custom_tags_before %}
 	{% for custom_tags in loops.custom_tags %}
-	<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" onclick="bbstyle({{ custom_tags.BBCODE_ID }})" title="{{ custom_tags.BBCODE_HELPLINE }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ custom_tags.BBCODE_TAG }}</button>
+	<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" data-bbcode="{{ custom_tags.BBCODE_ID }}" data-bbcode-name="{{ custom_tags.BBCODE_NAME }}" title="{{ custom_tags.BBCODE_HELPLINE }}" class="px-2.5 h-8 flex items-center justify-center rounded-md text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition-colors">{{ custom_tags.BBCODE_TAG }}</button>
 	{% endfor %}
 	{% EVENT posting_editor_buttons_after %}
 	{{ emoji_button }}
@@ -143,7 +132,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 	<!-- Message editor -->
 	<div class="lg:col-span-9">
-		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" tabindex="4" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
+		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" tabindex="4" data-editor class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
 	</div>
 
 	<!-- Smiley box -->
@@ -154,7 +143,7 @@
 				<h3 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
 				<div class="grid grid-cols-4 gap-2">
 					{% for smiley in loops.smiley %}
-					<a href="#postingbox" onclick="insert_text('{{ smiley.A_SMILEY_CODE }}', true); return false;" class="hover:scale-110 transition-transform text-center" title="{{ smiley.SMILEY_DESC }}">
+					<a href="#postingbox" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="hover:scale-110 transition-transform text-center" title="{{ smiley.SMILEY_DESC }}">
 						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="inline" />
 					</a>
 					{% endfor %}

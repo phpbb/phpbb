@@ -4,17 +4,6 @@
 	<!-- phpBB Neptune: ucp_register.html -->
 	<div class="max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
 
-		<script>
-			/**
-			* Change language
-			*/
-			function change_language(lang_iso)
-			{
-				document.cookie = '{{ COOKIE_NAME }}_lang=' + lang_iso + '; path={{ COOKIE_PATH }}';
-				document.forms['register'].change_lang.value = lang_iso;
-				document.forms['register'].submit.click();
-			}
-		</script>
 
 		{% if PROVIDER_TEMPLATE_FILE %}
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
@@ -24,7 +13,7 @@
 			</div>
 		{% endif %}
 
-		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
+		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }}{% if LANG_OPTIONS %} data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}"{% endif %} class="space-y-6">
 
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
 
@@ -96,15 +85,6 @@
 								{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select w-full max-w-md'})) }}
 							</div>
 						</div>
-						<script>
-							/**
-							 * Change language on change
-							 */
-							document.querySelector("{{ '#' ~ LANG_OPTIONS.id }}").addEventListener('change', (event) => {
-								change_language(event.target.value);
-								return false;
-							});
-						</script>
 					{% endif %}
 
 					{% include 'timezone_option.html' %}

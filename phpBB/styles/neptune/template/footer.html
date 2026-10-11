@@ -86,51 +86,10 @@
 	{% if not S_IS_BOT %}{{ RUN_CRON_TASK }}{% endif %}
 </div>
 
-{% if S_ALLOW_CDN %}
-<script>
-	(function(){
-		const $fa_cdn = document.getElementById('font-awesome'),
-			$span = document.createElement('span');
-		$span.className = 'fa';
-		$span.style.display = 'none';
-		document.body.appendChild($span);
-		if (getComputedStyle($span).fontFamily !== '"Font Awesome 6 Free"') {
-			const $link = document.createElement('link');
-			$link.rel = 'stylesheet';
-			$link.href = "{{ T_ASSETS_PATH ~ '/css/font-awesome.min.css' }}";
-			$fa_cdn.after($link);
-			$fa_cdn.remove();
-		}
-		$span.remove();
-	})();
-</script>
-{% endif %}
 
 {% if S_COOKIE_NOTICE %}
-	<script src="{{ T_ASSETS_PATH }}/cookieconsent/cookieconsent.min.js?assets_version={{ T_ASSETS_VERSION }}"></script>
-	<script>
-		if (typeof window.cookieconsent === 'object') {
-			window.addEventListener('load', () => {
-				// Take the banner colours from the brand ramp, so it follows --brand-* like the rest of the style
-				const rootStyle = getComputedStyle(document.documentElement);
-				const brand = step => 'hsl(' + rootStyle.getPropertyValue('--brand-' + step).trim() + ')';
-
-				window.cookieconsent.initialise({
-					'palette': {
-						'popup': { 'background': brand(800) },
-						'button': { 'background': brand(100), 'text': brand(900) },
-					},
-					'theme': 'classic',
-					'content': {
-						'message': '{{ lang_js('COOKIE_CONSENT_MSG') }}',
-						'dismiss': '{{ lang_js('COOKIE_CONSENT_OK') }}',
-						'link': '{{ lang_js('COOKIE_CONSENT_INFO') }}',
-						'href': '{{ U_PRIVACY|e('js') }}',
-					},
-				});
-			});
-		}
-	</script>
+	{# Initialised by theme.js ("Cookie notice") from these data attributes #}
+	<script src="{{ T_ASSETS_PATH }}/cookieconsent/cookieconsent.min.js?assets_version={{ T_ASSETS_VERSION }}" data-cookie-consent data-message="{{ lang('COOKIE_CONSENT_MSG')|e('html_attr') }}" data-dismiss="{{ lang('COOKIE_CONSENT_OK')|e('html_attr') }}" data-link="{{ lang('COOKIE_CONSENT_INFO')|e('html_attr') }}" data-href="{{ U_PRIVACY|e('html_attr') }}"></script>
 {% endif %}
 
 {% EVENT overall_footer_after %}

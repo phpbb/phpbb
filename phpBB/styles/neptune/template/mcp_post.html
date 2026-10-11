@@ -405,25 +405,6 @@
 		{% include 'member_search_dialog.html' %}
 	{% endif %}
 
-	<script>
-		(function () {
-			// Expand/collapse for height-limited post bodies (#post_details, #topicreview).
-			// The button stays hidden unless the box actually overflows.
-			document.querySelectorAll('[data-expand-target]').forEach(function (btn) {
-				var box = document.getElementById(btn.getAttribute('data-expand-target'));
-				if (!box) { return; }
-				if (box.scrollHeight > box.clientHeight + 2) { btn.classList.remove('hidden'); }
-				btn.addEventListener('click', function () {
-					var open = box.classList.toggle('!max-h-none');
-					var label = btn.getAttribute(open ? 'data-collapse-label' : 'data-expand-label');
-					btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-					btn.title = label;
-					var sr = btn.querySelector('.sr-only');
-					if (sr) { sr.textContent = label; }
-				});
-			});
-		})();
-	</script>
 
 	{% include 'mcp_footer.html' %}
 {% endblock %}

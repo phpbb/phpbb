@@ -95,9 +95,9 @@
 
 						<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-b-xl border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
 							<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-								<a href="#" onclick="marklist('mcp_queue', 'post_id_list', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+								<button type="button" data-marklist="mcp_queue" data-marklist-name="post_id_list" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
 								<span aria-hidden="true">&bull;</span>
-								<a href="#" onclick="marklist('mcp_queue', 'post_id_list', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+								<button type="button" data-marklist="mcp_queue" data-marklist-name="post_id_list" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 							</div>
 							<div class="flex flex-wrap items-center justify-end gap-2">
 								{{ S_HIDDEN_FIELDS }}

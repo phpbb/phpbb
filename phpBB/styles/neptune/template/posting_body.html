@@ -243,7 +243,7 @@
 						{% endif %}
 					{% endif %}
 					{% if topic_review_row.POSTER_QUOTE and topic_review_row.DECODED_MESSAGE %}
-						<a href="#postingbox" onclick="addquote({{ topic_review_row.POST_ID }}, '{{ topic_review_row.POSTER_QUOTE }}', '{{ lang('WROTE')|e('js') }}', {post_id:{{ topic_review_row.POST_ID }},time:{{ topic_review_row.POST_TIME }},user_id:{{ topic_review_row.USER_ID }}});" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('QUOTE') }} {{ topic_review_row.POST_AUTHOR }}</a>
+						<a href="#postingbox" data-quote="{{ topic_review_row.POST_ID }}" data-quote-author="{{ topic_review_row.POST_AUTHOR }}" data-quote-wrote="{{ lang('WROTE') }}" data-quote-post-id="{{ topic_review_row.POST_ID }}" data-quote-time="{{ topic_review_row.POST_TIME }}" data-quote-user-id="{{ topic_review_row.USER_ID }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('QUOTE') }} {{ topic_review_row.POST_AUTHOR }}</a>
 						<div id="message_{{ topic_review_row.POST_ID }}" style="display: none;">{{ topic_review_row.DECODED_MESSAGE }}</div>
 					{% endif %}
 				{% endif %}

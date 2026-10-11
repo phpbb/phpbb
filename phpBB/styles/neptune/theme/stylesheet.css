@@ -1775,13 +1775,13 @@ video {
   left: 0px;
   right: 0px;
 }
-.inset-y-0 {
-  top: 0px;
-  bottom: 0px;
-}
 .inset-x-4 {
   left: 1rem;
   right: 1rem;
+}
+.inset-y-0 {
+  top: 0px;
+  bottom: 0px;
 }
 .-bottom-1 {
   bottom: -0.25rem;
@@ -1806,6 +1806,9 @@ video {
 }
 .bottom-0 {
   bottom: 0px;
+}
+.bottom-4 {
+  bottom: 1rem;
 }
 .bottom-6 {
   bottom: 1.5rem;
@@ -1855,14 +1858,11 @@ video {
 .top-\[4\.5rem\] {
   top: 4.5rem;
 }
-.top-full {
-  top: 100%;
-}
-.bottom-4 {
-  bottom: 1rem;
-}
 .top-auto {
   top: auto;
+}
+.top-full {
+  top: 100%;
 }
 .z-10 {
   z-index: 10;
@@ -2148,6 +2148,9 @@ video {
 .h-\[3px\] {
   height: 3px;
 }
+.h-\[min\(19rem\2c calc\(100dvh-2rem\)\)\] {
+  height: min(19rem, calc(100dvh - 2rem));
+}
 .h-\[min\(44rem\2c calc\(100dvh-2rem\)\)\] {
   height: min(44rem, calc(100dvh - 2rem));
 }
@@ -2159,12 +2162,6 @@ video {
 }
 .h-px {
   height: 1px;
-}
-.h-\[min\(26rem\2c calc\(100dvh-2rem\)\)\] {
-  height: min(26rem, calc(100dvh - 2rem));
-}
-.h-\[min\(19rem\2c calc\(100dvh-2rem\)\)\] {
-  height: min(19rem, calc(100dvh - 2rem));
 }
 .\!max-h-none {
   max-height: none !important;
@@ -2285,9 +2282,6 @@ video {
 }
 .w-px {
   width: 1px;
-}
-.w-\[min\(44rem\2c calc\(100vw-2rem\)\)\] {
-  width: min(44rem, calc(100vw - 2rem));
 }
 .min-w-0 {
   min-width: 0px;
@@ -3581,12 +3575,12 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(226 232 240 / var(--tw-ring-opacity, 1));
 }
+.ring-slate-900\/5 {
+  --tw-ring-color: rgb(15 23 42 / 0.05);
+}
 .ring-white {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
-}
-.ring-slate-900\/5 {
-  --tw-ring-color: rgb(15 23 42 / 0.05);
 }
 .ring-offset-2 {
   --tw-ring-offset-width: 2px;
@@ -3816,6 +3810,17 @@ video {
 	font-display: swap;
 	src: url("fonts/open-sans/open-sans-italic-latin.woff2") format("woff2");
 	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/**
+ * UCP/MCP side menu (<details id="cp-nav" open>): theme.js collapses it on phones. Until it
+ * has run, the head script's .js-nav-pending hides the menu's contents there, so phones never
+ * see it flash open. Without JavaScript the class never appears and the menu stays open.
+ */
+@media (max-width: 767.98px) {
+	.js-nav-pending #cp-nav > :not(summary) {
+		display: none;
+	}
 }
 
 /**
@@ -5368,12 +5373,12 @@ video {
     width: 14rem;
   }
 
-  .md\:w-auto {
-    width: auto;
-  }
-
   .md\:w-\[min\(30rem\2c calc\(100vw-3rem\)\)\] {
     width: min(30rem, calc(100vw - 3rem));
+  }
+
+  .md\:w-auto {
+    width: auto;
   }
 
   .md\:min-w-\[240px\] {

@@ -8,9 +8,9 @@
 	{{ S_HIDDEN_ADDRESS_FIELD }}
 	{{ S_HIDDEN_FIELDS }}
 	{% EVENT posting_editor_submit_buttons %}
-	{% if S_HAS_DRAFTS %}<button type="submit" accesskey="d" tabindex="8" name="load" onclick="load_draft = true;" class="px-4 py-2.5 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{{ lang('LOAD_DRAFT') }}</button>{% endif %}
+	{% if S_HAS_DRAFTS %}<button type="submit" accesskey="d" tabindex="8" name="load" class="px-4 py-2.5 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{{ lang('LOAD_DRAFT') }}</button>{% endif %}
 	{% if S_SAVE_ALLOWED %}<button type="submit" accesskey="k" tabindex="7" name="save" class="px-4 py-2.5 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{{ lang('SAVE_DRAFT') }}</button>{% endif %}
-	<button type="submit" tabindex="5" name="preview"{% if not S_PRIVMSGS %} onclick="document.getElementById('postform').action += '#preview';"{% endif %} class="px-4 py-2.5 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{{ lang('PREVIEW') }}</button>
+	<button type="submit" tabindex="5" name="preview"{% if not S_PRIVMSGS %} formaction="{{ S_POST_ACTION }}#preview"{% endif %} class="px-4 py-2.5 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{{ lang('PREVIEW') }}</button>
 	<button type="submit" accesskey="s" tabindex="6" name="post" aria-keyshortcuts="Control+Enter Meta+Enter" class="default-submit-action px-5 py-2.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">{{ lang('SUBMIT') }}</button>
 </div>
 {% endif %}

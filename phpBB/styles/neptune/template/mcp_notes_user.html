@@ -32,8 +32,7 @@
 				<h3 class="{{ section_title }}">{{ lang('FEEDBACK') }}</h3>
 				<div class="flex items-center gap-2">
 					<label for="notes_keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-					<input type="search" name="keywords" id="notes_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 max-w-[60vw]"
-					       onkeydown="if (event.key === 'Enter') { event.preventDefault(); document.getElementById('notes_filter').click(); }" />
+					<input type="search" name="keywords" id="notes_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 max-w-[60vw]" data-enter-click="#notes_filter" />
 					<button type="submit" name="filter" id="notes_filter" value="{{ lang('SEARCH') }}" class="c-button-secondary">{{ lang('SEARCH') }}</button>
 				</div>
 			</div>
@@ -91,9 +90,9 @@
 			{% if S_CLEAR_ALLOWED and loops.usernotes %}
 				<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 					<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-						<a href="#" onclick="marklist('mcp', 'marknote', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+						<button type="button" data-marklist="mcp" data-marklist-name="marknote" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
 						<span aria-hidden="true">&bull;</span>
-						<a href="#" onclick="marklist('mcp', 'marknote', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+						<button type="button" data-marklist="mcp" data-marklist-name="marknote" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 					</div>
 					<div class="flex flex-wrap items-center justify-end gap-2">
 						{# del_all removes every note of this user at once, with no confirm step in mcp_notes.php,

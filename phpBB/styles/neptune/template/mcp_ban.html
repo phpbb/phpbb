@@ -136,44 +136,6 @@
 		{% include 'member_search_dialog.html' %}
 	{% endif %}
 
-	<script>
-		(function () {
-			// "Until -> " (value -1) reveals the date field, as prosilver's inline onchange did.
-			var length = document.getElementById('banlength');
-			var other = document.getElementById('banlengthother');
-			if (length && other) {
-				var sync = function () {
-					var show = length.value === '-1';
-					other.classList.toggle('hidden', !show);
-					other.classList.toggle('inline-flex', show);
-				};
-				length.addEventListener('change', sync);
-				// A ban has to end in the future: no past dates in the picker.
-				var date = document.getElementById('banlengthother_input');
-				if (date) {
-					var now = new Date();
-					date.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-				}
-				sync();
-			}
-
-			// Unban details: show the length / reasons of the first selected entry.
-			var unban = document.getElementById('unban');
-			if (unban) {
-				var fields = {
-					length: document.getElementById('unbanlength'),
-					reason: document.getElementById('unbanreason'),
-					giveReason: document.getElementById('unbangivereason')
-				};
-				unban.addEventListener('change', function () {
-					var opt = unban.selectedIndex > -1 ? unban.options[unban.selectedIndex] : null;
-					Object.keys(fields).forEach(function (key) {
-						if (fields[key]) { fields[key].textContent = (opt && opt.dataset[key]) || '–'; }
-					});
-				});
-			}
-		})();
-	</script>
 
 	{% include 'mcp_footer.html' %}
 {% endblock %}
