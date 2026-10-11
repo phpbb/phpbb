@@ -30,12 +30,12 @@
 	{% EVENT posting_editor_topic_icons_prepend %}
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 		<label for="icon" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-			<input type="radio" name="icon" id="icon" value="0" checked="checked" tabindex="1" class="border-slate-300 text-brand-600 focus:ring-brand-500" />
+			<input type="radio" name="icon" id="icon" value="0" checked="checked" class="border-slate-300 text-brand-600 focus:ring-brand-500" />
 			{% if S_SHOW_TOPIC_ICONS %}{{ lang('NO_TOPIC_ICON') }}{% else %}{{ lang('NO_PM_ICON') }}{% endif %}
 		</label>
 		{% for topic_icon in loops.topic_icon %}
 		<label for="icon-{{ topic_icon.ICON_ID }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-			<input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" {{ topic_icon.S_ICON_CHECKED }} tabindex="1" class="border-slate-300 text-brand-600 focus:ring-brand-500" />
+			<input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" {{ topic_icon.S_ICON_CHECKED }} class="border-slate-300 text-brand-600 focus:ring-brand-500" />
 			<img src="{{ topic_icon.ICON_IMG }}" width="{{ topic_icon.ICON_WIDTH }}" height="{{ topic_icon.ICON_HEIGHT }}" alt="{{ topic_icon.ICON_ALT }}" title="{{ topic_icon.ICON_ALT }}" class="inline" />
 		</label>
 		{% endfor %}
@@ -48,7 +48,7 @@
 {% if not S_PRIVMSGS and S_DISPLAY_USERNAME %}
 <div>
 	<label for="username" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('USERNAME') ~ lang('COLON') }}</label>
-	<input type="text" tabindex="1" name="username" id="username" size="25" value="{{ USERNAME }}" class="w-full max-w-sm text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+	<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" class="w-full max-w-sm text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 </div>
 {% endif %}
 
@@ -57,7 +57,7 @@
 <div>
 	<label for="subject" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
 	{% EVENT posting_editor_subject_prepend %}
-	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" tabindex="2" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 	{% EVENT posting_editor_subject_append %}
 </div>
 {% endif %}
@@ -134,7 +134,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 	<!-- Message editor -->
 	<div class="lg:col-span-9">
-		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" tabindex="4" data-editor class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
+		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" data-editor class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
 	</div>
 
 	<!-- Smiley box -->

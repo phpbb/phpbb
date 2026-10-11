@@ -38,7 +38,7 @@
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USERNAME_EXPLAIN') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="text" tabindex="1" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -48,7 +48,7 @@
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('PASSWORD_EXPLAIN') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="password" tabindex="2" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="password" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -57,7 +57,7 @@
 							<label for="password_confirm" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('CONFIRM_PASSWORD') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="password" tabindex="3" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="password" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -66,7 +66,7 @@
 							<label for="email" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="email" tabindex="4" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="email" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -133,7 +133,7 @@
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{{ S_HIDDEN_FIELDS }}
-					<input type="submit" tabindex="9" name="submit" id="submit" value="{{ lang('SUBMIT') }}" class="button1 button button-form default-submit-action inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					<input type="submit" name="submit" id="submit" value="{{ lang('SUBMIT') }}" class="button1 button button-form default-submit-action inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 					{{ S_FORM_TOKEN }}
 				</div>
 			</div>

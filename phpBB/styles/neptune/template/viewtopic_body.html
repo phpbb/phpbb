@@ -501,15 +501,15 @@
 					{% if CURRENT_USER_AVATAR.src %}{{ avatar(CURRENT_USER_AVATAR, '') }}{% else %}{{ CURRENT_USERNAME_SIMPLE|striptags|trim|first|upper|default('U') }}{% endif %}
 				</span>
 				<label for="qr_message" class="sr-only">{{ lang('MESSAGE_BODY') }}</label>
-				<textarea name="message" id="qr_message" rows="7" cols="76" tabindex="3" placeholder="{{ lang('POST_REPLY') }}"
+				<textarea name="message" id="qr_message" rows="7" cols="76" placeholder="{{ lang('POST_REPLY') }}"
 				          class="block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
 			</div>
 			{% EVENT quickreply_editor_message_after %}
 			<div class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
-				<input type="submit" accesskey="f" tabindex="6" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
-				<input type="submit" accesskey="s" tabindex="7" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
+				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 			</div>
 		</div>
 		{% EVENT quickreply_editor_panel_after %}
