@@ -1256,6 +1256,122 @@ video {
   pointer-events: none;
   opacity: 0.5;
 }
+/**
+	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
+	* .button-form. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
+	* drop the bold 14px label to 3.8:1. Size utilities (h-8 px-3 text-xs) still override it.
+	* Don't combine with .button-form / .button-form-bold: they are unlayered and would win.
+	 */
+.c-button-danger {
+  display: inline-flex;
+  height: 2.5rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.c-button-danger:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1));
+}
+.c-button-danger:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-button-danger:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 2px;
+}
+.c-button-danger:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
+}
+.c-button-danger:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+/**
+	* Quieter destructive button: the broader action of a destructive pair (Delete all beside
+	* Delete marked). Red text on the card fill with a red hairline. Always behind a confirm step.
+	 */
+.c-button-danger-outline {
+  display: inline-flex;
+  height: 2.5rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  border-width: 1px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  --tw-border-opacity: 1;
+  border-color: rgb(252 165 165 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
+.c-button-danger-outline:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
+}
+.c-button-danger-outline:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-button-danger-outline:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 2px;
+}
+.c-button-danger-outline:is(.dark *) {
+  border-color: rgb(127 29 29 / 0.6);
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(252 165 165 / var(--tw-text-opacity, 1));
+}
+.c-button-danger-outline:hover:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.3);
+}
+.c-button-danger-outline:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
+}
+.c-button-danger-outline:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
 /* Range slider (avatar zoom): native control, brand coloured */
 .c-range {
   height: 0.5rem;
@@ -4120,10 +4236,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
 }
-.hover\:bg-red-500:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
-}
 .hover\:bg-sky-100\/40:hover {
   background-color: rgb(224 242 254 / 0.4);
 }
@@ -4353,13 +4465,6 @@ video {
 .focus-visible\:ring-brand-500:focus-visible {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
-}
-.focus-visible\:ring-red-500:focus-visible {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity, 1));
-}
-.focus-visible\:ring-offset-2:focus-visible {
-  --tw-ring-offset-width: 2px;
 }
 .disabled\:cursor-default:disabled {
   cursor: default;
@@ -4988,9 +5093,6 @@ video {
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
 }
 .dark\:focus\:ring-offset-slate-900:focus:is(.dark *) {
-  --tw-ring-offset-color: #0f172a;
-}
-.dark\:focus-visible\:ring-offset-slate-900:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
 }
 .dark\:disabled\:text-slate-400:disabled:is(.dark *) {

@@ -116,7 +116,7 @@
 					<button type="button" data-marklist="mcp" data-marklist-name="report_id_list" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
-					<button type="submit" name="action[delete]" value="{{ lang('DELETE_REPORTS') }}" class="inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ lang('DELETE_REPORTS') }}</button>
+					<button type="submit" name="action[delete]" value="{{ lang('DELETE_REPORTS') }}" class="c-button-danger">{{ lang('DELETE_REPORTS') }}</button>
 					{% if not S_CLOSED %}
 						<button type="submit" name="action[close]" value="{{ lang('CLOSE_REPORTS') }}" class="button1 button button-form">{{ lang('CLOSE_REPORTS') }}</button>
 					{% endif %}

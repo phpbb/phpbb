@@ -5,9 +5,6 @@
    confirm_box() in mcp_logs.php). The Search button is the first submit in the form, so
    Enter in the keyword field runs the search. #}
 {% block content %}
-	{% set btn_danger = 'inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900' %}
-	{% set btn_danger_outline = 'inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap rounded-lg border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-300 bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900' %}
-
 	{% include 'mcp_header.html' %}
 
 	<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="space-y-6">
@@ -86,8 +83,8 @@
 					<button type="button" data-marklist="mcp" data-marklist-name="mark" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
-					<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="{{ btn_danger_outline }}">{{ lang('DELETE_ALL') }}</button>
-					<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="{{ btn_danger }}">{{ lang('DELETE_MARKED') }}</button>
+					<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="c-button-danger-outline">{{ lang('DELETE_ALL') }}</button>
+					<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="c-button-danger">{{ lang('DELETE_MARKED') }}</button>
 				</div>
 			</div>
 		{% endif %}

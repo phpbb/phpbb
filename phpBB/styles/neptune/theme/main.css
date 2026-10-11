@@ -555,6 +555,30 @@
 		@apply disabled:pointer-events-none disabled:opacity-50;
 	}
 
+	/**
+	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
+	* .button-form. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
+	* drop the bold 14px label to 3.8:1. Size utilities (h-8 px-3 text-xs) still override it.
+	* Don't combine with .button-form / .button-form-bold: they are unlayered and would win.
+	 */
+	.c-button-danger {
+		@apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
+		@apply bg-red-600 text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50;
+	}
+
+	/**
+	* Quieter destructive button: the broader action of a destructive pair (Delete all beside
+	* Delete marked). Red text on the card fill with a red hairline. Always behind a confirm step.
+	 */
+	.c-button-danger-outline {
+		@apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
+		@apply border-red-300 bg-white text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:border-red-900/60 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/30 dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50;
+	}
+
 	/* Range slider (avatar zoom): native control, brand coloured */
 	.c-range {
 		@apply h-2 cursor-pointer accent-brand-600 dark:accent-brand-500;

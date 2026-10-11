@@ -234,7 +234,8 @@ Plain and confident: solid fills, no gradient, no border.
 - **Shape:** gently curved (8px), 40px tall, bold 14px text, 16px horizontal padding.
 - **Primary:** Neptune Blue fill with white text and the resting shadow; hover lightens to brand-500.
 - **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
-- **Destructive:** Danger red fill with white text, same shape.
+- **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
+- **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step.
 - **Focus:** a 2px brand ring offset from the button by 2px.
 - **Disabled:** 50% opacity, no pointer events.
 

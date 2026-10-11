@@ -117,7 +117,7 @@
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{% if S_RESTORE %}
-						<button type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ lang('DELETE') }}</button>
+						<button type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="c-button-danger">{{ lang('DELETE') }}</button>
 						<button type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="button1 button button-form">{{ lang('RESTORE') }}</button>
 					{% else %}
 						<button type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary">{{ lang('DISAPPROVE') }}</button>
