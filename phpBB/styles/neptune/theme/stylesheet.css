@@ -1136,6 +1136,106 @@ video {
   color: rgb(248 113 113 / var(--tw-text-opacity, 1));
 }
 /**
+	* File picker (posting_attach_body.html). The native control, with its "Browse…" button
+	* drawn like .c-button-secondary and the chosen file name beside it.
+	 */
+.c-file-input {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+.c-file-input:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-file-input:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 2px;
+}
+.c-file-input::-webkit-file-upload-button {
+  margin-inline-end: 0.75rem;
+  height: 2.5rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border-width: 0px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+  -webkit-transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.c-file-input::file-selector-button {
+  margin-inline-end: 0.75rem;
+  height: 2.5rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  border-width: 0px;
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.c-file-input::-webkit-file-upload-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+}
+.c-file-input::file-selector-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+}
+.c-file-input:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+.c-file-input:is(.dark *)::-webkit-file-upload-button {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+.c-file-input:is(.dark *)::file-selector-button {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+.c-file-input:is(.dark *)::-webkit-file-upload-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+.c-file-input:is(.dark *)::file-selector-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+.c-file-input:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
+}
+/**
 	* Square icon button for tool rows (avatar cropper toolbar). Give it an aria-label, as the
 	* icon is its only content.
 	 */
@@ -2148,6 +2248,9 @@ video {
 .mt-auto {
   margin-top: auto;
 }
+.-mb-px {
+  margin-bottom: -1px;
+}
 .block {
   display: block;
 }
@@ -2399,6 +2502,9 @@ video {
 .w-px {
   width: 1px;
 }
+.w-0 {
+  width: 0px;
+}
 .min-w-0 {
   min-width: 0px;
 }
@@ -2527,6 +2633,9 @@ video {
 }
 .resize {
   resize: both;
+}
+.\!resize {
+  resize: both !important;
 }
 .scroll-mt-24 {
   scroll-margin-top: 6rem;
@@ -3698,6 +3807,9 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
 }
+.ring-brand-500\/40 {
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.4);
+}
 .ring-offset-2 {
   --tw-ring-offset-width: 2px;
 }
@@ -4550,6 +4662,9 @@ video {
 .group\/qr:has(textarea:not(:placeholder-shown)) .group-has-\[textarea\:not\(\:placeholder-shown\)\]\/qr\:flex {
   display: flex;
 }
+.aria-busy\:opacity-70[aria-busy="true"] {
+  opacity: 0.7;
+}
 .aria-expanded\:bg-white[aria-expanded="true"] {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
@@ -4568,6 +4683,14 @@ video {
 .data-\[voted\=true\]\:border-brand-500[data-voted="true"] {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+}
+.data-\[drag-over\]\:border-brand-500[data-drag-over] {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+}
+.data-\[drag-over\]\:bg-brand-50[data-drag-over] {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
 }
 .data-\[visible\=true\]\:opacity-100[data-visible="true"] {
   opacity: 1;
@@ -4835,6 +4958,10 @@ video {
 }
 .dark\:bg-violet-500\/20:is(.dark *) {
   background-color: rgb(139 92 246 / 0.2);
+}
+.dark\:bg-brand-400:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-bg-opacity, 1));
 }
 .dark\:text-amber-100:is(.dark *) {
   --tw-text-opacity: 1;
@@ -5130,6 +5257,13 @@ video {
 .dark\:data-\[voted\=true\]\:border-brand-500[data-voted="true"]:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+}
+.dark\:data-\[drag-over\]\:border-brand-400[data-drag-over]:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-border-opacity, 1));
+}
+.dark\:data-\[drag-over\]\:bg-brand-950\/40[data-drag-over]:is(.dark *) {
+  background-color: hsl(var(--brand-950, 214.1 64.9% 11.2%) / 0.4);
 }
 .group[data-voted="true"] .dark\:group-data-\[voted\=true\]\:bg-brand-900\/60:is(.dark *) {
   background-color: hsl(var(--brand-900, 213 61% 21%) / 0.6);

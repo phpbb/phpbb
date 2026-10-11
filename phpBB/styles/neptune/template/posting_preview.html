@@ -7,8 +7,8 @@
 		<div class="mt-4 space-y-2">
 			{% for poll_option in loops.poll_option %}
 				<div class="flex items-center gap-2 text-sm">
-					{% if S_IS_MULTI_CHOICE %}<input type="checkbox" name="vote_id[]" id="vote_{{ poll_option.POLL_OPTION_ID }}" value="{{ poll_option.POLL_OPTION_ID }}"{% if poll_option.POLL_OPTION_VOTED %} checked="checked"{% endif %} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-					{% else %}<input type="radio" name="vote_id[]" id="vote_{{ poll_option.POLL_OPTION_ID }}" value="{{ poll_option.POLL_OPTION_ID }}"{% if poll_option.POLL_OPTION_VOTED %} checked="checked"{% endif %} class="border-slate-300 text-brand-600 focus:ring-brand-500" />{% endif %}
+					{% if S_IS_MULTI_CHOICE %}<input type="checkbox" name="vote_id[]" id="vote_{{ poll_option.POLL_OPTION_ID }}" value="{{ poll_option.POLL_OPTION_ID }}"{% if poll_option.POLL_OPTION_VOTED %} checked="checked"{% endif %} class="c-check" />
+					{% else %}<input type="radio" name="vote_id[]" id="vote_{{ poll_option.POLL_OPTION_ID }}" value="{{ poll_option.POLL_OPTION_ID }}"{% if poll_option.POLL_OPTION_VOTED %} checked="checked"{% endif %} class="c-choice" />{% endif %}
 					<label for="vote_{{ poll_option.POLL_OPTION_ID }}" class="text-slate-700 dark:text-slate-200">{{ poll_option.POLL_OPTION_CAPTION }}</label>
 				</div>
 			{% endfor %}

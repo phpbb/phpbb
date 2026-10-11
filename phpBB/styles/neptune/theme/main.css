@@ -516,6 +516,17 @@
 	}
 
 	/**
+	* File picker (posting_attach_body.html). The native control, with its "Browse…" button
+	* drawn like .c-button-secondary and the chosen file name beside it.
+	 */
+	.c-file-input {
+		@apply block w-full rounded-lg text-sm text-slate-700 cursor-pointer;
+		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply file:me-3 file:h-10 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:text-sm file:font-bold file:text-slate-800 file:transition-colors hover:file:bg-slate-200;
+		@apply dark:text-slate-200 dark:focus-visible:ring-offset-slate-900 dark:file:bg-slate-800 dark:file:text-slate-100 dark:hover:file:bg-slate-700;
+	}
+
+	/**
 	* Square icon button for tool rows (avatar cropper toolbar). Give it an aria-label, as the
 	* icon is its only content.
 	 */

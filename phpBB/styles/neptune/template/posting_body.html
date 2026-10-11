@@ -134,48 +134,62 @@
 	<input type="hidden" name="show_panel" value="options-panel" />
 	{{ S_FORM_TOKEN }}
 
-	{% if not S_SHOW_DRAFTS %}
-	<!-- Posting option tabs -->
-	<div id="tabs" class="mt-6 flex items-center gap-1 border-b border-slate-200 dark:border-slate-800" data-show-panel="{{ SHOW_PANEL ? SHOW_PANEL : 'options-panel' }}" role="tablist">
-		<a href="#options-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-600 dark:text-slate-300 border-b-2 border-brand-600 dark:border-brand-400 transition-colors">{{ lang('OPTIONS') }}</a>
-		{% if S_SHOW_ATTACH_BOX and FILTERS %}
-			<a href="#attach-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">{{ lang('ATTACHMENTS') }}</a>
-		{% endif %}
-		{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
-			<a href="#poll-panel" class="px-4 py-2.5 text-sm font-bold rounded-t-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">{{ lang('ADD_POLL') }}</a>
-		{% endif %}
-		{% EVENT posting_editor_add_panel_tab %}
-	</div>
-	{% endif %}
-
 	<!-- Submit buttons -->
 	{% if not S_SHOW_DRAFTS %}
 	<div class="mt-4">{% include 'posting_submit.html' %}</div>
 	{% endif %}
 
+	{#
+		Options / Attachments / Poll: a tab set (theme.js "Tabs"). With JavaScript only the active
+		panel shows and switching never scrolls; the choice goes into show_panel, so a preview or
+		a no-JS upload comes back on the same tab (core hands it back as SHOW_PANEL). Without
+		JavaScript the links jump to the stacked panels below.
+		Extensions add tabs through posting_editor_add_panel_tab with prosilver's
+		<a href="#panel-id" data-subpanel="panel-id">; those switch the same way.
+	#}
+	{% set tab = 'px-4 py-2.5 -mb-px text-sm font-bold rounded-t-lg border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
+	{% set tab_on = 'text-slate-800 dark:text-white border-brand-600 dark:border-brand-400' %}
+	{% set tab_off = 'text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-700 dark:hover:text-slate-200' %}
+	{% set active_panel = SHOW_PANEL ?: 'options-panel' %}
+	<div data-tabs data-tab-field="show_panel" data-active="{{ active_panel|e('html_attr') }}" data-tab-on="{{ tab_on }}" data-tab-off="{{ tab_off }}">
+	{% if not S_SHOW_DRAFTS %}
+	<div id="tabs" class="mt-6 flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+		<a href="#options-panel" data-tab="options-panel" class="{{ tab }} {{ active_panel == 'options-panel' ? tab_on : tab_off }}">{{ lang('OPTIONS') }}</a>
+		{% if S_SHOW_ATTACH_BOX and FILTERS %}
+			<a href="#attach-panel" data-tab="attach-panel" class="{{ tab }} {{ active_panel == 'attach-panel' ? tab_on : tab_off }}">{{ lang('ATTACHMENTS') }}</a>
+		{% endif %}
+		{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
+			<a href="#poll-panel" data-tab="poll-panel" class="{{ tab }} {{ active_panel == 'poll-panel' ? tab_on : tab_off }}">{{ lang('ADD_POLL') }}</a>
+		{% endif %}
+		{% EVENT posting_editor_add_panel_tab %}
+	</div>
+	{% endif %}
+
+	<div class="mt-4 flex flex-col gap-4">
 	<!-- Options panel -->
 	{% if not S_SHOW_DRAFTS %}
-	<div class="mt-4">{% include 'posting_options.html' %}</div>
+	{% include 'posting_options.html' %}
 	{% endif %}
 
 	<!-- Attachments panel -->
 	{% if S_SHOW_ATTACH_BOX and FILTERS %}
-	<div id="attach-panel" class="mt-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
+	<div id="attach-panel" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
 		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ATTACHMENTS') }}</h3>
-		{{ FILTERS }}
-		{% EVENT posting_layout_include_panel_body %}
+		{% include 'posting_attach_body.html' %}
 	</div>
 	{% endif %}
 
+	{% EVENT posting_layout_include_panel_body %}
+
 	<!-- Poll panel -->
 	{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
-	<div id="poll-panel" class="mt-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
+	<div id="poll-panel" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
 		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ADD_POLL') }}</h3>
 		{% if S_SHOW_POLL_BOX %}<p class="text-xs text-slate-500 dark:text-slate-400 mb-4">{{ lang('ADD_POLL_EXPLAIN') }}</p>{% endif %}
 
 		{% if S_POLL_DELETE %}
 		<div class="mb-4 text-sm text-slate-600 dark:text-slate-300">
-			<label class="flex items-center gap-2.5"><input type="checkbox" name="poll_delete" id="poll_delete"{% if S_POLL_DELETE_CHECKED %} checked="checked"{% endif %} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" /> {{ lang('POLL_DELETE') }}</label>
+			<label class="flex items-center gap-2.5"><input type="checkbox" name="poll_delete" id="poll_delete"{% if S_POLL_DELETE_CHECKED %} checked="checked"{% endif %} class="c-check" /> {{ lang('POLL_DELETE') }}</label>
 		</div>
 		{% endif %}
 
@@ -202,7 +216,7 @@
 			</div>
 			{% if S_POLL_VOTE_CHANGE %}
 			<div class="text-sm text-slate-600 dark:text-slate-300">
-				<label class="flex items-center gap-2.5"><input type="checkbox" id="poll_vote_change" name="poll_vote_change"{{ VOTE_CHANGE_CHECKED }} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" /> {{ lang('POLL_VOTE_CHANGE_EXPLAIN') }}</label>
+				<label class="flex items-center gap-2.5"><input type="checkbox" id="poll_vote_change" name="poll_vote_change"{{ VOTE_CHANGE_CHECKED }} class="c-check" /> {{ lang('POLL_VOTE_CHANGE_EXPLAIN') }}</label>
 			</div>
 			{% endif %}
 		</div>
@@ -210,6 +224,8 @@
 		{% EVENT posting_poll_body_options_after %}
 	</div>
 	{% endif %}
+	</div>
+	</div>
 
 	<!-- Topic review while replying -->
 	{% if S_DISPLAY_REVIEW %}

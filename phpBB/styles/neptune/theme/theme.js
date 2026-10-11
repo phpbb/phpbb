@@ -125,6 +125,27 @@ document.addEventListener('change', (event) => {
 });
 
 /**
+ * Attachments panel (posting_attach_body.html).
+ *
+ * <button type="button" class="hidden" data-attach-inline="0" data-attach-filename="a.png">
+ * "Place inline": attachInline(0, 'a.png') inserts [attachment=0]a.png[/attachment]. It ships
+ * hidden because it does nothing without this file; uploading and deleting are plain submits.
+ */
+document.addEventListener('click', (event) => {
+	const button = event.target.closest?.('[data-attach-inline]');
+	if (!button || typeof window.attachInline !== 'function') {
+		return;
+	}
+
+	event.preventDefault();
+	window.attachInline(Number(button.dataset.attachInline), button.dataset.attachFilename || '');
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+	document.querySelectorAll('[data-attach-inline]').forEach((button) => button.classList.remove('hidden'));
+});
+
+/**
  * Submit button that counts the ticked boxes of its form: "Mark read (2)".
  *
  * <button type="submit" data-mark-count="mark" data-label="Mark read"> watches the checkboxes
@@ -1697,36 +1718,70 @@ document.addEventListener('change', (event) => {
 })();
 
 /**
- * MCP topic view tabs (mcp_topic.html): display options / split / merge. They only switch
- * visibility: they must not preselect an action, or "Go" in the display panel would also
- * submit a split/merge. Roving tabindex with arrow keys (flipped for right-to-left), Home and
- * End, as WAI-ARIA tabs. <section data-mcp-tabs data-active="…" data-tab-on="…" data-tab-off="…">
+ * Tabs: the MCP topic view (display options / split / merge, mcp_topic.html) and the posting
+ * page's Options / Attachments / Poll (posting_body.html).
+ *
+ * <div data-tabs data-active="panel-id" data-tab-on="classes" data-tab-off="classes"
+ *      [data-tab-field="show_panel"]> holds tabs marked data-tab="panel-id" (buttons, or links
+ * to #panel-id that work as jump links without JavaScript), or prosilver's
+ * data-subpanel="panel-id" from extensions. A tab only switches which panel is visible: no
+ * scrolling, and in the MCP it must not preselect an action, or "Go" in the display panel would
+ * also submit a split/merge. data-tab-field names a form field that receives the active panel
+ * id, so the page comes back on the same tab after a submit (posting.php's show_panel).
+ * Roving tabindex with arrow keys (flipped for right-to-left), Home and End, as WAI-ARIA tabs.
+ * The old data-mcp-tabs root still works.
  */
-(() => {
-	const root = document.querySelector('[data-mcp-tabs]');
-	if (!root) {
+document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
+	const tabs = [ ...root.querySelectorAll('[data-tab], [data-subpanel]') ];
+	const panelId = (tab) => tab.dataset.tab || tab.dataset.subpanel;
+	const panelOf = (tab) => document.getElementById(panelId(tab));
+	if (!tabs.length) {
 		return;
 	}
 
 	const on = (root.dataset.tabOn || '').split(' ').filter(Boolean);
 	const off = (root.dataset.tabOff || '').split(' ').filter(Boolean);
-	const tabs = [ ...root.querySelectorAll('[data-tab]') ];
+	const field = root.dataset.tabField ? root.closest('form')?.elements[root.dataset.tabField] : null;
+
+	// Links become tabs: give them and their panels the roles buttons already carry in markup
+	const list = tabs[0].parentElement;
+	list.setAttribute('role', 'tablist');
+	tabs.forEach((tab) => {
+		tab.setAttribute('role', 'tab');
+		if (!tab.id) {
+			tab.id = `${panelId(tab)}-tab`;
+		}
+		tab.setAttribute('aria-controls', panelId(tab));
+		const panel = panelOf(tab);
+		if (panel) {
+			panel.setAttribute('role', 'tabpanel');
+			panel.setAttribute('aria-labelledby', tab.id);
+		}
+	});
+
 	const show = (id) => {
+		const current = tabs.find((tab) => panelId(tab) === id && panelOf(tab)) || tabs[0];
 		tabs.forEach((tab) => {
-			const active = tab.dataset.tab === id;
+			const active = tab === current;
 			tab.setAttribute('aria-selected', active ? 'true' : 'false');
 			tab.tabIndex = active ? 0 : -1;
 			on.forEach((name) => tab.classList.toggle(name, active));
 			off.forEach((name) => tab.classList.toggle(name, !active));
-			const panel = document.getElementById(tab.dataset.tab);
+			const panel = panelOf(tab);
 			if (panel) {
 				panel.hidden = !active;
 			}
 		});
+		if (field) {
+			field.value = panelId(current);
+		}
 	};
 
-	tabs.forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.tab)));
-	root.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
+	tabs.forEach((tab) => tab.addEventListener('click', (event) => {
+		event.preventDefault();
+		show(panelId(tab));
+	}));
+	list.addEventListener('keydown', (event) => {
 		const i = tabs.indexOf(document.activeElement);
 		if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) {
 			return;
@@ -1743,11 +1798,14 @@ document.addEventListener('change', (event) => {
 		}
 		event.preventDefault();
 		const next = tabs[(to + tabs.length) % tabs.length];
-		show(next.dataset.tab);
+		show(panelId(next));
 		next.focus();
 	});
+
+	// Open a tab from script (the attachment uploader, when files are dropped on the message box)
+	root.addEventListener('tabs:show', (event) => show(event.detail));
 	show(root.dataset.active);
-})();
+});
 
 /**
  * Expand / collapse for height-limited post bodies (mcp_post.html #post_details,

@@ -30,12 +30,12 @@
 	{% EVENT posting_editor_topic_icons_prepend %}
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 		<label for="icon" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-			<input type="radio" name="icon" id="icon" value="0" checked="checked" class="border-slate-300 text-brand-600 focus:ring-brand-500" />
+			<input type="radio" name="icon" id="icon" value="0" checked="checked" class="c-choice" />
 			{% if S_SHOW_TOPIC_ICONS %}{{ lang('NO_TOPIC_ICON') }}{% else %}{{ lang('NO_PM_ICON') }}{% endif %}
 		</label>
 		{% for topic_icon in loops.topic_icon %}
 		<label for="icon-{{ topic_icon.ICON_ID }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-			<input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" {{ topic_icon.S_ICON_CHECKED }} class="border-slate-300 text-brand-600 focus:ring-brand-500" />
+			<input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" {{ topic_icon.S_ICON_CHECKED }} class="c-choice" />
 			<img src="{{ topic_icon.ICON_IMG }}" width="{{ topic_icon.ICON_WIDTH }}" height="{{ topic_icon.ICON_HEIGHT }}" alt="{{ topic_icon.ICON_ALT }}" title="{{ topic_icon.ICON_ALT }}" class="inline" />
 		</label>
 		{% endfor %}
