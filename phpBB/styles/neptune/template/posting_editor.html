@@ -4,8 +4,10 @@
 	the counterpart of prosilver's posting_editor.html + posting_buttons.html.
 	The surrounding card and the submit buttons belong to the including template.
 #}
-<script src="{{ T_ASSETS_PATH }}/javascript/jquery-3.7.1.min.js"></script>
-<script src="{{ T_ASSETS_PATH }}/javascript/editor.js"></script>
+{#
+	No editor.js: theme.js provides its functions (bbstyle(), insert_text(), addquote() ...) under
+	the same names, plus Tab and indentation inside [code] and Ctrl/Cmd+Enter.
+#}
 {% INCLUDEJS 'emoji-picker.js' %}
 {#
 	Emoji picker (theme/emoji-picker.js): a toolbar button and a native popover. The button
@@ -154,7 +156,7 @@
 				{#
 					"More smilies" in a dialog instead of prosilver's popup window (theme.js, "A page in a
 					dialog"). The iframe shows posting_smilies.html, which inserts into this page's textarea
-					through insert_text() from editor.js. Like the popup window it replaces, the dialog is
+					through insert_text() (theme.js). Like the popup window it replaces, the dialog is
 					modeless (no backdrop, the textarea stays visible and usable) and, with a mouse on a
 					wide screen, can be dragged by its title bar; on phones it docks to the bottom. It sits
 					inside the posting form, so its close button is a plain button (no method="dialog"

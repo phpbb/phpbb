@@ -74,8 +74,8 @@ document.addEventListener('change', (event) => {
 
 /**
  * Message editor bindings (posting_editor.html, the topic review in posting_body.html and the
- * PM history on the compose page). They call editor.js, which only those pages load, and do
- * nothing where it is absent.
+ * PM history on the compose page). They call the editor functions further down ("Message
+ * editor functions", ported from editor.js).
  *
  * - [data-bbcode="0"]          toolbar button: bbstyle(0)
  * - select[data-bbcode-size]   font size: wraps the selection in [size=…], then resets
@@ -83,8 +83,8 @@ document.addEventListener('change', (event) => {
  * - [data-quote="12"]          quote button: addquote(12, data-quote-author, data-quote-wrote,
  *                              { post_id (if data-quote-post-id), time, user_id })
  *
- * editor.js's storeCaret() and initInsertions() only matter in Internet Explorer, which the
- * style doesn't support, so the textarea needs no handlers at all.
+ * editor.js's storeCaret() and initInsertions() only mattered in Internet Explorer, so the
+ * port leaves them out and the textarea needs no handlers for them.
  */
 document.addEventListener('click', (event) => {
 	const bbcode = event.target.closest?.('[data-bbcode]');
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
  * Posting keys (posting page, PM compose): Ctrl/Cmd+Enter submits, plain Enter doesn't.
  *
  * The form's submit button carries .default-submit-action. prosilver submits with
- * Ctrl/Cmd+Enter from editor.js, which in this style throws before it gets that far. In a
+ * Ctrl/Cmd+Enter from editor.js's jQuery ready handler; this style loads neither. In a
  * one-line field a plain Enter would make the browser click the form's *first* submit button
  * -- a friend's "Add" in the UCP sidebar, "Save draft" when posting -- so it is swallowed,
  * unless the field names its own button with data-enter-click="selector" (the PM recipient
@@ -197,6 +197,82 @@ document.addEventListener('keydown', (event) => {
 
 	event.preventDefault();
 });
+
+/**
+ * Code editing in the message textarea (posting_editor.html, textarea[data-editor]): while the
+ * caret is inside [code]…[/code], Tab inserts a tab character and Enter keeps the indentation
+ * of the line above. Outside a code block both keys behave normally, and Shift+Tab always
+ * moves focus, so the textarea is never a keyboard trap.
+ *
+ * The native counterpart of phpbb.applyCodeEditor() / phpbb.inBBCodeTag() in core.js, which
+ * prosilver runs from editor.js's jQuery ready handler. This style loads neither jQuery nor
+ * core.js. Unlike core, modified Enter is left alone so Ctrl/Cmd+Enter still submits (posting
+ * keys, above); the listener sits on the textarea, so it runs before that document handler.
+ * Inserts go through execCommand to stay on the browser's undo stack.
+ */
+(() => {
+	const textarea = document.querySelector('textarea[data-editor]');
+	if (!textarea) {
+		return;
+	}
+
+	const startTags = [ '[code]', '[code=' ];
+	const endTag = '[/code]';
+
+	// Is the caret after an opening [code] that has not been closed yet?
+	const inCode = () => {
+		const start = textarea.selectionStart;
+		const value = textarea.value.toLowerCase();
+		const lastStart = Math.max(...startTags.map((tag) => (start >= tag.length ? value.lastIndexOf(tag, start - tag.length) : -1)));
+		if (lastStart === -1) {
+			return false;
+		}
+		const lastEnd = start > 0 ? value.lastIndexOf(endTag, start - 1) : -1;
+		return lastEnd < lastStart;
+	};
+
+	// Leading whitespace of the line before the caret, ignoring an opening tag on that line
+	const indentBefore = () => {
+		const start = textarea.selectionStart;
+		let line = textarea.value.slice(textarea.value.lastIndexOf('\n', start - 1) + 1, start);
+		const lower = line.toLowerCase();
+		const tagAt = Math.max(...startTags.map((tag) => lower.lastIndexOf(tag)));
+		if (tagAt >= 0) {
+			line = line.slice(line.indexOf(']', tagAt) + 1);
+		}
+		return /^[ \t]*/.exec(line)[0];
+	};
+
+	const insert = (text) => {
+		let done = false;
+		try {
+			done = document.execCommand('insertText', false, text);
+		} catch {
+			done = false;
+		}
+		if (!done) {
+			textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, 'end');
+			textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+	};
+
+	textarea.addEventListener('keydown', (event) => {
+		if (event.isComposing || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+			return;
+		}
+
+		if (event.key === 'Tab' && !event.shiftKey && inCode()) {
+			event.preventDefault();
+			insert('\t');
+		} else if (event.key === 'Enter' && !event.shiftKey && inCode()) {
+			const indent = indentBefore();
+			if (indent) {
+				event.preventDefault();
+				insert(`\n${indent}`);
+			}
+		}
+	});
+})();
 
 /**
  * "Find a member" in a dialog instead of a popup window (PM recipients).
@@ -1281,9 +1357,9 @@ document.addEventListener('DOMContentLoaded', () => {
  * ========================================================================================= */
 
 /**
- * Message editor globals for editor.js (posting_editor.html). editor.js reads form_name and
- * text_name (the form and textarea it writes into) and bbtags (the BBCode pairs indexed by
- * the toolbar's data-bbcode numbers). Set here, before editor.js's jQuery ready handler runs.
+ * Message editor globals (posting_editor.html), as editor.js has them: form_name and text_name
+ * (the form and textarea the editor functions below write into) and bbtags (the BBCode pairs
+ * indexed by the toolbar's data-bbcode numbers). Kept as globals because extensions read them.
  * Custom BBCodes carry core's BBCODE_NAME ("'[tag]', '[/tag]'") in data-bbcode-name.
  */
 (() => {
@@ -1307,7 +1383,7 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /**
- * PM history on the compose page: editor.js's addquote() checks bbcodeEnabled, which core
+ * PM history on the compose page: addquote() (below) checks bbcodeEnabled, which core
  * sets per message box (S_BBCODE_ALLOWED). <div id="topicreview" data-bbcode-enabled="0|1">
  */
 (() => {
@@ -1315,6 +1391,169 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (review) {
 		window.bbcodeEnabled = review.dataset.bbcodeEnabled === '1';
 	}
+})();
+
+/**
+ * Message editor functions, ported from assets/javascript/editor.js, which this style doesn't
+ * load. Same global names and signatures, because extensions (and core.js's colour palette)
+ * call them: bbstyle(), bbfontstyle(), insert_text(), attachInline(), addquote() and
+ * generateQuote(). Each is defined only if nothing else has defined it already.
+ *
+ * Differences from editor.js: no Internet Explorer branches (storeCaret, initInsertions,
+ * document.selection); text goes in through execCommand('insertText') so it stays on the
+ * browser's undo stack (setRangeText as fallback); the quoted message's HTML entities are all
+ * decoded, not only &lt; &gt; &amp; &nbsp;.
+ */
+(() => {
+	const define = (name, fn) => {
+		if (typeof window[name] !== 'function') {
+			window[name] = fn;
+		}
+	};
+
+	// The textarea named by form_name / text_name (set above), in this window or, for a page
+	// in a popup (insert_text's third argument), in its opener
+	const editorTextarea = (win = window) => {
+		const form = win.document.forms[win.form_name];
+		return form?.elements[win.text_name] || win.document.querySelector('textarea[data-editor]');
+	};
+
+	// Replace the selection with text, keeping the edit undoable
+	const replaceSelection = (textarea, text) => {
+		textarea.focus({ preventScroll: true });
+		let done = false;
+		try {
+			done = textarea.ownerDocument.execCommand('insertText', false, text);
+		} catch {
+			done = false;
+		}
+		if (!done) {
+			textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, 'end');
+			textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+	};
+
+	/**
+	 * Insert text at the caret. Like editor.js, a selection is not replaced: the text goes in
+	 * before it and the selection moves along. spaces pads the text with a space on each side.
+	 */
+	define('insert_text', (text, spaces, popup) => {
+		const textarea = editorTextarea(popup && window.opener ? window.opener : window);
+		if (!textarea) {
+			return;
+		}
+
+		const insert = spaces ? ` ${text} ` : text;
+		const { selectionStart: start, selectionEnd: end } = textarea;
+		textarea.setSelectionRange(start, start);
+		replaceSelection(textarea, insert);
+		textarea.setSelectionRange(start + insert.length, end + insert.length);
+		if (popup) {
+			textarea.blur();
+		}
+	});
+
+	/**
+	 * Wrap the selection in a BBCode pair and keep the wrapped text selected; without a
+	 * selection, insert the pair and put the caret between the tags.
+	 */
+	define('bbfontstyle', (open, close) => {
+		const textarea = editorTextarea();
+		if (!textarea) {
+			return;
+		}
+
+		const { selectionStart: start, selectionEnd: end } = textarea;
+		const selected = textarea.value.slice(start, end);
+		replaceSelection(textarea, open + selected + close);
+		textarea.setSelectionRange(start + open.length, start + open.length + selected.length);
+		textarea.focus({ preventScroll: true });
+	});
+
+	// Toolbar button: the BBCode pair at bbtags[n], or a list item for -1
+	define('bbstyle', (number) => {
+		if (number !== -1) {
+			window.bbfontstyle(window.bbtags[number], window.bbtags[number + 1]);
+		} else {
+			window.insert_text('[*]');
+		}
+	});
+
+	define('attachInline', (index, filename) => {
+		window.insert_text(`[attachment=${index}]${filename}[/attachment]`);
+	});
+
+	// An attribute value as-is when BBCode allows it, otherwise quoted with whichever of ' or "
+	// needs less escaping
+	const formatAttributeValue = (str) => {
+		if (!/[ "'\\\]]/.test(str)) {
+			return str;
+		}
+		const single = `'${str.replace(/[\\']/g, '\\$&')}'`;
+		const double = `"${str.replace(/[\\"]/g, '\\$&')}"`;
+		return single.length < double.length ? single : double;
+	};
+
+	/**
+	 * A [quote] block: author as the default attribute, then post_id, user_id, time... On its
+	 * own lines when it is long or spans several lines.
+	 */
+	define('generateQuote', (text, attributes = {}) => {
+		const body = text.trim();
+		const { author, ...rest } = attributes;
+		let quote = '[quote';
+		if (author) {
+			quote += `=${formatAttributeValue(author)}`;
+		}
+		Object.entries(rest).forEach(([ name, value ]) => {
+			quote += ` ${name}=${formatAttributeValue(String(value))}`;
+		});
+		quote += ']';
+		const newline = (quote + body + '[/quote]').length > 80 || body.includes('\n') ? '\n' : '';
+		return `${quote}${newline}${body}${newline}[/quote]`;
+	});
+
+	// Lines longer than 80 characters broken at the first space after column 80
+	const splitLines = (text) => text.split('\n').flatMap((line) => {
+		const out = [];
+		let rest = line;
+		let at = rest.length > 80 ? rest.indexOf(' ', 80) : -1;
+		while (at !== -1) {
+			out.push(rest.slice(0, at));
+			rest = rest.slice(at);
+			at = rest.indexOf(' ', 80);
+		}
+		out.push(rest);
+		return out;
+	});
+
+	/**
+	 * Quote button (topic review, PM history): the text selected on the page if there is any,
+	 * otherwise the whole message from the hidden <div id="message_{id}"> holding core's
+	 * DECODED_MESSAGE. Without BBCode, a "name wrote:" line and "> " prefixed lines.
+	 */
+	define('addquote', (postId, username, wrote = 'wrote', attributes = {}) => {
+		let text = window.getSelection()?.toString() || '';
+		if (!text) {
+			const source = document.getElementById(`message_${postId}`);
+			if (!source) {
+				return;
+			}
+			// Line breaks first, then decode the entities without parsing any markup
+			const decoder = document.createElement('textarea');
+			decoder.innerHTML = source.innerHTML.replace(/<br\s*\/?>/gi, '\n');
+			text = decoder.value.replace(/ /g, ' ');
+		}
+		if (!text) {
+			return;
+		}
+
+		if (window.bbcodeEnabled !== false) {
+			window.insert_text(window.generateQuote(text, { ...attributes, author: username }));
+		} else {
+			window.insert_text(`${username} ${wrote}:\n${splitLines(text).map((line) => `> ${line}\n`).join('')}`);
+		}
+	});
 })();
 
 /**
@@ -1669,7 +1908,7 @@ const framedPage = (() => {
 
 /**
  * More smilies (posting_smilies.html), in the posting page's modeless smilies dialog or a tab.
- * A smiley goes into the host page's textarea through its own insert_text() (editor.js); the
+ * A smiley goes into the host page's textarea through its own insert_text() (theme.js); the
  * dialog stays open for more.
  */
 (() => {
