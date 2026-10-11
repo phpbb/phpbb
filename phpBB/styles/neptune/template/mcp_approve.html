@@ -1,0 +1,60 @@
+{% extends "confirm_body.html" %}
+
+{#
+	Confirm step for approve / restore / disapprove (mcp_queue.php, all three actions use this
+	template). S_APPROVE or S_RESTORE is set for those actions ('S_' ~ action); disapprove has
+	neither and shows the reason select (`reason` loop from report_reason_list_provider) plus
+	the optional explanation. REASON / ADDITIONAL_MSG come back filled when a disapprove was
+	submitted with the "Other" reason and no text. S_NOTIFY_POSTER: some poster isn't a guest.
+	Prosilver wording kept: the notify label says "disapproval" for restore as well.
+#}
+{% block confirm_icon %}
+	{% if S_APPROVE or S_RESTORE %}
+		<div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+			{{ Icon('font', S_RESTORE ? 'rotate-left' : 'check', '', true, 'w-5 h-5') }}
+		</div>
+	{% else %}
+		<div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 border border-red-200/70 dark:border-red-500/30 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+			{{ Icon('font', 'xmark', '', true, 'w-5 h-5') }}
+		</div>
+	{% endif %}
+{% endblock %}
+
+{% block confirm_fields %}
+	{% set is_disapprove = not S_APPROVE and not S_RESTORE %}
+	{% if S_NOTIFY_POSTER or (is_disapprove and loops.reason) %}
+		<div class="mt-6 space-y-5">
+			{% if is_disapprove and loops.reason %}
+				<div class="space-y-1.5">
+					<label for="reason_id" class="block text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('DISAPPROVE_REASON') }}</label>
+					<select name="reason_id" id="reason_id" class="c-select w-full max-w-md">
+						{% for reason in loops.reason %}
+							<option value="{{ reason.ID }}"{% if reason.S_SELECTED %} selected{% endif %}>{{ reason.DESCRIPTION }}</option>
+						{% endfor %}
+					</select>
+				</div>
+				<div class="space-y-1.5">
+					<label for="reason" class="block text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('MORE_INFO') }}</label>
+					<p class="text-xs text-slate-500 dark:text-slate-400">{{ lang('CAN_LEAVE_BLANK') }}</p>
+					<textarea name="reason" id="reason" rows="4" class="inputbox c-input h-auto py-2 w-full">{{ REASON }}</textarea>
+				</div>
+			{% endif %}
+
+			{% if S_NOTIFY_POSTER %}
+				<label class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+					<input type="checkbox" name="notify_poster" class="c-check" checked />
+					{{ S_APPROVE ? lang('NOTIFY_POSTER_APPROVAL') : lang('NOTIFY_POSTER_DISAPPROVAL') }}
+				</label>
+			{% endif %}
+		</div>
+	{% endif %}
+{% endblock %}
+
+{% block confirm_yes %}
+	{% if S_APPROVE or S_RESTORE %}
+		<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="button1 button button-form">{{ lang('YES') }}</button>
+	{% else %}
+		{# Disapprove deletes the post: red, like the other destructive confirms. #}
+		<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ lang('YES') }}</button>
+	{% endif %}
+{% endblock %}

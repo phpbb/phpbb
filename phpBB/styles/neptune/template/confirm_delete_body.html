@@ -1,0 +1,51 @@
+{% extends "confirm_body.html" %}
+
+{#
+	Delete confirm for topics and posts: MCP (mcp_main.php delete topics / posts, mcp_queue.php
+	deleting already soft-deleted items) and the delete button on a post (functions_posting.php
+	phpbb_handle_post_delete()).
+
+	- "Delete permanently" checkbox only when the item isn't soft-deleted yet and the user may
+	  do both (S_ALLOWED_DELETE and S_ALLOWED_SOFTDELETE). Otherwise core decides and sends
+	  delete_permanent as a hidden field. Its explain text is a ready template var
+	  (DELETE_TOPIC_PERMANENTLY_EXPLAIN / DELETE_POST_PERMANENTLY_EXPLAIN), not a lang key.
+	  S_CHECKED_PERMANENT is a ready ' checked="checked"' string.
+	  The delete button on a post (posting.php) doesn't set the explain var at all — prosilver
+	  shows an empty line there — so Neptune falls back to the same language string for 1 item.
+	- Reason field (shown on the soft-deleted post) unless S_SHADOW_TOPICS (only shadow topics
+	  selected: nothing to explain).
+	- The Yes button is red: whatever is chosen, content goes away.
+#}
+{% block confirm_icon %}
+	<div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 border border-red-200/70 dark:border-red-500/30 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+		{{ Icon('font', 'trash-can', '', true, 'w-5 h-5') }}
+	</div>
+{% endblock %}
+
+{% block confirm_fields %}
+	{% if not S_SHADOW_TOPICS %}
+		<div class="mt-6 space-y-5">
+			{% if not S_SOFTDELETED and S_ALLOWED_DELETE and S_ALLOWED_SOFTDELETE %}
+				<label for="delete_permanent" class="flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 has-[.c-check:checked]:border-red-300 has-[.c-check:checked]:bg-red-50/60 dark:has-[.c-check:checked]:border-red-900/60 dark:has-[.c-check:checked]:bg-red-950/20 transition-colors">
+					<input id="delete_permanent" name="delete_permanent" type="checkbox" value="1" class="c-check mt-0.5 flex-shrink-0"{{ S_CHECKED_PERMANENT }} />
+					<span class="space-y-0.5">
+						<span class="block text-sm font-bold text-slate-800 dark:text-slate-200">{{ lang('DELETE_PERMANENTLY') }}</span>
+						<span class="block text-xs text-slate-500 dark:text-slate-400">{{ S_TOPIC_MODE ? (DELETE_TOPIC_PERMANENTLY_EXPLAIN ?: lang('DELETE_TOPIC_PERMANENTLY', 1)) : (DELETE_POST_PERMANENTLY_EXPLAIN ?: lang('DELETE_POST_PERMANENTLY', 1)) }}</span>
+					</span>
+				</label>
+			{% endif %}
+
+			{% EVENT confirm_delete_body_delete_reason_before %}
+
+			<div class="space-y-1.5">
+				<label for="delete_reason" class="block text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('DELETE_REASON') }}</label>
+				<p class="text-xs text-slate-500 dark:text-slate-400">{{ lang('DELETE_REASON_EXPLAIN') }}</p>
+				<input type="text" name="delete_reason" id="delete_reason" value="" maxlength="120" class="inputbox c-input w-full max-w-md" />
+			</div>
+		</div>
+	{% endif %}
+{% endblock %}
+
+{% block confirm_yes %}
+	<button type="submit" name="confirm" value="{{ lang('YES') }}" class="inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ lang('YES') }}</button>
+{% endblock %}

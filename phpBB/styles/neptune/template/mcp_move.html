@@ -1,0 +1,48 @@
+{% extends "confirm_body.html" %}
+
+{#
+	Confirm step for moving and forking topics (mcp_main.php mcp_move_topic() / mcp_fork_topic()).
+	S_FORUM_SELECT is an <option> string from make_forum_select() with the current forum
+	disabled. Move also offers S_CAN_LEAVE_SHADOW (leave a "Moved" shadow topic behind) and
+	S_CAN_LOCK_TOPIC (needs m_lock in the destination). ADDITIONAL_MSG carries "Please select a
+	destination forum" / "same forum" errors after a failed submit.
+#}
+{% block confirm_before %}
+	{% EVENT mcp_move_before %}
+{% endblock %}
+
+{% block confirm_icon %}
+	<div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-brand-800/60 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+		{{ Icon('font', 'arrow-right-arrow-left', '', true, 'w-5 h-5') }}
+	</div>
+{% endblock %}
+
+{% block confirm_fields %}
+	<div class="mt-6 space-y-4">
+		{% EVENT mcp_move_destination_forum_before %}
+
+		<div class="space-y-1.5">
+			<label for="to_forum_id" class="block text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('SELECT_DESTINATION_FORUM') }}</label>
+			<select name="to_forum_id" id="to_forum_id" class="c-select w-full max-w-md">{{ S_FORUM_SELECT }}</select>
+		</div>
+
+		{% if S_CAN_LEAVE_SHADOW or S_CAN_LOCK_TOPIC %}
+			<div class="flex flex-col gap-2.5">
+				{% if S_CAN_LEAVE_SHADOW %}
+					<label for="move_leave_shadow" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+						<input type="checkbox" name="move_leave_shadow" id="move_leave_shadow" class="c-check" />
+						{{ lang('LEAVE_SHADOW') }}
+					</label>
+				{% endif %}
+				{% if S_CAN_LOCK_TOPIC %}
+					<label for="move_lock_topics" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+						<input type="checkbox" name="move_lock_topics" id="move_lock_topics" class="c-check" />
+						{{ lang('LOCK_TOPIC') }}
+					</label>
+				{% endif %}
+			</div>
+		{% endif %}
+
+		{% EVENT mcp_move_destination_forum_after %}
+	</div>
+{% endblock %}
