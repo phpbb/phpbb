@@ -1,0 +1,429 @@
+{% extends "base.html.twig" %}
+
+{# Post / report / approval details. Rendered by mcp_post.php (post_details), mcp_queue.php
+   (approve_details, S_MCP_QUEUE), mcp_reports.php (report_details, S_MCP_REPORT) and
+   mcp_pm_reports.php (pm_report_details, S_MCP_REPORT + S_PM). One card (#cp-main); the
+   blocks are <section>s separated by a top border, as on the UCP pages. #}
+
+{% macro ip_line(label, POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lookup_label, link) %}
+	<p class="text-xs text-slate-600 dark:text-slate-400">
+		<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ label }}</strong>
+		{% if U_WHOIS %}
+			<a href="{{ U_WHOIS }}" class="font-mono {{ link }}">{{ POST_IPADDR ?: POST_IP }}</a>
+			{% if POST_IPADDR %}<span class="font-mono">({{ POST_IP }})</span>{% elseif U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }}">{{ lookup_label }}</a>){% endif %}
+		{% else %}
+			<span class="font-mono">{{ POST_IPADDR ? POST_IPADDR ~ ' (' ~ POST_IP ~ ')' : POST_IP }}</span>
+			{% if not POST_IPADDR and U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }}">{{ lookup_label }}</a>){% endif %}
+		{% endif %}
+	</p>
+{% endmacro %}
+{% from _self import ip_line %}
+
+{% macro recipients(list, link) %}
+	{% for r in list %}{% if r.NAME_FULL %}{{ r.NAME_FULL }}{% else %}<a href="{{ r.U_VIEW }}" class="font-semibold {{ link }}"{% if r.COLOUR %} style="color: {{ r.COLOUR }};"{% endif %}>{{ r.NAME }}</a>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{% endmacro %}
+{% from _self import recipients %}
+
+{% block content %}
+	{% set link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
+	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
+	{% set icon_btn = 'inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
+	{% set btn_danger = 'inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900' %}
+	{% set table_head = 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800' %}
+	{% set table_body = 'divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300' %}
+	{% set field_label = 'block text-xs font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5' %}
+
+	{% include 'mcp_header.html' %}
+
+	<div class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
+
+		<div class="space-y-2">
+			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">
+				{% if S_MCP_REPORT %}{{ S_PM ? lang('PM_REPORT_DETAILS') : lang('REPORT_DETAILS') }}{% else %}{{ lang('POST_DETAILS') }}{% endif %}
+			</h2>
+			{# Prosilver's return-link panel, moved up next to the title #}
+			{% if S_MCP_QUEUE or S_MCP_REPORT or RETURN_TOPIC %}
+				<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">
+					{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3 h-3') }}
+					{% if S_MCP_QUEUE %}
+						<span>{{ RETURN_QUEUE }}</span><span aria-hidden="true">&bull;</span><span>{{ RETURN_TOPIC_SIMPLE }}</span><span aria-hidden="true">&bull;</span><span>{{ RETURN_POST }}</span>
+					{% elseif S_MCP_REPORT %}
+						<span>{{ RETURN_REPORTS }}</span>
+						{% if not S_PM %}
+							<span aria-hidden="true">&bull;</span><a href="{{ U_VIEW_POST }}">{{ lang('VIEW_POST') }}</a>
+							<span aria-hidden="true">&bull;</span><a href="{{ U_VIEW_TOPIC }}">{{ lang('VIEW_TOPIC') }}</a>
+							<span aria-hidden="true">&bull;</span><a href="{{ U_VIEW_FORUM }}">{{ lang('VIEW_FORUM') }}</a>
+						{% endif %}
+					{% else %}
+						<span>{{ RETURN_TOPIC }}</span>
+					{% endif %}
+				</p>
+			{% endif %}
+		</div>
+
+		{# ---- The report ---------------------------------------------------------------- #}
+		{% if S_MCP_REPORT %}
+			<section id="report" class="space-y-4">
+				<div class="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 p-4 sm:p-5">
+					<div class="flex items-start gap-3">
+						<span class="flex-shrink-0 inline-flex items-center justify-center size-8 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400">{{ Icon('font', 'flag', '', true, 'w-3.5 h-3.5') }}</span>
+						<div class="min-w-0 flex-1 space-y-1">
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+								<h3 class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('REPORT_REASON') ~ lang('COLON') }} {{ REPORT_REASON_TITLE }}</h3>
+								{% if S_REPORT_CLOSED %}
+									<span class="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-slate-200 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">{{ Icon('font', 'lock', '', true, 'w-2.5 h-2.5') }}{{ lang('REPORT_CLOSED') }}</span>
+								{% endif %}
+							</div>
+							<p class="text-xs text-slate-600 dark:text-slate-400">{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ REPORTER_FULL }} &laquo; {{ REPORT_DATE }}</p>
+							<div class="content pt-2 text-sm leading-relaxed text-slate-800 dark:text-slate-200 break-words">
+								{{ REPORT_TEXT ?: REPORT_REASON_DESCRIPTION }}
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<form method="post" id="mcp_report" action="{{ S_CLOSE_ACTION }}" class="flex flex-wrap items-center justify-end gap-2">
+					{% EVENT mcp_post_report_buttons_top_before %}
+					<button type="submit" name="action[delete]" value="{{ lang('DELETE_REPORT') }}" class="{{ btn_danger }}">{{ lang('DELETE_REPORT') }}</button>
+					{% if not S_REPORT_CLOSED %}
+						<button type="submit" name="action[close]" value="{{ lang('CLOSE_REPORT') }}" class="button1 button button-form">{{ lang('CLOSE_REPORT') }}</button>
+					{% endif %}
+					{% EVENT mcp_post_report_buttons_top_after %}
+					<input type="hidden" name="report_id_list[]" value="{{ REPORT_ID }}" />
+					{{ S_FORM_TOKEN }}
+				</form>
+			</section>
+		{% endif %}
+
+		{# ---- The post / message ---------------------------------------------------------- #}
+		<section id="post" class="postbody space-y-4">
+			<div class="flex items-start justify-between gap-3">
+				<div class="min-w-0 space-y-1">
+					<h3 class="text-base md:text-lg font-bold text-slate-800 dark:text-white leading-snug break-words">
+						<a href="{{ U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ POST_SUBJECT }}</a>
+					</h3>
+					{% if S_PM %}
+						<dl class="author grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
+							<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('SENT_AT') ~ lang('COLON') }}</dt><dd>{{ POST_DATE }}</dd>
+							<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('PM_FROM') ~ lang('COLON') }}</dt><dd>{{ POST_AUTHOR_FULL }}</dd>
+							{% if S_TO_RECIPIENT %}<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</dt><dd>{{ recipients(loops.to_recipient, link) }}</dd>{% endif %}
+							{% if S_BCC_RECIPIENT %}<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</dt><dd>{{ recipients(loops.bcc_recipient, link) }}</dd>{% endif %}
+						</dl>
+					{% else %}
+						<p class="author flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+							<span class="text-slate-400 dark:text-slate-500" title="{{ MINI_POST }}">{{ Icon('font', 'file', '', true, 'w-3 h-3') }}</span>
+							<span>{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ POST_AUTHOR_FULL }} &raquo; {{ POST_DATE }}</span>
+						</p>
+					{% endif %}
+				</div>
+				<div class="post-buttons flex items-center gap-1 flex-shrink-0">
+					<button type="button" class="{{ icon_btn }} hidden" data-expand-target="post_details" data-expand-label="{{ lang('EXPAND_VIEW') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW') }}" title="{{ lang('EXPAND_VIEW') }}" aria-expanded="false" aria-controls="post_details">
+						{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
+					</button>
+					{% if U_EDIT %}
+						<a href="{{ U_EDIT }}" title="{{ lang('EDIT_POST') }}" class="{{ icon_btn }}">{{ Icon('font', 'pencil', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('EDIT_POST') }}</span></a>
+					{% endif %}
+				</div>
+			</div>
+
+			{% if S_CAN_APPROVE and (S_POST_UNAPPROVED or S_POST_DELETED) %}
+				<form method="post" id="mcp_approve" action="{{ U_APPROVE_ACTION }}" class="post-notice {{ S_POST_UNAPPROVED ? 'unapproved' : 'deleted' }} flex flex-wrap items-center justify-between gap-3 p-3 ps-4 rounded-xl border {{ S_POST_UNAPPROVED ? 'border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-amber-800 dark:text-amber-200' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-700 dark:text-slate-300' }}">
+					<span class="flex items-center gap-2 text-sm font-semibold">
+						{{ Icon('font', S_POST_UNAPPROVED ? 'hourglass-half' : 'trash-can', '', true, 'w-3.5 h-3.5') }}
+						{{ S_POST_UNAPPROVED ? lang('POST_UNAPPROVED_EXPLAIN') : lang('POST_DELETED_RESTORE') }}
+					</span>
+					<span class="flex flex-wrap items-center gap-2">
+						{% if S_POST_UNAPPROVED %}
+							<button type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary">{{ lang('DISAPPROVE') }}</button>
+							<button type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="button1 button button-form">{{ lang('APPROVE') }}</button>
+							{% if not S_FIRST_POST %}<input type="hidden" name="mode" value="unapproved_posts" />{% endif %}
+						{% else %}
+							{% if S_CAN_DELETE_POST %}<button type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="{{ btn_danger }}">{{ lang('DELETE') }}</button>{% endif %}
+							<button type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="button1 button button-form">{{ lang('RESTORE') }}</button>
+							{% if not S_FIRST_POST %}<input type="hidden" name="mode" value="deleted_posts" />{% endif %}
+						{% endif %}
+						<input type="hidden" name="post_id_list[]" value="{{ POST_ID }}" />
+						{{ S_FORM_TOKEN }}
+					</span>
+				</form>
+			{% endif %}
+
+			{% if S_POST_REPORTED and not S_MCP_REPORT %}
+				<p class="post-notice reported flex items-center gap-2 p-3 ps-4 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 text-sm text-red-700 dark:text-red-300">
+					{{ Icon('font', 'flag', '', true, 'w-3.5 h-3.5') }}
+					<a href="{{ U_MCP_REPORT }}" class="font-semibold hover:underline">{{ lang('POST_REPORTED') }}</a>
+				</p>
+			{% endif %}
+
+			{% EVENT mcp_post_text_before %}
+
+			{# Limited height with its own scroll, like prosilver's .post_details; the expand
+			   button above lifts the limit (only shown when the post actually overflows). #}
+			<div id="post_details" class="content post_details max-h-[32rem] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 text-sm md:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">
+				{{ POST_PREVIEW }}
+			</div>
+
+			{% EVENT mcp_post_text_after %}
+
+			{% if S_HAS_ATTACHMENTS %}
+				<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
+					<h4 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h4>
+					<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
+						{% for attachment in loops.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
+					</div>
+				</section>
+			{% endif %}
+
+			{% if DELETED_MESSAGE or DELETE_REASON %}
+				<p class="notice text-xs text-slate-500 dark:text-slate-400">
+					{{ Icon('font', 'trash-can', '', true, 'w-3 h-3 me-1') }}{{ DELETED_MESSAGE }}
+					{% if DELETE_REASON %}<span class="block mt-0.5"><strong class="text-slate-700 dark:text-slate-300">{{ lang('REASON') ~ lang('COLON') }}</strong> <em>{{ DELETE_REASON }}</em></span>{% endif %}
+				</p>
+			{% endif %}
+
+			{% if SIGNATURE %}
+				<div id="sig{{ POST_ID }}" class="signature pt-4 border-t border-dashed border-slate-200 dark:border-slate-800/60 text-xs text-slate-500 dark:text-slate-400 leading-relaxed italic">{{ SIGNATURE }}</div>
+			{% endif %}
+
+			{% if S_MCP_REPORT and S_CAN_VIEWIP %}
+				{{ ip_line((S_PM ? lang('THIS_PM_IP') : lang('THIS_POST_IP')) ~ lang('COLON'), POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lang('LOOKUP_IP'), link) }}
+			{% endif %}
+		</section>
+
+		{# ---- Moderator options ----------------------------------------------------------- #}
+		{% if S_CAN_LOCK_POST or S_CAN_DELETE_POST or S_CAN_CHGPOSTER or S_MCP_POST_ADDITIONAL_OPTS %}
+			<section class="space-y-4">
+				<h3 class="{{ section_title }}">{{ lang('MOD_OPTIONS') }}</h3>
+
+				{% if S_CAN_CHGPOSTER %}
+					<form method="post" id="mcp_chgposter" action="{{ U_POST_ACTION }}" class="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
+						<label for="chgposter_username" class="{{ field_label }}">{{ lang('CHANGE_POSTER') }}</label>
+						<div class="space-y-2">
+							{% if S_USER_SELECT %}
+								<div class="flex flex-wrap items-center gap-2">
+									<select name="u" class="c-select w-full max-w-xs" aria-label="{{ lang('CHANGE_POSTER') }}">{{ S_USER_SELECT }}</select>
+									<button type="submit" name="action[chgposter_ip]" value="{{ lang('CONFIRM') }}" class="c-button-secondary">{{ lang('CONFIRM') }}</button>
+								</div>
+							{% endif %}
+							<div class="flex flex-wrap items-center gap-2">
+								<input type="text" name="username" id="chgposter_username" value="" class="inputbox c-input w-full max-w-xs" />
+								<button type="submit" name="action[chgposter]" value="{{ lang('CONFIRM') }}" class="c-button-secondary">{{ lang('CONFIRM') }}</button>
+							</div>
+							<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="inline-flex items-center gap-1.5 text-xs font-bold {{ link }}">{{ Icon('font', 'user', '', true, 'w-3') }}{{ lang('FIND_USERNAME') }}</a>
+						</div>
+						{{ S_FORM_TOKEN }}
+					</form>
+				{% endif %}
+
+				{% EVENT mcp_post_additional_options %}
+
+				{% if S_CAN_LOCK_POST or S_CAN_DELETE_POST %}
+					<form method="post" id="mcp" action="{{ U_MCP_ACTION }}" class="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
+						<label for="mcp_post_action" class="{{ field_label }}">{{ lang('MOD_OPTIONS') }}</label>
+						<div class="flex flex-wrap items-center gap-2">
+							<select name="action" id="mcp_post_action" class="c-select w-full max-w-xs">
+								{% if S_CAN_LOCK_POST %}
+									{% if S_POST_LOCKED %}
+										<option value="unlock_post">{{ lang('UNLOCK_POST') }} [{{ lang('UNLOCK_POST_EXPLAIN') }}]</option>
+									{% else %}
+										<option value="lock_post">{{ lang('LOCK_POST') }} [{{ lang('LOCK_POST_EXPLAIN') }}]</option>
+									{% endif %}
+								{% endif %}
+								{% if S_CAN_DELETE_POST %}<option value="delete_post">{{ lang('DELETE_POST') }}</option>{% endif %}
+							</select>
+							<button type="submit" class="c-button-secondary">{{ lang('SUBMIT') }}</button>
+						</div>
+						{{ S_FORM_TOKEN }}
+					</form>
+				{% endif %}
+			</section>
+		{% endif %}
+
+		{% if not S_MCP_QUEUE %}
+
+			{# ---- User notes ---------------------------------------------------------------- #}
+			{% if S_SHOW_USER_NOTES %}
+				<section id="usernotes" class="space-y-4">
+					<form method="post" id="mcp_notes" action="{{ U_POST_ACTION }}" class="space-y-4">
+						{% if S_USER_NOTES %}
+							<h3 class="{{ section_title }}">{{ lang('FEEDBACK') }}</h3>
+							{% if loops.usernotes %}
+								<ul class="rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+									{% for usernotes in loops.usernotes %}
+										<li class="flex items-start gap-3 p-3.5 ps-4">
+											<div class="min-w-0 flex-1">
+												<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ lang('REPORTED_BY') ~ lang('COLON') }} {{ usernotes.REPORT_BY }} &laquo; {{ usernotes.REPORT_AT }}</p>
+												<div class="postbody mt-1 text-sm text-slate-700 dark:text-slate-300 break-words">{{ usernotes.ACTION }}</div>
+											</div>
+											{% if S_CLEAR_ALLOWED %}
+												<input type="checkbox" name="marknote[]" value="{{ usernotes.ID }}" class="c-check mt-0.5" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_AT }}" />
+											{% endif %}
+										</li>
+									{% endfor %}
+								</ul>
+								{% if S_CLEAR_ALLOWED %}
+									<div class="flex flex-wrap items-center justify-end gap-2">
+										<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="c-button-secondary">{{ lang('DELETE_ALL') }}</button>
+										<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="c-button-secondary">{{ lang('DELETE_MARKED') }}</button>
+									</div>
+								{% endif %}
+							{% endif %}
+						{% endif %}
+
+						<div class="space-y-2">
+							<h3 class="{{ section_title }}"><label for="usernote">{{ lang('ADD_FEEDBACK') }}</label></h3>
+							<p class="text-xs text-slate-600 dark:text-slate-400">{{ lang('ADD_FEEDBACK_EXPLAIN') }}</p>
+							<textarea name="usernote" id="usernote" rows="4" class="inputbox c-input h-auto py-2 w-full"></textarea>
+						</div>
+						<div class="flex flex-wrap items-center justify-end gap-2">
+							<button type="reset" class="c-button-secondary">{{ lang('RESET') }}</button>
+							<button type="submit" name="action[add_feedback]" value="{{ lang('SUBMIT') }}" class="button1 button button-form">{{ lang('SUBMIT') }}</button>
+							{{ S_FORM_TOKEN }}
+						</div>
+					</form>
+				</section>
+			{% endif %}
+
+			{# ---- All reports on this post --------------------------------------------------- #}
+			{% if S_SHOW_REPORTS %}
+				<section id="reports" class="space-y-3">
+					<h3 class="{{ section_title }}">{{ lang('MCP_POST_REPORTS') }}</h3>
+					<ul class="rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+						{% for reports in loops.reports %}
+							<li class="p-3.5 ps-4 space-y-1">
+								<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+									{{ lang('REPORTED_BY') ~ lang('COLON') }}
+									{% if reports.U_REPORTER %}<a href="{{ reports.U_REPORTER }}" class="{{ link }}">{{ reports.REPORTER }}</a>{% else %}{{ reports.REPORTER }}{% endif %}
+									&laquo; {{ reports.REPORT_TIME }}
+								</p>
+								<p class="text-sm text-slate-700 dark:text-slate-300"><em>{{ reports.REASON_TITLE ~ lang('COLON') }} {{ reports.REASON_DESC }}</em></p>
+								{% if reports.REPORT_TEXT %}<p class="text-sm text-slate-700 dark:text-slate-300 break-words">{{ reports.REPORT_TEXT }}</p>{% endif %}
+							</li>
+						{% endfor %}
+					</ul>
+				</section>
+			{% endif %}
+
+			{# ---- IP information --------------------------------------------------------------- #}
+			{% if S_CAN_VIEWIP and not S_MCP_REPORT %}
+				<section id="ip" class="space-y-4">
+					{{ ip_line(lang('THIS_POST_IP') ~ lang('COLON'), POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lang('LOOKUP_IP'), link) }}
+
+					<div class="grid gap-4 lg:grid-cols-2 items-start">
+						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
+							<div class="overflow-x-auto rounded-xl">
+								<table class="table1 w-full text-start text-xs">
+									<thead class="{{ table_head }}">
+										<tr>
+											<th scope="col" class="name p-3 ps-4 text-start">{{ lang('OTHER_USERS') }}</th>
+											<th scope="col" class="posts p-3 pe-4 text-end">{{ lang('POSTS') }}</th>
+										</tr>
+									</thead>
+									<tbody class="{{ table_body }}">
+										{% for userrow in loops.userrow %}
+											<tr>
+												<td class="p-3 ps-4">{% if userrow.U_PROFILE %}<a href="{{ userrow.U_PROFILE }}" class="{{ link }}">{{ userrow.USERNAME }}</a>{% else %}{{ userrow.USERNAME }}{% endif %}</td>
+												<td class="posts p-3 pe-4 text-end tabular-nums"><a href="{{ userrow.U_SEARCHPOSTS }}" title="{{ lang('SEARCH_POSTS_BY') }} {{ userrow.USERNAME }}" class="{{ link }}">{{ userrow.NUM_POSTS }}</a></td>
+											</tr>
+										{% else %}
+											<tr><td colspan="2" class="p-3 ps-4 text-slate-500 dark:text-slate-400">{{ lang('NO_MATCHES_FOUND') }}</td></tr>
+										{% endfor %}
+									</tbody>
+								</table>
+							</div>
+							{% if loops.pagination %}
+								<div class="pagination px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded-b-xl">
+									{% include 'pagination.html' %}
+								</div>
+							{% endif %}
+						</div>
+
+						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
+							<div class="overflow-x-auto rounded-xl">
+								<table class="table1 w-full text-start text-xs">
+									<thead class="{{ table_head }}">
+										<tr>
+											<th scope="col" class="name p-3 ps-4 text-start">{{ lang('IPS_POSTED_FROM') }}</th>
+											<th scope="col" class="posts p-3 pe-4 text-end">{{ lang('POSTS') }}</th>
+										</tr>
+									</thead>
+									<tbody class="{{ table_body }}">
+										{% for iprow in loops.iprow %}
+											<tr>
+												<td class="p-3 ps-4">
+													{% if iprow.HOSTNAME %}
+														<a href="{{ iprow.U_WHOIS }}" class="{{ link }}">{{ iprow.HOSTNAME }}</a> <span class="font-mono text-slate-500 dark:text-slate-400">({{ iprow.IP }})</span>
+													{% else %}
+														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="{{ link }}">{{ lang('LOOKUP_IP') }}</a>){% endif %}
+													{% endif %}
+												</td>
+												<td class="posts p-3 pe-4 text-end tabular-nums">{{ iprow.NUM_POSTS }}</td>
+											</tr>
+										{% else %}
+											<tr><td colspan="2" class="p-3 ps-4 text-slate-500 dark:text-slate-400">{{ lang('NO_MATCHES_FOUND') }}</td></tr>
+										{% endfor %}
+									</tbody>
+								</table>
+							</div>
+							{% if U_LOOKUP_ALL or loops.pagination_ips %}
+								<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded-b-xl">
+									{% if U_LOOKUP_ALL %}<a href="{{ U_LOOKUP_ALL }}#ip" class="text-xs font-semibold {{ link }}">{{ lang('LOOKUP_ALL') }}</a>{% else %}<span></span>{% endif %}
+									{% if loops.pagination_ips %}
+										<ul class="pagination flex items-center gap-1 text-xs">
+											{% for p in loops.pagination_ips %}
+												{% if p.S_IS_PREV %}
+													<li><a href="{{ p.PAGE_URL }}" rel="prev" class="{{ icon_btn }}">{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('PREVIOUS') }}</span></a></li>
+												{% elseif p.S_IS_CURRENT %}
+													<li><span class="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-brand-600 text-white font-bold" aria-current="page">{{ p.PAGE_NUMBER }}</span></li>
+												{% elseif p.S_IS_ELLIPSIS %}
+													<li role="separator" class="px-1 text-slate-500 dark:text-slate-400">{{ lang('ELLIPSIS') }}</li>
+												{% elseif p.S_IS_NEXT %}
+													<li><a href="{{ p.PAGE_URL }}" rel="next" class="{{ icon_btn }}">{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('NEXT') }}</span></a></li>
+												{% else %}
+													<li><a href="{{ p.PAGE_URL }}" class="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800">{{ p.PAGE_NUMBER }}</a></li>
+												{% endif %}
+											{% endfor %}
+										</ul>
+									{% endif %}
+								</div>
+							{% endif %}
+						</div>
+					</div>
+				</section>
+			{% endif %}
+
+		{% endif %}
+
+		{% if S_TOPIC_REVIEW %}
+			<section>
+				{% include 'posting_topic_review.html' %}
+			</section>
+		{% endif %}
+	</div>
+
+	{% if S_CAN_CHGPOSTER %}
+		{% include 'member_search_dialog.html' %}
+	{% endif %}
+
+	<script>
+		(function () {
+			// Expand/collapse for height-limited post bodies (#post_details, #topicreview).
+			// The button stays hidden unless the box actually overflows.
+			document.querySelectorAll('[data-expand-target]').forEach(function (btn) {
+				var box = document.getElementById(btn.getAttribute('data-expand-target'));
+				if (!box) { return; }
+				if (box.scrollHeight > box.clientHeight + 2) { btn.classList.remove('hidden'); }
+				btn.addEventListener('click', function () {
+					var open = box.classList.toggle('!max-h-none');
+					var label = btn.getAttribute(open ? 'data-collapse-label' : 'data-expand-label');
+					btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+					btn.title = label;
+					var sr = btn.querySelector('.sr-only');
+					if (sr) { sr.textContent = label; }
+				});
+			});
+		})();
+	</script>
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html.twig" %}
+
+{# Moderator logs: front page, forum logs and topic logs (mcp_logs.php) share this template.
+   One form: keyword search, sort options, and Delete marked / Delete all (both go through
+   confirm_box() in mcp_logs.php). The Search button is the first submit in the form, so
+   Enter in the keyword field runs the search. #}
+{% block content %}
+	{% set btn_danger = 'inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900' %}
+	{% set btn_danger_outline = 'inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap rounded-lg border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-300 bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900' %}
+
+	{% include 'mcp_header.html' %}
+
+	<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="space-y-6">
+
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
+			<div class="flex items-center gap-2">
+				<label for="logs_keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
+				<input type="search" name="keywords" id="logs_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 max-w-[60vw]" />
+				<button type="submit" name="filter" value="{{ lang('SEARCH') }}" class="c-button-secondary">{{ lang('SEARCH') }}</button>
+			</div>
+		</div>
+
+		<div class="rounded-xl border border-slate-200 dark:border-slate-800">
+			<div class="overflow-x-auto {{ S_LOGS ? 'rounded-t-xl' : 'rounded-xl' }}">
+				<table class="table1 w-full text-start text-xs">
+					<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+						<tr>
+							<th scope="col" class="name p-3.5 ps-4 text-start">{{ lang('ACTION') }}</th>
+							<th scope="col" class="p-3.5 hidden sm:table-cell text-start whitespace-nowrap">{{ lang('USERNAME') }}</th>
+							<th scope="col" class="p-3.5 hidden lg:table-cell text-start whitespace-nowrap">{{ lang('IP') }}</th>
+							<th scope="col" class="p-3.5 hidden md:table-cell text-start whitespace-nowrap">{{ lang('TIME') }}</th>
+							{% if S_CLEAR_ALLOWED %}<th scope="col" class="mark p-3.5 pe-4 text-end whitespace-nowrap">{{ lang('MARK') }}</th>{% endif %}
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+						{% if S_LOGS %}
+							{% for log in loops.log %}
+								<tr class="row transition-colors {% if log.S_ROW_COUNT is odd %}bg2 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg1 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
+									<td class="p-3.5 ps-4 align-top">
+										<div class="text-sm text-slate-800 dark:text-slate-200 [overflow-wrap:anywhere]">{{ log.ACTION }}</div>
+										{% if log.DATA %}
+											<div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">{{ log.DATA }}</div>
+										{% endif %}
+										<div class="md:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400"><span class="sm:hidden">{{ log.USERNAME }} &bull; </span>{{ log.DATE }}</div>
+									</td>
+									<td class="p-3.5 hidden sm:table-cell align-top whitespace-nowrap">{{ log.USERNAME }}</td>
+									<td class="p-3.5 hidden lg:table-cell align-top whitespace-nowrap font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ log.IP }}</td>
+									<td class="p-3.5 hidden md:table-cell align-top whitespace-nowrap text-slate-500 dark:text-slate-400">{{ log.DATE }}</td>
+									{% if S_CLEAR_ALLOWED %}
+										<td class="mark p-3.5 pe-4 w-16 text-end align-middle">
+											<input type="checkbox" name="mark[]" value="{{ log.ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ log.DATE }}" />
+										</td>
+									{% endif %}
+								</tr>
+							{% endfor %}
+						{% else %}
+							<tr>
+								<td colspan="{{ S_CLEAR_ALLOWED ? 5 : 4 }}" class="p-8 text-center text-sm text-slate-500 dark:text-slate-400"><strong>{{ lang('NO_ENTRIES') }}</strong></td>
+							</tr>
+						{% endif %}
+					</tbody>
+				</table>
+			</div>
+
+			{% if loops.log %}
+				<div class="action-bar bar-bottom flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-b-xl border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+					<span class="text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">{{ TOTAL }}</span>
+					<div class="flex flex-wrap items-center justify-end gap-2">
+						{% if TOTAL_PAGES > 1 %}
+							<div class="pagination">
+								{% include 'pagination.html' %}
+							</div>
+						{% endif %}
+						{% include 'display_options.html' %}
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+		{% if loops.log and S_CLEAR_ALLOWED %}
+			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<a href="#" onclick="marklist('mcp', 'mark', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+					<span aria-hidden="true">&bull;</span>
+					<a href="#" onclick="marklist('mcp', 'mark', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+				</div>
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="{{ btn_danger_outline }}">{{ lang('DELETE_ALL') }}</button>
+					<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="{{ btn_danger }}">{{ lang('DELETE_MARKED') }}</button>
+				</div>
+			</div>
+		{% endif %}
+
+		{{ S_FORM_TOKEN }}
+	</form>
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

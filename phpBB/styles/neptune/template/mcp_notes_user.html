@@ -1,0 +1,112 @@
+{% extends "base.html.twig" %}
+
+{# User notes, step 2: one user's profile summary, add a note, and the note log.
+   One <form> for all of it, as prosilver: mcp_notes.php reads add_feedback, filter,
+   del_all / del_marked and the sort fields from the same request. #}
+{% block content %}
+	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
+
+	{% include 'mcp_header.html' %}
+
+	<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
+
+		{% include 'mcp_user_header.html' %}
+
+		{# ---- Add a note -------------------------------------------------------------------- #}
+		<section class="space-y-3">
+			<div class="space-y-1">
+				<h3 class="{{ section_title }}"><label for="usernote">{{ lang('ADD_FEEDBACK') }}</label></h3>
+				<p class="text-xs text-slate-600 dark:text-slate-400">{{ lang('ADD_FEEDBACK_EXPLAIN') }}</p>
+			</div>
+			<textarea name="usernote" id="usernote" rows="3" class="inputbox c-input h-auto py-2 w-full"></textarea>
+			<div class="flex justify-end">
+				{{ S_HIDDEN_FIELDS }}
+				<button type="submit" name="action[add_feedback]" value="{{ lang('SUBMIT') }}" class="button1 button button-form">{{ lang('SUBMIT') }}</button>
+			</div>
+		</section>
+
+		{# ---- The note log ------------------------------------------------------------------ #}
+		<section class="space-y-4">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h3 class="{{ section_title }}">{{ lang('FEEDBACK') }}</h3>
+				<div class="flex items-center gap-2">
+					<label for="notes_keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
+					<input type="search" name="keywords" id="notes_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 max-w-[60vw]"
+					       onkeydown="if (event.key === 'Enter') { event.preventDefault(); document.getElementById('notes_filter').click(); }" />
+					<button type="submit" name="filter" id="notes_filter" value="{{ lang('SEARCH') }}" class="c-button-secondary">{{ lang('SEARCH') }}</button>
+				</div>
+			</div>
+
+			<div class="rounded-xl border border-slate-200 dark:border-slate-800">
+				<div class="overflow-x-auto rounded-t-xl">
+					<table class="table1 w-full text-start text-xs">
+						<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+							<tr>
+								<th scope="col" class="name reportby p-3.5 ps-4 text-start">{{ lang('ACTION_NOTE') }}</th>
+								<th scope="col" class="p-3.5 hidden sm:table-cell text-start whitespace-nowrap">{{ lang('REPORT_BY') }}</th>
+								<th scope="col" class="p-3.5 hidden lg:table-cell text-start whitespace-nowrap">{{ lang('IP') }}</th>
+								<th scope="col" class="p-3.5 hidden md:table-cell text-start whitespace-nowrap">{{ lang('TIME') }}</th>
+								{% if S_CLEAR_ALLOWED %}<th scope="col" class="mark p-3.5 pe-4 text-end whitespace-nowrap">{{ lang('MARK') }}</th>{% endif %}
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+							{% for usernotes in loops.usernotes %}
+								<tr class="row transition-colors {% if usernotes.S_ROW_COUNT is odd %}bg2 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg1 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
+									<td class="p-3.5 ps-4 align-top">
+										<div class="text-sm text-slate-800 dark:text-slate-200 break-words">{{ usernotes.ACTION }}</div>
+										<div class="md:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400"><span class="sm:hidden">{{ usernotes.REPORT_BY }} &bull; </span>{{ usernotes.REPORT_AT }}</div>
+									</td>
+									<td class="p-3.5 hidden sm:table-cell align-top whitespace-nowrap">{{ usernotes.REPORT_BY }}</td>
+									<td class="p-3.5 hidden lg:table-cell align-top whitespace-nowrap font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ usernotes.IP }}</td>
+									<td class="p-3.5 hidden md:table-cell align-top whitespace-nowrap text-slate-500 dark:text-slate-400">{{ usernotes.REPORT_AT }}</td>
+									{% if S_CLEAR_ALLOWED %}
+										<td class="mark p-3.5 pe-4 w-16 text-end align-middle">
+											<input type="checkbox" name="marknote[]" id="note-{{ usernotes.ID }}" value="{{ usernotes.ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_AT }}" />
+										</td>
+									{% endif %}
+								</tr>
+							{% else %}
+								<tr>
+									<td colspan="{{ S_CLEAR_ALLOWED ? 5 : 4 }}" class="p-8 text-center text-sm text-slate-500 dark:text-slate-400"><strong>{{ lang('NO_ENTRIES') }}</strong></td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+
+				<div class="action-bar bar-bottom flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-b-xl border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+					<span class="text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">{{ TOTAL_REPORTS }}</span>
+					<div class="flex flex-wrap items-center justify-end gap-2">
+						{% if TOTAL_PAGES > 1 %}
+							<div class="pagination">
+								{% include 'pagination.html' %}
+							</div>
+						{% endif %}
+						{% include 'display_options.html' %}
+					</div>
+				</div>
+			</div>
+
+			{% if S_CLEAR_ALLOWED and loops.usernotes %}
+				<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+					<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+						<a href="#" onclick="marklist('mcp', 'marknote', true); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('MARK_ALL') }}</a>
+						<span aria-hidden="true">&bull;</span>
+						<a href="#" onclick="marklist('mcp', 'marknote', false); return false;" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">{{ lang('UNMARK_ALL') }}</a>
+					</div>
+					<div class="flex flex-wrap items-center justify-end gap-2">
+						{# del_all removes every note of this user at once, with no confirm step in mcp_notes.php,
+						   so it reads as destructive even though it is the quieter of the two. #}
+						<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap rounded-lg border border-red-300 dark:border-red-900/60 text-red-700 dark:text-red-300 bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ lang('DELETE_ALL') }}</button>
+						<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-bold whitespace-nowrap text-white bg-red-600 hover:bg-red-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900">{{ lang('DELETE_MARKED') }}</button>
+					</div>
+				</div>
+			{% endif %}
+		</section>
+
+		{{ S_FORM_TOKEN }}
+	</form>
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

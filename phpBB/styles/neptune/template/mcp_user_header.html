@@ -1,0 +1,41 @@
+{# Who-is-this summary at the top of the per-user MCP pages (user notes, warn user,
+   warn for a post): avatar, name, rank, and Joined / Total posts / Warnings tiles.
+   Uses the page's own variables: USER_AVATAR (avatar helper, prefix USER_), USERNAME_FULL,
+   or USERNAME + USER_COLOR on the warn-post page, which sends no USERNAME_FULL. #}
+{% set stat_label = 'text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+{% set stat_value = 'mt-0.5 text-sm font-semibold text-slate-800 dark:text-slate-100' %}
+
+<section class="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-5">
+	<div class="flex items-center gap-4 min-w-0 lg:flex-1">
+		<div class="w-16 flex-shrink-0">
+			{% include 'avatar.html' with {'avatar_data': USER_AVATAR, 'username': USERNAME} only %}
+		</div>
+		<div class="min-w-0">
+			<h3 class="text-base font-bold text-slate-800 dark:text-white break-words">
+				{% if USERNAME_FULL %}{{ USERNAME_FULL }}{% elseif USER_COLOR %}<span style="color: #{{ USER_COLOR }};">{{ USERNAME }}</span>{% else %}{{ USERNAME }}{% endif %}
+			</h3>
+			{% if RANK_TITLE or RANK_IMG %}
+				<p class="mt-0.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<span class="sr-only">{{ lang('RANK') ~ lang('COLON') }}</span>
+					{% if RANK_TITLE %}<span>{{ RANK_TITLE }}</span>{% endif %}
+					{% if RANK_IMG %}<span class="rank-img">{{ RANK_IMG }}</span>{% endif %}
+				</p>
+			{% endif %}
+		</div>
+	</div>
+
+	<dl class="details grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(3,auto)] gap-3 lg:flex-shrink-0">
+		<div class="col-span-2 sm:col-span-1 rounded-lg bg-slate-50 dark:bg-slate-800/40 px-3 py-2">
+			<dt class="{{ stat_label }}">{{ lang('JOINED') }}</dt>
+			<dd class="{{ stat_value }} sm:whitespace-nowrap">{{ JOINED }}</dd>
+		</div>
+		<div class="rounded-lg bg-slate-50 dark:bg-slate-800/40 px-3 py-2">
+			<dt class="{{ stat_label }}">{{ lang('TOTAL_POSTS') }}</dt>
+			<dd class="{{ stat_value }} tabular-nums">{{ POSTS }}</dd>
+		</div>
+		<div class="rounded-lg {{ WARNINGS ? 'bg-amber-50 dark:bg-amber-500/10' : 'bg-slate-50 dark:bg-slate-800/40' }} px-3 py-2">
+			<dt class="{{ stat_label }}">{{ lang('WARNINGS') }}</dt>
+			<dd class="{{ stat_value }} tabular-nums {{ WARNINGS ? 'text-amber-700 dark:text-amber-300' : '' }}">{{ WARNINGS }}</dd>
+		</div>
+	</dl>
+</section>

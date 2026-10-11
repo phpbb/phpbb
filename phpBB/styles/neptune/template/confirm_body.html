@@ -1,0 +1,36 @@
+{% extends "base.html.twig" %}
+
+{#
+	Confirmation page for confirm_box() (includes/functions.php): banning / unbanning, deleting
+	logs, MCP mass actions, deleting posts, leaving groups, … Prosilver also has an
+	S_AJAX_REQUEST branch for phpbb.ajaxify popups; Neptune loads no ajaxify, so every confirm
+	arrives as a normal page request and only this layout is needed.
+
+	"Yes" must be posted as name="confirm" with the language's YES string: confirm_box(true)
+	compares the posted value with lang('YES'). "No" posts name="cancel" and core redirects back.
+#}
+{% block content %}
+	<div class="max-w-3xl mx-auto py-8 sm:py-12">
+		<form id="confirm" action="{{ S_CONFIRM_ACTION }}" method="post" class="panel bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+			<div class="inner p-6 sm:p-8">
+				<div class="flex items-start gap-4">
+					<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+						{{ Icon('font', 'circle-question', '', true, 'w-5 h-5') }}
+					</div>
+
+					<div class="flex-1 min-w-0">
+						<h2 class="message-title text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white mb-3">{{ MESSAGE_TITLE }}</h2>
+						<div class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 break-words">{{ MESSAGE_TEXT }}</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="flex flex-wrap flex-row-reverse gap-2 px-6 sm:px-8 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+				{{ S_HIDDEN_FIELDS }}
+				{# Yes first in the DOM so Enter confirms; flex-row-reverse still shows it at the end. #}
+				<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="button1 button button-form">{{ lang('YES') }}</button>
+				<button type="submit" name="cancel" value="{{ lang('NO') }}" class="c-button-secondary">{{ lang('NO') }}</button>
+			</div>
+		</form>
+	</div>
+{% endblock %}

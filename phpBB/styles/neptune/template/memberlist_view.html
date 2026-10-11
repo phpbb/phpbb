@@ -39,6 +39,18 @@
 							{{ RANK_TITLE }}
 						</div>
 					{% endif %}
+					{# Prosilver's "[ Edit profile ] [ Administer user ] [ Banning ] [ Test permissions ]"
+					   row next to the username. U_USER_BAN needs m_ban and is never set on your own
+					   profile; it opens mcp.php?i=ban&mode=user with the name prefilled. #}
+					{% if U_EDIT_SELF or U_USER_ADMIN or U_USER_BAN or U_SWITCH_PERMISSIONS %}
+						{% set tool_link = 'inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:underline' %}
+						<ul class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+							{% if U_EDIT_SELF %}<li><a href="{{ U_EDIT_SELF }}" class="{{ tool_link }}">{{ Icon('font', 'pen', '', true, 'w-3') }}{{ lang('EDIT_PROFILE') }}</a></li>{% endif %}
+							{% if U_USER_ADMIN %}<li><a href="{{ U_USER_ADMIN }}" class="{{ tool_link }}">{{ Icon('font', 'user-gear', '', true, 'w-3') }}{{ lang('USER_ADMIN') }}</a></li>{% endif %}
+							{% if U_USER_BAN %}<li><a href="{{ U_USER_BAN }}" class="{{ tool_link }}">{{ Icon('font', 'ban', '', true, 'w-3') }}{{ lang('USER_BAN') }}</a></li>{% endif %}
+							{% if U_SWITCH_PERMISSIONS %}<li><a href="{{ U_SWITCH_PERMISSIONS }}" class="{{ tool_link }}">{{ Icon('font', 'user-shield', '', true, 'w-3') }}{{ lang('USE_PERMISSIONS') }}</a></li>{% endif %}
+						</ul>
+					{% endif %}
 				</div>
 
 				<!-- PM Message and custom contact actions -->
