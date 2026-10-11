@@ -112,13 +112,15 @@
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="group_colour" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_COLOR') ~ lang('COLON') }}</label>
-								<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('GROUP_COLOR_EXPLAIN') }}</span>
+								<span id="group_colour_explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('GROUP_COLOR_EXPLAIN') }}</span>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
 								<div class="flex flex-wrap items-center gap-2">
-									<input name="group_colour" type="text" id="group_colour" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow c-input w-28 uppercase tabular-nums" />
-									{# Native picker, kept in step with the hex field by theme.js; without JS it just isn't submitted #}
-									<input type="color" class="c-colour-input" data-colour-for="group_colour" value="#{{ GROUP_COLOUR ?: '000000' }}"{% if not GROUP_COLOUR %} data-empty{% endif %} title="{{ lang('GROUP_COLOR') }}" aria-label="{{ lang('GROUP_COLOR') }}" />
+									<input name="group_colour" type="text" id="group_colour" aria-describedby="group_colour_explain" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow c-input w-28 uppercase tabular-nums" />
+									{# Native picker, kept in step with the hex field by theme.js. It has no name, so it is never
+									   submitted, and it ships hidden: without JS it would set nothing. Named "Colour swatch" so
+									   it doesn't share the hex field's "Group colour" name. #}
+									<input type="color" class="c-colour-input hidden" data-colour-for="group_colour" value="#{{ GROUP_COLOUR ?: '000000' }}"{% if not GROUP_COLOUR %} data-empty{% endif %} title="{{ lang('COLOUR_SWATCH') }}" aria-label="{{ lang('COLOUR_SWATCH') }}" aria-describedby="group_colour_explain" />
 								</div>
 							</div>
 						</div>

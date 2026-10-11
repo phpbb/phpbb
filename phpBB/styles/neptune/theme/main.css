@@ -623,7 +623,7 @@
 	}
 
 	.c-colour-input[data-empty] {
-		@apply border-dashed border-slate-400 dark:border-slate-500;
+		@apply border-dashed border-slate-500 dark:border-slate-400;
 	}
 
 	.c-colour-input[data-empty]::-webkit-color-swatch {
@@ -672,6 +672,39 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.c-avatar-dialog[open] {
+			animation: none;
+		}
+	}
+
+	/**
+	* Confirm dialog (footer.html #phpbb_confirm, theme.js "Confirm before submitting")
+	*
+	* A centred card from sm up; below that a sheet docked to the bottom of the screen, where the
+	* thumb already is. Same backdrop and entrance as the avatar dialog.
+	 */
+	.c-confirm-dialog {
+		@apply m-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
+		@apply dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100;
+	}
+
+	.c-confirm-dialog[open] {
+		animation: c-dialog-in 0.18s ease-out;
+	}
+
+	.c-confirm-dialog::backdrop {
+		background: rgb(2 6 23 / 0.6);
+		backdrop-filter: blur(3px);
+	}
+
+	@media (max-width: 639px) {
+		.c-confirm-dialog {
+			@apply max-w-none rounded-b-none border-x-0 border-b-0;
+			margin: auto 0 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-confirm-dialog[open] {
 			animation: none;
 		}
 	}

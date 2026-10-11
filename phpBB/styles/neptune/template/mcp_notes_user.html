@@ -95,9 +95,9 @@
 						<button type="button" data-marklist="mcp" data-marklist-name="marknote" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
 					</div>
 					<div class="flex flex-wrap items-center justify-end gap-2">
-						{# del_all removes every note of this user at once, with no confirm step in mcp_notes.php,
-						   so it reads as destructive even though it is the quieter of the two. #}
-						<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="c-button-danger-outline">{{ lang('DELETE_ALL') }}</button>
+						{# del_all removes every note of this user at once and mcp_notes.php has no confirm_box()
+						   for it, so the confirm step is theme.js's data-confirm dialog. #}
+						<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="c-button-danger-outline" data-confirm="{{ lang('CONFIRM_OPERATION')|e('html_attr') }}">{{ lang('DELETE_ALL') }}</button>
 						<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="c-button-danger">{{ lang('DELETE_MARKED') }}</button>
 					</div>
 				</div>

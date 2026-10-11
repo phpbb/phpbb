@@ -62,7 +62,7 @@
 											<td class="p-3.5 ps-4 align-top">
 												<div class="list-inner min-w-0">
 													<a href="{{ unapproved.U_POST_DETAILS }}" class="{{ row_title }}">{{ unapproved.SUBJECT }}</a>
-													{% if unapproved.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
+													{% if unapproved.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ unapproved.AUTHOR_FULL }} &raquo; {{ unapproved.POST_TIME }}</div>
 													<div class="md:hidden {{ row_meta }}">
 														{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ unapproved.U_TOPIC }}" class="{{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
@@ -136,7 +136,7 @@
 										<td class="p-3.5 ps-4 align-top">
 											<div class="list-inner min-w-0">
 												<a href="{{ report.U_POST_DETAILS }}#reports" class="{{ row_title }}">{{ report.SUBJECT }}</a>
-												{% if report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
+												{% if report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 												<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.AUTHOR_FULL }} &raquo; {{ report.POST_TIME }}</div>
 												<div class="md:hidden {{ row_meta }}">
 													{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ report.REPORT_TIME }}
@@ -182,7 +182,7 @@
 										<td class="p-3.5 ps-4 align-top">
 											<div class="list-inner min-w-0">
 												<a href="{{ pm_report.U_PM_DETAILS }}" class="{{ row_title }}">{{ pm_report.PM_SUBJECT }}</a>
-												{% if pm_report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
+												{% if pm_report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 												<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ pm_report.PM_AUTHOR_FULL }} &raquo; {{ pm_report.PM_TIME }}</div>
 												<div class="{{ row_meta }}">{{ lang('MESSAGE_TO') }} {{ pm_report.RECIPIENTS }}</div>
 												<div class="md:hidden {{ row_meta }}">{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ pm_report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ pm_report.REPORT_TIME }}</div>
@@ -233,12 +233,12 @@
 										<td class="p-3.5 hidden lg:table-cell align-top whitespace-nowrap font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ log.IP }}</td>
 										<td class="p-3.5 hidden md:table-cell align-top whitespace-nowrap text-slate-500 dark:text-slate-400">{{ log.TIME }}</td>
 										<td class="p-3.5 pe-4 align-top text-end whitespace-nowrap">
-											<span class="inline-flex items-center gap-1">
+											<span class="inline-flex items-center gap-1 [@media(pointer:coarse)]:gap-4">
 												{% if log.U_VIEW_TOPIC %}
-													<a href="{{ log.U_VIEW_TOPIC }}" title="{{ lang('VIEW_TOPIC') }}" class="inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'comments', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_TOPIC') }}</span></a>
+													<a href="{{ log.U_VIEW_TOPIC }}" title="{{ lang('VIEW_TOPIC') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'comments', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_TOPIC') }}</span></a>
 												{% endif %}
 												{% if log.U_VIEWLOGS %}
-													<a href="{{ log.U_VIEWLOGS }}" title="{{ lang('VIEW_TOPIC_LOGS') }}" class="inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'list-ul', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_TOPIC_LOGS') }}</span></a>
+													<a href="{{ log.U_VIEWLOGS }}" title="{{ lang('VIEW_TOPIC_LOGS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'list-ul', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_TOPIC_LOGS') }}</span></a>
 												{% endif %}
 											</span>
 										</td>

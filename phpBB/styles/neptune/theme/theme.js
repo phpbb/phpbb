@@ -173,6 +173,99 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
 }));
 
 /**
+ * Confirm before submitting.
+ *
+ * <button type="submit" name="action[del_all]" value="…" data-confirm="Are you sure…?"
+ *         [data-confirm-title="…"]>
+ * opens the confirm dialog (<template id="phpbb_confirm"> in footer.html) instead of
+ * submitting. Its confirm button carries the pressed button's own label, and only "confirm"
+ * submits the form, with that button as the submitter so its name/value reach the server.
+ * Cancel, Escape and a backdrop click do nothing. For destructive actions that core runs
+ * without a confirm_box() of its own (MCP » User notes » Delete all); actions that already
+ * get core's confirm page must not add a second one.
+ *
+ * Listening for 'submit' rather than 'click' also catches Enter in a field when this button
+ * is the form's default. Without JavaScript the button submits directly, as in prosilver.
+ */
+(() => {
+	let lastSubmitter = null;
+	let dialog = null;
+
+	// Safari before 15.4 has no SubmitEvent.submitter: remember the last submit button pressed
+	document.addEventListener('click', (event) => {
+		lastSubmitter = event.target.closest?.('button[type="submit"], input[type="submit"]') || lastSubmitter;
+	}, true);
+
+	const getDialog = () => {
+		if (!dialog) {
+			const template = document.getElementById('phpbb_confirm');
+			const node = template?.content.firstElementChild;
+			if (!node || typeof node.showModal !== 'function') {
+				return null;
+			}
+			dialog = document.importNode(node, true);
+			document.body.append(dialog);
+
+			// A click on the backdrop lands on the dialog element itself
+			dialog.addEventListener('click', (event) => {
+				if (event.target === dialog) {
+					dialog.close('cancel');
+				}
+			});
+		}
+		return dialog;
+	};
+
+	document.addEventListener('submit', (event) => {
+		const form = event.target;
+		const submitter = event.submitter || (lastSubmitter?.form === form ? lastSubmitter : null);
+		lastSubmitter = null;
+		if (!submitter?.dataset.confirm) {
+			return;
+		}
+		if (submitter.dataset.confirmed === '1') {
+			delete submitter.dataset.confirmed;
+			return;
+		}
+
+		const box = getDialog();
+		if (!box) {
+			// No <dialog> support: the browser's own confirm is still better than none
+			if (!window.confirm(submitter.dataset.confirm)) {
+				event.preventDefault();
+			}
+			return;
+		}
+
+		event.preventDefault();
+		const title = box.querySelector('[data-confirm-title]');
+		const label = (submitter.textContent || submitter.value || '').trim() || title.dataset.default;
+		// The heading names the action ("Delete all") unless the button gives a title of its own
+		title.textContent = submitter.dataset.confirmTitle || label;
+		box.querySelector('[data-confirm-text]').textContent = submitter.dataset.confirm;
+		box.querySelector('[data-confirm-accept]').textContent = label;
+		box.returnValue = '';
+
+		box.addEventListener('close', () => {
+			submitter.focus({ preventScroll: true });
+			if (box.returnValue !== 'confirm') {
+				return;
+			}
+			submitter.dataset.confirmed = '1';
+			if (typeof form.requestSubmit === 'function') {
+				form.requestSubmit(submitter);
+			} else {
+				// form.submit() drops the submitter, so carry its name/value in a hidden field
+				const field = Object.assign(document.createElement('input'), { type: 'hidden', name: submitter.name, value: submitter.value });
+				form.append(field);
+				HTMLFormElement.prototype.submit.call(form);
+			}
+		}, { once: true });
+		box.showModal();
+	});
+})();
+
+/**
  * Posting keys (posting page, PM compose): Ctrl/Cmd+Enter submits, plain Enter doesn't.
  *
  * The form's submit button carries .default-submit-action. prosilver submits with
@@ -505,6 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (!field) {
 			return;
 		}
+		// Ships hidden: without this script it would set nothing
+		picker.classList.remove('hidden');
 
 		const fromField = () => {
 			const value = field.value.trim();
@@ -558,7 +653,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	if (typeof phpbb.alert !== 'function') {
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const springEasing = 'cubic-bezier(.34, 1.56, .64, 1)';
+		// Exponential ease-out: settles without the overshoot of a spring
+		const easeOutExpo = 'cubic-bezier(.16, 1, .3, 1)';
 		let activeAlert = null;
 		let alertTimer = null;
 
@@ -612,17 +708,17 @@ document.addEventListener('DOMContentLoaded', () => {
 			document.body.append(overlay);
 			activeAlert = overlay;
 
-			// In: the backdrop fades, the box rises with a slight overshoot, the icon pops in after it
+			// In: the backdrop fades, the box rises and settles, the icon follows it in
 			overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motion(200), easing: 'ease-out' });
 			if (!reducedMotion.matches) {
 				box.animate([
 					{ opacity: 0, transform: 'translateY(12px) scale(.94)' },
 					{ opacity: 1, transform: 'none' },
-				], { duration: motion(340), easing: springEasing });
+				], { duration: motion(340), easing: easeOutExpo });
 				overlay.querySelector('.alert_icon').animate([
 					{ opacity: 0, transform: 'scale(.4)' },
 					{ opacity: 1, transform: 'none' },
-				], { duration: 360, delay: 120, easing: springEasing, fill: 'backwards' });
+				], { duration: 360, delay: 120, easing: easeOutExpo, fill: 'backwards' });
 			}
 
 			const keyHandler = (event) => {

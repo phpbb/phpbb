@@ -171,7 +171,7 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 
 **The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (one ramp step to the next, left to right), with no gloss, bevel or sheen. Everything else is a solid fill.
 
-**The Mirror Pair Rule.** Muted text is `ink-muted` on light and `ink-muted-dark` on dark, never the reverse: slate-500 on a dark card is 3.0:1 and slate-400 on white is 2.5:1. All text clears 4.5:1 in both themes, admin-set group colours included (lifted in the dark theme, see Group colours).
+**The Mirror Pair Rule.** Muted text is `ink-muted` on light and `ink-muted-dark` on dark, never the reverse: slate-500 on a dark card is 3.0:1 and slate-400 on white is 2.5:1. All text clears 4.5:1 in both themes, admin-set group colours included (lifted in the dark theme, see Group colours). Icons that carry meaning on their own (the attachment paperclip, a titled status icon) use the same pair and so clear the 3:1 non-text minimum; only `aria-hidden` decoration beside a text label may go lighter.
 
 **The Labelled Tile Rule.** Topic and forum status tiles are decorative: the status is always present as text, in a screen-reader-only label and the tile's `title` (for example `TOPIC_FOLDER_IMG_ALT`), so the tile colour supports the meaning rather than carrying it. Tile icons are therefore exempt from the 3:1 non-text contrast rule (WCAG 1.4.11) and keep their -600 light-theme colours. The exemption holds only while the label is there: any new or changed tile must keep its sr-only status text. Icons that are links or controls on their own, such as the unapproved marker, still need 3:1.
 
@@ -235,7 +235,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Primary:** Neptune Blue fill with white text and the resting shadow; hover lightens to brand-500.
 - **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
 - **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
-- **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step.
+- **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step: core's confirm page where core has one, otherwise `data-confirm="…"` on the button, which opens the confirm dialog (Cancel focused, the confirm button repeating the action's own label).
 - **Focus:** a 2px brand ring offset from the button by 2px.
 - **Disabled:** 50% opacity, no pointer events.
 
@@ -263,7 +263,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Header:** a sticky card-coloured bar with a bottom hairline. It holds the menu, search and the user's controls. While the hero band is in view the bar carries no board name; the name slides in when the band scrolls away.
 - **Hero band:** an optional band below the bar stating the board's identity over a brand gradient or a board-supplied image, always with a dark scrim so text stays legible.
 - **Settings sidebar (UCP):** module rows with an icon; the selected module expands to its pages, and the selected page is a solid Neptune Blue row with white semibold text.
-- **Pagination:** 32px bordered buttons on the card colour; hover adds a brand border.
+- **Pagination:** 32px bordered buttons on the card colour; hover adds a brand border. On touch screens (`pointer: coarse`) the gap widens to 12px and each button gets an invisible 44px hit area (`after:-inset-1.5`), so the look holds and the areas never overlap.
 - **Breadcrumbs:** muted text with chevrons that follow the reading direction.
 
 ### Post
@@ -279,6 +279,7 @@ When a member has no avatar, a rounded tile shows their initial on one of five s
 - **Do** take brand colour from the `--brand-*` ramp only, and neutrals from slate.
 - **Do** build pages from cards (12px corners, hairline border, resting shadow) on the page colour.
 - **Do** keep every control 40px tall so buttons, fields and selects line up in a row.
+- **Do** give every tap target 44px on touch. Smaller icon buttons keep their look and grow an invisible hit area (`relative after:absolute after:-inset-*`), limited to `[@media(pointer:coarse)]` wherever neighbours sit closer than the inset, with the gap widened to match.
 - **Do** check text contrast at 4.5:1 in both themes, using the muted pair the right way round.
 - **Do** use start/end spacing and direction-aware icons so the layout mirrors in right-to-left languages.
 - **Do** respect `prefers-reduced-motion`: state changes become instant, with no slide or scale.

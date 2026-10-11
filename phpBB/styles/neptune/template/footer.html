@@ -115,6 +115,30 @@
 	</div>
 </template>
 
+{#
+	Confirm step for a submit button with data-confirm="question" (theme.js "Confirm before
+	submitting"): cloned once into <body> on first use. The confirm button takes the label of
+	the button that was pressed ("Delete all"), so the action is named where it is taken.
+	Cancel comes first in the DOM and gets the focus, so Enter or a stray tap does nothing harmful.
+#}
+<template id="phpbb_confirm">
+	<dialog class="c-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="phpbb_confirm_title" aria-describedby="phpbb_confirm_text">
+		<div class="flex items-start gap-4 p-6">
+			<span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300" aria-hidden="true">
+				{{ Icon('font', 'triangle-exclamation', '', true, 'w-5 h-5') }}
+			</span>
+			<div class="min-w-0 flex-1 pt-0.5">
+				<h2 id="phpbb_confirm_title" class="text-base font-bold text-slate-800 dark:text-white" data-confirm-title data-default="{{ lang('CONFIRM') }}"></h2>
+				<p id="phpbb_confirm_text" class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 break-words" data-confirm-text></p>
+			</div>
+		</div>
+		<form method="dialog" class="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-slate-800 dark:bg-slate-800/40">
+			<button type="submit" value="cancel" class="c-button-secondary" autofocus>{{ lang('CANCEL') }}</button>
+			<button type="submit" value="confirm" class="c-button-danger" data-confirm-accept>{{ lang('CONFIRM') }}</button>
+		</form>
+	</dialog>
+</template>
+
 <!-- Load Theme Javascript handling interactivity. This has to stay in front of the
 	 scripts queued via INCLUDEJS as it provides the minimal phpbb helpers that core
 	 scripts such as webpush.js expect to find. webpush.js itself is queued by

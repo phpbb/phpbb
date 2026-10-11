@@ -12,7 +12,7 @@
 		</div>
 		<div class="min-w-0">
 			<h3 class="text-base font-bold text-slate-800 dark:text-white break-words">
-				{% if USERNAME_FULL %}{{ USERNAME_FULL }}{% elseif USER_COLOR %}<span style="color: #{{ USER_COLOR }};">{{ USERNAME }}</span>{% else %}{{ USERNAME }}{% endif %}
+				{% if USERNAME_FULL %}{{ USERNAME_FULL }}{% elseif USER_COLOR %}<span class="username-coloured" style="color: #{{ USER_COLOR }};">{{ USERNAME }}</span>{% else %}{{ USERNAME }}{% endif %}
 			</h3>
 			{% if RANK_TITLE or RANK_IMG %}
 				<p class="mt-0.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">

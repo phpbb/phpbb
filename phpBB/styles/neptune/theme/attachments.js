@@ -614,8 +614,8 @@
 
 	browse.addEventListener('click', () => {
 		if (limitReached()) {
+			// The alert dialog is announced on its own; the live region would say it twice
 			alertError([ lang.TOO_MANY ]);
-			announce(toText(lang.TOO_MANY));
 			return;
 		}
 		input.click();

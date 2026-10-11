@@ -143,10 +143,10 @@
 			{% EVENT posting_editor_smilies_before %}
 			{% if S_SMILIES_ALLOWED and loops.smiley %}
 				<h3 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
-				<div class="grid grid-cols-4 gap-2">
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
 					{% for smiley in loops.smiley %}
-					<button type="button" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="text-center rounded-md cursor-pointer motion-safe:transition-transform motion-safe:hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title="{{ smiley.SMILEY_DESC }}">
-						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_DESC }}" class="inline" />
+					<button type="button" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition motion-safe:hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title="{{ smiley.SMILEY_DESC }}">
+						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_DESC }}" />
 					</button>
 					{% endfor %}
 				</div>

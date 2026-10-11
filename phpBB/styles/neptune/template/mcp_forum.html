@@ -26,7 +26,7 @@
 			{% if S_DISPLAY_JUMPBOX and loops.jumpbox_forums %}
 				{% set jump_label = S_MERGE_SELECT ? lang('SELECT_TOPICS_FROM') : lang('MODERATE_FORUM') %}
 				<div class="relative" data-dropdown>
-					<button type="button" data-dropdown-button aria-expanded="false" aria-haspopup="true" class="c-button-secondary inline-flex items-center gap-2">
+					<button type="button" data-dropdown-button aria-expanded="false" class="c-button-secondary inline-flex items-center gap-2">
 						{{ Icon('font', 'folder-tree', '', true, 'w-3.5 h-3.5') }}{{ jump_label }}{{ Icon('font', 'caret-down', '', true, 'w-3 h-3') }}
 					</button>
 					<div data-dropdown-menu class="hidden absolute end-0 top-full mt-2 w-72 max-h-96 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
