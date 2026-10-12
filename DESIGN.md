@@ -236,7 +236,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
 - **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
 - **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step: core's confirm page where core has one, otherwise `data-confirm="…"` on the button, which opens the confirm dialog (Cancel focused, the confirm button repeating the action's own label).
-- **Text action** (`c-text-action`): a button that reads as a link, in brand text with an underline on hover. Used for Mark all / Unmark all at the foot of lists, separated by an `aria-hidden` bullet. On touch screens it gets an invisible 44px-tall hit area.
+- **Text action** (`c-text-action`): a button that reads as a link, in brand text with an underline on hover. Used for Mark all / Unmark all at the foot of lists, separated by an `aria-hidden` bullet. On touch screens it gets an invisible 44px-tall hit area, so the row it sits in (`.display-actions`) keeps a 16px row gap on touch screens, enough to clear the hit area's 14px reach.
 - **Focus:** a 2px brand ring offset from the button by 2px.
 - **Disabled:** 50% opacity, no pointer events.
 

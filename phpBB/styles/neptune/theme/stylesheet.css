@@ -4232,6 +4232,16 @@ video {
    (webpush.js shows and hides the subscribe buttons with that class).
    Written as [class~="hidden"]: Tailwind rewrites a literal .hidden class selector in
    this file as if it were the utility, and emits garbage selectors. */
+/* The foot-of-list action row (Mark all / Unmark all beside the action buttons). Below sm it
+   stacks with a 12px gap, but a .c-text-action hit area reaches 14px past its text on touch
+   screens and would cover the outer 2px of the buttons next to it. 16px keeps them apart.
+   Unlayered so it beats the row's gap-3 utility. */
+@media (pointer: coarse) {
+	.display-actions {
+		row-gap: 1rem;
+	}
+}
+
 .button-form[class~="hidden"],
 .button-form-bold[class~="hidden"] {
 	display: none;
