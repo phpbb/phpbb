@@ -590,6 +590,26 @@
 		@apply disabled:pointer-events-none disabled:opacity-50;
 	}
 
+	/**
+	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
+	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
+	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
+	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
+	* across the 8px gap and the bullet between them.
+	 */
+	.c-text-action {
+		@apply relative cursor-pointer rounded-sm font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+		@apply dark:text-brand-400;
+	}
+
+	@media (pointer: coarse) {
+		.c-text-action::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
+
 	/* Range slider (avatar zoom): native control, brand coloured */
 	.c-range {
 		@apply h-2 cursor-pointer accent-brand-600 dark:accent-brand-500;

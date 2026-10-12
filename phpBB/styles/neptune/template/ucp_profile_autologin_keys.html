@@ -61,9 +61,9 @@
 		{% if loops.sessions %}
 			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="text-xs text-slate-500 dark:text-slate-400">
-					<button type="button" data-marklist="ucp" data-marklist-name="keys" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
+					<button type="button" data-marklist="ucp" data-marklist-name="keys" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
 					&bull;
-					<button type="button" data-marklist="ucp" data-marklist-name="keys" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
+					<button type="button" data-marklist="ucp" data-marklist-name="keys" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{{ S_HIDDEN_FIELDS }}

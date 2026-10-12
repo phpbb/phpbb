@@ -44,7 +44,10 @@ if (typeof window.marklist !== 'function') {
  * - <button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1">
  *   checks (state 1) or unchecks (state 0) the boxes of form #ucp whose names start with one
  *   of the space-separated prefixes; an empty name means every box ("Mark all / Unmark all").
- * - <input type="checkbox" data-submit-on-change> submits its form when toggled.
+ *
+ * There is deliberately no submit-on-change hook: a control that reloads the page as soon as
+ * it is toggled changes context without warning (WCAG 3.2.2). Give it a Go button instead,
+ * as the MCP queue and reports do for "Only this topic".
  */
 document.addEventListener('click', (event) => {
 	const button = event.target.closest?.('[data-marklist]');
@@ -57,19 +60,6 @@ document.addEventListener('click', (event) => {
 	(button.dataset.marklistName || '').split(' ').forEach((name) => {
 		window.marklist(button.dataset.marklist, name, state);
 	});
-});
-
-document.addEventListener('change', (event) => {
-	const field = event.target;
-	if (!field.matches?.('[data-submit-on-change]') || !field.form) {
-		return;
-	}
-
-	if (typeof field.form.requestSubmit === 'function') {
-		field.form.requestSubmit();
-	} else {
-		field.form.submit();
-	}
 });
 
 /**
@@ -216,11 +206,15 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
 		return dialog;
 	};
 
-	document.addEventListener('submit', (event) => {
+	// On window, so it runs after every form- and document-level submit listener and sees
+	// whether one of them cancelled the submit
+	window.addEventListener('submit', (event) => {
 		const form = event.target;
 		const submitter = event.submitter || (lastSubmitter?.form === form ? lastSubmitter : null);
 		lastSubmitter = null;
-		if (!submitter?.dataset.confirm) {
+		// A submit something else already cancelled (an extension's own validation, say) is
+		// not asked about: confirming would otherwise send a form that was meant to stay put
+		if (event.defaultPrevented || !submitter?.dataset.confirm) {
 			return;
 		}
 		if (submitter.dataset.confirmed === '1') {

@@ -236,6 +236,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
 - **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
 - **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step: core's confirm page where core has one, otherwise `data-confirm="…"` on the button, which opens the confirm dialog (Cancel focused, the confirm button repeating the action's own label).
+- **Text action** (`c-text-action`): a button that reads as a link, in brand text with an underline on hover. Used for Mark all / Unmark all at the foot of lists, separated by an `aria-hidden` bullet. On touch screens it gets an invisible 44px-tall hit area.
 - **Focus:** a 2px brand ring offset from the button by 2px.
 - **Disabled:** 50% opacity, no pointer events.
 
@@ -290,4 +291,5 @@ When a member has no avatar, a rounded tile shows their initial on one of five s
 - **Don't** turn lists into a social feed: no endless avatar-first stream in place of forums, topics and pages.
 - **Don't** use a second accent colour for emphasis. Sky, amber, red, purple, emerald and orange are status colours with fixed meanings; no other hue is used except the letter-avatar tints, and rose (one of those tints) for the birthday icon.
 - **Don't** uppercase anything larger than a label.
+- **Don't** submit a form when a checkbox or select changes. Reloading on toggle is a change of context without warning (WCAG 3.2.2); put a Go button beside the control instead.
 - **Don't** use shadow or palette class names that do not exist in Tailwind 3 (`shadow-xs`, `shadow-2xs`, invented shades); they render as nothing.

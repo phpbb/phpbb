@@ -193,9 +193,9 @@
 		{% if loops.topicrow or loops.forumrow %}
 			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-					<button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('MARK_ALL') }}</button>
-					<span>&bull;</span>
-					<button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="0" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('UNMARK_ALL') }}</button>
+					<button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+					<span aria-hidden="true">&bull;</span>
+					<button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
 				</div>
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					<input type="submit" name="unwatch" value="{{ lang('UNWATCH_MARKED') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />

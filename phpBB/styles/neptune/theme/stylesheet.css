@@ -1472,6 +1472,46 @@ video {
   pointer-events: none;
   opacity: 0.5;
 }
+/**
+	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
+	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
+	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
+	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
+	* across the 8px gap and the bullet between them.
+	 */
+.c-text-action {
+  position: relative;
+  cursor: pointer;
+  border-radius: calc(var(--radius) - 4px);
+  font-weight: 600;
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+.c-text-action:hover {
+  text-decoration-line: underline;
+}
+.c-text-action:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-text-action:focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.c-text-action:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+@media (pointer: coarse) {
+		.c-text-action::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
 /* Range slider (avatar zoom): native control, brand coloured */
 .c-range {
   height: 0.5rem;
