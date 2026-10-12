@@ -8,23 +8,16 @@
 
 <!-- Posting header summary -->
 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+	{# No trail above the title: the page breadcrumbs already lead to the board and forum,
+	   and the form card below names the mode ("Post a reply"). #}
 	<div>
-		<div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-			<a href="{{ U_INDEX }}" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 hover:underline">{{ SITENAME }}</a>
-			<span>•</span>
-			<a href="{{ U_VIEW_FORUM }}" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 hover:underline">{{ FORUM_NAME }}</a>
-			<span>•</span>
-			<span>{{ lang('POST_A') }}</span>
-		</div>
 		<h1 class="text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight">
 			{% if TOPIC_TITLE %}{{ TOPIC_TITLE }}{% else %}{{ FORUM_NAME }}{% endif %}
 		</h1>
 	</div>
 
 	<a href="{{ U_VIEW_FORUM }}" class="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-all">
-		{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4') }}{#
-			<path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
-		</svg>#}
+		{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4') }}
 		{{ lang('RETURN_TO', FORUM_NAME) }}
 	</a>
 </div>
