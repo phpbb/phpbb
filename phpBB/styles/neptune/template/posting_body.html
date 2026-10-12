@@ -259,10 +259,12 @@
 			</article>
 			{% endfor %}
 		</div>
-		<div class="mt-3"><a href="#postingbox" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">&uarr; {{ lang('BACK_TO_TOP') }}</a></div>
 	</div>
 	{% endif %}
 
 </form>
 {% endif %}
+
+{# Floating back-to-top, for posts and PMs alike (the topic review and PM history make these pages long) #}
+{% include 'back_to_top.html' %}
 {% endblock %}

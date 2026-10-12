@@ -1292,16 +1292,17 @@ document.addEventListener('DOMContentLoaded', () => {
 		window.history.replaceState(null, document.title, unreadAnchor.dataset.url.replace(/&amp;/g, '&'));
 	}
 
-	// 13. Floating back-to-top button (viewtopic)
-	// Shown once the reader has scrolled more than a screen; inert while invisible so it is
-	// never focused or announced when it can't be seen.
+	// 13. Floating back-to-top button (back_to_top.html: viewtopic, PM view, posting and PM compose)
+	// Shown once the reader has scrolled half a screen, at most 400px: about when the header and
+	// the page title have gone. A full screen (the first version) felt late on tall windows.
+	// Inert while invisible so it is never focused or announced when it can't be seen.
 	const backToTop = document.querySelector('[data-back-to-top]');
 
 	if (backToTop) {
 		let scrollQueued = false;
 		const syncBackToTop = () => {
 			scrollQueued = false;
-			const show = window.scrollY > window.innerHeight;
+			const show = window.scrollY > Math.min(400, window.innerHeight / 2);
 
 			if (backToTop.dataset.visible !== String(show)) {
 				backToTop.dataset.visible = String(show);
