@@ -7,20 +7,16 @@
 {% else %}
 
 <!-- Posting header summary -->
-<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-	{# No trail above the title: the page breadcrumbs already lead to the board and forum,
-	   and the form card below names the mode ("Post a reply"). #}
-	<div>
-		<h1 class="text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight">
-			{% if TOPIC_TITLE %}{{ TOPIC_TITLE }}{% else %}{{ FORUM_NAME }}{% endif %}
-		</h1>
-	</div>
-
-	<a href="{{ U_VIEW_FORUM }}" class="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-all">
-		{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4') }}
-		{{ lang('RETURN_TO', FORUM_NAME) }}
-	</a>
-</div>
+{# The title links back to the topic (or, for a new topic, the forum), as in prosilver. No
+   "Return to" link and no trail above the title: the breadcrumbs already lead to the board and
+   forum, and the form card below names the mode ("Post a reply"). #}
+<h1 class="mb-6 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight">
+	{% if TOPIC_TITLE %}
+		{% EVENT posting_topic_title_before %}<a href="{{ U_VIEW_TOPIC }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ TOPIC_TITLE }}</a>{% EVENT posting_topic_title_after %}
+	{% else %}
+		<a href="{{ U_VIEW_FORUM }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ FORUM_NAME }}</a>
+	{% endif %}
+</h1>
 
 <!-- Forum rules banner -->
 {% if S_FORUM_RULES %}
