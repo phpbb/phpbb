@@ -4437,6 +4437,19 @@ video {
    (webpush.js shows and hides the subscribe buttons with that class).
    Written as [class~="hidden"]: Tailwind rewrites a literal .hidden class selector in
    this file as if it were the utility, and emits garbage selectors. */
+/* Icons from Icon('font', …): centre the glyph in whatever box the template gives the icon.
+   Templates size icons with w-4 h-4 and the like, but the glyph is drawn at the line height
+   (12px next to text-xs), so in a taller box it sat in the top and looked 2px high beside its
+   label (Quick-mod tools, Post Reply, Send private message, …).
+   Unlayered on purpose: core writes the o-icon-font class (Icon()), no template does, so
+   Tailwind would drop it from @layer components. Font Awesome's own unlayered stylesheet sets
+   display: var(--fa-display, inline-block), so the variable is what has to change. */
+.o-icon-font {
+	--fa-display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
 /* The foot-of-list action row (Mark all / Unmark all beside the action buttons). Below sm it
    stacks with a 12px gap, but a .c-text-action hit area reaches 14px past its text on touch
    screens and would cover the outer 2px of the buttons next to it. 16px keeps them apart.
