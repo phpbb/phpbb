@@ -1473,6 +1473,215 @@ video {
   opacity: 0.5;
 }
 /**
+	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
+	* signatures. The markup is core's (the s9e default templates, since Neptune ships no
+	* bbcode.html), so it can only be styled from here. Preflight strips it all otherwise: links
+	* looked like body text, lists lost their bullets, quotes and code had no box at all.
+	* Wrapped in :where() so the rules weigh nothing and any utility on a .content panel wins.
+	 */
+:where(.content, .signature) a.postlink {
+  font-weight: 500;
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+  text-decoration-line: underline;
+  text-decoration-color: hsl(var(--brand-600, 211.8 56% 45.5%) / 0.4);
+  text-underline-offset: 2px;
+}
+:where(.content, .signature) a.postlink:hover {
+  text-decoration-color: currentColor;
+}
+:where(.content, .signature) a.postlink:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+  text-decoration-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / 0.4);
+}
+:where(.content, .signature) :where(ul, ol) {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding-inline-start: 1.5rem;
+}
+:where(.content, .signature) ul {
+		list-style-type: disc;
+	}
+/* [list=1], [list=a] … set list-style-type inline; a bare <ol> gets numbers */
+:where(.content, .signature) ol:not([style*="list-style-type"]) {
+		list-style-type: decimal;
+	}
+:where(.content, .signature) li {
+  margin-top: 0.125rem;
+  margin-bottom: 0.125rem;
+}
+:where(.content, .signature) img.postimage {
+  display: inline-block;
+  height: auto;
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+/* Quote: a field-coloured panel; a nested quote steps back to the card colour */
+:where(.content, .signature) blockquote {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius);
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.95em;
+}
+:where(.content, .signature) blockquote:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  background-color: rgb(30 41 59 / 0.6);
+}
+:where(.content, .signature) blockquote blockquote {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+:where(.content, .signature) blockquote blockquote:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+:where(.content, .signature) blockquote cite {
+  margin-bottom: 0.375rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  font-style: normal;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) blockquote cite:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) blockquote cite a {
+  font-weight: 400;
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) blockquote cite a:hover {
+  text-decoration-line: underline;
+}
+:where(.content, .signature) blockquote cite a:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) blockquote cite .responsive-hide {
+  font-weight: 400;
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) blockquote cite .responsive-hide:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}
+/* Code: a bordered box with a label row ("Code: Select all") over a scrolling <pre> */
+:where(.content, .signature) .codebox {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+}
+:where(.content, .signature) .codebox:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
+}
+:where(.content, .signature) .codebox > p {
+  margin: 0px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) .codebox > p:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 41 59 / var(--tw-border-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) .codebox > p :where(a, button) {
+  margin-inline-start: auto;
+  border-radius: calc(var(--radius) - 4px);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0em;
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) .codebox > p :where(a, button):hover {
+  text-decoration-line: underline;
+}
+:where(.content, .signature) .codebox > p :where(a, button):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+:where(.content, .signature) .codebox > p :where(a, button):focus-visible {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+:where(.content, .signature) .codebox > p :where(a, button):is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) .codebox pre {
+  margin: 0px;
+  max-height: 24rem;
+  overflow: auto;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  font-size: 13px;
+  line-height: 1.625;
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) .codebox pre:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+:where(.content, .signature) .codebox pre {
+		-moz-tab-size: 4;
+		     tab-size: 4;
+	}
+:where(.content, .signature) .codebox code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+		white-space: pre;
+}
+/**
 	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
 	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
 	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
@@ -2249,10 +2458,6 @@ video {
 .my-4 {
   margin-top: 1rem;
   margin-bottom: 1rem;
-}
-.my-6 {
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
 }
 .-mb-px {
   margin-bottom: -1px;

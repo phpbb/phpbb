@@ -17,6 +17,60 @@
  * @param {string} name Name prefix of the checkboxes to toggle
  * @param {boolean} state true to check, false to uncheck
  */
+/**
+ * Select the contents of a [code] block.
+ *
+ * Core renders the block's "Select all" link as <a href="#" onclick="selectCode(this); return
+ * false;">. prosilver defines selectCode() in forum_fn.js, which this style doesn't load; without
+ * it the click threw, "return false" never ran, and href="#" jumped to the top of the page.
+ * Defined only if nothing else did.
+ *
+ * @param {HTMLElement} link The "Select all" link inside .codebox
+ */
+if (typeof window.selectCode !== 'function') {
+	window.selectCode = (control) => {
+		const code = control.closest('.codebox')?.querySelector('code');
+		const selection = window.getSelection?.();
+		if (!code || !selection) {
+			return;
+		}
+
+		const range = document.createRange();
+		range.selectNodeContents(code);
+		selection.removeAllRanges();
+		selection.addRange(range);
+	};
+}
+
+/**
+ * BBCode output (bbcode.html). Neptune's templates carry data-* hooks instead of prosilver's
+ * inline onclick handlers:
+ *
+ * - <button data-select-code hidden> in a .codebox header selects the block's code. It ships
+ *   hidden because it does nothing without this script.
+ * - <a data-quoted-post href="viewtopic.php?p=12#p12"> in a quote's <cite> jumps within the page
+ *   when the quoted post is on it (prosilver: onclick="if(document.getElementById(hash.substr(1)))
+ *   href=hash"), and otherwise follows the link to the post's own page.
+ */
+document.addEventListener('click', (event) => {
+	const select = event.target.closest?.('[data-select-code]');
+	if (select) {
+		event.preventDefault();
+		window.selectCode(select);
+		return;
+	}
+
+	const quoted = event.target.closest?.('a[data-quoted-post]');
+	if (quoted && quoted.hash && document.getElementById(quoted.hash.slice(1))) {
+		event.preventDefault();
+		window.location.hash = quoted.hash;
+	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+	document.querySelectorAll('[data-select-code]').forEach((button) => button.removeAttribute('hidden'));
+});
+
 if (typeof window.marklist !== 'function') {
 	window.marklist = (id, name, state) => {
 		const parent = document.getElementById(id);

@@ -591,6 +591,85 @@
 	}
 
 	/**
+	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
+	* signatures. The markup is core's (the s9e default templates, since Neptune ships no
+	* bbcode.html), so it can only be styled from here. Preflight strips it all otherwise: links
+	* looked like body text, lists lost their bullets, quotes and code had no box at all.
+	* Wrapped in :where() so the rules weigh nothing and any utility on a .content panel wins.
+	 */
+	:where(.content, .signature) a.postlink {
+		@apply font-medium text-brand-600 underline decoration-brand-600/40 underline-offset-2 hover:decoration-current dark:text-brand-400 dark:decoration-brand-400/40;
+	}
+
+	:where(.content, .signature) :where(ul, ol) {
+		@apply my-2 ps-6;
+	}
+
+	:where(.content, .signature) ul {
+		list-style-type: disc;
+	}
+
+	/* [list=1], [list=a] … set list-style-type inline; a bare <ol> gets numbers */
+	:where(.content, .signature) ol:not([style*="list-style-type"]) {
+		list-style-type: decimal;
+	}
+
+	:where(.content, .signature) li {
+		@apply my-0.5;
+	}
+
+	:where(.content, .signature) img.postimage {
+		@apply inline-block h-auto max-w-full rounded-lg;
+	}
+
+	/* Quote: a field-coloured panel; a nested quote steps back to the card colour */
+	:where(.content, .signature) blockquote {
+		@apply my-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[0.95em];
+		@apply dark:border-slate-700 dark:bg-slate-800/60;
+	}
+
+	:where(.content, .signature) blockquote blockquote {
+		@apply bg-white dark:bg-slate-900;
+	}
+
+	:where(.content, .signature) blockquote cite {
+		@apply mb-1.5 flex flex-wrap items-baseline gap-x-2 text-xs font-bold not-italic text-slate-800 dark:text-slate-100;
+	}
+
+	:where(.content, .signature) blockquote cite a {
+		@apply font-normal text-brand-600 hover:underline dark:text-brand-400;
+	}
+
+	:where(.content, .signature) blockquote cite .responsive-hide {
+		@apply font-normal text-slate-500 dark:text-slate-400;
+	}
+
+	/* Code: a bordered box with a label row ("Code: Select all") over a scrolling <pre> */
+	:where(.content, .signature) .codebox {
+		@apply my-3 overflow-hidden rounded-lg border border-slate-200 bg-slate-50;
+		@apply dark:border-slate-700 dark:bg-slate-950;
+	}
+
+	:where(.content, .signature) .codebox > p {
+		@apply m-0 flex items-center gap-2 border-b border-slate-200 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500;
+		@apply dark:border-slate-800 dark:text-slate-400;
+	}
+
+	:where(.content, .signature) .codebox > p :where(a, button) {
+		@apply ms-auto rounded-sm normal-case tracking-normal text-xs font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400;
+	}
+
+	:where(.content, .signature) .codebox pre {
+		@apply m-0 max-h-96 overflow-auto px-3 py-2.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-200;
+		tab-size: 4;
+	}
+
+	:where(.content, .signature) .codebox code {
+		@apply font-mono;
+		white-space: pre;
+	}
+
+	/**
 	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
 	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
 	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
