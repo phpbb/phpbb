@@ -165,8 +165,8 @@ class team
 			include($this->phpbb_root_path . 'includes/functions_display.' . $this->php_ext);
 		}
 
-		// Load language strings
-		$this->language->add_lang('memberlist');
+		// Load language strings ("groups" for the PRIMARY_GROUP column header)
+		$this->language->add_lang(['memberlist', 'groups']);
 
 		// Can this user view profiles/memberlist?
 		if (!$this->auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel'))

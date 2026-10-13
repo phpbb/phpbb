@@ -1,0 +1,116 @@
+{% extends "base.html.twig" %}
+
+{#
+	The team page (app.php/members/team), the counterpart of prosilver's memberlist_team.html.
+	One card per team-page entry from the ACP: the group's members with their rank, default
+	group and, if "Show moderator forums" is on, the forums they moderate. An entry without a
+	group is an ACP "category": a plain heading over the cards that follow it.
+
+	Core sends a moderator's forums as a string of <option>s (prosilver shows a <select>); here
+	they are split into a list: one forum inline, several behind a disclosure. Below sm the
+	primary group, and below md the moderated forums, fold into the user cell.
+#}
+{% block content %}
+	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
+	{% set head = 'text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+
+	<h1 class="mb-6 text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight">{{ lang('THE_TEAM') }}</h1>
+
+	<div class="space-y-6">
+		{% for group in loops.group %}
+			{% if not group.U_GROUP and not group.GROUP_COLOR and not group.user %}
+				{# ACP category #}
+				<h2 class="pt-2 text-base font-black text-slate-800 dark:text-white">{{ group.GROUP_NAME }}</h2>
+			{% else %}
+				<section class="team overflow-hidden {{ card }}" aria-labelledby="team-{{ loop.index }}">
+					<h2 id="team-{{ loop.index }}" class="flex items-center gap-2.5 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 text-base font-black text-slate-800 dark:text-white">
+						{% if group.GROUP_COLOR %}<span class="size-2.5 shrink-0 rounded-full" style="background-color: #{{ group.GROUP_COLOR }}" aria-hidden="true"></span>{% endif %}
+						{% if group.U_GROUP %}
+							<a href="{{ group.U_GROUP }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ group.GROUP_NAME }}</a>
+						{% else %}
+							{{ group.GROUP_NAME }}
+						{% endif %}
+					</h2>
+
+					{% if group.user %}
+						<div class="overflow-x-auto">
+							<table class="table1 w-full table-fixed text-start text-sm text-slate-600 dark:text-slate-300">
+								<thead class="bg-slate-50/90 dark:bg-slate-800/70 whitespace-nowrap {{ head }}">
+									<tr>
+										<th scope="col" class="name px-5 py-2.5 text-start">{{ lang('USERNAME') }}</th>
+										<th scope="col" class="info w-[38%] md:w-[28%] px-5 py-2.5 text-start hidden sm:table-cell">{{ lang('PRIMARY_GROUP') }}</th>
+										{% if S_DISPLAY_MODERATOR_FORUMS %}<th scope="col" class="info w-[28%] px-5 py-2.5 text-start hidden md:table-cell">{{ lang('MODERATOR') }}</th>{% endif %}
+									</tr>
+								</thead>
+								<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+									{% for user in group.user %}
+										{% set forums = user.FORUM_OPTIONS ? user.FORUMS|split('</option>')|map(f => f|replace({'<option value="">': ''})|trim)|filter(f => f) : [] %}
+										<tr class="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors{% if user.S_INACTIVE %} inactive opacity-60{% endif %}">
+											<td class="px-5 py-3.5">
+												<div class="flex items-start justify-between gap-3">
+													<div class="min-w-0">
+														<div class="font-semibold text-slate-800 dark:text-slate-100 break-words">
+															{% EVENT memberlist_team_username_prepend %}{{ user.USERNAME_FULL }}{% if user.S_INACTIVE %} <span class="text-xs font-normal text-slate-500 dark:text-slate-400">({{ lang('INACTIVE') }})</span>{% endif %}{% EVENT memberlist_team_username_append %}
+														</div>
+														{% if user.RANK_IMG %}
+															<div class="rank-img mt-1">{{ user.RANK_IMG }}</div>
+														{% elseif user.RANK_TITLE %}
+															<div class="rank-img mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user.RANK_TITLE }}</div>
+														{% endif %}
+														{# Below sm the default group folds in here #}
+														{% if user.GROUP_NAME %}
+															<div class="sm:hidden mt-1 text-xs text-slate-500 dark:text-slate-400">{{ lang('PRIMARY_GROUP') ~ lang('COLON') }} {{ user.GROUP_NAME }}</div>
+														{% endif %}
+														{# … and below md the moderated forums #}
+														{% if S_DISPLAY_MODERATOR_FORUMS and (forums or user.FORUMS) %}
+															<div class="md:hidden mt-0.5 text-xs text-slate-500 dark:text-slate-400 break-words">{{ lang('MODERATOR') ~ lang('COLON') }} {{ forums ? forums|join(lang('COMMA_SEPARATOR')) : user.FORUMS }}</div>
+														{% endif %}
+													</div>
+													{% if user.U_PM %}
+														<a href="{{ user.U_PM }}" title="{{ lang('SEND_PRIVATE_MESSAGE') }}" class="shrink-0 inline-flex items-center justify-center size-8 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+															{{ Icon('font', 'envelope', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('SEND_PRIVATE_MESSAGE') }}</span>
+														</a>
+													{% endif %}
+												</div>
+											</td>
+											<td class="info px-5 py-3.5 hidden sm:table-cell">
+												{% if user.U_GROUP %}
+													<a href="{{ user.U_GROUP }}" class="group-coloured font-semibold hover:underline"{% if user.GROUP_COLOR %} style="color: #{{ user.GROUP_COLOR }}"{% endif %}>{{ user.GROUP_NAME }}</a>
+												{% else %}
+													{{ user.GROUP_NAME }}
+												{% endif %}
+											</td>
+											{% if S_DISPLAY_MODERATOR_FORUMS %}
+												<td class="info px-5 py-3.5 hidden md:table-cell text-sm">
+													{% if forums|length > 1 %}
+														<details class="group/forums">
+															<summary class="cursor-pointer list-none inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 [&::-webkit-details-marker]:hidden">
+																{{ lang('FORUMS') }} ({{ forums|length }})
+																{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 transition-transform group-open/forums:rotate-180') }}
+															</summary>
+															<ul class="mt-1.5 space-y-0.5 text-xs text-slate-600 dark:text-slate-300">
+																{% for forum in forums %}<li>{{ forum }}</li>{% endfor %}
+															</ul>
+														</details>
+													{% elseif forums|length == 1 %}
+														{{ forums|first }}
+													{% elseif user.FORUMS %}
+														{{ user.FORUMS }}
+													{% else %}
+														<span class="text-slate-400 dark:text-slate-500">&ndash;</span>
+													{% endif %}
+												</td>
+											{% endif %}
+										</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					{% else %}
+						<p class="px-5 py-6 text-sm text-slate-500 dark:text-slate-400">{{ lang('NO_MEMBERS') }}</p>
+					{% endif %}
+				</section>
+			{% endif %}
+		{% endfor %}
+	</div>
+{% endblock %}

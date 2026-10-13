@@ -2899,6 +2899,12 @@ video {
 .w-px {
   width: 1px;
 }
+.w-\[28\%\] {
+  width: 28%;
+}
+.w-\[38\%\] {
+  width: 38%;
+}
 .min-w-0 {
   min-width: 0px;
 }
@@ -2973,6 +2979,9 @@ video {
 }
 .grow {
   flex-grow: 1;
+}
+.table-fixed {
+  table-layout: fixed;
 }
 .origin-left {
   transform-origin: left;
@@ -5067,6 +5076,10 @@ video {
   --tw-rotate: 180deg;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+.group\/forums[open] .group-open\/forums\:rotate-180 {
+  --tw-rotate: 180deg;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
 .group\/qr:focus-within .group-focus-within\/qr\:flex {
   display: flex;
 }
@@ -6115,6 +6128,10 @@ video {
 
   .md\:w-auto {
     width: auto;
+  }
+
+  .md\:w-\[28\%\] {
+    width: 28%;
   }
 
   .md\:min-w-\[240px\] {
