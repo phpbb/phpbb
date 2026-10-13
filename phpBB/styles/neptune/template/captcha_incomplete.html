@@ -1,0 +1,12 @@
+{#
+	Shown instead of a CAPTCHA when the board's CAPTCHA plugin is not set up (or no Q&A
+	question exists for the language). CONFIRM_LANG names the message; CONTACT_LINK goes to
+	the contact page.
+#}
+<div class="panel captcha-panel flex items-start gap-2.5 p-3 my-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200" role="alert">
+	{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 shrink-0') }}
+	<div class="min-w-0">
+		<h3 class="captcha-title font-bold">{{ lang('CONFIRM_CODE') }}</h3>
+		<p class="error mt-0.5 [&_a]:font-semibold [&_a]:underline">{{ lang(CONFIRM_LANG, '<a href="' ~ CONTACT_LINK ~ '">', '</a>') }}</p>
+	</div>
+</div>

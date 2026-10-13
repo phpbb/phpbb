@@ -67,6 +67,11 @@
 						</div>
 
 						{% if CAPTCHA_TEMPLATE %}
+							{# Guests: the CAPTCHA takes this form's row layout #}
+							{% set captcha_row = row %}
+							{% set captcha_label_cell = 'sm:pt-2.5' %}
+							{% set captcha_field_cell = 'space-y-2' %}
+							{% set captcha_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
 							{% include CAPTCHA_TEMPLATE %}
 						{% endif %}
 					</fieldset>

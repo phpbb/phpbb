@@ -60,6 +60,14 @@
 	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 	{% EVENT posting_editor_subject_append %}
 </div>
+{% if CAPTCHA_TEMPLATE and S_CONFIRM_CODE %}
+	{# Guest posting confirmation, below the subject as in prosilver; label stacked like the fields above #}
+	{% set captcha_row = 'space-y-2' %}
+	{% set captcha_label_cell = '' %}
+	{% set captcha_field_cell = 'space-y-2' %}
+	{% set captcha_label = 'block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+	{% include CAPTCHA_TEMPLATE %}
+{% endif %}
 {% endif %}
 {% EVENT posting_editor_subject_after %}
 

@@ -2539,6 +2539,10 @@ video {
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
+.my-3 {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
 .-mb-px {
   margin-bottom: -1px;
 }
@@ -2891,6 +2895,9 @@ video {
 }
 .w-px {
   width: 1px;
+}
+.w-40 {
+  width: 10rem;
 }
 .min-w-0 {
   min-width: 0px;
@@ -3959,6 +3966,9 @@ video {
 .tracking-wider {
   letter-spacing: 0.05em;
 }
+.tracking-widest {
+  letter-spacing: 0.1em;
+}
 .text-amber-600 {
   --tw-text-opacity: 1;
   color: rgb(217 119 6 / var(--tw-text-opacity, 1));
@@ -4733,6 +4743,9 @@ video {
 }
 .last\:border-0:last-child {
   border-width: 0px;
+}
+.last\:border-b-0:last-child {
+  border-bottom-width: 0px;
 }
 .open\:flex[open] {
   display: flex;
@@ -6384,6 +6397,9 @@ video {
 .\[\&_a\]\:text-brand-600 a {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+.\[\&_a\]\:underline a {
+  text-decoration-line: underline;
 }
 .\[\&_a\]\:transition-opacity a {
   transition-property: opacity;

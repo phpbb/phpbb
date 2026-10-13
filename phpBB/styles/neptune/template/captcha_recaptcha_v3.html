@@ -1,0 +1,17 @@
+{#
+	reCAPTCHA v3: scored in the background, nothing to fill in. theme.js ("reCAPTCHA") asks
+	Google for a token on submit and puts it into recaptcha_token.
+#}
+{% if S_RECAPTCHA_AVAILABLE %}
+	<noscript>
+		<p class="my-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('RECAPTCHA_NOSCRIPT') }}</p>
+	</noscript>
+
+	<script src="{{ U_RECAPTCHA_SCRIPT }}" async defer></script>
+
+	{# The g-recaptcha class is used in JavaScript #}
+	<input class="g-recaptcha" type="hidden" name="recaptcha_action" value="{{ RECAPTCHA_ACTION }}" data-recaptcha-v3="{{ RECAPTCHA_KEY }}">
+	<input type="hidden" name="recaptcha_token" value="">
+{% else %}
+	<p class="my-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200" role="alert">{{ lang('RECAPTCHA_NOT_AVAILABLE') }}</p>
+{% endif %}

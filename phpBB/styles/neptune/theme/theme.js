@@ -361,6 +361,80 @@ document.addEventListener('keydown', (event) => {
 });
 
 /**
+ * reCAPTCHA v2 (invisible) and v3 (captcha_recaptcha.html, captcha_recaptcha_v3.html).
+ * A port of phpbb.recaptcha in core.js, which this style does not load. The first submit runs
+ * the check instead of submitting; once Google answers, the form is submitted again with the
+ * same button, which then goes through. v2 calls window.phpbbRecaptchaOnLoad when its script
+ * has loaded and phpbbRecaptchaOnSubmit with the result; v3 is bound straight away and asks
+ * for a token on submit.
+ */
+(() => {
+	const marker = document.querySelector('.g-recaptcha');
+	const form = marker?.closest('form');
+	if (!form) {
+		return;
+	}
+
+	const v3 = form.querySelector('[data-recaptcha-v3]');
+	let ready = false;
+	let button = null;
+	let bound = false;
+
+	const submitForm = () => {
+		ready = true;
+		if (button) {
+			form.requestSubmit(button);
+		} else {
+			// The prototype call is not shadowed by a control named "submit"
+			HTMLFormElement.prototype.submit.call(form);
+		}
+	};
+
+	const load = () => {
+		if (bound) {
+			return;
+		}
+		bound = true;
+
+		form.addEventListener('click', (event) => {
+			const clicked = event.target.closest('[type="submit"]');
+			if (clicked && clicked.form === form) {
+				button = clicked;
+			}
+		});
+
+		form.addEventListener('submit', (event) => {
+			if (ready) {
+				return;
+			}
+			event.preventDefault();
+			button = event.submitter || button;
+
+			if (v3) {
+				window.grecaptcha.ready(() => {
+					window.grecaptcha.execute(v3.dataset.recaptchaV3, { action: v3.value }).then((token) => {
+						const tokenField = form.querySelector('input[name="recaptcha_token"]');
+						if (tokenField) {
+							tokenField.value = token;
+						}
+						submitForm();
+					});
+				});
+			} else {
+				window.grecaptcha.execute();
+			}
+		});
+	};
+
+	window.phpbbRecaptchaOnLoad = load;
+	window.phpbbRecaptchaOnSubmit = submitForm;
+
+	if (v3) {
+		load();
+	}
+})();
+
+/**
  * Code editing in the message textarea (posting_editor.html, textarea[data-editor]): while the
  * caret is inside [code]…[/code], Tab inserts a tab character and Enter keeps the indentation
  * of the line above. Outside a code block both keys behave normally, and Shift+Tab always
