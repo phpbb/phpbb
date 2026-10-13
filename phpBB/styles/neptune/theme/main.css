@@ -196,7 +196,17 @@
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
 	}
 
+	/*
+	 * Native UI follows the theme: scrollbars (the page, the notification list and every other
+	 * scrolling panel), textareas, option lists and spinners. Without this the dark theme
+	 * showed light grey scrollbars. Set here once, so no control needs its own color-scheme.
+	 */
+	:root {
+		color-scheme: light;
+	}
+
 	.dark {
+		color-scheme: dark;
 		--scrollbar-thumb: 0 0% 0% / 0.5;
 
 		--header-image: none;
@@ -377,11 +387,6 @@
 		@apply dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600;
 	}
 
-	/* Keep the opened option list dark in the dark theme, too */
-	.dark .display-options select {
-		color-scheme: dark;
-	}
-
 	.display-options .c-select-caret {
 		@apply pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-[10px] text-slate-500 dark:text-slate-400;
 	}
@@ -423,13 +428,6 @@
 
 	.c-choice {
 		@apply size-4 shrink-0 cursor-pointer accent-brand-600 dark:accent-brand-500;
-	}
-
-	/* Dark option lists, spinners and unchecked radios/checkboxes in the dark theme */
-	.dark .c-input,
-	.dark .c-select,
-	.dark .c-choice {
-		color-scheme: dark;
 	}
 
 	/**
@@ -692,10 +690,6 @@
 	/* Range slider (avatar zoom): native control, brand coloured */
 	.c-range {
 		@apply h-2 cursor-pointer accent-brand-600 dark:accent-brand-500;
-	}
-
-	.dark .c-range {
-		color-scheme: dark;
 	}
 
 	/**

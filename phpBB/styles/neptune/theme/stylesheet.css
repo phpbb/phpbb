@@ -538,7 +538,17 @@ video {
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
 	}
 
+	/*
+	 * Native UI follows the theme: scrollbars (the page, the notification list and every other
+	 * scrolling panel), textareas, option lists and spinners. Without this the dark theme
+	 * showed light grey scrollbars. Set here once, so no control needs its own color-scheme.
+	 */
+	:root {
+		color-scheme: light;
+	}
+
 	.dark {
+		color-scheme: dark;
 		--scrollbar-thumb: 0 0% 0% / 0.5;
 
 		--header-image: none;
@@ -773,10 +783,6 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(71 85 105 / var(--tw-border-opacity, 1));
 }
-/* Keep the opened option list dark in the dark theme, too */
-.dark .display-options select {
-		color-scheme: dark;
-	}
 .display-options .c-select-caret {
   pointer-events: none;
   position: absolute;
@@ -899,12 +905,6 @@ video {
 .c-choice:is(.dark *) {
   accent-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 1);
 }
-/* Dark option lists, spinners and unchecked radios/checkboxes in the dark theme */
-.dark .c-input,
-	.dark .c-select,
-	.dark .c-choice {
-		color-scheme: dark;
-	}
 /**
 	* Checkbox (.c-check): a drawn box instead of the native control, so it looks the same
 	* in every browser. Still a real <input type="checkbox">, so labels, forms, marklist()
@@ -1730,9 +1730,6 @@ video {
 .c-range:is(.dark *) {
   accent-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 1);
 }
-.dark .c-range {
-		color-scheme: dark;
-	}
 /**
 	* Native colour picker shown as a 40px tile (Manage groups » group colour, theme.js
 	* "Native colour picker"). [data-empty] = the hex field is blank, so no colour is set.
