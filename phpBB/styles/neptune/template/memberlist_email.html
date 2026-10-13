@@ -1,0 +1,113 @@
+{% extends "base.html.twig" %}
+
+{#
+	The board's e-mail forms (memberlist.php), the counterpart of prosilver's memberlist_email.html.
+	One template, three forms:
+	  S_CONTACT_ADMIN  "Contact us" (mode=contactadmin): the board's contact text from the ACP
+	                   above the form; guests also give their e-mail address and name
+	  S_SEND_USER      e-mail a member (mode=email&u=…)
+	  otherwise        e-mail a topic to someone (mode=email&t=…): their address, name and language
+	Then the message, "send me a copy" for members, and Send. Rows share the report form's layout.
+#}
+{% block content %}
+	{% set row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
+	{% set row_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200 sm:pt-2.5' %}
+	{% set row_explain = 'block mt-0.5 text-xs font-normal text-slate-500 dark:text-slate-400' %}
+	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
+
+	{% EVENT memberlist_email_before %}
+
+	<div class="max-w-3xl mx-auto">
+		<h1 class="mb-6 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight tracking-tight break-words">
+			{% if S_CONTACT_ADMIN %}{{ lang('CONTACT_ADMIN') }}{% elseif S_SEND_USER %}{{ L_SEND_EMAIL_USER }}{% else %}{{ lang('EMAIL_TOPIC') }}{% endif %}
+		</h1>
+
+		<form method="post" action="{{ S_POST_ACTION }}" id="post" class="space-y-6">
+			{% if CONTACT_INFO %}
+				<div class="p-5 md:p-6 {{ card }}">
+					<div class="content text-sm leading-relaxed text-slate-700 dark:text-slate-200 break-words">{{ CONTACT_INFO }}</div>
+				</div>
+			{% endif %}
+
+			<div class="{{ card }}">
+				<div class="p-5 md:p-6 space-y-5">
+					{% if ERROR_MESSAGE %}
+						<div class="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+							{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+							<span>{{ ERROR_MESSAGE }}</span>
+						</div>
+					{% endif %}
+
+					<fieldset class="space-y-5">
+						{% if S_SEND_USER or S_CONTACT_ADMIN %}
+							<div class="{{ row }}">
+								<span class="{{ row_label }}">{{ lang('RECIPIENT') ~ lang('COLON') }}</span>
+								<div class="sm:pt-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100">
+									{{ S_SEND_USER ? USERNAME_FULL : lang('ADMINISTRATOR') }}
+								</div>
+							</div>
+
+							{% if S_CONTACT_ADMIN and not S_IS_REGISTERED %}
+								<div class="{{ row }}">
+									<label for="email" class="{{ row_label }}">{{ lang('SENDER_EMAIL_ADDRESS') ~ lang('COLON') }}</label>
+									<div><input type="email" name="email" id="email" size="50" maxlength="100" value="{{ EMAIL }}" autocomplete="email" class="inputbox autowidth c-input w-full max-w-md" /></div>
+								</div>
+								<div class="{{ row }}">
+									<label for="name" class="{{ row_label }}">{{ lang('SENDER_NAME') ~ lang('COLON') }}</label>
+									<div><input type="text" name="name" id="name" size="50" value="{{ NAME }}" autocomplete="name" class="inputbox autowidth c-input w-full max-w-md" /></div>
+								</div>
+							{% endif %}
+
+							<div class="{{ row }}">
+								<label for="subject" class="{{ row_label }}">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
+								<div><input type="text" name="subject" id="subject" size="50" value="{{ SUBJECT }}" class="inputbox autowidth c-input w-full" /></div>
+							</div>
+						{% else %}
+							<div class="{{ row }}">
+								<label for="email" class="{{ row_label }}">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
+								<div><input type="email" name="email" id="email" size="50" maxlength="100" value="{{ EMAIL }}" class="inputbox autowidth c-input w-full max-w-md" /></div>
+							</div>
+							<div class="{{ row }}">
+								<label for="name" class="{{ row_label }}">{{ lang('REAL_NAME') ~ lang('COLON') }}</label>
+								<div><input type="text" name="name" id="name" size="50" value="{{ NAME }}" class="inputbox autowidth c-input w-full max-w-md" /></div>
+							</div>
+							{% if LANG_OPTIONS %}
+								<div class="{{ row }}">
+									<label for="{{ LANG_OPTIONS.id }}" class="{{ row_label }}">
+										{{ lang('DEST_LANG') ~ lang('COLON') }}
+										<span class="{{ row_explain }}">{{ lang('DEST_LANG_EXPLAIN') }}</span>
+									</label>
+									<div>{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select w-full max-w-md'})) }}</div>
+								</div>
+							{% endif %}
+						{% endif %}
+
+						<div class="{{ row }}">
+							<label for="message" class="{{ row_label }}">
+								{{ lang('MESSAGE_BODY') ~ lang('COLON') }}
+								{#- Core sets L_EMAIL_BODY_EXPLAIN only for the topic form; the others use the language string -#}
+								<span class="{{ row_explain }}">{{ L_EMAIL_BODY_EXPLAIN ?: lang('EMAIL_BODY_EXPLAIN') }}</span>
+							</label>
+							<div><textarea name="message" id="message" rows="12" cols="76" class="inputbox c-input h-auto py-2 w-full resize-y">{{ MESSAGE }}</textarea></div>
+						</div>
+
+						{% if S_REGISTERED_USER %}
+							<div class="{{ row }}">
+								<span class="hidden sm:block" aria-hidden="true"></span>
+								<label for="cc_sender" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+									<input type="checkbox" name="cc_sender" id="cc_sender" value="1" checked="checked" class="c-check" />
+									{{ lang('CC_SENDER') }}
+								</label>
+							</div>
+						{% endif %}
+					</fieldset>
+				</div>
+
+				<div class="flex justify-end border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-5 md:px-6 py-4 rounded-b-xl">
+					<input type="submit" name="submit" value="{{ lang('SEND_EMAIL') }}" class="button1 button button-form" />
+					{{ S_FORM_TOKEN }}
+				</div>
+			</div>
+		</form>
+	</div>
+{% endblock %}
