@@ -31,19 +31,19 @@
 					{% EVENT ucp_profile_signature_posting_editor_options_prepend %}
 					{% if S_BBCODE_ALLOWED %}
 						<label for="disable_bbcode" class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-							<input type="checkbox" name="disable_bbcode" id="disable_bbcode"{{ S_BBCODE_CHECKED }} class="c-choice" />
+							<input type="checkbox" name="disable_bbcode" id="disable_bbcode"{{ S_BBCODE_CHECKED }} class="c-check" />
 							<span>{{ lang('DISABLE_BBCODE') }}</span>
 						</label>
 					{% endif %}
 					{% if S_SMILIES_ALLOWED %}
 						<label for="disable_smilies" class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-							<input type="checkbox" name="disable_smilies" id="disable_smilies"{{ S_SMILIES_CHECKED }} class="c-choice" />
+							<input type="checkbox" name="disable_smilies" id="disable_smilies"{{ S_SMILIES_CHECKED }} class="c-check" />
 							<span>{{ lang('DISABLE_SMILIES') }}</span>
 						</label>
 					{% endif %}
 					{% if S_LINKS_ALLOWED %}
 						<label for="disable_magic_url" class="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-							<input type="checkbox" name="disable_magic_url" id="disable_magic_url"{{ S_MAGIC_URL_CHECKED }} class="c-choice" />
+							<input type="checkbox" name="disable_magic_url" id="disable_magic_url"{{ S_MAGIC_URL_CHECKED }} class="c-check" />
 							<span>{{ lang('DISABLE_MAGIC_URL') }}</span>
 						</label>
 					{% endif %}

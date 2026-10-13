@@ -8,13 +8,29 @@
 	<div class="p-6 {{ card }}">
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 			<div class="min-w-0">
-				<span class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-500/10 px-2 py-0.5 rounded-full">
-					{{ lang('TOPIC') }}
-				</span>
 				{% EVENT viewtopic_topic_title_before %}
-				<h1 class="mt-1.5 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight tracking-tight break-words">
-					{% EVENT viewtopic_topic_title_prepend %}<a href="{{ U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ TOPIC_TITLE }}</a>{% EVENT viewtopic_topic_title_append %}
-				</h1>
+				{# Status tags after the title, only when they apply, in the forum list's colours
+				   (viewforum_body.html): announcement purple, sticky amber, locked slate, poll brand.
+				   S_POST_* come from viewtopic.php; S_IS_LOCKED also covers a locked forum. #}
+				{% set topic_tag = 'inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md' %}
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+					<h1 class="text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight tracking-tight break-words">
+						{% EVENT viewtopic_topic_title_prepend %}<a href="{{ U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ TOPIC_TITLE }}</a>{% EVENT viewtopic_topic_title_append %}
+					</h1>
+					{% if S_POST_GLOBAL %}
+						<span class="{{ topic_tag }} text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50">{{ lang('VIEW_TOPIC_GLOBAL')|trim(': ', 'right') }}</span>
+					{% elseif S_POST_ANNOUNCE %}
+						<span class="{{ topic_tag }} text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50">{{ lang('VIEW_TOPIC_ANNOUNCEMENT')|trim(': ', 'right') }}</span>
+					{% elseif S_POST_STICKY %}
+						<span class="{{ topic_tag }} text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50">{{ lang('VIEW_TOPIC_STICKY')|trim(': ', 'right') }}</span>
+					{% endif %}
+					{% if S_IS_LOCKED %}
+						<span class="{{ topic_tag }} text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800">{{ Icon('font', 'lock', '', true) }}{{ lang('VIEW_TOPIC_LOCKED')|trim(': ', 'right') }}</span>
+					{% endif %}
+					{% if S_HAS_POLL %}
+						<span class="{{ topic_tag }} text-brand-700 dark:text-brand-300 bg-brand-100 dark:bg-brand-500/15">{{ lang('VIEW_TOPIC_POLL')|trim(': ', 'right') }}</span>
+					{% endif %}
+				</div>
 				{% EVENT viewtopic_topic_title_after %}
 			</div>
 
@@ -122,15 +138,15 @@
 					data-most="{{ poll_option.POLL_OPTION_MOST_VOTES and S_DISPLAY_RESULTS ? 'true' : 'false' }}"
 					data-alt-text="{{ lang('POLL_VOTED_OPTION') }}"
 					{% if poll_option.POLL_OPTION_VOTED %} title="{{ lang('POLL_VOTED_OPTION') }}"{% endif %}
-					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-brand-500 dark:data-[voted=true]:border-brand-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-950/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500{% endif %}">
+					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-brand-500 dark:data-[voted=true]:border-brand-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-brand-400 dark:hover:border-brand-400 has-[:checked]:border-brand-500 dark:has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-500/15 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500{% endif %}">
 					<span class="poll-fill absolute inset-y-0 start-0 bg-slate-100 dark:bg-slate-800 group-data-[voted=true]:bg-brand-100 dark:group-data-[voted=true]:bg-brand-900/60 group-data-[results=false]/poll:hidden transition-[width] duration-700 ease-out motion-reduce:transition-none" style="width: {{ poll_option.POLL_OPTION_PCT }}%" aria-hidden="true"></span>
 					<span class="relative flex items-center gap-3 px-3 py-2.5">
 						{% if S_CAN_VOTE %}
 							<input type="{{ S_IS_MULTI_CHOICE ? 'checkbox' : 'radio' }}" name="vote_id[]" id="vote_{{ poll_option.POLL_OPTION_ID }}" value="{{ poll_option.POLL_OPTION_ID }}"{% if poll_option.POLL_OPTION_VOTED %} checked="checked"{% endif %}
-							       class="poll_option_select w-4 h-4 shrink-0 accent-brand-600 focus:outline-none" />
+							       class="poll_option_select {{ S_IS_MULTI_CHOICE ? 'c-check' : 'c-choice' }} focus-visible:ring-0" />
 						{% endif %}
 						<span class="poll-voted-icon shrink-0 text-brand-600 dark:text-brand-400{% if S_CAN_VOTE or not poll_option.POLL_OPTION_VOTED %} hidden{% endif %}">
-							{{ Icon('font', 'circle-check', lang('POLL_VOTED_OPTION'), false, 'w-4 h-4') }}
+							{{ Icon('font', 'circle-check', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('POLL_VOTED_OPTION') }}</span>
 						</span>
 						<span class="min-w-0 flex-1 text-sm text-slate-800 dark:text-slate-100 break-words group-data-[voted=true]:font-bold group-data-[most=true]:font-bold">{{ poll_option.POLL_OPTION_CAPTION }}</span>
 						<span class="shrink-0 text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300 group-data-[results=false]/poll:hidden">
@@ -145,7 +161,7 @@
 
 		<div class="mt-4 flex items-center gap-3 flex-wrap">
 			{% if S_CAN_VOTE %}
-				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote button1 button button-form" />
 			{% endif %}
 			{% if not S_DISPLAY_RESULTS %}
 				<a href="{{ U_VIEW_RESULTS }}" class="poll_view_results text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_RESULTS') }}</a>

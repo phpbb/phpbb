@@ -23,7 +23,7 @@
 				<div class="c-avatar-box">{% include 'avatar.html' with {'avatar_data': AVATAR} only %}</div>
 				{% if AVATAR.src %}
 					<label for="avatar_delete" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-						<input type="checkbox" name="avatar_delete" id="avatar_delete" class="c-choice" />
+						<input type="checkbox" name="avatar_delete" id="avatar_delete" class="c-check" />
 						<span>{{ lang('DELETE_AVATAR') }}</span>
 					</label>
 				{% endif %}

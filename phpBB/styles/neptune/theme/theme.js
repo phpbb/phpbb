@@ -1346,7 +1346,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		window.history.replaceState(null, document.title, unreadAnchor.dataset.url.replace(/&amp;/g, '&'));
 	}
 
-	// 13. Floating back-to-top button (back_to_top.html: viewtopic, PM view, posting and PM compose)
+	// 13. Floating back-to-top button (back_to_top.html: viewtopic, PM view, posting and PM compose, search results)
 	// Shown once the reader has scrolled half a screen, at most 400px: about when the header and
 	// the page title have gone. A full screen (the first version) felt late on tall windows.
 	// Inert while invisible so it is never focused or announced when it can't be seen.

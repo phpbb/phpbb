@@ -1,0 +1,358 @@
+{% extends "base.html.twig" %}
+
+{#
+	Search results (search.php with a query or a search_id), the counterpart of prosilver's
+	search_results.html. A header card (title, query, search within results), then either topic
+	rows (S_SHOW_TOPICS: "Display results as topics", unanswered, active, new and unread posts)
+	or post cards, then the sort options and pagination. Every prosilver event is kept in place.
+
+	The topic rows are viewforum_body.html's, read from the searchresults loop and with the forum
+	added to the author line. Highlighted terms arrive from core as <span class="posthilit">, in
+	the message and in the post subject; main.css styles that class.
+#}
+{% block content %}
+	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
+	{% set meta_link = 'font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors' %}
+
+	{% EVENT search_results_header_before %}
+
+	<div class="mb-6 p-6 {{ card }}">
+		<div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+			<div class="min-w-0">
+				<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight break-words">
+					{{ SEARCH_TITLE ?: SEARCH_MATCHES }}{% if SEARCH_WORDS %}{{ lang('COLON') }} <a href="{{ U_SEARCH_WORDS }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ SEARCH_WORDS }}</a>{% endif %}
+				</h1>
+
+				<div class="mt-2 space-y-1 text-sm text-slate-500 dark:text-slate-400">
+					{% if SEARCH_TITLE and SEARCH_MATCHES %}
+						<p>{{ SEARCH_MATCHES }}</p>
+					{% endif %}
+					{% if SEARCHED_QUERY %}
+						<p>{{ lang('SEARCHED_QUERY') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200 break-words">{{ SEARCHED_QUERY }}</strong></p>
+					{% endif %}
+					{% if IGNORED_WORDS %}
+						<p>{{ lang('IGNORED_TERMS') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200 break-words">{{ IGNORED_WORDS }}</strong></p>
+					{% endif %}
+					{% if SEARCH_TOPIC %}
+						<p>
+							<a href="{{ U_SEARCH_TOPIC }}" class="inline-flex items-center gap-1 font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+								{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3.5 h-3.5') }}{{ L_RETURN_TO_TOPIC }}
+							</a>
+						</p>
+					{% endif %}
+				</div>
+
+				{% if PHRASE_SEARCH_DISABLED %}
+					<p class="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200">
+						{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-px shrink-0') }}{{ lang('PHRASE_SEARCH_DISABLED') }}
+					</p>
+				{% endif %}
+			</div>
+
+			{# Search within these results; the gear goes to the advanced search form #}
+			{% if TOTAL_MATCHES > 0 %}
+				<form method="post" action="{{ S_SEARCH_ACTION }}" role="search" class="relative w-full md:w-auto md:min-w-[260px] shrink-0">
+					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
+						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
+					</span>
+					<input type="search" name="add_keywords" id="add_keywords" value="" placeholder="{{ lang('SEARCH_IN_RESULTS') }}" aria-label="{{ lang('SEARCH_IN_RESULTS') }}" class="w-full ps-9 pe-10 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+						{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
+					</a>
+				</form>
+			{% else %}
+				<a href="{{ U_SEARCH }}" class="c-button-secondary shrink-0 self-start">
+					{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}{{ lang('GO_TO_SEARCH_ADV') }}
+				</a>
+			{% endif %}
+		</div>
+	</div>
+
+	{% EVENT search_results_header_after %}
+
+	{# Top bar: mark read and pagination. The match count is in the header already. #}
+	{% if U_MARK_ALL_READ or loops.pagination %}
+		<div class="flex items-center justify-between flex-wrap gap-4 mb-4 select-none">
+			<div class="text-xs">
+				{% if U_MARK_ALL_READ %}
+					<a href="{{ U_MARK_ALL_READ }}" accesskey="m" class="font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('MARK_ALL_READ') }}</a>
+				{% endif %}
+			</div>
+			{% EVENT search_results_searchbox_after %}
+			{% if loops.pagination %}
+				{% include 'pagination.html' %}
+			{% endif %}
+		</div>
+	{% else %}
+		{% EVENT search_results_searchbox_after %}
+	{% endif %}
+
+	{% set empty_state %}
+		<div class="text-center py-16 px-4 {{ card }}">
+			<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mx-auto flex items-center justify-center mb-3">
+				{{ Icon('font', 'magnifying-glass', '', true, 'w-6 h-6') }}
+			</div>
+			<p class="text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('NO_SEARCH_RESULTS') }}</p>
+		</div>
+	{% endset %}
+
+	{% if S_SHOW_TOPICS %}
+
+		{% if loops.searchresults %}
+			<div class="overflow-hidden {{ card }}">
+				<div class="bg-gradient-to-r from-brand-600 to-brand-500 px-5 py-3.5 flex items-center justify-between text-white select-none text-[11px] font-bold uppercase tracking-wider">
+					<div class="flex-1 min-w-0">{{ lang('TOPICS') }}</div>
+					<div class="hidden sm:flex items-center gap-6 text-center flex-shrink-0 pe-8">
+						<span class="w-16">{{ lang('REPLIES') }}</span>
+						<span class="w-16">{{ lang('VIEWS') }}</span>
+					</div>
+					<div class="hidden md:block w-48 text-end flex-shrink-0">{{ lang('LAST_POST') }}</div>
+					{% EVENT search_results_topic_header_lastpost_after %}
+				</div>
+
+				<div class="divide-y divide-slate-100 dark:divide-slate-800">
+					{% for searchresults in loops.searchresults %}
+						{% EVENT search_results_topic_before %}
+						<div class="{% if searchresults.S_TOPIC_REPORTED %}reported bg-red-50 dark:bg-red-950/40{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
+
+							<div class="flex items-start gap-4 flex-1 min-w-0">
+								{# State tile, as viewforum: icon = type, colour = state #}
+								{% if searchresults.S_POST_ANNOUNCE or searchresults.S_POST_GLOBAL %}
+									{% set tile_read = 'bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400' %}
+								{% elseif searchresults.S_POST_STICKY %}
+									{% set tile_read = 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' %}
+								{% elseif searchresults.S_TOPIC_MOVED %}
+									{% set tile_read = 'border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500' %}
+								{% elseif searchresults.S_TOPIC_HOT and not searchresults.S_TOPIC_LOCKED %}
+									{% set tile_read = 'bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400' %}
+								{% else %}
+									{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' %}
+								{% endif %}
+								{% set tile_unread = (searchresults.S_POST_ANNOUNCE or searchresults.S_POST_GLOBAL or searchresults.S_POST_STICKY or searchresults.S_TOPIC_MOVED) ? tile_read : 'bg-brand-500/15 text-brand-600 dark:text-brand-400 shadow-sm' %}
+								<div class="mt-0.5 flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center relative {{ searchresults.S_UNREAD_TOPIC ? tile_unread : tile_read }}" title="{{ searchresults.TOPIC_FOLDER_IMG_ALT }}">
+									{% if searchresults.S_POST_ANNOUNCE or searchresults.S_POST_GLOBAL %}
+										{{ Icon('font', 'bullhorn', '', true, 'w-5 h-5') }}
+									{% elseif searchresults.S_POST_STICKY %}
+										{{ Icon('font', 'thumbtack', '', true, 'w-5 h-5') }}
+									{% elseif searchresults.S_TOPIC_MOVED %}
+										{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_END, '', true, 'w-5 h-5') }}
+									{% elseif searchresults.S_TOPIC_LOCKED %}
+										{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
+									{% elseif searchresults.S_TOPIC_HOT %}
+										{{ Icon('font', 'fire', '', true, 'w-5 h-5') }}
+									{% else %}
+										{{ Icon('font', 'comment-dots', '', true, 'w-5 h-5') }}
+									{% endif %}
+									<span class="sr-only">{{ searchresults.TOPIC_FOLDER_IMG_ALT }}</span>
+
+									{% if searchresults.S_UNREAD_TOPIC %}
+										<span class="absolute -top-1 -end-1 flex h-3 w-3">
+											<span class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75"></span>
+											<span class="relative inline-flex rounded-full h-3 w-3 bg-brand-500"></span>
+										</span>
+									{% endif %}
+
+									{% if searchresults.S_USER_POSTED %}
+										<span class="absolute -bottom-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700" aria-hidden="true">
+											{{ Icon('font', 'user', '', true, 'w-2.5 h-2.5') }}
+										</span>
+									{% endif %}
+								</div>
+
+								<div class="flex-1 min-w-0">
+									{% EVENT topiclist_row_prepend %}
+									<div class="flex items-center gap-2 flex-wrap">
+										{% if searchresults.S_POST_GLOBAL %}
+											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">{{ lang('VIEW_TOPIC_GLOBAL')|trim(': ', 'right') }}</span>
+										{% elseif searchresults.S_POST_ANNOUNCE %}
+											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">{{ lang('VIEW_TOPIC_ANNOUNCEMENT')|trim(': ', 'right') }}</span>
+										{% elseif searchresults.S_POST_STICKY %}
+											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 rounded-md">{{ lang('VIEW_TOPIC_STICKY')|trim(': ', 'right') }}</span>
+										{% elseif searchresults.S_TOPIC_MOVED %}
+											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-md">{{ lang('VIEW_TOPIC_MOVED')|trim(': ', 'right') }}</span>
+										{% elseif searchresults.S_HAS_POLL %}
+											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-100 dark:bg-brand-500/15 rounded-md">{{ lang('VIEW_TOPIC_POLL')|trim(': ', 'right') }}</span>
+										{% endif %}
+
+										{% if searchresults.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
+											<img src="{{ T_ICONS_PATH }}{{ searchresults.TOPIC_ICON_IMG }}" width="{{ searchresults.TOPIC_ICON_IMG_WIDTH }}" height="{{ searchresults.TOPIC_ICON_IMG_HEIGHT }}" loading="lazy" alt="" class="flex-shrink-0 h-5 w-auto" />
+										{% endif %}
+
+										<h3 class="text-sm sm:text-base font-bold {% if searchresults.S_TOPIC_MOVED %}text-slate-500 dark:text-slate-400{% else %}text-slate-800 dark:text-white{% endif %} leading-snug break-words">
+											{% if searchresults.U_VIEW_TOPIC %}
+												<a href="{{ searchresults.S_UNREAD_TOPIC and searchresults.U_NEWEST_POST and not S_IS_BOT ? searchresults.U_NEWEST_POST : searchresults.U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">{{ searchresults.TOPIC_TITLE }}</a>
+											{% else %}
+												{{ searchresults.TOPIC_TITLE }}
+											{% endif %}
+										</h3>
+
+										{% if searchresults.S_TOPIC_UNAPPROVED or searchresults.S_POSTS_UNAPPROVED %}
+											{% set unapproved_label = lang(searchresults.S_TOPIC_UNAPPROVED ? 'TOPIC_UNAPPROVED' : 'POSTS_UNAPPROVED') %}
+											<a href="{{ searchresults.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="text-amber-600 dark:text-amber-400">
+												{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_label }}</span>
+											</a>
+										{% endif %}
+										{% if searchresults.S_TOPIC_DELETED %}
+											<a href="{{ searchresults.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="text-slate-500 dark:text-slate-400">
+												{{ Icon('font', 'recycle', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_DELETED') }}</span>
+											</a>
+										{% endif %}
+										{% if searchresults.S_TOPIC_REPORTED %}
+											<a href="{{ searchresults.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="text-red-600 dark:text-red-400">
+												{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_REPORTED') }}</span>
+											</a>
+										{% endif %}
+										{% if searchresults.ATTACH_ICON_IMG %}
+											<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-500 dark:text-slate-400">
+												{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span>
+											</span>
+										{% endif %}
+									</div>
+									{% EVENT topiclist_row_topic_title_after %}
+
+									<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+										{% EVENT topiclist_row_topic_by_author_before %}
+										{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_topic_author_username_prepend %}{{ searchresults.TOPIC_AUTHOR_FULL }}{% EVENT search_results_topic_author_username_append %} &bull; <time datetime="{{ searchresults.FIRST_POST_TIME_RFC3339 }}">{{ searchresults.FIRST_POST_TIME }}</time> &bull; {{ lang('IN') }} <a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }}">{{ searchresults.FORUM_TITLE }}</a>
+										{% EVENT topiclist_row_topic_by_author_after %}
+									</p>
+
+									{% if searchresults.pagination %}
+										<div class="mt-2 flex items-center gap-1">
+											<span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
+											{% for page in searchresults.pagination %}
+												{% if page.S_IS_PREV or page.S_IS_NEXT %}
+												{% elseif page.S_IS_ELLIPSIS %}
+													<span class="text-[11px] text-slate-500 dark:text-slate-400 px-1">&hellip;</span>
+												{% else %}
+													<a href="{{ page.PAGE_URL }}" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors">{{ page.PAGE_NUMBER }}</a>
+												{% endif %}
+											{% endfor %}
+										</div>
+									{% endif %}
+									{% EVENT topiclist_row_append %}
+								</div>
+							</div>
+
+							<div class="flex items-center gap-6 justify-between md:justify-end border-t border-slate-100 dark:border-slate-800/40 pt-3 md:border-none md:pt-0">
+								<div class="flex items-center gap-4 text-center">
+									<div class="w-16">
+										<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_REPLIES }}</div>
+										<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('REPLIES') }}</div>
+									</div>
+									<div class="w-16">
+										<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_VIEWS }}</div>
+										<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('VIEWS') }}</div>
+									</div>
+								</div>
+
+								<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-500 dark:text-slate-400">
+									<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold">
+										<span>{% EVENT search_results_last_post_author_username_prepend %}{{ searchresults.LAST_POST_AUTHOR_FULL }}{% EVENT search_results_last_post_author_username_append %}</span>
+										{% if searchresults.U_LAST_POST and not S_IS_BOT %}
+											<a href="{{ searchresults.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
+												{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
+											</a>
+										{% endif %}
+									</div>
+									<time datetime="{{ searchresults.LAST_POST_TIME_RFC3339 }}" class="block">{{ searchresults.LAST_POST_TIME }}</time>
+								</div>
+								{% EVENT search_results_topic_row_lastpost_after %}
+							</div>
+						</div>
+						{% EVENT search_results_topic_after %}
+					{% endfor %}
+				</div>
+			</div>
+		{% else %}
+			{{ empty_state }}
+		{% endif %}
+
+	{% else %}
+
+		<div class="space-y-4">
+			{% for searchresults in loops.searchresults %}
+				{% EVENT search_results_post_before %}
+				{% if searchresults.S_IGNORE_POST %}
+					<div class="px-5 py-4 text-sm text-slate-500 dark:text-slate-400 {{ card }} [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">
+						{{ searchresults.L_IGNORE_POST }}
+					</div>
+				{% else %}
+					{# A reported post is tinted, as a reported topic row; core sends no report link here #}
+					<article class="overflow-hidden {{ card }}{% if searchresults.S_POST_REPORTED %} reported !bg-red-50 dark:!bg-red-950/40{% endif %}">
+						<div class="p-5 sm:p-6">
+							{% EVENT search_results_post_subject_before %}
+							<h3 class="text-base font-bold text-slate-800 dark:text-white leading-snug break-words">
+								<a href="{{ searchresults.U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">{{ searchresults.POST_SUBJECT }}</a>
+							</h3>
+							{% EVENT search_results_postprofile_before %}
+							<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+								{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_post_author_username_prepend %}{{ searchresults.POST_AUTHOR_FULL }}{% EVENT search_results_post_author_username_append %} &bull; {{ searchresults.POST_DATE }}
+							</p>
+
+							<div class="content mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 break-words">{{ searchresults.MESSAGE }}</div>
+							{% EVENT search_results_content_after %}
+						</div>
+
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 px-5 sm:px-6 py-3 text-xs text-slate-500 dark:text-slate-400">
+							<span class="inline-flex min-w-0 items-center gap-1.5">
+								{{ Icon('font', 'folder', '', true, 'w-3.5 h-3.5 shrink-0') }}<span class="sr-only">{{ lang('FORUM') ~ lang('COLON') }}</span>
+								<a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }} truncate">{{ searchresults.FORUM_TITLE }}</a>
+							</span>
+							<span class="inline-flex min-w-0 items-center gap-1.5">
+								{{ Icon('font', 'comments', '', true, 'w-3.5 h-3.5 shrink-0') }}<span class="sr-only">{{ lang('TOPIC') ~ lang('COLON') }}</span>
+								{% if searchresults.U_VIEW_TOPIC %}
+									<a href="{{ searchresults.U_VIEW_TOPIC }}" class="{{ meta_link }} truncate">{{ searchresults.TOPIC_TITLE }}</a>
+								{% else %}
+									<span class="truncate">{{ searchresults.TOPIC_TITLE }}</span>
+								{% endif %}
+							</span>
+							{% EVENT search_results_topic_title_after %}
+							<span class="tabular-nums">{{ lang('REPLIES') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_REPLIES }}</strong></span>
+							<span class="tabular-nums">{{ lang('VIEWS') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_VIEWS }}</strong></span>
+							{% EVENT search_results_postprofile_after %}
+							<a href="{{ searchresults.U_VIEW_POST }}" class="ms-auto inline-flex items-center gap-1 font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+								{{ lang('JUMP_TO_POST') }}{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}
+							</a>
+						</div>
+					</article>
+				{% endif %}
+				{% EVENT search_results_post_after %}
+			{% else %}
+				{{ empty_state }}
+			{% endfor %}
+		</div>
+
+	{% endif %}
+
+	{#
+		Bottom bar: sort options, match count, pagination. The sort options stay when nothing
+		matched, so a time limit that emptied the list can be lifted again. Core sends no flag for
+		an active limit, so it is read from the rendered select: anything but "All results"
+		(value 0) selected marks the trigger, as viewforum's S_SORT_DAYS does.
+	#}
+	{% set S_SORT_DAYS = S_SELECT_SORT_DAYS and '<option value="0" selected="selected">' not in S_SELECT_SORT_DAYS %}
+	<div class="flex items-center justify-between flex-wrap gap-4 mt-6 select-none">
+		<div class="text-xs">
+			{% if TOTAL_MATCHES > 0 %}
+				<span class="font-bold text-slate-700 dark:text-slate-300">{{ SEARCH_MATCHES }}</span>
+			{% endif %}
+		</div>
+		{# Sort button last: its menu is anchored to the end edge and opens towards the start #}
+		<div class="ms-auto flex items-center gap-3 flex-wrap">
+			{% if loops.pagination %}
+				{% include 'pagination.html' %}
+			{% elseif TOTAL_MATCHES > 0 and PAGE_NUMBER %}
+				<span class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">{{ PAGE_NUMBER }}</span>
+			{% endif %}
+			{% if S_SELECT_SORT_DAYS or S_SELECT_SORT_KEY %}
+				<form method="post" action="{{ S_SEARCH_ACTION }}">
+					{% include 'display_options.html' %}
+				</form>
+			{% endif %}
+		</div>
+	</div>
+
+	{% EVENT search_results_jumpbox_before %}
+
+	{% include 'back_to_top.html' %}
+{% endblock %}

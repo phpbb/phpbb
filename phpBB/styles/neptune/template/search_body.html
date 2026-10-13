@@ -1,0 +1,156 @@
+{% extends "base.html.twig" %}
+
+{#
+	Advanced search form (search.php without a query), the counterpart of prosilver's
+	search_body.html. Two cards, "Search query" and "Search options", then the submit bar, then
+	the board's recent searches. Every prosilver event is kept in place.
+
+	The forum list and the two sort selects come from core fully rendered; they get the shared
+	control classes by replace, as on the MCP pages.
+#}
+{% block content %}
+	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
+	{% set row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
+	{% set row_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200 sm:pt-2.5' %}
+	{% set row_explain = 'block mt-0.5 text-xs font-normal text-slate-500 dark:text-slate-400' %}
+	{% set choice = 'inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer' %}
+	{% set choices = 'flex flex-wrap gap-x-5 gap-y-2 sm:pt-2.5' %}
+	{% set section_title = 'text-base font-black text-slate-800 dark:text-white' %}
+
+	<h1 class="mb-6 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight tracking-tight">{{ lang('SEARCH') }}</h1>
+
+	{% EVENT search_body_form_before %}
+	<form method="get" action="{{ S_SEARCH_ACTION }}" class="space-y-6">
+
+		<section class="p-5 md:p-6 {{ card }}">
+			<h2 class="{{ section_title }} mb-5">{{ lang('SEARCH_QUERY') }}</h2>
+
+			{% EVENT search_body_search_query_before %}
+			<fieldset class="space-y-5">
+				{% EVENT search_body_search_query_prepend %}
+				<div class="{{ row }}">
+					<label for="keywords" class="{{ row_label }}">
+						{{ lang('SEARCH_KEYWORDS') ~ lang('COLON') }}
+						<span class="{{ row_explain }}">{{ lang('SEARCH_KEYWORDS_EXPLAIN') }}</span>
+					</label>
+					<div class="space-y-3">
+						<input type="search" name="keywords" id="keywords" size="40" class="inputbox c-input w-full max-w-xl" autofocus />
+						<div class="flex flex-wrap gap-x-5 gap-y-2" role="radiogroup" aria-label="{{ lang('SEARCH_KEYWORDS') }}">
+							<label for="terms1" class="{{ choice }}"><input type="radio" name="terms" id="terms1" value="all" checked="checked" class="c-choice" /> {{ lang('SEARCH_ALL_TERMS') }}</label>
+							<label for="terms2" class="{{ choice }}"><input type="radio" name="terms" id="terms2" value="any" class="c-choice" /> {{ lang('SEARCH_ANY_TERMS') }}</label>
+						</div>
+					</div>
+				</div>
+				<div class="{{ row }}">
+					<label for="author" class="{{ row_label }}">
+						{{ lang('SEARCH_AUTHOR') ~ lang('COLON') }}
+						<span class="{{ row_explain }}">{{ lang('SEARCH_AUTHOR_EXPLAIN') }}</span>
+					</label>
+					<div>
+						<input type="search" name="author" id="author" size="40" class="inputbox c-input w-full max-w-xl" />
+					</div>
+				</div>
+				{% EVENT search_body_search_query_append %}
+			</fieldset>
+			{% EVENT search_body_search_query_after %}
+		</section>
+
+		<section class="p-5 md:p-6 {{ card }}">
+			<h2 class="{{ section_title }} mb-5">{{ lang('SEARCH_OPTIONS') }}</h2>
+
+			{% EVENT search_body_search_options_before %}
+			<fieldset class="space-y-5">
+				{% EVENT search_body_search_options_prepend %}
+				<div class="{{ row }}">
+					<label for="search_forum" class="{{ row_label }}">
+						{{ lang('SEARCH_FORUMS') ~ lang('COLON') }}
+						<span class="{{ row_explain }}">{{ lang('SEARCH_FORUMS_EXPLAIN') }}</span>
+					</label>
+					<div>
+						<select name="fid[]" id="search_forum" multiple="multiple" size="8" class="c-input h-auto w-full max-w-xl py-1.5 [&_option]:rounded [&_option]:px-2 [&_option]:py-1">{{ S_FORUM_OPTIONS }}</select>
+					</div>
+				</div>
+				<div class="{{ row }}">
+					<span class="{{ row_label }}" id="search_child_label">{{ lang('SEARCH_SUBFORUMS') ~ lang('COLON') }}</span>
+					<div class="{{ choices }}" role="radiogroup" aria-labelledby="search_child_label">
+						<label for="search_child1" class="{{ choice }}"><input type="radio" name="sc" id="search_child1" value="1" checked="checked" class="c-choice" /> {{ lang('YES') }}</label>
+						<label for="search_child2" class="{{ choice }}"><input type="radio" name="sc" id="search_child2" value="0" class="c-choice" /> {{ lang('NO') }}</label>
+					</div>
+				</div>
+				<div class="{{ row }}">
+					<span class="{{ row_label }}" id="search_within_label">{{ lang('SEARCH_WITHIN') ~ lang('COLON') }}</span>
+					<div class="{{ choices }} sm:flex-col sm:gap-y-2.5" role="radiogroup" aria-labelledby="search_within_label">
+						<label for="sf1" class="{{ choice }}"><input type="radio" name="sf" id="sf1" value="all" checked="checked" class="c-choice" /> {{ lang('SEARCH_TITLE_MSG') }}</label>
+						<label for="sf2" class="{{ choice }}"><input type="radio" name="sf" id="sf2" value="msgonly" class="c-choice" /> {{ lang('SEARCH_MSG_ONLY') }}</label>
+						<label for="sf3" class="{{ choice }}"><input type="radio" name="sf" id="sf3" value="titleonly" class="c-choice" /> {{ lang('SEARCH_TITLE_ONLY') }}</label>
+						<label for="sf4" class="{{ choice }}"><input type="radio" name="sf" id="sf4" value="firstpost" class="c-choice" /> {{ lang('SEARCH_FIRST_POST') }}</label>
+					</div>
+				</div>
+				{% EVENT search_body_search_options_append %}
+
+				<hr class="border-slate-200 dark:border-slate-800" />
+
+				{% EVENT search_body_search_display_options_prepend %}
+				<div class="{{ row }}">
+					<span class="{{ row_label }}" id="show_results_label">{{ lang('DISPLAY_RESULTS') ~ lang('COLON') }}</span>
+					<div class="{{ choices }}" role="radiogroup" aria-labelledby="show_results_label">
+						<label for="show_results1" class="{{ choice }}"><input type="radio" name="sr" id="show_results1" value="posts" checked="checked" class="c-choice" /> {{ lang('POSTS') }}</label>
+						<label for="show_results2" class="{{ choice }}"><input type="radio" name="sr" id="show_results2" value="topics" class="c-choice" /> {{ lang('TOPICS') }}</label>
+					</div>
+				</div>
+				<div class="{{ row }}">
+					<span class="{{ row_label }}" id="result_sort_label">{{ lang('RESULT_SORT') ~ lang('COLON') }}</span>
+					<div class="flex flex-wrap items-center gap-x-5 gap-y-3" role="group" aria-labelledby="result_sort_label">
+						{{ S_SELECT_SORT_KEY|replace({'<select ': '<select class="c-select w-auto" aria-labelledby="result_sort_label" '}) }}
+						<div class="flex flex-wrap gap-x-5 gap-y-2">
+							<label for="sa" class="{{ choice }}"><input type="radio" name="sd" id="sa" value="a" class="c-choice" /> {{ lang('SORT_ASCENDING') }}</label>
+							<label for="sd" class="{{ choice }}"><input type="radio" name="sd" id="sd" value="d" checked="checked" class="c-choice" /> {{ lang('SORT_DESCENDING') }}</label>
+						</div>
+					</div>
+				</div>
+				<div class="{{ row }}">
+					<span class="{{ row_label }}" id="result_days_label">{{ lang('RESULT_DAYS') ~ lang('COLON') }}</span>
+					<div>
+						{{ S_SELECT_SORT_DAYS|replace({'<select ': '<select class="c-select w-auto" aria-labelledby="result_days_label" '}) }}
+					</div>
+				</div>
+				<div class="{{ row }}">
+					<label for="ch" class="{{ row_label }}">
+						{{ lang('RETURN_FIRST') ~ lang('COLON') }}
+						<span class="{{ row_explain }}">{{ lang('RETURN_FIRST_EXPLAIN') }}</span>
+					</label>
+					<div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+						<input id="ch" name="ch" type="number" value="{{ DEFAULT_RETURN_CHARS }}" min="0" max="9999" class="inputbox c-input w-28 tabular-nums" />
+						<span>{{ lang('POST_CHARACTERS') }}</span>
+					</div>
+				</div>
+				{% EVENT search_body_search_display_options_append %}
+			</fieldset>
+			{% EVENT search_body_search_options_after %}
+		</section>
+
+		<div class="flex justify-end">
+			{{ S_HIDDEN_FIELDS }}
+			<input type="submit" name="submit" value="{{ lang('SEARCH') }}" class="button1 button button-form" />
+		</div>
+	</form>
+	{% EVENT search_body_form_after %}
+
+	{% EVENT search_body_recent_search_before %}
+	{% if loops.recentsearch is defined %}
+		<section class="mt-8 overflow-hidden {{ card }}">
+			<h2 class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('RECENT_SEARCHES') }}</h2>
+			<ul class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+				{% for recentsearch in loops.recentsearch %}
+					<li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3">
+						<a href="{{ recentsearch.U_KEYWORDS }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline break-words">{{ recentsearch.KEYWORDS }}</a>
+						<span class="text-xs text-slate-500 dark:text-slate-400">{{ recentsearch.TIME }}</span>
+					</li>
+				{% else %}
+					<li class="px-5 py-3 text-slate-500 dark:text-slate-400">{{ lang('NO_RECENT_SEARCHES') }}</li>
+				{% endfor %}
+			</ul>
+		</section>
+	{% endif %}
+	{% EVENT search_body_recent_search_after %}
+{% endblock %}

@@ -257,7 +257,8 @@ Plain and confident: solid fills, no gradient, no border.
 - **Focus:** the fill becomes the card colour, the border turns brand-500 and a 4px soft brand halo appears.
 - **Select:** same as a field, with a small drawn caret that flips side in right-to-left.
 - **Checkbox:** a drawn 18px rounded box; checked is a brand fill with a white tick, with a dash for the indeterminate state.
-- **Radio:** the native control at 16px, coloured with the brand.
+- **Checkbox and radio outline:** slate-500 when unchecked, in both themes (hover one step darker in light, lighter in dark), so the control clears the 3:1 non-text contrast its outline needs. Softer outlines (slate-300) were tried and rejected (marc, 2026-10-13).
+- **Radio** (`c-choice`): drawn like the checkbox, an 18px circle; checked is a brand fill with a white dot. Not the native control: it can only be tinted once checked, so unchecked it showed the browser's grey in the dark theme.
 - **Disabled:** 40% opacity.
 
 ### Navigation

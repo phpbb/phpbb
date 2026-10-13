@@ -426,22 +426,43 @@
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 	}
 
+	/**
+	* Radio (.c-choice): drawn like .c-check, as a circle with a white dot, for the same reason:
+	* the native radio can only be tinted when checked (accent-color), so unchecked it showed
+	* the browser's neutral grey in the dark theme, off the slate palette. Still a real
+	* <input type="radio">. Checkboxes use .c-check, never this.
+	 */
 	.c-choice {
-		@apply size-4 shrink-0 cursor-pointer accent-brand-600 dark:accent-brand-500;
+		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-full border-[1.5px] border-slate-500 bg-white align-middle transition;
+		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25;
+		@apply checked:border-brand-600 checked:bg-brand-600;
+		@apply disabled:cursor-not-allowed disabled:opacity-40;
+		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500;
+	}
+
+	.c-choice::after {
+		content: "";
+		@apply size-1.5 scale-0 rounded-full bg-white transition-transform duration-100 ease-out;
+	}
+
+	.c-choice:checked::after {
+		@apply scale-100;
 	}
 
 	/**
 	* Checkbox (.c-check): a drawn box instead of the native control, so it looks the same
 	* in every browser. Still a real <input type="checkbox">, so labels, forms, marklist()
 	* and screen readers work unchanged. Brand fill with a masked tick, a dash for
-	* :indeterminate, and the same 4px focus halo as .c-input. Radios stay on .c-choice.
+	* :indeterminate, and the same 4px focus halo as .c-input. Radios use .c-choice.
+	* Unchecked border is slate-500 in both themes (4.8:1 on white, 3.8:1 on the dark card):
+	* a control's outline needs 3:1 (WCAG 1.4.11); slate-300 / slate-600 were 1.5:1 / 2.4:1.
 	 */
 	.c-check {
-		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-300 bg-white align-middle transition;
-		@apply hover:border-slate-400 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25;
+		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-500 bg-white align-middle transition;
+		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25;
 		@apply checked:border-brand-600 checked:bg-brand-600 indeterminate:border-brand-600 indeterminate:bg-brand-600;
 		@apply disabled:cursor-not-allowed disabled:opacity-40;
-		@apply dark:border-slate-600 dark:bg-slate-800 dark:hover:border-slate-500 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:indeterminate:border-brand-500 dark:indeterminate:bg-brand-500;
+		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:indeterminate:border-brand-500 dark:indeterminate:bg-brand-500;
 	}
 
 	.c-check::after {
@@ -463,7 +484,9 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.c-check,
-		.c-check::after {
+		.c-check::after,
+		.c-choice,
+		.c-choice::after {
 			transition: none;
 		}
 	}
@@ -1007,6 +1030,17 @@
 	--fa-display: inline-flex;
 	align-items: center;
 	justify-content: center;
+}
+
+/* Search highlight: core wraps each searched term in <span class="posthilit"> in search
+   results (message and subject) and in viewtopic after a search (?hilit=). Unlayered because
+   only core writes the class. A soft amber marker that keeps the text's own colour readable;
+   clone keeps the padding and rounding when a match wraps across lines. */
+.posthilit {
+	@apply rounded-sm bg-amber-200/80 px-0.5 text-slate-900;
+	@apply dark:bg-amber-400/25 dark:text-amber-100;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
 
 /* The foot-of-list action row (Mark all / Unmark all beside the action buttons). Below sm it

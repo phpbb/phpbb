@@ -814,6 +814,9 @@ $template->assign_vars(array(
 	'WARN_IMG'			=> $user->img('icon_user_warn', 'WARN_USER'),
 
 	'S_IS_LOCKED'			=> ($topic_data['topic_status'] == ITEM_UNLOCKED && $topic_data['forum_status'] == ITEM_UNLOCKED) ? false : true,
+	'S_POST_ANNOUNCE'		=> $topic_data['topic_type'] == POST_ANNOUNCE,
+	'S_POST_GLOBAL'			=> $topic_data['topic_type'] == POST_GLOBAL,
+	'S_POST_STICKY'			=> $topic_data['topic_type'] == POST_STICKY,
 	'S_SELECT_SORT_DIR' 	=> $s_sort_dir,
 	'S_SELECT_SORT_KEY' 	=> $s_sort_key,
 	'S_SELECT_SORT_DAYS' 	=> $s_limit_days,
