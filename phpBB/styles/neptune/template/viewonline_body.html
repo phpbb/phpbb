@@ -1,0 +1,104 @@
+{% extends "base.html.twig" %}
+
+{#
+	Who is online (app.php/online), the counterpart of prosilver's viewonline_body.html.
+	A header card with the counts and the show/hide guests switch, then the session table:
+	user, where they are, last update. Administrators also get each session's IP (with the
+	host-name lookup and whois) and the browser string. The group legend closes the page.
+
+	Core only sends the sort links, not the current sort, so the headers are plain sort links.
+	Below sm the "last updated" column folds into the user cell.
+#}
+{% block content %}
+	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
+	{% set sort_link = 'hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm transition-colors' %}
+
+	<div class="mb-6 p-6 {{ card }}">
+		<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight">{{ lang('WHO_IS_ONLINE') }}</h1>
+		<div class="mt-2 space-y-1 text-sm text-slate-600 dark:text-slate-300">
+			<p class="viewonline-title">{{ TOTAL_REGISTERED_USERS_ONLINE }}</p>
+			<p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+				<span>{{ TOTAL_GUEST_USERS_ONLINE }}</span>
+				{% if S_SWITCH_GUEST_DISPLAY %}
+					<span aria-hidden="true" class="text-slate-400 dark:text-slate-500">&bull;</span>
+					<a href="{{ U_SWITCH_GUEST_DISPLAY }}" class="c-text-action text-sm">{{ L_SWITCH_GUEST_DISPLAY }}</a>
+				{% endif %}
+			</p>
+		</div>
+	</div>
+
+	{% if loops.pagination %}
+		<div class="flex justify-end mb-4">{% include 'pagination.html' %}</div>
+	{% endif %}
+
+	<div class="overflow-hidden {{ card }}">
+		{% if loops.user_row %}
+			<div class="overflow-x-auto">
+				<table class="table1 w-full text-start text-sm text-slate-600 dark:text-slate-300">
+					<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap text-slate-500 dark:text-slate-400">
+						<tr>
+							<th scope="col" class="name px-4 sm:px-5 py-3 text-start"><a href="{{ U_SORT_USERNAME }}" class="{{ sort_link }}">{{ lang('USERNAME') }}</a></th>
+							<th scope="col" class="info px-4 sm:px-5 py-3 text-start"><a href="{{ U_SORT_LOCATION }}" class="{{ sort_link }}">{{ lang('FORUM_LOCATION') }}</a></th>
+							<th scope="col" class="active px-4 sm:px-5 py-3 text-end hidden sm:table-cell"><a href="{{ U_SORT_UPDATED }}" class="{{ sort_link }}">{{ lang('LAST_UPDATED') }}</a></th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+						{% for user_row in loops.user_row %}
+							<tr class="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+								<td class="px-4 sm:px-5 py-3.5">
+									<div class="font-semibold text-slate-800 dark:text-slate-100 break-words">
+										{% EVENT viewonline_body_username_prepend %}{{ user_row.USERNAME_FULL }}{% EVENT viewonline_body_username_append %}
+									</div>
+									<time class="sm:hidden block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user_row.LASTUPDATE }}</time>
+									{% if user_row.USER_IP %}
+										<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+											<span>{{ lang('IP') ~ lang('COLON') }} <a href="{{ user_row.U_USER_IP }}" title="{{ lang('LOOKUP_IP') }}" class="font-mono text-brand-600 dark:text-brand-400 hover:underline break-all">{{ user_row.USER_IP }}</a></span>
+											<span aria-hidden="true">&bull;</span>
+											<a href="{{ user_row.U_WHOIS }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('WHOIS') }}</a>
+										</div>
+									{% endif %}
+									{% if user_row.USER_BROWSER %}
+										<div class="mt-1 text-xs text-slate-500 dark:text-slate-400 break-all">{{ user_row.USER_BROWSER }}</div>
+									{% endif %}
+								</td>
+								<td class="info px-4 sm:px-5 py-3.5">
+									<a href="{{ user_row.U_FORUM_LOCATION }}" class="text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors break-words">{{ user_row.FORUM_LOCATION }}</a>
+								</td>
+								<td class="active px-4 sm:px-5 py-3.5 text-end text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap hidden sm:table-cell">{{ user_row.LASTUPDATE }}</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% else %}
+			<div class="text-center py-16 px-4">
+				<div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mx-auto flex items-center justify-center mb-3">
+					{{ Icon('font', 'users', '', true, 'w-6 h-6') }}
+				</div>
+				<p class="text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('NO_ONLINE_USERS') }}</p>
+				{% if S_SWITCH_GUEST_DISPLAY %}
+					<p class="mt-2 text-sm"><a href="{{ U_SWITCH_GUEST_DISPLAY }}" class="c-text-action text-sm">{{ L_SWITCH_GUEST_DISPLAY }}</a></p>
+				{% endif %}
+			</div>
+		{% endif %}
+	</div>
+
+	<div class="mt-6 flex flex-wrap items-start justify-between gap-4">
+		{% if LEGEND|length > 0 %}
+			<p class="text-xs text-slate-500 dark:text-slate-400">
+				<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang('LEGEND') ~ lang('COLON') }}</span>
+				{% for group in LEGEND -%}
+					{%- if group.GROUP_URL -%}
+						<a href="{{ group.GROUP_URL }}" class="group-coloured font-semibold hover:underline" style="color: #{{ group.GROUP_COLOR }}">{{ group.GROUP_NAME }}</a>
+					{%- else -%}
+						<span class="group-coloured font-semibold" style="color: #{{ group.GROUP_COLOR }}">{{ group.GROUP_NAME }}</span>
+					{%- endif -%}
+					{%- if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif -%}
+				{%- endfor %}
+			</p>
+		{% endif %}
+		{% if loops.pagination %}
+			<div class="ms-auto">{% include 'pagination.html' %}</div>
+		{% endif %}
+	</div>
+{% endblock %}
