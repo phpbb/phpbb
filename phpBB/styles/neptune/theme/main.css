@@ -622,7 +622,10 @@
 		@apply font-medium text-brand-600 underline decoration-brand-600/40 underline-offset-2 hover:decoration-current dark:text-brand-400 dark:decoration-brand-400/40;
 	}
 
-	:where(.content, .signature) :where(ul, ol) {
+	/* Named element, not :where(ul, ol): the zero-specificity form lost to preflight's
+	   "ul, ol { margin: 0; padding: 0 }", so lists sat flush with their bullets outside */
+	:where(.content, .signature) ul,
+	:where(.content, .signature) ol {
 		@apply my-2 ps-6;
 	}
 

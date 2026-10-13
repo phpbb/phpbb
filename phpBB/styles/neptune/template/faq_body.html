@@ -1,0 +1,60 @@
+{% extends "base.html.twig" %}
+
+{#
+	Help pages: the FAQ (app.php/help/faq) and the BBCode guide (app.php/help/bbcode), plus any
+	help page an extension adds. The counterpart of prosilver's faq_body.html.
+
+	A card with the title and an index of every question, grouped by block; then one card per
+	block with its questions and answers. Anchors keep prosilver's f{block}r{row} ids, so links
+	into the FAQ from elsewhere still land. prosilver splits the index into two columns at
+	SWITCH_COLUMN; here CSS columns balance it instead, so that flag is not used.
+
+	Answers are language strings with HTML (links, <strong>, BBCode examples), and in the
+	BBCode guide rendered quotes and code boxes: they sit in .content so the post styles apply.
+#}
+{% block content %}
+	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
+
+	<div id="faqlinks" class="mb-6 p-6 {{ card }} scroll-mt-24">
+		<h1 class="faq-title text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight">{{ L_FAQ_TITLE }}</h1>
+
+		{% if loops.faq_block %}
+			<nav aria-label="{{ L_FAQ_TITLE }}" class="mt-5 md:columns-2 gap-x-10">
+				{% for faq_block in loops.faq_block %}
+					{% set block = loop.index0 %}
+					<div class="break-inside-avoid pb-5">
+						<h2 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							<a href="#f{{ block }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ faq_block.BLOCK_TITLE }}</a>
+						</h2>
+						<ul class="space-y-1.5 text-sm">
+							{% for faq_row in faq_block.faq_row %}
+								<li>
+									<a href="#f{{ block }}r{{ loop.index0 }}" class="text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:underline transition-colors">{{ faq_row.FAQ_QUESTION }}</a>
+								</li>
+							{% endfor %}
+						</ul>
+					</div>
+				{% endfor %}
+			</nav>
+		{% endif %}
+	</div>
+
+	<div class="space-y-6">
+		{% for faq_block in loops.faq_block %}
+			{% set block = loop.index0 %}
+			<section id="f{{ block }}" class="{{ card }} scroll-mt-24 overflow-hidden" aria-labelledby="f{{ block }}-title">
+				<h2 id="f{{ block }}-title" class="faq-title px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 text-base font-black text-slate-800 dark:text-white">{{ faq_block.BLOCK_TITLE }}</h2>
+				<div class="divide-y divide-slate-100 dark:divide-slate-800">
+					{% for faq_row in faq_block.faq_row %}
+						<div class="faq px-5 sm:px-6 py-5">
+							<h3 id="f{{ block }}r{{ loop.index0 }}" class="scroll-mt-24 text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 leading-snug">{{ faq_row.FAQ_QUESTION }}</h3>
+							<div class="content mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 break-words [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline [&_strong]:text-slate-800 dark:[&_strong]:text-slate-100 [&_code]:font-mono [&_code]:text-[0.9em]">{{ faq_row.FAQ_ANSWER }}</div>
+						</div>
+					{% endfor %}
+				</div>
+			</section>
+		{% endfor %}
+	</div>
+
+	{% include 'back_to_top.html' %}
+{% endblock %}
