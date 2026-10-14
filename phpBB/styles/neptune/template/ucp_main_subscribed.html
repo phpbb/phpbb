@@ -27,13 +27,10 @@
 									<tr class="row transition-colors {% if forumrow.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
 										<td class="p-3.5 ps-4">
 											<div class="flex items-start gap-2.5">
-												<a class="row-item-link{% if forumrow.S_UNREAD_FORUM %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5 text-brand-600 dark:text-brand-400" href="{{ forumrow.U_VIEWFORUM }}">
-													{{ Icon('svg', {
-														'link-variant' : forumrow.S_IS_LINK,
-														'lock' : forumrow.S_LOCKED_FORUM,
-														'file-document-box-multiple-outline' : forumrow.S_SUBFORUMS,
-														'file-document-box-outline' : true,
-													}, '', true, 'w-5 h-5') }}
+												<a class="row-item-link{% if forumrow.S_UNREAD_FORUM %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5" href="{{ forumrow.U_VIEWFORUM }}">
+													{#- Forum type icon, as in the forum list (forumlist_body.html); brand when unread -#}
+{% set forum_icon = forumrow.S_IS_LINK ? 'arrow-up-right-from-square' : (forumrow.S_LOCKED_FORUM ? 'lock' : (forumrow.S_SUBFORUMS ? 'comments' : 'comment')) %}
+{{ Icon('font', forum_icon, '', true, 'w-5 h-5 ' ~ (forumrow.S_UNREAD_FORUM ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
 												</a>
 												<div class="list-inner min-w-0">
 													<a href="{{ forumrow.U_VIEWFORUM }}" class="forumtitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ forumrow.FORUM_NAME }}</a><br />
@@ -91,16 +88,10 @@
 									<tr class="row transition-colors {% if topicrow.S_TOPIC_REPORTED %}reported bg-red-50/60 dark:bg-red-950/20{% elseif topicrow.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
 										<td class="p-3.5 ps-4">
 											<div class="flex items-start gap-2.5">
-												<a class="row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5 text-brand-600 dark:text-brand-400" href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}">
-													{{ Icon('svg', {
-														'globe' : topicrow.S_POST_GLOBAL,
-														'bullhorn' : topicrow.S_POST_ANNOUNCE,
-														'thumbtack' : topicrow.S_POST_STICKY,
-														'lock' : topicrow.S_TOPIC_LOCKED,
-														'arrow-right-bold' : topicrow.S_TOPIC_MOVED,
-														'fire' : topicrow.S_TOPIC_HOT,
-														'file-document-outline' : true,
-													}, '', true, 'w-5 h-5') }}
+												<a class="row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5" href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}">
+													{#- Topic type / state icon, as in the forum view (viewforum_body.html); brand when unread -#}
+{% set topic_icon = topicrow.S_POST_GLOBAL or topicrow.S_POST_ANNOUNCE ? 'bullhorn' : (topicrow.S_POST_STICKY ? 'thumbtack' : (topicrow.S_TOPIC_MOVED ? 'arrow-' ~ S_CONTENT_FLOW_END : (topicrow.S_TOPIC_LOCKED ? 'lock' : (topicrow.S_TOPIC_HOT ? 'fire' : 'comment-dots')))) %}
+{{ Icon('font', topic_icon, '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD_TOPIC ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
 												</a>
 												{% if lang(topicrow.TOPIC_AUTHOR) == S_USERNAME %}
 													<span class="row-item-link-mine sr-only">{{ lang('AUTHOR') }}</span>

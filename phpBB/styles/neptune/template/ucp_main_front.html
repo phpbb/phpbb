@@ -20,16 +20,11 @@
 								<div class="flex items-start justify-between gap-4">
 									<div class="min-w-0">
 										<div class="flex items-center gap-2">
-											<a href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}" class="flex-shrink-0 text-brand-600 dark:text-brand-400">
-												{{ Icon('svg', {
-													'globe' : topicrow.S_POST_GLOBAL,
-													'bullhorn' : topicrow.S_POST_ANNOUNCE,
-													'thumbtack' : topicrow.S_POST_STICKY,
-													'lock' : topicrow.S_TOPIC_LOCKED,
-													'arrow-right-bold' : topicrow.S_TOPIC_MOVED,
-													'fire' : topicrow.S_TOPIC_HOT,
-													'file-document-outline' : true,
-												}, '', true, 'w-5 h-5') }}
+											<a href="{{ topicrow.U_NEWEST_POST }}" title="{{ lang(topicrow.S_UNREAD ? 'UNREAD_POSTS' : 'NO_UNREAD_POSTS') }}" class="flex-shrink-0">
+												{#- Every row here is an announcement (core lists only those); core sends no S_POST_* or
+												    S_TOPIC_LOCKED for this list, only TOPIC_IMG_STYLE, which ends in _locked. Brand when unread -#}
+												{{ Icon('font', '_locked' in topicrow.TOPIC_IMG_STYLE ? 'lock' : 'bullhorn', '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
+												<span class="sr-only">{{ lang(topicrow.S_UNREAD ? 'UNREAD_POSTS' : 'NO_UNREAD_POSTS') }}</span>
 											</a>
 											{% if topicrow.TOPIC_ICON_IMG and topicrow.S_TOPIC_ICONS %}
 												<img src="{{ T_ICONS_PATH ~ topicrow.TOPIC_ICON_IMG }}" alt="" loading="lazy" class="w-4 h-4 flex-shrink-0">

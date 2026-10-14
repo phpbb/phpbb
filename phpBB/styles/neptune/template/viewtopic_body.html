@@ -75,11 +75,15 @@
 	{% endif %}
 </div>
 
+{#- Unread from the top of this page (a topic read for the first time, or a page that starts with the
+    first unread post): then "First unread post" would jump nowhere and the divider would separate
+    nothing, so both are left out; the dots on the unread posts remain. -#}
+{% set unread_from_top = (loops.postrow|first).S_FIRST_UNREAD ?? false %}
 <!-- Top action bar: first unread, post count and pagination; then member tools, moderation and the primary action -->
 <div class="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-4 mb-6">
 	{% if loops.pagination or TOTAL_POSTS %}
 		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
-			{% if U_VIEW_UNREAD_POST and not S_IS_BOT %}
+			{% if U_VIEW_UNREAD_POST and not S_IS_BOT and not unread_from_top %}
 				<a href="{{ U_VIEW_UNREAD_POST }}" class="inline-flex items-center gap-1.5 font-bold text-brand-600 dark:text-brand-400 hover:underline">
 					{{ Icon('font', 'arrow-down', '', true, 'w-3.5 h-3.5') }}{{ lang('VIEW_UNREAD_POST') }}
 				</a>
@@ -184,7 +188,19 @@
 	{% for postrow in loops.postrow %}
 		{% EVENT viewtopic_body_postrow_post_before %}
 		{% if postrow.S_FIRST_UNREAD %}
-			<a id="unread" class="anchor block scroll-mt-24"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
+			{# Where reading resumes: one divider above the first unread post (marc chose this, option C,
+			   2026-10-14); each unread post then only carries a dot before its number. It is also the
+			   #unread target of "First unread post" and of view=unread (theme.js reads data-url). #}
+			{% if loop.first %}
+				{# First post on the page: no divider (see unread_from_top), only the #unread target #}
+				<a id="unread" class="anchor block scroll-mt-24"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
+			{% else %}
+				<div id="unread" class="anchor scroll-mt-24 flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}>
+					<span class="h-px flex-1 bg-brand-500/50" aria-hidden="true"></span>
+					<span>{{ lang('UNREAD_POSTS') }}</span>
+					<span class="h-px flex-1 bg-brand-500/50" aria-hidden="true"></span>
+				</div>
+			{% endif %}
 		{% endif %}
 
 		{% if postrow.S_POST_HIDDEN %}
@@ -198,7 +214,7 @@
 		{% endif %}
 
 		<article id="p{{ postrow.POST_ID }}"{% if postrow.S_POST_HIDDEN %} hidden{% endif %}
-			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost border-s-4 border-s-brand-500 dark:border-s-brand-500{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
+			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
 			<div class="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
 				<!-- Poster profile -->
@@ -361,10 +377,13 @@
 							{% endif %}
 						{% endif %}
 
-						<!-- Post meta: number, author, date, unread marker, then the post buttons -->
+						<!-- Post meta: unread dot, number, author, date, then the post buttons -->
 						{% EVENT viewtopic_body_postrow_post_details_before %}
 						<div class="flex items-center justify-between gap-4 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400">
 							<div class="author flex items-center flex-wrap gap-1 md:gap-2 min-w-0">
+								{% if postrow.S_UNREAD_POST %}
+									<span class="size-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span><span class="sr-only">{{ lang('UNREAD_POST') }}</span>
+								{% endif %}
 								<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST }}" class="font-bold text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
 									#{{ postrow.POST_NUMBER }}
 								</a>
@@ -372,9 +391,6 @@
 								<span>{{ lang('POST_BY_AUTHOR') }} <strong class="text-slate-600 dark:text-slate-300">{{ postrow.POST_AUTHOR_FULL }}</strong></span>
 								<span aria-hidden="true">•</span>
 								<time datetime="{{ postrow.POST_DATE_RFC3339 }}">{{ postrow.POST_DATE }}</time>
-								{% if postrow.S_UNREAD_POST %}
-									<span class="ms-1 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-brand-600 text-white">{{ lang('UNREAD_POST') }}</span>
-								{% endif %}
 							</div>
 							{% EVENT viewtopic_body_postrow_post_details_after %}
 
