@@ -2707,6 +2707,10 @@ video {
   width: 2rem;
   height: 2rem;
 }
+.size-2 {
+  width: 0.5rem;
+  height: 0.5rem;
+}
 .h-1\.5 {
   height: 0.375rem;
 }
@@ -3635,6 +3639,9 @@ video {
 }
 .bg-white\/80 {
   background-color: rgb(255 255 255 / 0.8);
+}
+.bg-brand-500\/50 {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.5);
 }
 .bg-gradient-to-r {
   background-image: linear-gradient(to right, var(--tw-gradient-stops));
@@ -4600,6 +4607,87 @@ video {
 .posthilit {
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
+}
+
+/* Mentions: the suggestion list Tribute draws for "@" in the editor (theme/mentions.js), and
+   mentions in posts. Unlayered: core and Tribute write these classes, no template does.
+   The rows' own markup (avatar, name, rank) is in mentions_templates.html. */
+.mention-container {
+  z-index: 50;
+  max-height: 18rem;
+  min-width: 16rem;
+  max-width: calc(100vw - 2rem);
+  overflow: auto;
+  border-radius: 0.75rem;
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  padding: 0.25rem;
+  --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.mention-container:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+
+.mention-container ul {
+  margin: 0px;
+  list-style-type: none;
+  padding: 0px;
+}
+
+.mention-item {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  border-radius: var(--radius);
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+
+.mention-item:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+
+.mention-item.is-active {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
+}
+
+.mention-item.is-active:is(.dark *) {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
+:where(.content, .signature) .mention {
+  font-weight: 600;
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+
+:where(.content, .signature) .mention:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+
+:where(.content, .signature) a.mention:hover {
+  text-decoration-line: underline;
 }
 
 /* The foot-of-list action row (Mark all / Unmark all beside the action buttons). Below sm it
@@ -6461,6 +6549,10 @@ video {
 .\[\&_img\]\:block img {
   display: block;
 }
+.\[\&_img\]\:size-8 img {
+  width: 2rem;
+  height: 2rem;
+}
 .\[\&_img\]\:h-auto img {
   height: auto;
 }
@@ -6560,6 +6652,13 @@ video {
 .dark\:\[\&_strong\]\:text-white strong:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.\[\&_svg\]\:size-8 svg {
+  width: 2rem;
+  height: 2rem;
+}
+.\[\&_svg\]\:fill-current svg {
+  fill: currentColor;
 }
 .c-attachbox .\[\.c-attachbox_\&\]\:my-0 {
   margin-top: 0px;

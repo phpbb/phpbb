@@ -1046,6 +1046,34 @@
 	box-decoration-break: clone;
 }
 
+/* Mentions: the suggestion list Tribute draws for "@" in the editor (theme/mentions.js), and
+   mentions in posts. Unlayered: core and Tribute write these classes, no template does.
+   The rows' own markup (avatar, name, rank) is in mentions_templates.html. */
+.mention-container {
+	@apply z-50 min-w-64 max-w-[calc(100vw-2rem)] max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl;
+	@apply dark:border-slate-700 dark:bg-slate-900;
+}
+
+.mention-container ul {
+	@apply m-0 list-none p-0;
+}
+
+.mention-item {
+	@apply flex cursor-pointer items-center rounded-lg px-2.5 py-2 text-sm text-slate-700 dark:text-slate-200;
+}
+
+.mention-item.is-active {
+	@apply bg-brand-50 text-slate-900 dark:bg-brand-500/15 dark:text-white;
+}
+
+:where(.content, .signature) .mention {
+	@apply font-semibold text-brand-600 dark:text-brand-400;
+}
+
+:where(.content, .signature) a.mention:hover {
+	@apply underline;
+}
+
 /* The foot-of-list action row (Mark all / Unmark all beside the action buttons). Below sm it
    stacks with a 12px gap, but a .c-text-action hit area reaches 14px past its text on touch
    screens and would cover the outer 2px of the buttons next to it. 16px keeps them apart.
