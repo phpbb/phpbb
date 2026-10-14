@@ -1,0 +1,28 @@
+{#
+	External-account login (OAuth), included by login_body.html below the password form when
+	an OAuth provider has a key and secret in the ACP. The counterpart of prosilver's
+	login_body_oauth.html; marc chose "B, compact row" on 2026-10-14.
+
+	A label, then one small button per service: the logo and the service name. The logo comes
+	from the service id at the end of LOGIN_URL (…/user/oauth/login/google); a service without
+	a Font Awesome logo (Bitly, or one an extension adds) gets a plain sign-in icon.
+	LOGIN_EXTERNAL_ACCOUNT is a new string in language/en/common.php (neptune-core-changes.md).
+#}
+{% set brand_icons = {
+	'google':   {icon: 'google', classes: 'fab text-[#4285F4]'},
+	'facebook': {icon: 'facebook', classes: 'fab text-[#1877F2]'},
+	'twitter':  {icon: 'x-twitter', classes: 'fab text-slate-900 dark:text-white'},
+} %}
+<div class="space-y-2.5">
+	<p class="text-xs font-semibold text-slate-600 dark:text-slate-400">{{ lang('LOGIN_EXTERNAL_ACCOUNT') ~ lang('COLON') }}</p>
+	<div class="flex flex-wrap gap-2">
+		{% for oauth in loops.oauth %}
+			{% set service = oauth.LOGIN_URL|split('?')|first|split('/')|last %}
+			{% set brand = brand_icons[service] ?? {icon: 'right-to-bracket', classes: 'fas text-slate-500 dark:text-slate-400'} %}
+			<a href="{{ oauth.LOGIN_URL }}" class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors">
+				{{ Icon('font', brand.icon, '', true, brand.classes ~ ' w-4 h-4 text-base') }}
+				<span>{{ oauth.SERVICE_NAME }}</span>
+			</a>
+		{% endfor %}
+	</div>
+</div>

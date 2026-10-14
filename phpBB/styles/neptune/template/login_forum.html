@@ -1,0 +1,52 @@
+{% extends "base.html.twig" %}
+
+{#
+	Password prompt for a password-protected forum (viewforum / viewtopic / posting in such a
+	forum), the counterpart of prosilver's login_forum.html. One card: the forum, what the
+	password is for, a wrong-password error, the password field and Log in.
+	The password is the forum's, not the account's, so it is not offered to password managers
+	as a saved login (autocomplete="off", as in prosilver).
+#}
+{% block content %}
+	<div class="max-w-xl mx-auto py-6 sm:py-10">
+		<form id="login_forum" method="post" action="{{ S_LOGIN_ACTION }}" class="panel rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+			<div class="p-5 sm:p-6 space-y-5">
+				<div class="flex items-start gap-4">
+					<span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" aria-hidden="true">
+						{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
+					</span>
+					<div class="min-w-0">
+						{% if FORUM_NAME %}
+							<h1 class="forum-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight break-words">
+								<a href="{{ U_VIEW_FORUM }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ FORUM_NAME }}</a>
+							</h1>
+						{% else %}
+							<h1 class="login-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('LOGIN') }}</h1>
+						{% endif %}
+						<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ lang('LOGIN_FORUM') }}</p>
+					</div>
+				</div>
+
+				{% if LOGIN_ERROR %}
+					<div class="error flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+						{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+						<span>{{ LOGIN_ERROR }}</span>
+					</div>
+				{% endif %}
+
+				<div class="space-y-1.5">
+					<label for="password" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
+					<input type="password" id="password" name="password" size="25" autocomplete="off" autofocus class="inputbox narrow c-input w-full" />
+				</div>
+			</div>
+
+			<div class="flex justify-end border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-5 sm:px-6 py-4 rounded-b-xl">
+				{{ S_LOGIN_REDIRECT }}
+				{{ S_FORM_TOKEN_LOGIN }}
+				{{ S_FORM_TOKEN }}
+				{{ S_HIDDEN_FIELDS }}
+				<input type="submit" name="login" id="login" value="{{ lang('LOGIN') }}" class="button1 button button-form" />
+			</div>
+		</form>
+	</div>
+{% endblock %}

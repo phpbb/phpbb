@@ -2887,6 +2887,12 @@ video {
 .w-9 {
   width: 2.25rem;
 }
+.w-\[28\%\] {
+  width: 28%;
+}
+.w-\[38\%\] {
+  width: 38%;
+}
 .w-\[min\(56rem\2c calc\(100vw-2rem\)\)\] {
   width: min(56rem, calc(100vw - 2rem));
 }
@@ -2898,12 +2904,6 @@ video {
 }
 .w-px {
   width: 1px;
-}
-.w-\[28\%\] {
-  width: 28%;
-}
-.w-\[38\%\] {
-  width: 38%;
 }
 .min-w-0 {
   min-width: 0px;
@@ -3913,6 +3913,9 @@ video {
 .text-\[11px\] {
   font-size: 11px;
 }
+.text-\[13px\] {
+  font-size: 13px;
+}
 .text-base {
   font-size: 1rem;
   line-height: 1.5rem;
@@ -3984,6 +3987,14 @@ video {
 }
 .tracking-wider {
   letter-spacing: 0.05em;
+}
+.text-\[\#1877F2\] {
+  --tw-text-opacity: 1;
+  color: rgb(24 119 242 / var(--tw-text-opacity, 1));
+}
+.text-\[\#4285F4\] {
+  --tw-text-opacity: 1;
+  color: rgb(66 133 244 / var(--tw-text-opacity, 1));
 }
 .text-amber-600 {
   --tw-text-opacity: 1;
@@ -5072,11 +5083,11 @@ video {
 .disabled\:opacity-50:disabled {
   opacity: 0.5;
 }
-.group[open] .group-open\:rotate-180 {
+.group\/forums[open] .group-open\/forums\:rotate-180 {
   --tw-rotate: 180deg;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
-.group\/forums[open] .group-open\/forums\:rotate-180 {
+.group[open] .group-open\:rotate-180 {
   --tw-rotate: 180deg;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
@@ -6122,16 +6133,16 @@ video {
     width: 14rem;
   }
 
+  .md\:w-\[28\%\] {
+    width: 28%;
+  }
+
   .md\:w-\[min\(30rem\2c calc\(100vw-3rem\)\)\] {
     width: min(30rem, calc(100vw - 3rem));
   }
 
   .md\:w-auto {
     width: auto;
-  }
-
-  .md\:w-\[28\%\] {
-    width: 28%;
   }
 
   .md\:min-w-\[240px\] {
