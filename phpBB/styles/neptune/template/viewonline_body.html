@@ -49,7 +49,7 @@
 									<div class="font-semibold text-slate-800 dark:text-slate-100 break-words">
 										{% EVENT viewonline_body_username_prepend %}{{ user_row.USERNAME_FULL }}{% EVENT viewonline_body_username_append %}
 									</div>
-									<time class="sm:hidden block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user_row.LASTUPDATE }}</time>
+									<span class="sm:hidden block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user_row.LASTUPDATE }}</span>
 									{% if user_row.USER_IP %}
 										<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
 											<span>{{ lang('IP') ~ lang('COLON') }} <a href="{{ user_row.U_USER_IP }}" title="{{ lang('LOOKUP_IP') }}" class="font-mono text-brand-600 dark:text-brand-400 hover:underline break-all">{{ user_row.USER_IP }}</a></span>
@@ -98,7 +98,7 @@
 			</p>
 		{% endif %}
 		{% if loops.pagination %}
-			<div class="ms-auto">{% include 'pagination.html' %}</div>
+			<div class="ms-auto">{% include 'pagination.html' with {pagination_landmark: false} %}</div>
 		{% endif %}
 	</div>
 {% endblock %}

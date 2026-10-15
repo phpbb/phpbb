@@ -2,13 +2,15 @@
 	Cloudflare Turnstile. The widget draws itself into .cf-turnstile and adds its own hidden
 	response field; no theme.js part is needed. On registration it sits in its own
 	"Confirmation" card; elsewhere in a form row (same layout variables as captcha_qa.html).
+	CONFIRM_TYPE_REGISTRATION holds the captcha type (1 = registration … 4), not a flag, so it
+	is compared with 1 (prosilver tests it as a boolean and shows the card everywhere).
 #}
 {% set captcha_row = captcha_row|default('grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0') %}
 {% set captcha_label_cell = captcha_label_cell|default('sm:col-span-1 sm:pt-2.5') %}
 {% set captcha_field_cell = captcha_field_cell|default('sm:col-span-2 space-y-2') %}
 {% set captcha_label = captcha_label|default('block text-sm font-semibold text-slate-800 dark:text-slate-200') %}
 
-{% if CONFIRM_TYPE_REGISTRATION %}
+{% if CONFIRM_TYPE_REGISTRATION == 1 %}
 <div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
 	<h3 class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
 	<fieldset>
@@ -30,10 +32,10 @@
 	{# The cf-turnstile class is used by Cloudflare's script #}
 	<div class="cf-turnstile" data-language="{{ lang('TURNSTILE_LANG') }}" data-sitekey="{{ TURNSTILE_SITEKEY }}"{% if TURNSTILE_THEME %} data-theme="{{ TURNSTILE_THEME }}"{% endif %}></div>
 {% else %}
-	<p class="p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200" role="alert">{{ lang('CAPTCHA_TURNSTILE_NOT_AVAILABLE') }}</p>
+	<p class="p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('CAPTCHA_TURNSTILE_NOT_AVAILABLE') }}</p>
 {% endif %}
 
-{% if CONFIRM_TYPE_REGISTRATION %}
+{% if CONFIRM_TYPE_REGISTRATION == 1 %}
 	</fieldset>
 </div>
 {% else %}

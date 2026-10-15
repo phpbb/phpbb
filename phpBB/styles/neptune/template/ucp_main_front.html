@@ -23,7 +23,7 @@
 											<a href="{{ topicrow.U_NEWEST_POST }}" title="{{ lang(topicrow.S_UNREAD ? 'UNREAD_POSTS' : 'NO_UNREAD_POSTS') }}" class="flex-shrink-0">
 												{#- Every row here is an announcement (core lists only those); core sends no S_POST_* or
 												    S_TOPIC_LOCKED for this list, only TOPIC_IMG_STYLE, which ends in _locked. Brand when unread -#}
-												{{ Icon('font', '_locked' in topicrow.TOPIC_IMG_STYLE ? 'lock' : 'bullhorn', '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
+												{{ Icon('font', '_locked' in topicrow.TOPIC_IMG_STYLE ? 'lock' : 'bullhorn', '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400')) }}
 												<span class="sr-only">{{ lang(topicrow.S_UNREAD ? 'UNREAD_POSTS' : 'NO_UNREAD_POSTS') }}</span>
 											</a>
 											{% if topicrow.TOPIC_ICON_IMG and topicrow.S_TOPIC_ICONS %}

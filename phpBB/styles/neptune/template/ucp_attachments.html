@@ -68,7 +68,7 @@
 					<div class="pagination flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
 						{{ NUM_ATTACHMENTS }}
 						{% if loops.pagination %}
-							{% include 'pagination.html' %}
+							{% include 'pagination.html' with {pagination_landmark: false} %}
 						{% else %}
 							&bull; {{ PAGE_NUMBER }}
 						{% endif %}

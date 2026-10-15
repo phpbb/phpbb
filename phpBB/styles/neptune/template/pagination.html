@@ -1,5 +1,8 @@
 <!-- phpBB Neptune: pagination.html partial -->
-<nav aria-label="{{ lang('PAGINATION') }}">
+{#- A page with a pager above and below the list would otherwise have two landmarks with the
+    same name. The second include passes {pagination_landmark: false} and gets a plain <div>. -#}
+{% set pagination_tag = (pagination_landmark ?? true) ? 'nav' : 'div' %}
+<{{ pagination_tag }}{% if pagination_tag == 'nav' %} aria-label="{{ lang('PAGINATION') }}"{% endif %}>
 	<ul class="pagination-list flex flex-wrap items-center gap-1 [@media(pointer:coarse)]:gap-3 list-none p-0 m-0 text-xs select-none">
 		{% if BASE_URL and TOTAL_PAGES > 6 %}
 			<li class="dropdown-container relative page-jump">
@@ -53,4 +56,4 @@
 			{% endif %}
 		{% endfor %}
 	</ul>
-</nav>
+</{{ pagination_tag }}>

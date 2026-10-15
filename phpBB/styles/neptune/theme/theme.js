@@ -6,18 +6,6 @@
  */
 
 /**
- * Check or uncheck every enabled checkbox in a form whose name starts with a prefix.
- *
- * The "Mark all" / "Unmark all" links in UCP lists and the memberlist call this as
- * marklist('ucp', 'attachment', true). prosilver defines it in forum_fn.js with jQuery;
- * this style loads neither, so it is provided natively here -- unless something else
- * already defined it.
- *
- * @param {string} id Id of the element containing the checkboxes (usually the form)
- * @param {string} name Name prefix of the checkboxes to toggle
- * @param {boolean} state true to check, false to uncheck
- */
-/**
  * Select the contents of a [code] block.
  *
  * Core renders the block's "Select all" link as <a href="#" onclick="selectCode(this); return
@@ -60,8 +48,9 @@ document.addEventListener('click', (event) => {
 		return;
 	}
 
+	// Modified clicks (new tab or window) are left to the browser
 	const quoted = event.target.closest?.('a[data-quoted-post]');
-	if (quoted && quoted.hash && document.getElementById(quoted.hash.slice(1))) {
+	if (quoted && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && quoted.hash && document.getElementById(quoted.hash.slice(1))) {
 		event.preventDefault();
 		window.location.hash = quoted.hash;
 	}
@@ -71,6 +60,18 @@ document.addEventListener('DOMContentLoaded', () => {
 	document.querySelectorAll('[data-select-code]').forEach((button) => button.removeAttribute('hidden'));
 });
 
+/**
+ * Check or uncheck every enabled checkbox in a form whose name starts with a prefix.
+ *
+ * The "Mark all" / "Unmark all" links in UCP lists and the memberlist call this as
+ * marklist('ucp', 'attachment', true). prosilver defines it in forum_fn.js with jQuery;
+ * this style loads neither, so it is provided natively here -- unless something else
+ * already defined it.
+ *
+ * @param {string} id Id of the element containing the checkboxes (usually the form)
+ * @param {string} name Name prefix of the checkboxes to toggle
+ * @param {boolean} state true to check, false to uncheck
+ */
 if (typeof window.marklist !== 'function') {
 	window.marklist = (id, name, state) => {
 		const parent = document.getElementById(id);
@@ -217,6 +218,33 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
 }));
 
 /**
+ * Submit a form as if `submitter` had been pressed, so the button's name/value reach core.
+ *
+ * Uses form.requestSubmit(submitter) where the browser has it. Safari only gained it in 16,
+ * and the browserslist still covers Safari 14.1 / iOS 14.5, where calling it threw and left
+ * the form stuck. There the button's name/value travel in a hidden field and the form goes
+ * through HTMLFormElement.prototype.submit (not shadowed by a control named "submit"). That
+ * path fires no submit event, so handlers that held the first submit back aren't re-entered.
+ * Used by the confirm dialog and the reCAPTCHA handler.
+ *
+ * @param {HTMLFormElement} form
+ * @param {HTMLElement|null} submitter The submit button, or null
+ */
+function submitFormWith(form, submitter) {
+	if (typeof form.requestSubmit === 'function') {
+		form.requestSubmit(submitter?.form === form ? submitter : undefined);
+		return;
+	}
+
+	form.querySelector('input[data-submitter-field]')?.remove();
+	if (submitter?.name) {
+		form.append(Object.assign(document.createElement('input'), { type: 'hidden', name: submitter.name, value: submitter.value }));
+		form.lastElementChild.dataset.submitterField = '';
+	}
+	HTMLFormElement.prototype.submit.call(form);
+}
+
+/**
  * Confirm before submitting.
  *
  * <button type="submit" name="action[del_all]" value="…" data-confirm="Are you sure…?"
@@ -300,14 +328,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
 				return;
 			}
 			submitter.dataset.confirmed = '1';
-			if (typeof form.requestSubmit === 'function') {
-				form.requestSubmit(submitter);
-			} else {
-				// form.submit() drops the submitter, so carry its name/value in a hidden field
-				const field = Object.assign(document.createElement('input'), { type: 'hidden', name: submitter.name, value: submitter.value });
-				form.append(field);
-				HTMLFormElement.prototype.submit.call(form);
-			}
+			submitFormWith(form, submitter);
 		}, { once: true });
 		box.showModal();
 	});
@@ -382,12 +403,7 @@ document.addEventListener('keydown', (event) => {
 
 	const submitForm = () => {
 		ready = true;
-		if (button) {
-			form.requestSubmit(button);
-		} else {
-			// The prototype call is not shadowed by a control named "submit"
-			HTMLFormElement.prototype.submit.call(form);
-		}
+		submitFormWith(form, button);
 	};
 
 	const load = () => {
@@ -404,24 +420,51 @@ document.addEventListener('keydown', (event) => {
 		});
 
 		form.addEventListener('submit', (event) => {
-			if (ready) {
+			// Google's script missing or blocked: let the form go, core answers with its
+			// normal captcha error instead of a button that does nothing
+			if (ready || !window.grecaptcha) {
 				return;
 			}
 			event.preventDefault();
 			button = event.submitter || button;
 
 			if (v3) {
-				window.grecaptcha.ready(() => {
-					window.grecaptcha.execute(v3.dataset.recaptchaV3, { action: v3.value }).then((token) => {
-						const tokenField = form.querySelector('input[name="recaptcha_token"]');
-						if (tokenField) {
-							tokenField.value = token;
-						}
-						submitForm();
+				// A failed or stalled check must not strand the form either: on an error, or
+				// after 10s without a token, submit without one and let core say so
+				let done = false;
+				const finish = (token) => {
+					if (done) {
+						return;
+					}
+					done = true;
+					clearTimeout(timer);
+					const tokenField = form.querySelector('input[name="recaptcha_token"]');
+					if (tokenField && token) {
+						tokenField.value = token;
+					}
+					// Next task: a submit requested while the first submit event is still being
+					// dispatched (a promise that settles at once) is ignored by the browser
+					setTimeout(submitForm);
+				};
+				const timer = setTimeout(finish, 10000);
+
+				try {
+					window.grecaptcha.ready(() => {
+						window.grecaptcha.execute(v3.dataset.recaptchaV3, { action: v3.value }).then(finish, () => finish());
 					});
-				});
+				} catch (error) {
+					console.error(error);
+					finish();
+				}
 			} else {
-				window.grecaptcha.execute();
+				// v2 invisible: Google calls phpbbRecaptchaOnSubmit, possibly after a challenge,
+				// so there is no timeout here; only a throwing script falls through
+				try {
+					window.grecaptcha.execute();
+				} catch (error) {
+					console.error(error);
+					setTimeout(submitForm);
+				}
 			}
 		});
 	};

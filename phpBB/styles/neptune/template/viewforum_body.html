@@ -343,21 +343,27 @@
 							</h3>
 
 							<!-- Moderation Markers: unapproved, soft-deleted, reported -->
-							{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
-								{% set unapproved_label = lang(topicrow.S_TOPIC_UNAPPROVED ? 'TOPIC_UNAPPROVED' : 'POSTS_UNAPPROVED') %}
-								<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="text-amber-600 dark:text-amber-400">
-									{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_label }}</span>
-								</a>
-							{% endif %}
-							{% if topicrow.S_TOPIC_DELETED %}
-								<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="text-slate-500 dark:text-slate-400">
-									{{ Icon('font', 'recycle', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_DELETED') }}</span>
-								</a>
-							{% endif %}
-							{% if topicrow.S_TOPIC_REPORTED %}
-								<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="text-red-600 dark:text-red-400">
-									{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_REPORTED') }}</span>
-								</a>
+							{#- Moderation markers. 24px boxes; on touch screens each grows a 44px hit area, so the group
+							    widens its gaps to 20px and keeps 20px from the title (DESIGN.md touch rule) -#}
+							{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED or topicrow.S_TOPIC_DELETED or topicrow.S_TOPIC_REPORTED %}
+							<span class="inline-flex items-center gap-1 [@media(pointer:coarse)]:ms-3 [@media(pointer:coarse)]:gap-5">
+								{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
+									{% set unapproved_label = lang(topicrow.S_TOPIC_UNAPPROVED ? 'TOPIC_UNAPPROVED' : 'POSTS_UNAPPROVED') %}
+									<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-600 dark:text-amber-400">
+										{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_label }}</span>
+									</a>
+								{% endif %}
+								{% if topicrow.S_TOPIC_DELETED %}
+									<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-slate-500 dark:text-slate-400">
+										{{ Icon('font', 'recycle', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_DELETED') }}</span>
+									</a>
+								{% endif %}
+								{% if topicrow.S_TOPIC_REPORTED %}
+									<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-red-600 dark:text-red-400">
+										{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_REPORTED') }}</span>
+									</a>
+								{% endif %}
+							</span>
 							{% endif %}
 
 							<!-- Attachments Indicator -->
@@ -378,14 +384,14 @@
 
 						<!-- Topic Internal Multipage Pagination (if thread has multiple pages) -->
 						{% if topicrow.pagination %}
-							<div class="mt-2 flex items-center gap-1">
-								<span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
+							<div class="mt-2 flex flex-wrap items-center gap-1 [@media(pointer:coarse)]:gap-3">
+								<span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
 								{% for page in topicrow.pagination %}
 									{% if page.S_IS_PREV or page.S_IS_NEXT %}
 									{% elseif page.S_IS_ELLIPSIS %}
 										<span class="text-[11px] text-slate-500 dark:text-slate-400 px-1">&hellip;</span>
 									{% else %}
-										<a href="{{ page.PAGE_URL }}" class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors">
+										<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">
 											{{ page.PAGE_NUMBER }}
 										</a>
 									{% endif %}
@@ -420,10 +426,10 @@
 
 					<!-- Last Post Box -->
 					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-500 dark:text-slate-400">
-						<div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold">
+						<div class="flex items-center gap-1.5 [@media(pointer:coarse)]:gap-5 text-slate-600 dark:text-slate-300 font-semibold">
 							<span>{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
 							{% if topicrow.U_LAST_POST and not S_IS_BOT %}
-								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
+								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-[15px] text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
 									{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
 								</a>
 							{% endif %}
@@ -473,7 +479,7 @@
 	<!-- Pagination and the sort controls for the topic list (same partial as viewtopic) -->
 	<div class="flex items-center gap-3 flex-wrap">
 		{% if loops.pagination %}
-			{% include 'pagination.html' %}
+			{% include 'pagination.html' with {pagination_landmark: false} %}
 		{% elseif TOTAL_TOPICS and PAGE_NUMBER %}
 			<span class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
 				{{ PAGE_NUMBER }}

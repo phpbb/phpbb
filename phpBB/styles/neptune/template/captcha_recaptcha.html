@@ -11,5 +11,5 @@
 	{# The g-recaptcha class is used in JavaScript #}
 	<div class="g-recaptcha" data-sitekey="{{ RECAPTCHA_PUBKEY }}" data-callback="phpbbRecaptchaOnSubmit" data-size="invisible"></div>
 {% else %}
-	<p class="my-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200" role="alert">{{ lang('RECAPTCHA_NOT_AVAILABLE') }}</p>
+	<p class="my-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('RECAPTCHA_NOT_AVAILABLE') }}</p>
 {% endif %}

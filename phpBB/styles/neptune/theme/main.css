@@ -434,10 +434,11 @@
 	 */
 	.c-choice {
 		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-full border-[1.5px] border-slate-500 bg-white align-middle transition;
-		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25;
+		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:border-brand-500 dark:focus-visible:ring-offset-slate-900;
 		@apply checked:border-brand-600 checked:bg-brand-600;
 		@apply disabled:cursor-not-allowed disabled:opacity-40;
-		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500;
+		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:checked:hover:border-brand-500;
 	}
 
 	.c-choice::after {
@@ -453,16 +454,22 @@
 	* Checkbox (.c-check): a drawn box instead of the native control, so it looks the same
 	* in every browser. Still a real <input type="checkbox">, so labels, forms, marklist()
 	* and screen readers work unchanged. Brand fill with a masked tick, a dash for
-	* :indeterminate, and the same 4px focus halo as .c-input. Radios use .c-choice.
+	* :indeterminate, and the button focus ring (2px brand, offset 2px; DESIGN.md Buttons). The
+	* soft 4px halo .c-input uses was 1.4:1 around a box this small, and the dark/:checked
+	* borders came later in the cascade than the focus border (r4 audit P1, WCAG 2.4.7).
+	* dark:focus-visible:border-brand-500 is there for that specificity, not for the colour.
+	* Radios use .c-choice.
 	* Unchecked border is slate-500 in both themes (4.8:1 on white, 3.8:1 on the dark card):
 	* a control's outline needs 3:1 (WCAG 1.4.11); slate-300 / slate-600 were 1.5:1 / 2.4:1.
 	 */
 	.c-check {
 		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-500 bg-white align-middle transition;
-		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25;
+		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:border-brand-500 dark:focus-visible:ring-offset-slate-900;
 		@apply checked:border-brand-600 checked:bg-brand-600 indeterminate:border-brand-600 indeterminate:bg-brand-600;
 		@apply disabled:cursor-not-allowed disabled:opacity-40;
 		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:indeterminate:border-brand-500 dark:indeterminate:bg-brand-500;
+		@apply dark:checked:hover:border-brand-500 dark:indeterminate:hover:border-brand-500;
 	}
 
 	.c-check::after {
@@ -480,6 +487,29 @@
 		@apply h-0.5 w-[0.55rem] scale-100 rounded-sm;
 		-webkit-mask: none;
 		mask: none;
+	}
+
+	/**
+	* Windows High Contrast / forced colours: the fill, tick and dot are backgrounds, which the
+	* browser forces to Canvas, so checked, unchecked and indeterminate looked the same.
+	* Paint them with system colours instead (Highlight fill, HighlightText mark). The border
+	* is forced to CanvasText on its own, and focus still shows: Tailwind's outline-none is a
+	* transparent outline, which forced colours make visible.
+	 */
+	@media (forced-colors: active) {
+		.c-check:checked,
+		.c-check:indeterminate,
+		.c-choice:checked {
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats the dark: fills, which are more specific */
+			border-color: Highlight !important;
+		}
+
+		.c-check::after,
+		.c-choice::after {
+			forced-color-adjust: none;
+			background-color: HighlightText;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -613,8 +643,8 @@
 
 	/**
 	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
-	* signatures. The markup is core's (the s9e default templates, since Neptune ships no
-	* bbcode.html), so it can only be styled from here. Preflight strips it all otherwise: links
+	* signatures. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
+	* tag still comes from core's s9e defaults, so the shared look lives here. Preflight strips it all otherwise: links
 	* looked like body text, lists lost their bullets, quotes and code had no box at all.
 	* Wrapped in :where() so the rules weigh nothing and any utility on a .content panel wins.
 	 */
@@ -683,8 +713,11 @@
 		@apply ms-auto rounded-sm normal-case tracking-normal text-xs font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400;
 	}
 
+	/* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
+	   keyboard; the ring is inset because .codebox clips anything outside it */
 	:where(.content, .signature) .codebox pre {
 		@apply m-0 max-h-96 overflow-auto px-3 py-2.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-200;
+		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500;
 		tab-size: 4;
 	}
 
@@ -1022,6 +1055,11 @@
    (webpush.js shows and hides the subscribe buttons with that class).
    Written as [class~="hidden"]: Tailwind rewrites a literal .hidden class selector in
    this file as if it were the utility, and emits garbage selectors. */
+.button-form[class~="hidden"],
+.button-form-bold[class~="hidden"] {
+	display: none;
+}
+
 /* Icons from Icon('font', …): centre the glyph in whatever box the template gives the icon.
    Templates size icons with w-4 h-4 and the like, but the glyph is drawn at the line height
    (12px next to text-xs), so in a taller box it sat in the top and looked 2px high beside its
@@ -1066,6 +1104,11 @@
 	@apply bg-brand-50 text-slate-900 dark:bg-brand-500/15 dark:text-white;
 }
 
+/* slate-500 rank on the brand-50 highlight is 4.37:1; slate-600 is above 4.5:1. */
+.mention-item.is-active .mention-rank {
+	@apply text-slate-600 dark:text-slate-400;
+}
+
 :where(.content, .signature) .mention {
 	@apply font-semibold text-brand-600 dark:text-brand-400;
 }
@@ -1084,13 +1127,91 @@
 	}
 }
 
-.button-form[class~="hidden"],
-.button-form-bold[class~="hidden"] {
-	display: none;
-}
-
 /* Web Push callout: show "Subscribed" while webpush.js shows the unsubscribe button.
    Unlayered so it beats the .hidden utility the chip starts with. */
 .c-webpush:has(#unsubscribe_webpush:not([class~="hidden"])) .c-webpush-on {
 	display: inline-flex;
+}
+
+/* Printing a normal page (Ctrl+P). The print view (viewtopic_print.html,
+   ucp_pm_viewmessage_print.html with print.css) stays the way to print a topic or PM nicely;
+   this only keeps every other page from printing its chrome, and the dark theme from printing
+   pale text on white paper (browsers don't print backgrounds by default). Unlayered and
+   !important, so it beats every utility, dark: ones included. The site header is hidden
+   through its data-print-hide (header.html): it sits inside the page wrapper, not directly
+   in <body>, so a structural selector would miss it. */
+@media print {
+	html,
+	body {
+		background: #fff !important;
+	}
+
+	html.dark {
+		color-scheme: light;
+	}
+
+	html.dark body,
+	html.dark body * {
+		color: #0f172a !important;
+		background-color: transparent !important;
+		border-color: #cbd5e1 !important;
+	}
+
+	* {
+		box-shadow: none !important;
+		text-shadow: none !important;
+	}
+
+	#site-hero,
+	#nav-breadcrumbs,
+	#page-footer,
+	#qr_postform,
+	form[role="search"],
+	dialog,
+	.phpbb-alert,
+	button,
+	input[type="submit"],
+	input[type="button"],
+	input[type="reset"],
+	.button-form,
+	.button-form-bold,
+	.c-button-secondary,
+	.c-button-danger,
+	.c-button-danger-outline,
+	[role="button"],
+	.pagination-list,
+	[data-print-hide] {
+		display: none !important;
+	}
+
+	#main-content {
+		max-width: none;
+		padding: 0;
+	}
+
+	article.post {
+		break-inside: avoid-page;
+	}
+
+	/* Code prints in full instead of being cut off at the scroll box */
+	:where(.content, .signature) .codebox pre {
+		max-height: none;
+		overflow: visible;
+	}
+
+	:where(.content, .signature) .codebox code {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	/* Links in posts keep their underline and print their address */
+	:where(.content, .signature) a.postlink {
+		text-decoration: underline;
+	}
+
+	:where(.content, .signature) a.postlink[href^="http"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+		overflow-wrap: anywhere;
+	}
 }

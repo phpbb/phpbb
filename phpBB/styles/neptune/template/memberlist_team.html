@@ -45,7 +45,7 @@
 								<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
 									{% for user in group.user %}
 										{% set forums = user.FORUM_OPTIONS ? user.FORUMS|split('</option>')|map(f => f|replace({'<option value="">': ''})|trim)|filter(f => f) : [] %}
-										<tr class="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors{% if user.S_INACTIVE %} inactive opacity-60{% endif %}">
+										<tr class="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors{% if user.S_INACTIVE %} inactive{% endif %}">
 											<td class="px-5 py-3.5">
 												<div class="flex items-start justify-between gap-3">
 													<div class="min-w-0">
@@ -67,7 +67,7 @@
 														{% endif %}
 													</div>
 													{% if user.U_PM %}
-														<a href="{{ user.U_PM }}" title="{{ lang('SEND_PRIVATE_MESSAGE') }}" class="shrink-0 inline-flex items-center justify-center size-8 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+														<a href="{{ user.U_PM }}" title="{{ lang('SEND_PRIVATE_MESSAGE') }}" class="relative after:absolute after:-inset-1.5 shrink-0 inline-flex items-center justify-center size-8 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 															{{ Icon('font', 'envelope', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('SEND_PRIVATE_MESSAGE') }}</span>
 														</a>
 													{% endif %}
@@ -97,7 +97,7 @@
 													{% elseif user.FORUMS %}
 														{{ user.FORUMS }}
 													{% else %}
-														<span class="text-slate-400 dark:text-slate-500">&ndash;</span>
+														<span class="text-slate-500 dark:text-slate-400">&ndash;</span>
 													{% endif %}
 												</td>
 											{% endif %}

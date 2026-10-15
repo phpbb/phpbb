@@ -141,7 +141,7 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 
 ### Primary
 - **Neptune Blue** (brand-600): primary buttons, the selected navigation item, unread-count badges, links on light surfaces. Hover moves one step lighter to brand-500.
-- **Neptune Blue, bright** (brand-500): focus borders and halos, the unread post edge, the right-hand end of the category bar and hero band. In the dark theme it takes over the roles brand-600 has in light.
+- **Neptune Blue, bright** (brand-500): focus borders and halos, the unread post dot and the line of the unread divider, the right-hand end of the category bar and hero band. In the dark theme it takes over the roles brand-600 has in light.
 - **Neptune Blue, soft** (brand-400): links and usernames on dark surfaces.
 - **Blue tint** (brand-50, brand-100, brand-300): the selected chip, icon tiles and other quiet "this is on" states.
 - **Deep blue** (brand-700): the left-hand start of the hero band gradient and emphasised text on a blue tint.
@@ -163,6 +163,7 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 - **Online emerald** (online-emerald): presence and success. The online dot and badge (on posts, private messages and profiles), the index statistics icon, and confirmations such as a submitted vote or enabled push notifications, on an emerald tint. A poll is not a status: its tag is brand.
 - **Hot orange** (hot-orange): hot topics, as the topic icon tile on an orange tint.
 - **Rose tint** (tint-rose): one of the five letter-avatar tints, and the birthday icon on the board index. Decorative, not a status.
+- **Search highlight** (`.posthilit`): the one use of amber that isn't a notice. Searched words in search results and in a topic opened from them (`?hilit=`) get a soft amber marker (amber-200/80 under slate-900 text in light, amber-400/25 under amber-100 in dark). It reads as a highlighter pen, which a brand tint would not. It's a text mark only, never a tile, tag or fill, so it can't be mistaken for a notice.
 
 **Group colours.** Usernames and group names keep the colour a board admin gave their group. The light theme shows it as set. In the dark theme, `theme.js` raises the OKLCH lightness of any colour below 4.5:1 against slate-800 just far enough to reach it, keeping hue and saturation so a red stays red rather than turning pastel (admin red #AA0000 becomes #F55C4C); names inserted later by script are adjusted too. Group colours follow the same 4.5:1 rule as all other text: usernames are bold but only 14px, which WCAG still counts as normal text.
 
@@ -225,7 +226,7 @@ Flat with hairlines. Depth is conveyed by surface colour (card on page, field on
 
 ## Shapes
 
-Soft rectangles on a fixed scale. Cards and popovers have gently curved corners (12px); buttons, fields, icon tiles and navigation items are one step tighter (8px); small tags and tool buttons 4px to 6px; avatars, count badges, chips and status pills are fully round. Dialogs go up to 16px. Borders are 1px hairlines; the one thick edge in the system is the 4px brand stripe on the leading side of an unread post.
+Soft rectangles on a fixed scale. Cards and popovers have gently curved corners (12px); buttons, fields, icon tiles and navigation items are one step tighter (8px); small tags and tool buttons 4px to 6px; avatars, count badges, chips and status pills are fully round. Dialogs go up to 16px. Borders are 1px hairlines; nothing on screen has a thick edge or side stripe (only the print view marks quotes with a 3px leading edge).
 
 ## Components
 
@@ -269,7 +270,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Breadcrumbs:** muted text with chevrons that follow the reading direction.
 
 ### Post
-The signature component. A card split into a poster column on a faintly tinted background and a content column. An unread post carries a 4px brand stripe on its leading edge. Actions sit in the post's top corner as quiet icon buttons; the card lifts slightly on hover.
+The signature component. A card split into a poster column on a faintly tinted background and a content column. The first unread post is preceded by the unread divider: a 1px brand line either side of an 11px uppercase "Unread posts" label in brand text, which is also the jump target for "View first unread post". Each unread post shows a small brand dot before its number, with "Unread post" for screen readers. Actions sit in the post's top corner as quiet icon buttons; the card lifts slightly on hover.
 
 ### Letter avatar
 When a member has no avatar, a rounded tile shows their initial on one of five soft tints (rose, amber, violet, emerald, sky), chosen from their id.
@@ -290,7 +291,7 @@ When a member has no avatar, a rounded tile shows their initial on one of five s
 - **Don't** bring back prosilver's glossy gradients, bevels or tiny body text, and don't add gradients beyond the category bar and hero band.
 - **Don't** let a page read as a SaaS dashboard: no stat-tile grids, no admin-panel chrome around conversation.
 - **Don't** turn lists into a social feed: no endless avatar-first stream in place of forums, topics and pages.
-- **Don't** use a second accent colour for emphasis. Sky, amber, red, purple, emerald and orange are status colours with fixed meanings; no other hue is used except the letter-avatar tints, and rose (one of those tints) for the birthday icon.
+- **Don't** use a second accent colour for emphasis. Sky, amber, red, purple, emerald and orange are status colours with fixed meanings; no other hue is used except the letter-avatar tints, rose (one of those tints) for the birthday icon, and the amber search highlight (see Tertiary).
 - **Don't** uppercase anything larger than a label.
 - **Don't** submit a form when a checkbox or select changes. Reloading on toggle is a change of context without warning (WCAG 3.2.2); put a Go button beside the control instead.
 - **Don't** use shadow or palette class names that do not exist in Tailwind 3 (`shadow-xs`, `shadow-2xs`, invented shades); they render as nothing.

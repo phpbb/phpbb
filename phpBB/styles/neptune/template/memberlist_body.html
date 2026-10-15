@@ -316,7 +316,7 @@
 				</div>
 				<div class="pagination flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
 					{% if loops.pagination %}
-						{% include 'pagination.html' %}
+						{% include 'pagination.html' with {pagination_landmark: false} %}
 					{% else %}
 						<span>&bull; {{ PAGE_NUMBER }}</span>
 					{% endif %}
@@ -329,7 +329,6 @@
 
 {% block footer %}
 	{% if not S_IN_SEARCH_POPUP %}
-		{% include 'jumpbox.html' ignore missing %}
 		{{ parent() }}
 	{% else %}
 		{# No footer in the popup, but "Mark all" (marklist) needs theme.js #}

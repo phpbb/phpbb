@@ -7,17 +7,15 @@
    for FormsSelect(): { name, id, multiple, size, options: [ { label, options: [ {value,
    label} ] } ] }. Neptune renders that array itself so the select gets c-select styling,
    and joins each option with its `bans` row (length / reasons) via data-* attributes,
-   which a small script shows in the details panel. #}
+   which a small script shows in the details panel. Core builds the options and the bans
+   rows in the same loop (display_ban_options()), so they line up by index; the id check
+   guards against that ever changing. #}
 {% block content %}
 	{% set field_label = 'block text-sm font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5' %}
 	{% set field_row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
 	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
 
-	{# BAN_ID → bans row, for the data-* attributes on the unban options #}
-	{% set ban_info = {} %}
-	{% for ban in loops.bans ?? [] %}
-		{% set ban_info = ban_info|merge({('b' ~ ban.BAN_ID): ban}) %}
-	{% endfor %}
+	{% set bans = loops.bans ?? [] %}
 
 	{% include 'mcp_header.html' %}
 
@@ -94,12 +92,14 @@
 								{% if group.options is defined %}
 									<optgroup label="{{ group.label }}">
 										{% for opt in group.options %}
-											{% set info = ban_info['b' ~ opt.value] ?? null %}
+											{% set ban = bans[loop.index0] ?? null %}
+											{% set info = ban and ban.BAN_ID == opt.value ? ban : null %}
 											<option value="{{ opt.value }}"{% if info %} data-length="{{ info.LENGTH }}" data-reason="{{ info.REASON }}" data-give-reason="{{ info.GIVE_REASON }}"{% endif %}{% if opt.selected ?? false %} selected{% endif %}>{{ opt.label }}</option>
 										{% endfor %}
 									</optgroup>
 								{% else %}
-									{% set info = ban_info['b' ~ group.value] ?? null %}
+									{% set ban = bans[loop.index0] ?? null %}
+									{% set info = ban and ban.BAN_ID == group.value ? ban : null %}
 									<option value="{{ group.value }}"{% if info %} data-length="{{ info.LENGTH }}" data-reason="{{ info.REASON }}" data-give-reason="{{ info.GIVE_REASON }}"{% endif %}>{{ group.label }}</option>
 								{% endif %}
 							{% endfor %}

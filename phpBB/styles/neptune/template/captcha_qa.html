@@ -6,6 +6,9 @@
 	  captcha_row         the row: label cell + field cell (default: the login / register row)
 	  captcha_label_cell  the label cell, captcha_field_cell the field cell
 	  captcha_label       the <label> itself
+	  captcha_question_label  the question's <label>, if it should differ from captcha_label
+	                      (the posting page's labels are 11px uppercase, but the question is a
+	                      sentence, which the Label Rule keeps in sentence case)
 	On registration (S_TYPE 1) the row sits in its own "Confirmation" card, as in prosilver.
 	Positive tabindex values (CAPTCHA_TAB_INDEX) are not used.
 #}
@@ -23,7 +26,7 @@
 	<div class="{{ captcha_row }}">
 		<div class="{{ captcha_label_cell }}">
 			{#- The question is the label; no colon after one that already ends in a question mark -#}
-			<label for="answer" class="{{ captcha_label }}">{{ QA_CONFIRM_QUESTION }}{% if not (QA_CONFIRM_QUESTION ends with '?' or QA_CONFIRM_QUESTION ends with '？') %}{{ lang('COLON') }}{% endif %}</label>
+			<label for="answer" class="{{ captcha_question_label|default(captcha_label) }}">{{ QA_CONFIRM_QUESTION }}{% if not (QA_CONFIRM_QUESTION ends with '?' or QA_CONFIRM_QUESTION ends with '？') %}{{ lang('COLON') }}{% endif %}</label>
 			<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('CONFIRM_QUESTION_EXPLAIN') }}</span>
 		</div>
 		<div class="captcha {{ captcha_field_cell }}">

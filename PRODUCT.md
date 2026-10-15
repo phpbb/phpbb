@@ -39,6 +39,7 @@ A clean break from prosilver: a modern forum first. Parity with prosilver is des
 - The page shell keeps what core and extensions depend on: the cron task, canonical and feed links, the web manifest, extension stylesheets and scripts, body classes, and template events under prosilver's event names. These are functional constraints, not parity for its own sake.
 - Group-coloured usernames keep the admin's colour; in the dark theme `theme.js` lifts any below 4.5:1 by lightness only, keeping the hue.
 - Deferred: ACP pages for choosing the base colour, logo and header image.
+- No jumpbox (the "Jump to" forum dropdown), on any page: decided 2026-09-27. Core still builds its data (`make_jumpbox()`), but neptune ships no `jumpbox.html` and no template includes one. The MCP forum view keeps its own forum switcher.
 
 ## Brand Commitments
 

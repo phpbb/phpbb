@@ -36,9 +36,10 @@
 	{% if S_TOPIC_TYPE_ANNOUNCE or S_TOPIC_TYPE_STICKY %}
 	<div class="flex flex-col sm:flex-row sm:items-center gap-2 max-w-md text-sm">
 		<label for="topic_time_limit" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR') ~ lang('COLON') }}</label>
-		<label for="topic_time_limit" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-			<input type="number" min="0" max="999" name="topic_time_limit" id="topic_time_limit" value="{{ TOPIC_TIME_LIMIT }}" class="inputbox c-input w-28" /> {{ lang('DAYS') }}
-		</label>
+		{#- One label for the field; "Days" is its unit, tied on with aria-describedby -#}
+		<span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+			<input type="number" min="0" max="999" name="topic_time_limit" id="topic_time_limit" value="{{ TOPIC_TIME_LIMIT }}" aria-describedby="topic_time_limit_unit" class="inputbox c-input w-28" /> <span id="topic_time_limit_unit">{{ lang('DAYS') }}</span>
+		</span>
 		<span class="text-xs text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR_EXPLAIN') }}</span>
 	</div>
 	{% endif %}

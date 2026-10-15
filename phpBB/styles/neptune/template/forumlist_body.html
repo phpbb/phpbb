@@ -100,6 +100,8 @@
 							{{ Icon('font', 'comment', '', true, 'w-5 h-5') }}
 						{% endif %}
 
+						<span class="sr-only">{{ forumrow.FORUM_FOLDER_IMG_ALT }}</span>
+
 						{% if forumrow.S_UNREAD_FORUM %}
 							<!-- Unread Dot Badge Indicator -->
 							<span class="absolute -top-1 -end-1 flex h-2.5 w-2.5" data-unread-badge>

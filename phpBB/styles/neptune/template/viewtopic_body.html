@@ -562,7 +562,7 @@
 		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 			<span class="font-semibold tabular-nums">{{ TOTAL_POSTS }}</span>
 			{% if loops.pagination %}
-				{% include 'pagination.html' %}
+				{% include 'pagination.html' with {pagination_landmark: false} %}
 			{% else %}
 				<span class="font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-lg">{{ PAGE_NUMBER }}</span>
 			{% endif %}

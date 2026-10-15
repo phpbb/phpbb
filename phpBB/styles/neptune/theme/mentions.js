@@ -7,6 +7,9 @@
  *   with the posting form's form tokens and the forum/topic id; replies are cached per
  *   query prefix, and names are ranked as in core (exact match first, then priority);
  * - choosing a name inserts [mention user_id=…]name[/mention] (group_id= for groups).
+ * Unlike core, names are decoded once on arrival (phpBB stores them HTML-escaped, so "Tom &amp;
+ * Jerry" showed literally and was inserted escaped, then escaped again on submit), and lookups
+ * are debounced (200ms) with the request in flight aborted, so answers can't arrive out of order.
  * The list itself is drawn by Tribute (assets/javascript/tribute.min.js), with the item markup
  * cloned from <template>s in mentions_templates.html and styled in main.css ("Mentions").
  *
@@ -30,7 +33,16 @@
 
 	const cachedNames = {};
 	const cachedAll = {};
-	let queryInProgress = null;
+	const DEBOUNCE_MS = 200;
+	let debounceTimer = 0;
+	let pending = null;
+
+	/** Decode the HTML entities the server sends in names ("&amp;" → "&"), as text, never as markup */
+	const decoder = document.createElement('textarea');
+	const decode = (value) => {
+		decoder.innerHTML = String(value ?? '');
+		return decoder.value;
+	};
 
 	const template = (id) => document.querySelector(`template[data-id="${id}"]`);
 	const cloneTemplate = (id) => template(id)?.content.firstElementChild?.cloneNode(true) ?? null;
@@ -140,13 +152,16 @@
 
 	const formField = (name) => form.querySelector(`input[name="${name}"]`);
 
-	/** Ask the server for names (or answer from the cache) */
+	/**
+	 * Ask the server for names (or answer from the cache). Tribute calls this on every
+	 * keystroke (and on arrow keys); only the latest query is answered. A cached answer comes
+	 * back at once; otherwise the request waits 200ms of quiet, and a newer query cancels both
+	 * the wait and a request already in flight, whose callback then never runs.
+	 */
 	const remoteFilter = (query, callback) => {
-		// One request per query at a time (arrow keys re-run the search)
-		if (queryInProgress === query) {
-			setTimeout(() => remoteFilter(query, callback), 1000);
-			return;
-		}
+		clearTimeout(debounceTimer);
+		pending?.abort();
+		pending = null;
 
 		const keyword = cachedKeyword(query);
 		const cached = keyword === null ? null : cachedNames[keyword];
@@ -155,7 +170,12 @@
 			return;
 		}
 
-		queryInProgress = query;
+		debounceTimer = setTimeout(() => fetchNames(query, callback), DEBOUNCE_MS);
+	};
+
+	const fetchNames = (query, callback) => {
+		const controller = new AbortController();
+		pending = controller;
 
 		const body = new URLSearchParams({
 			keyword: query,
@@ -169,6 +189,7 @@
 		fetch(mentionUrl, {
 			method: 'POST',
 			body,
+			signal: controller.signal,
 			credentials: 'same-origin',
 			headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
 		})
@@ -188,16 +209,24 @@
 					formField('creation_time').value = tokens.creation_time;
 				}
 
-				cachedNames[query] = data.names || [];
+				cachedNames[query] = (data.names || []).map((item) => ({ ...item, name: decode(item.name), rank: item.rank ? decode(item.rank) : item.rank }));
 				cachedAll[query] = Boolean(data.all);
-				callback(cachedNames[query]);
+				if (!controller.signal.aborted) {
+					callback(cachedNames[query]);
+				}
 			})
 			.catch((error) => {
+				// A newer query took over; its own request answers Tribute
+				if (controller.signal.aborted) {
+					return;
+				}
 				console.error(error);
 				callback([]);
 			})
 			.finally(() => {
-				queryInProgress = null;
+				if (pending === controller) {
+					pending = null;
+				}
 			});
 	};
 
@@ -217,4 +246,67 @@
 
 	tribute.search.filter = itemFilter;
 	tribute.attach(textarea);
+
+	/*
+	 * Screen reader semantics (WCAG 4.1.2). Tribute writes no ARIA at all, so the list was a
+	 * bare <ul> and the highlighted name was never announced.
+	 * - The textarea keeps its textbox role: ARIA in HTML allows no combobox role on a
+	 *   <textarea>, and aria-expanded isn't valid on a textbox. A textbox can still point at its
+	 *   suggestions with aria-autocomplete, aria-controls and aria-activedescendant, which is
+	 *   what makes screen readers read the highlighted name as it changes.
+	 * - The list becomes a listbox and each row an option, with ids for aria-activedescendant.
+	 * Tribute re-renders the rows on every keystroke and moves .is-active on arrow keys and
+	 * mouse moves without an event, so a MutationObserver on the menu keeps this in step.
+	 */
+	const listId = `${textarea.id || 'message'}-mention-list`;
+	let observer = null;
+
+	textarea.setAttribute('aria-autocomplete', 'list');
+
+	const syncList = () => {
+		const list = tribute.menu?.querySelector('ul');
+		if (!list) {
+			return;
+		}
+
+		list.id = listId;
+		list.setAttribute('role', 'listbox');
+
+		let active = null;
+		list.querySelectorAll(':scope > li').forEach((li, index) => {
+			const selected = li.classList.contains('is-active');
+			li.id = `${listId}-${index}`;
+			li.setAttribute('role', 'option');
+			li.setAttribute('aria-selected', String(selected));
+			// The "no match" row is not a choice
+			if (!li.classList.contains('mention-item')) {
+				li.setAttribute('aria-disabled', 'true');
+			}
+			if (selected) {
+				active = li;
+			}
+		});
+
+		if (active && tribute.isActive) {
+			textarea.setAttribute('aria-activedescendant', active.id);
+		} else {
+			textarea.removeAttribute('aria-activedescendant');
+		}
+	};
+
+	textarea.addEventListener('tribute-active-true', () => {
+		textarea.setAttribute('aria-controls', listId);
+		// Tribute creates the menu the first time it opens, just before this event
+		if (!observer && tribute.menu) {
+			// Only class changes and new rows: the attributes set in syncList don't re-trigger it
+			observer = new MutationObserver(syncList);
+			observer.observe(tribute.menu, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class' ] });
+		}
+		syncList();
+	});
+
+	textarea.addEventListener('tribute-active-false', () => {
+		textarea.removeAttribute('aria-controls');
+		textarea.removeAttribute('aria-activedescendant');
+	});
 })();

@@ -6,7 +6,7 @@
 	A label, then one small button per service: the logo and the service name. The logo comes
 	from the service id at the end of LOGIN_URL (…/user/oauth/login/google); a service without
 	a Font Awesome logo (Bitly, or one an extension adds) gets a plain sign-in icon.
-	LOGIN_EXTERNAL_ACCOUNT is a new string in language/en/common.php (neptune-core-changes.md).
+	LOGIN_EXTERNAL_ACCOUNT is a new string in language/en/common.php (see the project note neptune-core-changes.md).
 #}
 {% set brand_icons = {
 	'google':   {icon: 'google', classes: 'fab text-[#4285F4]'},
@@ -19,7 +19,7 @@
 		{% for oauth in loops.oauth %}
 			{% set service = oauth.LOGIN_URL|split('?')|first|split('/')|last %}
 			{% set brand = brand_icons[service] ?? {icon: 'right-to-bracket', classes: 'fas text-slate-500 dark:text-slate-400'} %}
-			<a href="{{ oauth.LOGIN_URL }}" class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors">
+			<a href="{{ oauth.LOGIN_URL }}" class="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors">
 				{{ Icon('font', brand.icon, '', true, brand.classes ~ ' w-4 h-4 text-base') }}
 				<span>{{ oauth.SERVICE_NAME }}</span>
 			</a>
