@@ -153,7 +153,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 	<!-- Message editor -->
 	<div class="lg:col-span-9">
-		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" data-editor{% if S_MENTIONS %} data-mention-url="{{ U_MENTION_URL }}" data-mention-names-limit="{{ S_MENTION_NAMES_LIMIT }}" data-forum-id="{{ S_FORUM_ID }}" data-topic-id="{{ S_TOPIC_ID }}" data-user-id="{{ S_USER_ID }}"{% endif %} class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
+		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" aria-label="{{ (S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT) ? lang('SIGNATURE') : lang('MESSAGE_BODY') }}" data-editor{% if S_MENTIONS %} data-mention-url="{{ U_MENTION_URL }}" data-mention-names-limit="{{ S_MENTION_NAMES_LIMIT }}" data-forum-id="{{ S_FORUM_ID }}" data-topic-id="{{ S_TOPIC_ID }}" data-user-id="{{ S_USER_ID }}"{% endif %} class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
 	</div>
 
 	<!-- Smiley box -->

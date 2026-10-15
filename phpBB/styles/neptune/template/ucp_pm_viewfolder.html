@@ -73,7 +73,7 @@
 			<!-- Batch Actions & Controls -->
 			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3">
 				<div class="flex items-center gap-2 text-xs">
-					<select name="mark_option" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+					<select name="mark_option" aria-label="{{ lang('OPTIONS') }}" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
 						<option value="mark_important">{{ lang('MARK_IMPORTANT')|default('Mark as important') }}</option>
 						<option value="delete_marked">{{ lang('DELETE_MARKED')|default('Delete marked') }}</option>
 					</select>
