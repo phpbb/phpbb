@@ -245,6 +245,15 @@
 	});
 
 	tribute.search.filter = itemFilter;
+	/*
+	 * Tribute scrolls the window (up to 100px) when the list would end below the viewport,
+	 * before its own check flips the list above the caret; with the textarea near the bottom
+	 * of the window, typing "@" jumped the page (marc, 2026-10-15). The flip alone keeps the
+	 * list in view, so the scroll is switched off.
+	 */
+	if (tribute.range) {
+		tribute.range.scrollIntoView = () => {};
+	}
 	tribute.attach(textarea);
 
 	/*
@@ -294,6 +303,40 @@
 		}
 	};
 
+	/*
+	 * Escape, Enter and Tab close the list. Firefox reports the list's removal from the
+	 * accessibility tree before the focus moving back to the textarea, even when
+	 * aria-activedescendant is cleared first, because it sends both in the same frame. Orca
+	 * then moved on to the next object (the Smilies heading in the <aside>) and said "leaving
+	 * complementary content" on the way back (Orca + Firefox, 2026-10-15). So these keys are
+	 * taken from Tribute while the list is open: the active descendant is cleared now, and
+	 * Tribute's own hide or select runs a few frames later, after the focus event went out.
+	 */
+	const CLOSE_DELAY = 60;
+	textarea.addEventListener('keydown', (event) => {
+		if (!tribute.isActive || ![ 'Escape', 'Enter', 'Tab' ].includes(event.key)) {
+			return;
+		}
+		const choose = event.key !== 'Escape';
+		if (choose && !tribute.current?.filteredItems?.length) {
+			return; // "No match": Tribute's own handling
+		}
+
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		// Insert first, so Orca reads the textarea with the mention in it when focus returns
+		if (choose) {
+			tribute.selectItemAtIndex(tribute.menuSelected, event);
+		}
+		textarea.removeAttribute('aria-activedescendant');
+
+		setTimeout(() => {
+			if (tribute.isActive) {
+				tribute.hideMenu();
+			}
+		}, CLOSE_DELAY);
+	}, true);
+
 	textarea.addEventListener('tribute-active-true', () => {
 		textarea.setAttribute('aria-controls', listId);
 		// Tribute creates the menu the first time it opens, just before this event
@@ -303,6 +346,17 @@
 			observer.observe(tribute.menu, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class' ] });
 		}
 		syncList();
+		/*
+		 * Tribute appends its menu to <body> (its positioning only works there), so in the
+		 * accessibility tree the list sat outside the form and <main>: Orca announced "leaving
+		 * form, leaving main content" every time it opened (Firefox, 2026-10-15). aria-owns on
+		 * the editor's wrapper adopts the listbox there for assistive technology only; the
+		 * menu stays where Tribute draws it.
+		 */
+		const owner = textarea.parentElement;
+		if (owner && owner.getAttribute('aria-owns') !== listId) {
+			owner.setAttribute('aria-owns', listId);
+		}
 	});
 
 	textarea.addEventListener('tribute-active-false', () => {

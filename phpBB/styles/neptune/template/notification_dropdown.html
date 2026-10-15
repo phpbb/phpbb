@@ -110,7 +110,7 @@
 					<!-- Unread Indicator & Mark Read Button -->
 					{% if notification.UNREAD %}
 						<a href="{{ notification.U_MARK_READ }}" class="mark_read flex-shrink-0 flex items-center justify-center w-11 h-11 -my-3 -me-2.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors" title="{{ lang('MARK_READ') }}" aria-label="{{ lang('MARK_READ') }}" data-ajax="notification.mark_read">
-							<span class="w-2 h-2 rounded-full bg-brand-600 block"></span>
+							<span class="c-status-dot w-2 h-2 rounded-full bg-brand-600 block"></span>
 						</a>
 					{% endif %}
 				</li>

@@ -1453,11 +1453,16 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		event.preventDefault();
+		const strip = document.getElementById(link.dataset.reveal ? 'post_hidden_' + postId : 'post_hidden' + link.dataset.postId);
 		post.hidden = false;
-		document.getElementById(link.dataset.reveal ? 'post_hidden_' + postId : 'post_hidden' + link.dataset.postId)?.remove();
 		post.setAttribute('tabindex', '-1');
+		// Focus first, remove the strip after: removing the focused link first made Orca move
+		// its locus to the post silently, so the real focus event that followed announced
+		// nothing (Orca + Firefox, 2026-10-15). Now the post's name (its aria-label) is read.
 		post.focus({ preventScroll: true });
 		post.scrollIntoView({ block: 'nearest', behavior: reducedMotionPref.matches ? 'auto' : 'smooth' });
+		// A timer rather than requestAnimationFrame, which doesn't run in a hidden tab
+		setTimeout(() => strip?.remove(), 50);
 	});
 
 	// 12. "View first unread post" arrived via view=unread: show the post's own URL instead,

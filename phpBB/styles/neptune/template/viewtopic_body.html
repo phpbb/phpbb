@@ -213,7 +213,7 @@
 			</div>
 		{% endif %}
 
-		<article id="p{{ postrow.POST_ID }}"{% if postrow.S_POST_HIDDEN %} hidden{% endif %}
+		<article id="p{{ postrow.POST_ID }}"{% if postrow.S_POST_HIDDEN %} hidden{% endif %} aria-label="{{ (postrow.POST_SUBJECT ?: lang('POST')) ~ ' ' ~ lang('POST_BY_AUTHOR') ~ ' ' ~ postrow.POST_AUTHOR }}"
 			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
 			<div class="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
@@ -382,7 +382,7 @@
 						<div class="flex items-center justify-between gap-4 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400">
 							<div class="author flex items-center flex-wrap gap-1 md:gap-2 min-w-0">
 								{% if postrow.S_UNREAD_POST %}
-									<span class="size-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span><span class="sr-only">{{ lang('UNREAD_POST') }}</span>
+									<span class="c-status-dot size-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span><span class="sr-only">{{ lang('UNREAD_POST') }}</span>
 								{% endif %}
 								<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST }}" class="font-bold text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
 									#{{ postrow.POST_NUMBER }}

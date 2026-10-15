@@ -106,7 +106,7 @@
 					<ul class="px-3 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
 						{% for friends_online in loops.friends_online %}
 							<li class="friend-online flex items-center gap-2" title="{{ lang('FRIENDS_ONLINE') }}">
-								<span class="w-2 h-2 flex-shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
+								<span class="c-status-dot w-2 h-2 flex-shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
 								<span class="min-w-0 truncate">{% EVENT ucp_header_friends_online_username_full_prepend %}{{ friends_online.USERNAME_FULL }}{% EVENT ucp_header_friends_online_username_full_append %}</span>
 								<span class="sr-only">({{ lang('FRIENDS_ONLINE') }})</span>
 								{% if S_SHOW_PM_BOX %}

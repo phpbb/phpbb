@@ -538,6 +538,54 @@
 			forced-color-adjust: none;
 			background-color: HighlightText;
 		}
+
+		/*
+		* States drawn only with colour, found by the forced-colours check of 2026-10-15
+		* (neptune-high-contrast.md). Selected or current = Highlight fill with HighlightText,
+		* the system's own convention, as on checked boxes above.
+		*   - current page in the UCP/MCP menu (was a brand fill; only 600 vs 500 weight was left)
+		*   - selected tab (every tab's transparent bottom border turned into the same line)
+		*   - checked notification-method chip (on and off looked the same)
+		 */
+		#navigation a[aria-current="page"],
+		[role="tab"][aria-selected="true"],
+		.c-chip-input:checked + .c-chip {
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats the dark: variants, as on .c-check */
+			border-color: Highlight !important;
+			color: HighlightText !important;
+		}
+
+		#navigation a[aria-current="page"] *,
+		[role="tab"][aria-selected="true"] *,
+		.c-chip-input:checked + .c-chip * {
+			color: HighlightText !important;
+			background-color: transparent !important;
+		}
+
+		/* Status dots (unread forum/topic/post/PM/notification, friend online): a background
+		   alone, so they vanished. */
+		.c-status-dot {
+			forced-color-adjust: none;
+			background-color: Highlight;
+		}
+
+		/* Web push switch (notification dropdown): the knob is a background, so on and off
+		   looked the same. Knob in CanvasText; "on" fills the track with Highlight. */
+		.notification-subscribe-toggle > span {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
+
+		.notification-subscribe-toggle[aria-checked="true"] {
+			forced-color-adjust: none;
+			background-color: Highlight;
+			border-color: Highlight;
+		}
+
+		.notification-subscribe-toggle[aria-checked="true"] > span {
+			background-color: HighlightText;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -568,8 +616,12 @@
 		@apply dark:border-brand-500/60 dark:bg-brand-500/15 dark:text-brand-200;
 	}
 
+	/* The ring is a box-shadow, which forced colours remove; the transparent outline is forced
+	   visible there, so keyboard focus on the (visually hidden) input still shows on the chip. */
 	.c-chip-input:focus-visible + .c-chip {
 		@apply ring-4 ring-brand-500/25;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 	}
 
 	.c-chip-input:disabled + .c-chip {

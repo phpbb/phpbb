@@ -60,7 +60,7 @@
 					</div>
 				{% endif %}
 
-				<article id="{{ post_anchor }}"{% if is_hidden %} hidden{% endif %} class="post postbody scroll-mt-24 p-4 sm:p-5 space-y-3 focus:outline-none{% if is_reported %} reported bg-red-50/60 dark:bg-red-950/20{% endif %}{% if row.S_POST_DELETED %} deleted{% endif %}">
+				<article id="{{ post_anchor }}"{% if is_hidden %} hidden{% endif %} aria-label="{{ (row.POST_SUBJECT ?: lang('POST')) ~ ' ' ~ lang('POST_BY_AUTHOR') ~ ' ' ~ row.POST_AUTHOR }}" class="post postbody scroll-mt-24 p-4 sm:p-5 space-y-3 focus:outline-none{% if is_reported %} reported bg-red-50/60 dark:bg-red-950/20{% endif %}{% if row.S_POST_DELETED %} deleted{% endif %}">
 					<div class="flex items-start justify-between gap-3">
 						<div class="min-w-0 space-y-0.5">
 							{# A reply can have an empty subject: no empty heading and link then #}
