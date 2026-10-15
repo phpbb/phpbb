@@ -118,7 +118,7 @@ document.addEventListener('click', (event) => {
 });
 
 /**
- * Message editor bindings (posting_editor.html, the topic review in posting_body.html and the
+ * Message editor bindings (posting_editor.html, the topic review in posting_topic_review.html and the
  * PM history on the compose page). They call the editor functions further down ("Message
  * editor functions", ported from editor.js).
  *
@@ -1436,21 +1436,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// 11. Reveal a hidden post (ignored foe or soft-deleted) in place
 	// Without JavaScript the link loads the post with view=show instead.
+	// viewtopic: <a class="display_post" data-post-id="12">, post #p12, strip #post_hidden12.
+	// Topic/post review (posting_topic_review.html): <a class="display_post" data-reveal="pr12">,
+	// post #pr12, strip #post_hidden_pr12. There it keeps a half-written reply on the page.
 	document.addEventListener('click', (event) => {
-		const link = event.target.closest('a.display_post[data-post-id]');
+		const link = event.target.closest('a.display_post[data-post-id], a.display_post[data-reveal]');
 
 		if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
 			return;
 		}
 
-		const post = document.getElementById('p' + link.dataset.postId);
+		const postId = link.dataset.reveal || ('p' + link.dataset.postId);
+		const post = document.getElementById(postId);
 		if (!post) {
 			return;
 		}
 
 		event.preventDefault();
 		post.hidden = false;
-		document.getElementById('post_hidden' + link.dataset.postId)?.remove();
+		document.getElementById(link.dataset.reveal ? 'post_hidden_' + postId : 'post_hidden' + link.dataset.postId)?.remove();
 		post.setAttribute('tabindex', '-1');
 		post.focus({ preventScroll: true });
 		post.scrollIntoView({ block: 'nearest', behavior: reducedMotionPref.matches ? 'auto' : 'smooth' });

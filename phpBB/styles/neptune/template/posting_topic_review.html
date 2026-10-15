@@ -1,55 +1,117 @@
-{# Topic review: the other posts of the topic, newest first, in a height-limited box.
-   Included by mcp_post.html (approve/report details of a reply). posting_body.html does not
-   include it yet; when it does, the quote button (addquote + DECODED_MESSAGE) needs adding.
-   The expand button is wired by the data-expand-target script in the including page. #}
+{# Topic review and post review: earlier posts of the topic, shown under the reply form and on
+   the MCP approve/report details. One partial for every place core calls topic_review():
+
+     {% include 'posting_topic_review.html' %}                     MCP (mcp_post.html)
+     {% include 'posting_topic_review.html' with {review_heading: 'h2'} %}
+                                                                   reply page, below the form
+     {% include 'posting_topic_review.html' with {review_kind: 'post', review_heading: 'h2'} %}
+                                                                   reply page, "Post review"
+                                                                   (posts made while replying)
+
+   review_kind   'topic' (topic_review_row, anchors pr…) or 'post' (post_review_row, anchors
+                 ppr…, prosilver's posting_review.html). Each kind keeps its own template events.
+   review_heading  heading element of the block; rows use the next level down.
+
+   Ignored (foe) and soft-deleted posts are collapsed to one line with the post kept in the page,
+   hidden: "Display this post" reveals it in place (theme.js "Reveal a hidden post"), so a
+   half-written reply is never left behind. Without JS the link opens the post with view=show.
+   The quote button shows when core sends POSTER_QUOTE and DECODED_MESSAGE (the reply page's
+   topic review only: the MCP calls topic_review() without quotes, and the post review's posts
+   are usually also in the topic review below, where their message_{id} already exists).
+   The expand button is wired by theme.js ("Expand / collapse", data-expand-target). #}
+{% set review_kind = review_kind|default('topic') %}
+{% set hx = review_heading|default('h3') %}
+{% set hrow = hx == 'h2' ? 'h3' : 'h4' %}
+{% set is_topic = review_kind == 'topic' %}
+{% set anchor = is_topic ? 'pr' : 'ppr' %}
+{% set rows = is_topic ? loops.topic_review_row : loops.post_review_row %}
+{% set box_id = is_topic ? 'topicreview' : 'postreview' %}
+
 <div class="space-y-3">
-	<div id="review" class="review flex items-center justify-between gap-3">
-		<h3 class="min-w-0 text-sm font-black text-slate-800 dark:text-white">{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} <span class="font-semibold">{{ TOPIC_TITLE }}</span></h3>
-		<button type="button" class="hidden flex-shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors" data-expand-target="topicreview" data-expand-label="{{ lang('EXPAND_VIEW') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW') }}" aria-expanded="false" aria-controls="topicreview">
-			{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
-		</button>
+	<div{% if is_topic %} id="review"{% endif %} class="review flex items-center justify-between gap-3 scroll-mt-24">
+		<{{ hx }} class="min-w-0 text-sm font-black text-slate-800 dark:text-white break-words">
+			{% if is_topic %}{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} <span class="font-semibold">{{ TOPIC_TITLE }}</span>{% else %}{{ lang('POST_REVIEW') }}{% endif %}
+		</{{ hx }}>
+		{% if is_topic %}
+			<button type="button" class="hidden flex-shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors" title="{{ lang('EXPAND_VIEW') }}" data-expand-target="{{ box_id }}" data-expand-label="{{ lang('EXPAND_VIEW') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW') }}" aria-expanded="false" aria-controls="{{ box_id }}">
+				{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
+			</button>
+		{% endif %}
 	</div>
 
-	<div id="topicreview" data-bbcode-enabled="{{ S_BBCODE_ALLOWED ? 1 : 0 }}" class="topicreview max-h-[36rem] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-		{% for topic_review_row in loops.topic_review_row %}
-			{% if topic_review_row.S_IGNORE_POST or topic_review_row.S_POST_DELETED %}
-				<div class="post post-ignore flex flex-wrap items-center justify-between gap-2 p-4 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-500 dark:text-slate-400">
-					<span>{{ topic_review_row.S_IGNORE_POST ? topic_review_row.L_IGNORE_POST : topic_review_row.L_DELETE_POST }}</span>
-					<a href="{{ topic_review_row.U_MINI_POST }}" class="display_post_review font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('POST_DISPLAY') }}</a>
-				</div>
-			{% else %}
-				{% set is_reported = REPORTED_POST_ID and topic_review_row.POST_ID == REPORTED_POST_ID %}
-				<article class="post postbody p-4 sm:p-5 space-y-3 {{ is_reported ? 'reported bg-red-50/60 dark:bg-red-950/20' : 'bg-white dark:bg-slate-900' }}" id="pr{{ topic_review_row.POST_ID }}">
+	{% if not is_topic %}
+		<p class="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+			{{ Icon('font', 'circle-exclamation', '', true, 'w-3.5 h-3.5 mt-px shrink-0') }}<span>{{ lang('POST_REVIEW_EXPLAIN') }}</span>
+		</p>
+	{% endif %}
+
+	<div id="{{ box_id }}"{% if is_topic %} data-bbcode-enabled="{{ S_BBCODE_ALLOWED ? 1 : 0 }}"{% endif %} class="{{ box_id }} {{ is_topic ? 'max-h-[36rem] overflow-y-auto' : '' }} rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
+		{% for row in rows %}
+			{% set post_anchor = anchor ~ row.POST_ID %}
+			{% set is_hidden = row.S_IGNORE_POST or row.S_POST_DELETED %}
+			{% set is_reported = REPORTED_POST_ID and row.POST_ID == REPORTED_POST_ID %}
+			{% set can_quote = is_topic and row.POSTER_QUOTE and row.DECODED_MESSAGE %}
+			<div>
+				{% if is_hidden %}
+					<div id="post_hidden_{{ post_anchor }}" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-300">
+						{{ Icon('font', row.S_POST_DELETED ? 'trash-can' : 'eye-slash', '', true, 'w-3.5 h-3.5 shrink-0 text-slate-400') }}
+						<span class="min-w-0 flex-1">{{ row.S_IGNORE_POST ? row.L_IGNORE_POST : row.L_DELETE_POST }}</span>
+						<a href="{{ row.U_MINI_POST|replace({'#p': '&amp;view=show#p'}) }}" data-reveal="{{ post_anchor }}" class="display_post display_post_review shrink-0 rounded-sm font-bold text-brand-600 dark:text-brand-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('POST_DISPLAY') }}</a>
+					</div>
+				{% endif %}
+
+				<article id="{{ post_anchor }}"{% if is_hidden %} hidden{% endif %} class="post postbody scroll-mt-24 p-4 sm:p-5 space-y-3 focus:outline-none{% if is_reported %} reported bg-red-50/60 dark:bg-red-950/20{% endif %}{% if row.S_POST_DELETED %} deleted{% endif %}">
 					<div class="flex items-start justify-between gap-3">
 						<div class="min-w-0 space-y-0.5">
-							<h4 class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ topic_review_row.U_MINI_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400">{{ topic_review_row.POST_SUBJECT }}</a></h4>
-							{% EVENT posting_topic_review_row_post_details_before %}
-							<p class="author text-[11px] text-slate-500 dark:text-slate-400">
-								{{ lang('POST_BY_AUTHOR') }} {% EVENT posting_topic_review_row_post_author_username_prepend %}<strong class="font-semibold">{{ topic_review_row.POST_AUTHOR_FULL }}</strong>{% EVENT posting_topic_review_row_post_author_username_append %} &raquo; {{ topic_review_row.POST_DATE }}
+							{# A reply can have an empty subject: no empty heading and link then #}
+							{% if row.POST_SUBJECT %}
+								<{{ hrow }} class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ row.U_MINI_POST }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ row.POST_SUBJECT }}</a></{{ hrow }}>
+							{% endif %}
+							{% if is_topic %}{% EVENT posting_topic_review_row_post_details_before %}{% endif %}
+							<p class="author text-xs text-slate-500 dark:text-slate-400">
+								{{ lang('POST_BY_AUTHOR') }}
+								{% if is_topic %}{% EVENT posting_topic_review_row_post_author_username_prepend %}{% else %}{% EVENT posting_review_row_post_author_username_prepend %}{% endif %}<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ row.POST_AUTHOR_FULL }}</strong>{% if is_topic %}{% EVENT posting_topic_review_row_post_author_username_append %}{% else %}{% EVENT posting_review_row_post_author_username_append %}{% endif %}
+								&raquo; <time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time>
 							</p>
-							{% EVENT posting_topic_review_row_post_details_after %}
+							{% if is_topic %}{% EVENT posting_topic_review_row_post_details_after %}{% endif %}
 						</div>
-						{% if topic_review_row.U_MCP_DETAILS %}
-							<a href="{{ topic_review_row.U_MCP_DETAILS }}" title="{{ lang('POST_DETAILS') }}" class="flex-shrink-0 relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-								{{ Icon('font', 'info', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POST_DETAILS') }}</span>
-							</a>
+
+						{% if can_quote or row.U_MCP_DETAILS %}
+							<div class="post-buttons flex flex-shrink-0 items-center gap-1">
+								{% if can_quote %}
+									<button type="button" data-quote="{{ row.POST_ID }}" data-quote-author="{{ row.POST_AUTHOR }}" data-quote-wrote="{{ lang('WROTE') }}" data-quote-post-id="{{ row.POST_ID }}" data-quote-time="{{ row.POST_TIME }}" data-quote-user-id="{{ row.USER_ID }}" title="{{ lang('QUOTE') }} {{ row.POST_AUTHOR }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+										{{ Icon('font', 'quote-left', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('QUOTE') }} {{ row.POST_AUTHOR }}</span>
+									</button>
+								{% endif %}
+								{% if row.U_MCP_DETAILS %}
+									<a href="{{ row.U_MCP_DETAILS }}" title="{{ lang('POST_DETAILS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+										{{ Icon('font', 'info', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POST_DETAILS') }}</span>
+									</a>
+								{% endif %}
+							</div>
 						{% endif %}
 					</div>
 
-					<div class="content text-sm leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">{{ topic_review_row.MESSAGE }}</div>
+					<div class="content text-sm leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">{{ row.MESSAGE }}</div>
 
-					{% EVENT posting_topic_review_row_content_after %}
+					{% if is_topic %}{% EVENT posting_topic_review_row_content_after %}{% endif %}
 
-					{% if topic_review_row.S_HAS_ATTACHMENTS %}
+					{# S_HAS_ATTACHMENTS is per row. The old reply-page copy also tested
+					   loops.topic_review_row.attachment, i.e. the whole loop, which is never set. #}
+					{% if row.S_HAS_ATTACHMENTS %}
 						<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
-							<h5 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h5>
+							<p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</p>
 							<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
-								{% for attachment in topic_review_row.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
+								{% for attachment in row.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 							</div>
 						</section>
 					{% endif %}
+
+					{% if can_quote %}
+						<div id="message_{{ row.POST_ID }}" hidden>{{ row.DECODED_MESSAGE }}</div>
+					{% endif %}
 				</article>
-			{% endif %}
+			</div>
 		{% endfor %}
 	</div>
 </div>

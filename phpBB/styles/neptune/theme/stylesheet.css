@@ -5567,6 +5567,9 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
 }
+.dark\:border-amber-900\/60:is(.dark *) {
+  border-color: rgb(120 53 15 / 0.6);
+}
 .dark\:\!bg-red-950\/40:is(.dark *) {
   background-color: rgb(69 10 10 / 0.4) !important;
 }
