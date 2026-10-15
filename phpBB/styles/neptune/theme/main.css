@@ -212,6 +212,15 @@
 		--header-image: none;
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
 	}
+
+	/* The scrim's stronger stop follows the text to the right edge in RTL (see .c-site-hero) */
+	[dir="rtl"] {
+		--header-scrim: linear-gradient(to left, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
+	}
+
+	.dark[dir="rtl"] {
+		--header-scrim: linear-gradient(to left, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
+	}
 }
 
 @layer base {
@@ -307,6 +316,12 @@
 		background-image: var(--header-image), linear-gradient(to right, hsl(var(--brand-700)), hsl(var(--brand-500)));
 		background-position: center;
 		background-size: cover;
+	}
+
+	/* The band mirrors in RTL: the darker brand-700 end and the stronger scrim stop stay
+	   behind SITE_NAME / SITE_DESCRIPTION, which sit at the start (right) edge there. */
+	[dir="rtl"] .c-site-hero {
+		background-image: var(--header-image), linear-gradient(to left, hsl(var(--brand-700)), hsl(var(--brand-500)));
 	}
 
 	.c-site-hero::before {
@@ -405,7 +420,9 @@
 	 */
 	.c-input,
 	.c-select {
-		@apply h-10 rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-500 transition;
+		/* max-w-full: a select with long options (the date formats in UCP » Personal settings)
+		   otherwise sizes to its widest option and pushes a 375px page 73px wide. */
+		@apply h-10 max-w-full rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-500 transition;
 		@apply hover:bg-slate-200/60 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/20;
 		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-brand-500/35;
 	}
@@ -420,6 +437,17 @@
 
 	[dir="rtl"] .c-select {
 		background-position: left 0.75rem center;
+	}
+
+	/*
+	 * Code stays left-to-right in a right-to-left page, as in prosilver's bidi.css
+	 * (".rtl code { direction: ltr; }"): otherwise a code block is right-aligned and its
+	 * indentation runs the wrong way. The codebox header ("Code:", "Select all") stays RTL.
+	 */
+	[dir="rtl"] pre,
+	[dir="rtl"] code {
+		direction: ltr;
+		unicode-bidi: isolate;
 	}
 
 	.dark .c-select {

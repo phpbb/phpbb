@@ -124,7 +124,7 @@
 						<span id="dateformat_explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('BOARD_DATE_FORMAT_EXPLAIN') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<select name="dateoptions" id="dateoptions" data-default-format="{{ A_DEFAULT_DATEFORMAT|e('html_attr') }}" class="c-select">
+						<select name="dateoptions" id="dateoptions" data-default-format="{{ A_DEFAULT_DATEFORMAT|e('html_attr') }}" class="c-select w-full max-w-md">
 							{{ S_DATEFORMAT_OPTIONS }}
 						</select>
 						{# Visible without JavaScript; theme.js ("Date format") hides it unless "Custom…" is chosen. #}

@@ -554,6 +554,15 @@ video {
 		--header-image: none;
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
 	}
+
+	/* The scrim's stronger stop follows the text to the right edge in RTL (see .c-site-hero) */
+	[dir="rtl"] {
+		--header-scrim: linear-gradient(to left, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
+	}
+
+	.dark[dir="rtl"] {
+		--header-scrim: linear-gradient(to left, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
+	}
 	/*
 	 * Always reserve the vertical scrollbar's space. Without this, a page short enough
 	 * to need no scrollbar (e.g. a small viewforum) lays out ~15px wider than one that
@@ -666,6 +675,11 @@ video {
 		background-position: center;
 		background-size: cover;
 }
+/* The band mirrors in RTL: the darker brand-700 end and the stronger scrim stop stay
+	   behind SITE_NAME / SITE_DESCRIPTION, which sit at the start (right) edge there. */
+[dir="rtl"] .c-site-hero {
+		background-image: var(--header-image), linear-gradient(to left, hsl(var(--brand-700)), hsl(var(--brand-500)));
+	}
 .c-site-hero::before {
 		content: "";
 		position: absolute;
@@ -813,19 +827,22 @@ video {
 	 */
 .c-input,
 	.c-select {
-  height: 2.5rem;
-  border-radius: var(--radius);
-  border-width: 1px;
-  border-color: transparent;
-  --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  --tw-text-opacity: 1;
-  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
-}
+		/* max-w-full: a select with long options (the date formats in UCP » Personal settings)
+		   otherwise sizes to its widest option and pushes a 375px page 73px wide. */
+		height: 2.5rem;
+		max-width: 100%;
+		border-radius: var(--radius);
+		border-width: 1px;
+		border-color: transparent;
+		--tw-bg-opacity: 1;
+		background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+		padding-left: 0.75rem;
+		padding-right: 0.75rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		--tw-text-opacity: 1;
+		color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+	}
 .c-input::placeholder,
 	.c-select::placeholder {
   --tw-placeholder-opacity: 1;
@@ -891,6 +908,16 @@ video {
 }
 [dir="rtl"] .c-select {
 		background-position: left 0.75rem center;
+	}
+/*
+	 * Code stays left-to-right in a right-to-left page, as in prosilver's bidi.css
+	 * (".rtl code { direction: ltr; }"): otherwise a code block is right-aligned and its
+	 * indentation runs the wrong way. The codebox header ("Code:", "Select all") stays RTL.
+	 */
+[dir="rtl"] pre,
+	[dir="rtl"] code {
+		direction: ltr;
+		unicode-bidi: isolate;
 	}
 .dark .c-select {
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -5503,6 +5530,9 @@ video {
 .dark\:border-amber-900\/50:is(.dark *) {
   border-color: rgb(120 53 15 / 0.5);
 }
+.dark\:border-amber-900\/60:is(.dark *) {
+  border-color: rgb(120 53 15 / 0.6);
+}
 .dark\:border-brand-400:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-border-opacity, 1));
@@ -5566,9 +5596,6 @@ video {
 .dark\:border-slate-900:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
-}
-.dark\:border-amber-900\/60:is(.dark *) {
-  border-color: rgb(120 53 15 / 0.6);
 }
 .dark\:\!bg-red-950\/40:is(.dark *) {
   background-color: rgb(69 10 10 / 0.4) !important;
