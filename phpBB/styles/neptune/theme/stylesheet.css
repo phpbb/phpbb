@@ -5144,6 +5144,10 @@ video {
   content: var(--tw-content);
   inset: -0.625rem;
 }
+.after\:inset-0::after {
+  content: var(--tw-content);
+  inset: 0px;
+}
 .after\:-inset-x-2\.5::after {
   content: var(--tw-content);
   left: -0.625rem;
@@ -5464,6 +5468,21 @@ video {
 }
 .focus-visible\:ring-offset-2:focus-visible {
   --tw-ring-offset-width: 2px;
+}
+.focus-visible\:after\:ring-2:focus-visible::after {
+  content: var(--tw-content);
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+.focus-visible\:after\:ring-inset:focus-visible::after {
+  content: var(--tw-content);
+  --tw-ring-inset: inset;
+}
+.focus-visible\:after\:ring-brand-500:focus-visible::after {
+  content: var(--tw-content);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
 .disabled\:cursor-default:disabled {
   cursor: default;
@@ -6911,6 +6930,12 @@ video {
 .\[\&_code\]\:text-\[0\.9em\] code {
   font-size: 0.9em;
 }
+.\[\&_em\]\:font-medium em {
+  font-weight: 500;
+}
+.\[\&_em\]\:not-italic em {
+  font-style: normal;
+}
 .\[\&_img\]\:block img {
   display: block;
 }
@@ -7016,6 +7041,10 @@ video {
 .\[\&_strong\]\:text-slate-800 strong {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+.\[\&_strong\]\:text-slate-900 strong {
+  --tw-text-opacity: 1;
+  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
 }
 .dark\:\[\&_strong\]\:text-slate-100 strong:is(.dark *) {
   --tw-text-opacity: 1;

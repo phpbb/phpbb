@@ -201,6 +201,91 @@ document.addEventListener('change', (event) => {
 });
 
 /**
+ * Unread notifications (notification_dropdown.html, ucp_notifications.html), the counterpart
+ * of prosilver's phpbb.markNotifications() in core.js, which Neptune doesn't load.
+ *
+ * - <a href="U_MARK_READ" data-real-url="URL">: an unread item. Without JS the link goes
+ *   through core's mark-read route, which redirects to URL. With JS the item is marked read in
+ *   the background (a keepalive request, so it survives the page unloading) and the link is
+ *   pointed at URL before the browser follows it. That also covers middle-click and
+ *   Ctrl/Cmd-click, and it avoids core's redirect, which sends URL's "&amp;" into the
+ *   Location header unescaped (mcp.php?r=3&amp;i=pm_reports… loses i and mode).
+ * - <a class="mark_read" data-ajax="notification.mark_read">: the dot marks the item read
+ *   in place instead of navigating (U_MARK_READ would redirect to URL).
+ *
+ * Either way the dropdown row loses its unread styling, and the bell's badge and the "(n)"
+ * in the page title count down.
+ */
+const markNotificationRead = (url) => fetch(url, {
+	credentials: 'same-origin',
+	keepalive: true,
+	headers: { 'X-Requested-With': 'XMLHttpRequest' },
+}).then(response => response.ok);
+
+const showNotificationRead = (item) => {
+	if (!item?.hasAttribute('data-notification-unread')) {
+		return;
+	}
+	item.removeAttribute('data-notification-unread');
+	item.classList.remove('bg-sky-50/70', 'dark:bg-sky-950/25');
+	item.classList.add('bg-white', 'dark:bg-slate-900');
+	item.querySelector('a.mark_read')?.remove();
+
+	const badge = document.querySelector('#notification-button [data-notification-count]');
+	const count = Math.max(0, (Number(badge?.textContent) || 0) - 1);
+	if (badge) {
+		if (count) {
+			badge.textContent = String(count);
+		} else {
+			badge.remove();
+		}
+	}
+	document.title = document.title.replace(/^\(\d+\)\s*/, count ? `(${count}) ` : '');
+};
+
+const followNotification = (event) => {
+	const link = event.target.closest?.('a[data-real-url]');
+	if (!link || (event.type === 'auxclick' && event.button !== 1)) {
+		return;
+	}
+	const markUrl = link.href;
+	link.href = link.dataset.realUrl;
+	link.removeAttribute('data-real-url');
+	markNotificationRead(markUrl).catch(() => {});
+	showNotificationRead(link.closest('[data-notification-unread]'));
+};
+document.addEventListener('click', followNotification);
+document.addEventListener('auxclick', followNotification);
+
+document.addEventListener('click', (event) => {
+	const dot = event.target.closest?.('a.mark_read[data-ajax="notification.mark_read"]');
+	if (!dot) {
+		return;
+	}
+	event.preventDefault();
+	const item = dot.closest('[data-notification-unread]');
+	markNotificationRead(dot.href).then((ok) => {
+		if (!ok) {
+			window.location.href = dot.href;
+			return;
+		}
+		// Now read, so the item's own link can go straight to its page
+		const link = item?.querySelector('a[data-real-url]');
+		if (link) {
+			link.href = link.dataset.realUrl;
+			link.removeAttribute('data-real-url');
+		}
+		// The dot is about to go; keep keyboard focus in the panel
+		if (document.activeElement === dot) {
+			(link || document.getElementById('notification-button'))?.focus();
+		}
+		showNotificationRead(item);
+	}).catch(() => {
+		window.location.href = dot.href;
+	});
+});
+
+/**
  * Attachments panel (posting_attach_body.html).
  *
  * <button type="button" class="hidden" data-attach-inline="0" data-attach-filename="a.png">

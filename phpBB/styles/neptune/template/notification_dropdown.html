@@ -63,7 +63,7 @@
 			{% endif %}
 
 			{% for notification in loops.notifications %}
-				<li class="relative transition-colors duration-150 flex items-start gap-3 p-3.5 hover:bg-sky-100/40 dark:hover:bg-slate-800/70 cursor-pointer {% if notification.UNREAD %}bg-sky-50/70 dark:bg-sky-950/25{% else %}bg-white dark:bg-slate-900{% endif %}{% if notification.STYLING %} {{ notification.STYLING }}{% endif %}">
+				<li{% if notification.UNREAD %} data-notification-unread{% endif %} class="relative transition-colors duration-150 flex items-start gap-3 p-3.5 hover:bg-sky-100/40 dark:hover:bg-slate-800/70{% if notification.URL %} cursor-pointer{% endif %} {% if notification.UNREAD %}bg-sky-50/70 dark:bg-sky-950/25{% else %}bg-white dark:bg-slate-900{% endif %}{% if notification.STYLING %} {{ notification.STYLING }}{% endif %}">
 					<!-- Circular Avatar with User Initial or Avatar Image -->
 					<div class="flex-shrink-0 mt-0.5">
 						{% if notification.AVATAR.src %}
@@ -77,39 +77,42 @@
 						{% endif %}
 					</div>
 
-					<!-- Notification Text Content Area -->
-					<div class="notification-text flex-1 min-w-0">
-						<p class="notification-title text-xs leading-snug text-slate-700 dark:text-slate-200">
-							{% if notification.URL %}
-							<a href="{{ notification.URL }}" class="font-bold text-brand-700 dark:text-brand-400 hover:underline">
-								{% endif %}
-								{{ notification.FORMATTED_TITLE|raw }}
-								{% if notification.URL %}
-							</a>
+					{#- Notification text, as core prepares it (notification/type/base.php prepare_for_display()):
+					    FORMATTED_TITLE, then REFERENCE (already quoted, usually the subject), FORUM and REASON
+					    (both arrive with their own "<em>Forum:</em>" / "<em>Reason:</em>" label), then TIME.
+					    The title and reference are one link, stretched over the whole row like prosilver's
+					    notification-block. An unread item links to U_MARK_READ, which marks it read and then
+					    redirects to URL; linking to URL directly left types whose target page doesn't mark
+					    them read (group requests, reports, update notices) unread for good. With JS, theme.js
+					    marks it read in the background and follows data-real-url instead, as prosilver
+					    does: core's redirect sends URL's "&amp;" unescaped into the Location header. -#}
+					<div class="notification-text flex-1 min-w-0 text-xs leading-snug">
+						{% if notification.URL %}
+						<a href="{{ notification.UNREAD ? notification.U_MARK_READ : notification.URL }}"{% if notification.UNREAD %} data-real-url="{{ notification.URL }}"{% endif %} class="group block focus:outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-500">
+						{% endif %}
+							<span class="notification-title block text-slate-700 dark:text-slate-200 [&_strong]:text-slate-900 dark:[&_strong]:text-white{% if notification.URL %} group-hover:underline decoration-slate-400/60 underline-offset-2{% endif %}">{{ notification.FORMATTED_TITLE|raw }}</span>
+							{% if notification.REFERENCE %}
+								<span class="notification-reference block mt-0.5 font-medium text-slate-800 dark:text-slate-100 break-words">{{ notification.REFERENCE }}</span>
 							{% endif %}
-						</p>
-
-						{% if notification.SUBJECT %}
-							<p class="notification-subject text-xs text-slate-800 dark:text-slate-200 font-medium mt-0.5">
-								"{{ notification.SUBJECT }}"
-							</p>
+						{% if notification.URL %}
+						</a>
 						{% endif %}
 
-						{% if notification.REFERENCE %}
-							<p class="notification-reference text-[11px] text-slate-500 dark:text-slate-400 italic mt-0.5">
-								<span class="not-italic font-medium">{{ lang('FORUM') }}:</span> {{ notification.REFERENCE }}
-							</p>
+						{% if notification.FORUM %}
+							<p class="notification-forum mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 [&_em]:not-italic [&_em]:font-medium">{{ notification.FORUM }}</p>
+						{% endif %}
+						{% if notification.REASON %}
+							<p class="notification-reason mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 [&_em]:not-italic [&_em]:font-medium break-words">{{ notification.REASON }}</p>
 						{% endif %}
 
-						<!-- Relative Timestamp Aligned to Bottom Right -->
-						<p class="notification-time text-xs text-end font-medium text-slate-500 dark:text-slate-400 mt-1 select-none">
+						<p class="notification-time mt-1 text-end font-medium text-slate-500 dark:text-slate-400 select-none">
 							{{ notification.TIME }}
 						</p>
 					</div>
 
 					<!-- Unread Indicator & Mark Read Button -->
 					{% if notification.UNREAD %}
-						<a href="{{ notification.U_MARK_READ }}" class="mark_read flex-shrink-0 flex items-center justify-center w-11 h-11 -my-3 -me-2.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors" title="{{ lang('MARK_READ') }}" aria-label="{{ lang('MARK_READ') }}" data-ajax="notification.mark_read">
+						<a href="{{ notification.U_MARK_READ }}" class="mark_read relative z-10 flex-shrink-0 flex items-center justify-center w-11 h-11 -my-3 -me-2.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors" title="{{ lang('MARK_READ') }}" aria-label="{{ lang('MARK_READ') }}" data-ajax="notification.mark_read">
 							<span class="c-status-dot w-2 h-2 rounded-full bg-brand-600 block"></span>
 						</a>
 					{% endif %}
@@ -117,11 +120,13 @@
 			{% endfor %}
 		</ul>
 
+		{% EVENT notification_dropdown_footer_before %}
 		<!-- Notification Footer Bar: See All Link -->
 		<div class="footer px-4 py-2.5 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 text-center">
 			<a href="{{ U_VIEW_ALL_NOTIFICATIONS }}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 hover:underline transition-colors">
 				{{ lang('SEE_ALL') }}
 			</a>
 		</div>
+		{% EVENT notification_dropdown_footer_after %}
 	</div>
 </div>
