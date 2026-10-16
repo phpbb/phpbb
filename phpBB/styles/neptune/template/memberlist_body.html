@@ -154,29 +154,43 @@
 							{% endif %}
 
 							{% for memberrow in loops.memberrow %}
+							{#- Group view: members after the leaders get their own table. The leaders table is only
+							    open when the group has leaders (S_LEADERS_SET); closing it unconditionally broke the
+							    page for groups without leaders (full audit 2026-10-15, P1 2). As in prosilver: without
+							    leaders this is the only table and gets the sortable header; after leaders it gets a
+							    plain one, because the sort links are already in the leaders table. -#}
 							{% if S_SHOW_GROUP and not memberrow.S_GROUP_LEADER and not member_header_rendered %}
+							{% if S_LEADERS_SET %}
 							</tbody>
 						</table>
 					</div>
 				</div>
+				{% endif %}
 
-			<!-- Secondary Table for General Group Members -->
+			<!-- Table for the group's members -->
 				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 					<div class="inner overflow-x-auto">
-						<table class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80">
+						<table class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80"{% if not S_LEADERS_SET %} id="memberlist"{% endif %}>
 							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
 							<tr>
+							{% if not S_LEADERS_SET %}
 								<th scope="col" class="name px-4 py-3">
 									<span class="rank-img me-2"><a href="{{ U_SORT_RANK }}" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('RANK') }}</a></span>
 									<a href="{{ U_SORT_USERNAME }}" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('GROUP_MEMBERS') }}</a>
 								</th>
 								<th scope="col" class="posts px-4 py-3 text-center sm:text-start"><a href="{{ U_SORT_POSTS }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('POSTS') }}</a></th>
-								<th scope="col" class="info px-4 py-3 hidden md:table-cell">
-									{% for field in custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}
-								</th>
-								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist">{{ lang('JOINED') }}</a></th>
-								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
+								{% EVENT memberlist_body_leaders_set_after %}
+							{% else %}
+								<th scope="col" class="name px-4 py-3">{{ lang('GROUP_MEMBERS') }}</th>
+								<th scope="col" class="posts px-4 py-3 text-center sm:text-start">{{ lang('POSTS') }}</th>
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell">{{ lang('JOINED') }}</th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell">{{ lang('LAST_ACTIVE') }}</th>{% endif %}
 								{% EVENT memberlist_body_show_group_after %}
+							{% endif %}
 							</tr>
 							</thead>
 							<tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -274,7 +288,7 @@
 				{% if S_IN_SEARCH_POPUP and not S_SELECT_SINGLE %}
 					<!-- Popup Bulk Selection Controls -->
 					<fieldset class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800">
-						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button button-form-bold px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors" />
+						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button button-form-bold px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors" />
 						<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
 							<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
 							<span aria-hidden="true">&bull;</span>
@@ -303,7 +317,7 @@
 								{{ S_ORDER_SELECT }}
 							</select>
 						</label>
-						<input type="submit" name="sort" value="{{ lang('SUBMIT') }}" class="button1 button button-form-bold px-3 py-1.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg cursor-pointer transition-colors" />
+						<input type="submit" name="sort" value="{{ lang('SUBMIT') }}" class="button1 button button-form-bold px-3 py-1.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg cursor-pointer transition-colors" />
 					</fieldset>
 				{% endif %}
 

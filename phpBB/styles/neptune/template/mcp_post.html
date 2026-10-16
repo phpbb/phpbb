@@ -20,7 +20,7 @@
 {% from _self import ip_line %}
 
 {% macro recipients(list, link) %}
-	{% for r in list %}{% if r.NAME_FULL %}{{ r.NAME_FULL }}{% else %}<a href="{{ r.U_VIEW }}" class="font-semibold {{ link }}"{% if r.COLOUR %} style="color: {{ r.COLOUR }};"{% endif %}>{{ r.NAME }}</a>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+	{% for r in list %}{% if r.NAME_FULL %}{{ r.NAME_FULL }}{% else %}<a href="{{ r.U_VIEW }}" class="group-coloured font-semibold {{ link }}"{% if r.COLOUR %} style="color: {{ r.COLOUR }};"{% endif %}>{{ r.NAME }}</a>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
 {% endmacro %}
 {% from _self import recipients %}
 

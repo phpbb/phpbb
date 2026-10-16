@@ -9,7 +9,8 @@
 				<form method="post" action="{{ S_UCP_ACTION }}" id="register" data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}">
 					<div class="flex flex-wrap items-center justify-end gap-2">
 						<label for="{{ LANG_OPTIONS.id }}" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ lang('LANGUAGE') ~ lang('COLON') }}</label>
-						{{ FormsSelect(LANG_OPTIONS | merge({class: 'px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500'})) }}
+						{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select'})) }}
+						<button type="submit" data-lang-switch-go class="c-button-secondary">{{ lang('GO') }}</button>
 						{{ S_HIDDEN_FIELDS }}
 					</div>
 				</form>

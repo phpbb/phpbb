@@ -1,121 +1,205 @@
 {% extends "base.html.twig" %}
 
+{#- Member profile, rebuilt from prosilver's memberlist_view.html (2026-10-16, full audit P1 1).
+    Layout A (marc, 2026-10-16): banner card. The avatar overlaps the banner; name, rank, group
+    switch and the contact actions sit below it. Then About, Contact and Activity sections, the
+    signature, and one Moderation strip for moderators and admins. All 16 of prosilver's
+    template events are kept. -#}
 {% block content %}
-<div class="max-w-4xl mx-auto">
-	<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden select-none">
+{% set section = 'rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4 min-w-0' %}
+{% set section_title = 'text-sm font-bold text-slate-800 dark:text-white mb-3' %}
+{#- Label beside value from sm; on phones the label sits above its value -#}
+{% set dl_grid = 'grid grid-cols-1 sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 sm:gap-y-2 text-sm' %}
+{% set dt_cls = 'text-slate-500 dark:text-slate-400' %}
+{% set dd_cls = 'text-slate-800 dark:text-slate-200 min-w-0 break-words mb-2.5 sm:mb-0' %}
+{% set text_link = 'font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
 
-		<!-- Visual Header Banner -->
-		<div class="h-32 bg-gradient-to-r from-brand-700 to-brand-500 relative">
-			{% if S_ONLINE %}
-				<span class="absolute top-4 end-4 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-				{{ lang('ONLINE') }}
-			</span>
+{% set contact_fields = (loops.custom_fields ?? [])|filter(f => f.S_PROFILE_CONTACT) %}
+{% set about_fields = (loops.custom_fields ?? [])|filter(f => not f.S_PROFILE_CONTACT) %}
+{% set has_about = AGE !== '' or S_GROUP_OPTIONS or about_fields|length %}
+{% set section_count = 1 + (has_about ? 1 : 0) + (contact_fields|length ? 1 : 0) %}
+{% set has_moderation = S_WARNINGS or U_USER_ADMIN or U_USER_BAN or U_SWITCH_PERMISSIONS or (POSTS_IN_QUEUE and U_MCP_QUEUE) %}
+
+<div class="max-w-4xl mx-auto">
+	{% EVENT memberlist_view_content_prepend %}
+
+	<form method="post" action="{{ S_PROFILE_ACTION }}" id="viewprofile">
+	<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+
+		<div class="h-20 sm:h-24 bg-gradient-to-r from-brand-700 to-brand-500 rtl:bg-gradient-to-l" aria-hidden="true"></div>
+
+		<div class="px-5 sm:px-7 pb-6">
+			{#- Only the avatar overlaps the banner; everything else starts below it -#}
+			<div class="flex flex-wrap items-start gap-x-5 gap-y-3">
+				<div class="relative shrink-0 -mt-12 self-start">
+					{% EVENT memberlist_view_rank_avatar_before %}
+					<div class="size-24 rounded-2xl overflow-hidden border-4 border-white dark:border-slate-900 bg-white dark:bg-slate-900 shadow-md [&_.avatar]:size-full [&_img]:size-full [&_img]:object-cover [&_.avatar-placeholder]:size-full [&_.avatar-placeholder]:rounded-none">
+						{% include 'avatar.html' with {'avatar_data': AVATAR, 'username': USERNAME, 'avatar_size': 'size-full text-3xl'} only %}
+					</div>
+					{% if S_ONLINE %}
+						<span class="c-status-dot absolute bottom-0 end-0 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}"><span class="sr-only">{{ lang('ONLINE') }}</span></span>
+					{% endif %}
+				</div>
+
+				{#- Identity and actions share one block: side by side and centred on each other when there is
+				    room, otherwise the actions wrap under the name, keeping its left edge -#}
+				<div class="flex-1 min-w-[14rem] pt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+				<div class="min-w-0">
+					<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white break-words">
+						{% EVENT memberlist_view_username_prepend %}{% if USER_COLOR %}<span class="username-coloured" style="color: {{ USER_COLOR }};">{{ USERNAME }}</span>{% else %}{{ USERNAME }}{% endif %}{% EVENT memberlist_view_username_append %}
+					</h1>
+					<div class="mt-1.5 flex flex-wrap items-center gap-2">
+						{% if RANK_IMG %}<span class="inline-flex items-center [&_img]:max-h-6">{{ RANK_IMG }}</span>{% endif %}
+						{% if RANK_TITLE %}
+							<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-brand-100 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300">{{ RANK_TITLE }}</span>
+						{% endif %}
+						{% EVENT memberlist_view_rank_avatar_after %}
+					</div>
+				</div>
+
+				{#- Contact actions. Own profile: Edit profile. Zebra: one of remove friend / remove foe,
+				    else add friend and add foe. -#}
+				<div class="flex flex-wrap items-center gap-2">
+					{% if U_PM %}
+						<a href="{{ U_PM }}" class="c-button-primary">{{ Icon('font', 'envelope', '', true, 'w-4') }}{{ lang('SEND_PRIVATE_MESSAGE') }}</a>
+					{% endif %}
+					{% if U_EMAIL %}
+						<a href="{{ U_EMAIL }}" class="c-button-secondary" title="{{ L_SEND_EMAIL_USER }}">{{ Icon('font', 'at', '', true, 'w-4') }}{{ lang('EMAIL') }}</a>
+					{% endif %}
+					{% if U_EDIT_SELF %}
+						<a href="{{ U_EDIT_SELF }}" class="c-button-secondary">{{ Icon('font', 'pen', '', true, 'w-4') }}{{ lang('EDIT_PROFILE') }}</a>
+					{% endif %}
+					{% EVENT memberlist_view_zebra_before %}
+					{% if S_USER_LOGGED_IN and S_ZEBRA %}
+						{% if U_REMOVE_FRIEND %}
+							<a href="{{ U_REMOVE_FRIEND }}" class="c-button-secondary">{{ Icon('font', 'user-minus', '', true, 'w-4') }}{{ lang('REMOVE_FRIEND') }}</a>
+						{% elseif U_REMOVE_FOE %}
+							<a href="{{ U_REMOVE_FOE }}" class="c-button-secondary">{{ Icon('font', 'user-minus', '', true, 'w-4') }}{{ lang('REMOVE_FOE') }}</a>
+						{% else %}
+							{% if U_ADD_FRIEND %}
+								<a href="{{ U_ADD_FRIEND }}" class="c-button-secondary">{{ Icon('font', 'user-plus', '', true, 'w-4') }}{{ lang('ADD_FRIEND') }}</a>
+							{% endif %}
+							{% if U_ADD_FOE %}
+								<a href="{{ U_ADD_FOE }}" class="c-button-secondary">{{ Icon('font', 'user-slash', '', true, 'w-4') }}{{ lang('ADD_FOE') }}</a>
+							{% endif %}
+						{% endif %}
+					{% endif %}
+					{% EVENT memberlist_view_zebra_after %}
+				</div>
+				</div>
+			</div>
+
+			{% if S_USER_INACTIVE %}
+				<div class="mt-5 flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-sm text-amber-800 dark:text-amber-200">
+					{{ Icon('font', 'circle-info', '', true, 'w-4 mt-0.5 flex-shrink-0') }}
+					<p><strong class="font-semibold">{{ lang('USER_IS_INACTIVE') ~ lang('COLON') }}</strong> {{ USER_INACTIVE_REASON }}</p>
+				</div>
+			{% endif %}
+
+			{#- Two columns from md. With one or three sections, Activity spans both, so no column is left empty -#}
+			<div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+				{#- About: age and the profile fields that aren't contact fields -#}
+				{% if has_about %}
+					<section class="{{ section }}" aria-labelledby="profile-about">
+						<h2 id="profile-about" class="{{ section_title }}">{{ lang('ABOUT_USER') }}</h2>
+						<dl class="{{ dl_grid }}">
+							{% if AGE !== '' %}<dt class="{{ dt_cls }}">{{ lang('AGE') }}</dt><dd class="{{ dd_cls }}">{{ AGE }}</dd>{% endif %}
+							{% if S_GROUP_OPTIONS %}
+								<dt class="{{ dt_cls }} sm:py-1.5"><label for="profile_group">{{ lang('USERGROUPS') }}</label></dt>
+								<dd class="{{ dd_cls }} flex items-center gap-2">
+									<select name="g" id="profile_group" class="c-select h-8 text-xs min-w-0 flex-1 max-w-xs sm:flex-none">{{ S_GROUP_OPTIONS }}</select>
+									<input type="submit" name="submit" value="{{ lang('GO') }}" class="c-button-secondary h-8 px-3 text-xs shrink-0" />
+								</dd>
+							{% endif %}
+							{% EVENT memberlist_view_non_contact_custom_fields_before %}
+							{% for field in about_fields %}
+								<dt class="{{ dt_cls }}">{{ field.PROFILE_FIELD_NAME }}</dt><dd class="{{ dd_cls }}">{{ field.PROFILE_FIELD_VALUE }}</dd>
+							{% endfor %}
+							{% EVENT memberlist_view_non_contact_custom_fields_after %}
+						</dl>
+					</section>
+				{% else %}
+					{% EVENT memberlist_view_non_contact_custom_fields_before %}
+					{% EVENT memberlist_view_non_contact_custom_fields_after %}
+				{% endif %}
+
+				{% EVENT memberlist_view_contact_before %}
+				{#- Contact: the contact profile fields (PM and email are the buttons above) -#}
+				{% if contact_fields|length %}
+					<section class="{{ section }}" aria-labelledby="profile-contact">
+						<h2 id="profile-contact" class="{{ section_title }}">{{ L_CONTACT_USER }}</h2>
+						<dl class="{{ dl_grid }}">
+							{% EVENT memberlist_view_contact_custom_fields_before %}
+							{% for field in contact_fields %}
+								<dt class="{{ dt_cls }}">{{ field.PROFILE_FIELD_NAME }}</dt>
+								<dd class="{{ dd_cls }}">{% if field.PROFILE_FIELD_CONTACT %}<a href="{{ field.PROFILE_FIELD_CONTACT }}" class="{{ text_link }}">{{ field.PROFILE_FIELD_DESC }}</a>{% else %}{{ field.PROFILE_FIELD_VALUE }}{% endif %}</dd>
+							{% endfor %}
+							{% EVENT memberlist_view_contact_custom_fields_after %}
+						</dl>
+					</section>
+				{% else %}
+					{% EVENT memberlist_view_contact_custom_fields_before %}
+					{% EVENT memberlist_view_contact_custom_fields_after %}
+				{% endif %}
+
+				<section class="{{ section }}{% if section_count is odd %} md:col-span-2{% endif %}" aria-labelledby="profile-activity">
+					<h2 id="profile-activity" class="{{ section_title }}">{{ lang('USER_FORUM') }}</h2>
+					<dl class="{{ dl_grid }}">
+						{% EVENT memberlist_view_user_statistics_before %}
+						<dt class="{{ dt_cls }}">{{ lang('TOTAL_POSTS') }}</dt>
+						<dd class="{{ dd_cls }}">
+							<strong class="font-bold">{{ POSTS }}</strong>
+							{% if S_DISPLAY_SEARCH and U_SEARCH_USER %} &bull; <a href="{{ U_SEARCH_USER }}" class="{{ text_link }}">{{ lang('SEARCH_USER_POSTS') }}</a>{% endif %}
+							{% if POSTS_PCT %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ POSTS_PCT }} &bull; {{ POSTS_DAY }}</span>{% endif %}
+						</dd>
+						<dt class="{{ dt_cls }}">{{ lang('JOINED') }}</dt><dd class="{{ dd_cls }}">{{ JOINED }}</dd>
+						<dt class="{{ dt_cls }}">{{ lang('LAST_ACTIVE') }}</dt><dd class="{{ dd_cls }}">{{ LAST_ACTIVE }}</dd>
+						{% if S_SHOW_ACTIVITY and POSTS %}
+							<dt class="{{ dt_cls }}">{{ lang('ACTIVE_IN_FORUM') }}</dt>
+							<dd class="{{ dd_cls }}">{% if ACTIVE_FORUM != '' %}<a href="{{ U_ACTIVE_FORUM }}" class="{{ text_link }}">{{ ACTIVE_FORUM }}</a><span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ACTIVE_FORUM_POSTS }} &bull; {{ ACTIVE_FORUM_PCT }}</span>{% else %}&ndash;{% endif %}</dd>
+							<dt class="{{ dt_cls }}">{{ lang('ACTIVE_IN_TOPIC') }}</dt>
+							<dd class="{{ dd_cls }}">{% if ACTIVE_TOPIC != '' %}<a href="{{ U_ACTIVE_TOPIC }}" class="{{ text_link }}">{{ ACTIVE_TOPIC }}</a><span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ACTIVE_TOPIC_POSTS }} &bull; {{ ACTIVE_TOPIC_PCT }}</span>{% else %}&ndash;{% endif %}</dd>
+						{% endif %}
+						{% EVENT memberlist_view_user_statistics_after %}
+					</dl>
+				</section>
+				{% EVENT memberlist_view_contact_after %}
+			</div>
+
+			{% if SIGNATURE %}
+				<section class="{{ section }} mt-4" aria-labelledby="profile-signature">
+					<h2 id="profile-signature" class="{{ section_title }}">{{ lang('SIGNATURE') }}</h2>
+					<div class="signature standalone content text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">{{ SIGNATURE }}</div>
+				</section>
+			{% endif %}
+
+			{#- Moderation: only for moderators and admins, kept apart from the member's own profile -#}
+			{% if has_moderation %}
+				{% set mod_btn = 'c-button-secondary relative h-8 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 after:absolute [@media(pointer:coarse)]:after:-inset-1.5' %}
+				<section class="{{ section }} mt-4" aria-labelledby="profile-moderation">
+					<h2 id="profile-moderation" class="{{ section_title }}">{{ lang('MODERATE') }}</h2>
+					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-3">
+						{% if S_WARNINGS %}
+							<span class="inline-flex h-8 items-center gap-1.5 px-3 rounded-lg text-xs text-slate-600 dark:text-slate-300 bg-slate-200/60 dark:bg-slate-800">
+								{{ lang('WARNINGS') ~ lang('COLON') }} <strong class="font-bold text-slate-800 dark:text-white">{{ WARNINGS }}</strong>
+							</span>
+							{% if U_NOTES %}<a href="{{ U_NOTES }}" class="{{ mod_btn }}">{{ Icon('font', 'note-sticky', '', true, 'w-3.5') }}{{ lang('VIEW_NOTES') }}</a>{% endif %}
+							{% if U_WARN %}<a href="{{ U_WARN }}" class="{{ mod_btn }}">{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5') }}{{ lang('WARN_USER') }}</a>{% endif %}
+						{% endif %}
+						{% if POSTS_IN_QUEUE and U_MCP_QUEUE %}
+							<a href="{{ U_MCP_QUEUE }}" class="{{ mod_btn }}">{{ Icon('font', 'circle-question', '', true, 'w-3.5 text-amber-600 dark:text-amber-400') }}{{ L_POSTS_IN_QUEUE }}</a>
+						{% endif %}
+						{% if U_USER_ADMIN %}<a href="{{ U_USER_ADMIN }}" class="{{ mod_btn }}">{{ Icon('font', 'user-gear', '', true, 'w-3.5') }}{{ lang('USER_ADMIN') }}</a>{% endif %}
+						{% if U_USER_BAN %}<a href="{{ U_USER_BAN }}" class="{{ mod_btn }}">{{ Icon('font', 'ban', '', true, 'w-3.5') }}{{ lang('USER_BAN') }}</a>{% endif %}
+						{% if U_SWITCH_PERMISSIONS %}<a href="{{ U_SWITCH_PERMISSIONS }}" class="{{ mod_btn }}">{{ Icon('font', 'user-shield', '', true, 'w-3.5') }}{{ lang('USE_PERMISSIONS') }}</a>{% endif %}
+					</div>
+				</section>
 			{% endif %}
 		</div>
 
-		<!-- User Core Info Grid -->
-		<div class="p-6 sm:p-8 relative">
-			<!-- Position Avatar overlapping standard header banner -->
-			<div class="absolute -top-16 start-6 sm:start-8">
-				{% if AVATAR_HTML %}
-					<div class="w-24 h-24 rounded-2xl overflow-hidden bg-slate-100 border-4 border-white dark:border-slate-900 shadow-lg">
-						{{ AVATAR_HTML }}
-					</div>
-				{% else %}
-					<div class="w-24 h-24 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold text-3xl flex items-center justify-center border-4 border-white dark:border-slate-900 shadow-lg capitalize">
-						{{ USERNAME|first }}
-					</div>
-				{% endif %}
-			</div>
-
-			<!-- Quick Info Name Meta and Description block -->
-			<div class="pt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
-				<div>
-					<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white flex items-center gap-3">
-						{{ USERNAME }}
-					</h1>
-					{% if RANK_TITLE %}
-						<div class="inline-flex items-center px-2.5 py-0.5 mt-1.5 text-xs font-semibold bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-400 rounded-md">
-							{{ RANK_TITLE }}
-						</div>
-					{% endif %}
-					{# Prosilver's "[ Edit profile ] [ Administer user ] [ Banning ] [ Test permissions ]"
-					   row next to the username. U_USER_BAN needs m_ban and is never set on your own
-					   profile; it opens mcp.php?i=ban&mode=user with the name prefilled. #}
-					{% if U_EDIT_SELF or U_USER_ADMIN or U_USER_BAN or U_SWITCH_PERMISSIONS %}
-						{% set tool_link = 'inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 relative rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-y-3.5' %}
-						<ul class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 [@media(pointer:coarse)]:gap-y-7">
-							{% if U_EDIT_SELF %}<li><a href="{{ U_EDIT_SELF }}" class="{{ tool_link }}">{{ Icon('font', 'pen', '', true, 'w-3') }}{{ lang('EDIT_PROFILE') }}</a></li>{% endif %}
-							{% if U_USER_ADMIN %}<li><a href="{{ U_USER_ADMIN }}" class="{{ tool_link }}">{{ Icon('font', 'user-gear', '', true, 'w-3') }}{{ lang('USER_ADMIN') }}</a></li>{% endif %}
-							{% if U_USER_BAN %}<li><a href="{{ U_USER_BAN }}" class="{{ tool_link }}">{{ Icon('font', 'ban', '', true, 'w-3') }}{{ lang('USER_BAN') }}</a></li>{% endif %}
-							{% if U_SWITCH_PERMISSIONS %}<li><a href="{{ U_SWITCH_PERMISSIONS }}" class="{{ tool_link }}">{{ Icon('font', 'user-shield', '', true, 'w-3') }}{{ lang('USE_PERMISSIONS') }}</a></li>{% endif %}
-						</ul>
-					{% endif %}
-				</div>
-
-				<!-- PM Message and custom contact actions -->
-				<div class="flex items-center gap-2">
-					{% if U_PM %}
-						<a href="{{ U_PM }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
-							{{ Icon('font', 'envelope', '', true, 'w-4 h-4') }}
-							{{ lang('SEND_PRIVATE_MESSAGE') }}
-						</a>
-					{% endif %}
-				</div>
-			</div>
-
-			<!-- Structural Details Metadata lists grids -->
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6">
-				<!-- Forum Statistics Section -->
-				<div class="space-y-4">
-					<h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-						{{ lang('USER_FORUM') }}
-					</h3>
-					<div class="bg-slate-50 dark:bg-slate-800/30 rounded-xl p-4 border border-slate-100 dark:border-slate-800/40 space-y-3.5 text-sm">
-						<div class="flex justify-between items-center">
-							<span class="text-slate-500 dark:text-slate-400">{{ lang('TOTAL_POSTS') ~ lang('COLON') }}</span>
-							<strong class="font-mono text-slate-800 dark:text-white text-base font-bold">{{ POSTS }}</strong>
-						</div>
-						{% if POSTS_DAY %}
-							<div class="flex justify-between items-center">
-								<span class="text-slate-500 dark:text-slate-400">{{ lang('POSTS_RATE') ~ lang('COLON') }}</span>
-								<strong class="text-slate-700 dark:text-slate-300">{{ POSTS_DAY }}</strong>
-							</div>
-						{% endif %}
-						{% if ACTIVE_FORUM %}
-							<div class="flex justify-between items-start gap-4">
-								<span class="text-slate-500 dark:text-slate-400 flex-shrink-0">{{ lang('ACTIVE_IN_FORUM') ~ lang('COLON') }}</span>
-								<strong class="text-end text-brand-600 dark:text-brand-400 truncate max-w-[190px]" title="{{ ACTIVE_FORUM }}">{{ ACTIVE_FORUM }}</strong>
-							</div>
-						{% endif %}
-					</div>
-				</div>
-
-				<!-- Member Details metadata and registration items -->
-				<div class="space-y-4">
-					<h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-						{{ lang('ABOUT_USER') }}
-					</h3>
-					<div class="bg-slate-50 dark:bg-slate-800/30 rounded-xl p-4 border border-slate-100 dark:border-slate-800/40 space-y-3.5 text-sm">
-						<div class="flex justify-between">
-							<span class="text-slate-500 dark:text-slate-400">{{ lang('JOINED') ~ lang('COLON') }}</span>
-							<strong class="text-slate-700 dark:text-slate-300">{{ JOINED }}</strong>
-						</div>
-						<div class="flex justify-between">
-							<span class="text-slate-500 dark:text-slate-400">{{ lang('LAST_ACTIVE') ~ lang('COLON') }}</span>
-							<strong class="text-slate-700 dark:text-slate-300">{{ LAST_ACTIVE }}</strong>
-						</div>
-						{% if LOCATION %}
-							<div class="flex justify-between">
-								<span class="text-slate-500 dark:text-slate-400">{{ lang('LOCATION') ~ lang('COLON') }}</span>
-								<strong class="text-slate-700 dark:text-slate-300 truncate max-w-[190px]" title="{{ LOCATION }}">{{ LOCATION }}</strong>
-							</div>
-						{% endif %}
-					</div>
-				</div>
-			</div>
-
-		</div>
 	</div>
+	</form>
+
+	{% EVENT memberlist_view_content_append %}
 </div>
 {% endblock %}

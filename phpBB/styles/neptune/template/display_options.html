@@ -19,7 +19,7 @@
 
 <div class="relative" data-dropdown id="sort-tools-parent">
 	<button type="button" id="sort-tools-button" data-dropdown-button
-	        aria-expanded="false" aria-haspopup="true"
+	        aria-expanded="false" aria-controls="sort-tools-menu"
 	        title="{{ lang('SORT_OPTIONS') }}" aria-label="{{ lang('SORT_OPTIONS') }}"
 	        class="relative inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border {% if S_SORT_DAYS %}border-brand-500 ring-2 ring-brand-500/30{% else %}border-slate-200 dark:border-slate-800{% endif %} text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
 		{{ Icon('font', 'arrow-down-short-wide', '', true, 'w-3.5 h-3.5') }}
@@ -38,7 +38,7 @@
 					{{ sort_field(lang('SORT_BY'), '<select name="sk" id="sk">' ~ S_SORT_OPTIONS ~ '</select>') }}
 					{{ sort_field(lang('SORT_DIRECTION'), '<select name="sd" id="sd">' ~ S_ORDER_SELECT ~ '</select>') }}
 					<input type="submit" name="sort" value="{{ lang('SORT') }}"
-					       class="w-full h-9 px-3 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg cursor-pointer transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					       class="w-full h-9 px-3 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg cursor-pointer transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 				{% else %}
 					{{ sort_field(lang('DISPLAY'), S_SELECT_SORT_DAYS) }}
 					{% if S_SELECT_SORT_KEY %}
@@ -46,7 +46,7 @@
 						{{ sort_field(lang('SORT_DIRECTION'), S_SELECT_SORT_DIR) }}
 					{% endif %}
 					<input type="submit" name="sort" value="{{ lang('GO') }}"
-					       class="w-full h-9 px-3 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg cursor-pointer transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+					       class="w-full h-9 px-3 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg cursor-pointer transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 				{% endif %}
 			</div>
 		</fieldset>

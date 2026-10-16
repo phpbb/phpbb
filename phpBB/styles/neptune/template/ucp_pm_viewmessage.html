@@ -90,12 +90,12 @@
 						<dt class="font-semibold">{{ lang('CONTACT') ~ lang('COLON') }}</dt>
 						<dd class="m-0">
 							<div class="relative" data-dropdown>
-								<button type="button" data-dropdown-button aria-expanded="false" aria-haspopup="true" title="{{ CONTACT_USER }}"
+								<button type="button" data-dropdown-button aria-expanded="false" aria-controls="pm-contact-menu" title="{{ CONTACT_USER }}"
 								        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
 									{{ Icon('font', 'comment-dots', '', true, 'far w-4') }}
 									<span class="sr-only">{{ CONTACT_USER }}</span>
 								</button>
-								<div data-dropdown-menu class="hidden absolute end-0 top-full mt-2 z-50 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl">
+								<div id="pm-contact-menu" data-dropdown-menu class="hidden absolute end-0 top-full mt-2 z-50 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl">
 								<div class="contact-icons flex flex-col gap-1">
 										{% for contact in loops.contact %}
 											{% set REMAINDER = contact.S_ROW_COUNT % 4 %}
@@ -184,8 +184,8 @@
 			<p class="author text-xs text-slate-500 dark:text-slate-400 leading-relaxed pb-3 border-b border-slate-100 dark:border-slate-800/60">
 				<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('SENT_AT') ~ lang('COLON') }}</strong> {{ SENT_DATE }}
 				<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('PM_FROM') ~ lang('COLON') }}</strong> {{ MESSAGE_AUTHOR_FULL }}
-				{% if S_TO_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</strong> {% for to_recipient in loops.to_recipient %}{% if to_recipient.NAME_FULL %}{{ to_recipient.NAME_FULL }}{% else %}<a href="{{ to_recipient.U_VIEW }}"{% if to_recipient.COLOUR %} style="color:{{ to_recipient.COLOUR }};"{% endif %} class="hover:opacity-80 transition-opacity"><strong>{{ to_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
-				{% if S_BCC_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</strong> {% for bcc_recipient in loops.bcc_recipient %}{% if bcc_recipient.NAME_FULL %}{{ bcc_recipient.NAME_FULL }}{% else %}<a href="{{ bcc_recipient.U_VIEW }}"{% if bcc_recipient.COLOUR %} style="color:{{ bcc_recipient.COLOUR }};"{% endif %} class="hover:opacity-80 transition-opacity"><strong>{{ bcc_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
+				{% if S_TO_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</strong> {% for to_recipient in loops.to_recipient %}{% if to_recipient.NAME_FULL %}{{ to_recipient.NAME_FULL }}{% else %}<a href="{{ to_recipient.U_VIEW }}"{% if to_recipient.COLOUR %} style="color:{{ to_recipient.COLOUR }};"{% endif %} class="group-coloured hover:opacity-80 transition-opacity"><strong>{{ to_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
+				{% if S_BCC_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</strong> {% for bcc_recipient in loops.bcc_recipient %}{% if bcc_recipient.NAME_FULL %}{{ bcc_recipient.NAME_FULL }}{% else %}<a href="{{ bcc_recipient.U_VIEW }}"{% if bcc_recipient.COLOUR %} style="color:{{ bcc_recipient.COLOUR }};"{% endif %} class="group-coloured hover:opacity-80 transition-opacity"><strong>{{ bcc_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
 			</p>
 
 			{% EVENT ucp_pm_viewmessage_message_content_before %}
@@ -234,7 +234,7 @@
 			<span class="flex items-center gap-2">
 				<label for="mark_option" class="sr-only">{{ lang('MARK') }}</label>
 				<select name="mark_option" id="mark_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_MARK_OPTIONS }}</select>
-				<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="submit_mark" value="{{ lang('GO') }}" />
+				<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="submit_mark" value="{{ lang('GO') }}" />
 			</span>
 		{% endif %}
 
@@ -253,7 +253,7 @@
 			<span class="flex flex-wrap items-center gap-2 ms-auto">
 				<label for="dest_folder" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{% if S_VIEW_MESSAGE %}{{ lang('MOVE_TO_FOLDER') ~ lang('COLON') }} {% else %}{{ lang('MOVE_MARKED_TO_FOLDER') }}{% endif %}</label>
 				<select name="dest_folder" id="dest_folder" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_TO_FOLDER_OPTIONS }}</select>
-				<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="move_pm" value="{{ lang('GO') }}" />
+				<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="move_pm" value="{{ lang('GO') }}" />
 			</span>
 		{% endif %}
 

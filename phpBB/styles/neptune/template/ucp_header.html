@@ -131,9 +131,11 @@
 			{% if S_SHOW_COLOUR_LEGEND %}
 				<div class="cp-mini md:pt-5 md:border-t border-slate-200 dark:border-slate-800">
 					<h2 class="{{ side_heading }}">{{ lang('MESSAGE_COLOURS') }}</h2>
-					<ul class="px-3 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+					{#- The same tags the folder rows show (ucp_pm_tag.html); core's IMG is prosilver's
+					    colour swatch and is not used -#}
+					<ul class="px-3 flex flex-wrap md:flex-col md:items-start gap-1.5">
 						{% for pm_colour_info in loops.pm_colour_info %}
-							<li class="pm-legend{% if pm_colour_info.CLASS %} {{ pm_colour_info.CLASS }}{% endif %}">{% if pm_colour_info.IMG %}{{ pm_colour_info.IMG }} {% endif %}{{ pm_colour_info.LANG }}</li>
+							<li class="pm-legend">{% include 'ucp_pm_tag.html' with {pm_class: pm_colour_info.CLASS, pm_label: pm_colour_info.LANG} %}</li>
 						{% endfor %}
 					</ul>
 				</div>

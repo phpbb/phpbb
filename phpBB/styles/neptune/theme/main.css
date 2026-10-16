@@ -188,9 +188,10 @@
 		 * and the .dark block below takes its own value.
 		 *
 		 * --header-scrim keeps SITE_DESCRIPTION legible over an arbitrary photo. The right
-		 * stop is not slack: against the bare gradient, white on brand-500 is 4.3:1 without
-		 * it and 4.8:1 with it, and SITE_DESCRIPTION is small text. Lighten it only against
-		 * a known image; do not set it to `none` while an image is set.
+		 * stop is not slack: against the bare gradient's brand-500 end, white is 3.7:1 without
+		 * it and 4.8:1 with it (light; 5.2:1 dark), and SITE_DESCRIPTION is small text, so it is
+		 * full white -- at white/90 the right end fell to 4.25:1. Lighten the scrim only
+		 * against a known image; do not set it to `none` while an image is set.
 		 */
 		--header-image: none;
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
@@ -422,7 +423,7 @@
 	.c-select {
 		/* max-w-full: a select with long options (the date formats in UCP » Personal settings)
 		   otherwise sizes to its widest option and pushes a 375px page 73px wide. */
-		@apply h-10 max-w-full rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-500 transition;
+		@apply h-10 max-w-full rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-600 transition;
 		@apply hover:bg-slate-200/60 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/20;
 		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-brand-500/35;
 	}
@@ -619,7 +620,7 @@
 	/* The ring is a box-shadow, which forced colours remove; the transparent outline is forced
 	   visible there, so keyboard focus on the (visually hidden) input still shows on the chip. */
 	.c-chip-input:focus-visible + .c-chip {
-		@apply ring-4 ring-brand-500/25;
+		@apply ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900;
 		outline: 2px solid transparent;
 		outline-offset: 2px;
 	}
@@ -694,6 +695,20 @@
 		@apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
 		@apply bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50;
+	}
+
+	/**
+	* Primary button: Neptune Blue (brand-600, 5.1:1 with white) that darkens one step to
+	* brand-700 (7.2:1) on hover. Lightening to brand-500 dropped the bold 14px label to 3.7:1,
+	* below the 4.5:1 normal text needs (full audit 2026-10-15). Same shape and focus ring as
+	* .c-button-secondary; size utilities (h-8 px-3 text-xs) still override it. Templates that
+	* still hand-style a primary button use the same pair: bg-brand-600 hover:bg-brand-700.
+	 */
+	.c-button-primary {
+		@apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
+		@apply bg-brand-600 text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:ring-offset-slate-900;
 		@apply disabled:pointer-events-none disabled:opacity-50;
 	}
 
@@ -1115,7 +1130,7 @@
 	@apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900;
 	@apply disabled:pointer-events-none disabled:opacity-50;
 	@apply border-0 shadow-sm cursor-pointer;
-	@apply bg-brand-600 hover:bg-brand-500 text-white;
+	@apply bg-brand-600 hover:bg-brand-700 text-white;
 	background-image: none;
 	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }

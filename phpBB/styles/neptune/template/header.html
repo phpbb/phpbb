@@ -20,61 +20,61 @@
 				{% EVENT navbar_header_quick_links_before %}
 				<!-- Quick links (desktop only; on mobile the same items live in the header menu) -->
 				<div class="relative hidden md:block dropdown-container" id="quick-links-parent">
-					<button id="quick-links-button" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+					<button id="quick-links-button" type="button" aria-expanded="false" aria-controls="quick-links-menu" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 						{{ Icon('font', 'bars', '', true, 'w-5 h-5') }}
 					</button>
 
 					<div id="quick-links-menu" class="hidden absolute start-0 mt-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl py-1.5 z-50 duration-150">
-						<ul role="menu" class="quick-links-contents">
+						<ul class="quick-links-contents">
 							{% block quick_links_items %}
 								{% if S_DISPLAY_SEARCH %}
 									{% if S_REGISTERED_USER %}
-										<li role="none">
-											<a href="{{ U_SEARCH_SELF }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_SEARCH_SELF }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'file', '', true, 'far w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('SEARCH_SELF') }}
 											</a>
 										</li>
 									{% endif %}
 									{% if S_USER_LOGGED_IN %}
-										<li role="none">
-											<a href="{{ U_SEARCH_NEW }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_SEARCH_NEW }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'file', '', true, 'far w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('SEARCH_NEW') }}
 											</a>
 										</li>
 									{% endif %}
 									{% if S_LOAD_UNREADS %}
-										<li role="none">
-											<a href="{{ U_SEARCH_UNREAD }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_SEARCH_UNREAD }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'envelope', '', true, 'far w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('SEARCH_UNREAD') }}
 											</a>
 										</li>
 									{% endif %}
-									<li role="none">
-										<a href="{{ U_SEARCH_UNANSWERED }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+									<li>
+										<a href="{{ U_SEARCH_UNANSWERED }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'comment-slash', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 											{{ lang('SEARCH_UNANSWERED') }}
 										</a>
 									</li>
-									<li role="none">
-										<a href="{{ U_SEARCH_ACTIVE_TOPICS }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+									<li>
+										<a href="{{ U_SEARCH_ACTIVE_TOPICS }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'fire', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 											{{ lang('SEARCH_ACTIVE_TOPICS') }}
 										</a>
 									</li>
 									{% if U_MARK_FORUMS %}
-										<li role="none">
-											<a href="{{ U_MARK_FORUMS }}" role="menuitem" accesskey="m" data-ajax="mark_forums_read" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_MARK_FORUMS }}" accesskey="m" data-ajax="mark_forums_read" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'book-open-reader', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('MARK_FORUMS_READ') }}
 											</a>
 										</li>
 									{% endif %}
-									<li role="none" class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
-									<li role="none">
-										<a href="{{ U_SEARCH }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+									<li>
+										<a href="{{ U_SEARCH }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'magnifying-glass', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 											{{ lang('SEARCH_ADV') }}
 										</a>
@@ -82,18 +82,18 @@
 								{% endif %}
 
 								{% if not S_IS_BOT and (S_DISPLAY_MEMBERLIST or U_TEAM) %}
-									<li role="none" class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 									{% if S_DISPLAY_MEMBERLIST %}
-										<li role="none">
-											<a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'users', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('MEMBERLIST') }}
 											</a>
 										</li>
 									{% endif %}
 									{% if U_TEAM %}
-										<li role="none">
-											<a href="{{ U_TEAM }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_TEAM }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'shield-halved', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('THE_TEAM') }}
 											</a>
@@ -101,10 +101,10 @@
 									{% endif %}
 								{% endif %}
 
-								<li role="none" class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+								<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 								{% EVENT overall_header_navigation_prepend %}
-								<li role="none">
-									<a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+								<li>
+									<a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 										{{ Icon('font', 'circle-question', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 										{{ lang('FAQ') }}
 									</a>
@@ -112,18 +112,18 @@
 								{% EVENT overall_header_navigation_append %}
 
 								{% if U_ACP or U_MCP %}
-									<li role="none" class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 									{% if U_ACP %}
-										<li role="none">
-											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'gears', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('ACP') }}
 											</a>
 										</li>
 									{% endif %}
 									{% if U_MCP %}
-										<li role="none">
-											<a href="{{ U_MCP }}" title="{{ lang('MCP') }}" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
+										<li>
+											<a href="{{ U_MCP }}" title="{{ lang('MCP') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'gavel', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('MCP') }}
 											</a>
@@ -169,7 +169,7 @@
 				<!-- Notifications Trigger Dropdown (Logged In) -->
 				{% if S_REGISTERED_USER and S_NOTIFICATIONS_DISPLAY %}
 					<div class="relative dropdown-container" id="notification-dropdown-parent">
-						<button id="notification-button" type="button" aria-expanded="false" aria-haspopup="true" aria-label="{{ lang('NOTIFICATIONS') }}" title="{{ lang('NOTIFICATIONS') }}" class="p-2 relative rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+						<button id="notification-button" type="button" aria-expanded="false" aria-controls="notification-menu" aria-label="{{ lang('NOTIFICATIONS') }}" title="{{ lang('NOTIFICATIONS') }}" class="p-2 relative rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 							{{ Icon('font', 'bell', '', true, 'w-5 h-5') }}
 							{% if NOTIFICATIONS_COUNT %}
 								<span class="absolute -top-1 -end-1 flex h-5 min-w-[1.25rem] px-1 items-center justify-center rounded-full bg-red-600 text-xs font-black text-white duration-150">
@@ -199,7 +199,7 @@
 					{% EVENT navbar_header_user_profile_prepend %}
 					<div class="relative ms-2" id="user-menu-parent">
 						{% EVENT navbar_header_username_prepend %}
-						<button id="user-menu-button" aria-expanded="false" aria-haspopup="true" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+						<button id="user-menu-button" type="button" aria-expanded="false" aria-controls="user-menu" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 							<span class="sr-only">{{ lang('USER_MENU') }}</span>
 							<div class="relative w-8 h-8 rounded-full bg-brand-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-sm text-brand-700 dark:text-brand-300">
 								<!-- User avatar, or the first letter of the username when none is set -->
@@ -283,7 +283,7 @@
 							{{ lang('LOGIN_LOGOUT') }}
 						</a>
 						{% if S_REGISTER_ENABLED and not (S_SHOW_COPPA or S_REGISTRATION) %}
-							<a href="{{ U_REGISTER }}" class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm shadow-brand-600/10 hover:shadow-md hover:shadow-brand-500/15 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+							<a href="{{ U_REGISTER }}" class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm shadow-brand-600/10 hover:shadow-md hover:shadow-brand-500/15 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 								{{ lang('REGISTER') }}
 							</a>
 						{% endif %}
@@ -292,7 +292,7 @@
 				{% endif %}
 
 				<!-- Mobile Main Menu Trigger -->
-				<button id="mobile-menu-button" type="button" aria-expanded="false" class="md:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+				<button id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 					<span class="sr-only">{{ lang('NAVIGATION') }}</span>
 					<span id="hamburger-icon" class="block">{{ Icon('font', 'bars', '', true, 'h-5 w-5') }}</span>
 					<span id="close-icon" class="hidden">{{ Icon('font', 'xmark', '', true, 'h-5 w-5') }}</span>
@@ -317,7 +317,7 @@
 		<!-- Mobile Quick Links: same items as the desktop dropdown -->
 		<div class="px-2 py-1.5 border-t border-slate-100 dark:border-slate-800 mt-1">
 			<p class="px-4 pt-1.5 pb-1 text-[11px] uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400">{{ lang('QUICK_LINKS') }}</p>
-			<ul role="menu" class="quick-links-contents">
+			<ul class="quick-links-contents">
 				{{ block('quick_links_items', _self) }}
 			</ul>
 		</div>
@@ -369,7 +369,7 @@
 					<span class="min-w-0">
 						<span class="block text-xl sm:text-3xl font-bold tracking-tight text-white truncate">{{ SITENAME }}</span>
 						{% if SITE_DESCRIPTION %}
-							<span class="block mt-1 text-sm sm:text-base text-white/90 sm:truncate">{{ SITE_DESCRIPTION }}</span>
+							<span class="block mt-1 text-sm sm:text-base text-white sm:truncate">{{ SITE_DESCRIPTION }}</span>
 						{% endif %}
 					</span>
 				</a>

@@ -170,6 +170,37 @@ document.addEventListener('change', (event) => {
 });
 
 /**
+ * Font colour disclosure (posting_editor.html). A swatch [data-bbcode-colour="#hex"] or the
+ * custom <input type="color" data-bbcode-colour-custom> wraps the selection in [color=#hex].
+ * The panel then closes and bbfontstyle() puts focus back in the message. The custom picker inserts on
+ * "change" (the native picker closing), not on "input", which fires on every drag step.
+ */
+const insertFontColour = (control, colour) => {
+	if (!/^#[0-9a-f]{6}$/i.test(colour) || typeof window.bbfontstyle !== 'function') {
+		return;
+	}
+	const parent = control.closest('[data-dropdown]');
+	const button = parent?.querySelector('[data-dropdown-button]');
+	parent?.querySelector('[data-dropdown-menu]')?.classList.add('hidden');
+	button?.setAttribute('aria-expanded', 'false');
+	window.bbfontstyle(`[color=${colour.toUpperCase()}]`, '[/color]');
+};
+
+document.addEventListener('click', (event) => {
+	const swatch = event.target.closest?.('[data-bbcode-colour]');
+	if (swatch) {
+		event.preventDefault();
+		insertFontColour(swatch, swatch.dataset.bbcodeColour);
+	}
+});
+
+document.addEventListener('change', (event) => {
+	if (event.target.matches?.('input[data-bbcode-colour-custom]')) {
+		insertFontColour(event.target, event.target.value);
+	}
+});
+
+/**
  * Attachments panel (posting_attach_body.html).
  *
  * <button type="button" class="hidden" data-attach-inline="0" data-attach-filename="a.png">
@@ -1054,7 +1085,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// 2. Generic dropdown controller
 	// Registers a trigger/panel pair: toggling, click-outside dismissal, Escape to
-	// close, and closing any sibling dropdown so only one panel is ever open.
+	// close, closing when keyboard focus leaves the panel, and closing any sibling dropdown
+	// so only one panel is ever open.
+	// These are disclosures, not ARIA menus (marc, 2026-10-16; DESIGN.md "Popups"): the
+	// trigger carries aria-expanded and aria-controls, the panel is a plain list of links or
+	// buttons in normal Tab order. No role="menu"/"menuitem" and no aria-haspopup, which would
+	// promise arrow-key navigation these panels don't have.
 	const dropdowns = [];
 
 	function closeDropdown(entry, refocus = false) {
@@ -1088,8 +1124,17 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 
 		parent.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape') {
+			if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
 				closeDropdown(entry, true);
+			}
+		});
+
+		// Tabbing out of an open panel closes it. Only when focus lands somewhere else on the
+		// page: relatedTarget is null for a click on the panel's own padding, which must not
+		// close it (clicks outside are handled by the document listener below).
+		parent.addEventListener('focusout', (e) => {
+			if (e.relatedTarget && !parent.contains(e.relatedTarget)) {
+				closeDropdown(entry);
 			}
 		});
 	}
@@ -1137,17 +1182,29 @@ document.addEventListener('DOMContentLoaded', () => {
 	const closeIcon = document.getElementById('close-icon');
 
 	if (mobileMenuBtn && mobileMenu) {
-		mobileMenuBtn.addEventListener('click', () => {
-			const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
-			mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
-			mobileMenu.classList.toggle('hidden');
+		const setMobileMenu = (open, refocus = false) => {
+			mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			mobileMenu.classList.toggle('hidden', !open);
+			hamburgerIcon?.classList.toggle('hidden', open);
+			closeIcon?.classList.toggle('hidden', !open);
+			if (refocus) {
+				mobileMenuBtn.focus();
+			}
+		};
 
-			if (mobileMenu.classList.contains('hidden')) {
-				hamburgerIcon.classList.remove('hidden');
-				closeIcon.classList.add('hidden');
-			} else {
-				hamburgerIcon.classList.add('hidden');
-				closeIcon.classList.remove('hidden');
+		mobileMenuBtn.addEventListener('click', () => {
+			setMobileMenu(mobileMenuBtn.getAttribute('aria-expanded') !== 'true');
+		});
+
+		// A disclosure like the dropdowns: Escape closes it and returns focus to the button
+		mobileMenu.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') {
+				setMobileMenu(false, true);
+			}
+		});
+		mobileMenuBtn.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && mobileMenuBtn.getAttribute('aria-expanded') === 'true') {
+				setMobileMenu(false);
 			}
 		});
 	}
@@ -1545,7 +1602,13 @@ document.addEventListener('DOMContentLoaded', () => {
 	// names sit on) has its OKLCH lightness raised just far enough to reach it. Hue and
 	// saturation are kept, so a red stays red instead of turning pink. Names inserted later
 	// by script are adjusted as they arrive. The light theme keeps the admin's colour untouched.
-	const groupColourSelector = '.username-coloured, .group-coloured';
+	// .forum-mods wraps core's forum-moderator list, whose group links carry an inline colour
+	// but no class (functions_display.php get_forum_moderators()).
+	// [color] BBCode text in posts, PMs, previews and signatures gets the same treatment
+	// (bbcode.html renders it as <span style="color: …">); the editor's swatches are picked
+	// for the light theme, and a poster's dark red would vanish on slate in dark mode.
+	const groupColourSelector = '.username-coloured, .group-coloured, .forum-mods [style*="color"], '
+		+ ':is(.content, .signature) span[style^="color"]';
 	const groupColourTarget = 4.5;
 	const darkSurface = [ 30, 41, 59 ];
 	const toLinear = (v) => {
@@ -1945,22 +2008,29 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /**
- * Language switch on registration (ucp_agreement.html, ucp_register.html): picking a language
- * stores it in the language cookie and reloads the form in it. <form data-lang-switch=
- * "{cookie name}_lang" data-lang-switch-path="/" data-lang-select="{select id}">. Core sees
- * change_lang and ignores the rest of the submission.
+ * Language switch on registration (ucp_agreement.html, ucp_register.html): the Go button beside
+ * the language select (<button data-lang-switch-go>) stores the choice in the language cookie and
+ * sets change_lang, so core reloads the form in that language and ignores the rest of the
+ * submission. <form data-lang-switch="{cookie name}_lang" data-lang-switch-path="/"
+ * data-lang-select="{select id}">. Nothing happens on change: reloading as soon as a select
+ * changes is a change of context without warning (WCAG 3.2.2, full audit 2026-10-15 P1 10).
+ * Without JavaScript Go still works: core switches when the posted lang differs from the board
+ * default (ucp_register.php), only without the cookie.
  */
-document.addEventListener('change', (event) => {
-	const form = event.target.form;
-	if (!form?.dataset.langSwitch || event.target.id !== form.dataset.langSelect) {
+document.addEventListener('submit', (event) => {
+	const form = event.target;
+	if (!form.dataset?.langSwitch || !event.submitter?.matches('[data-lang-switch-go]')) {
 		return;
 	}
 
-	const lang = event.target.value;
-	document.cookie = `${form.dataset.langSwitch}=${lang}; path=${form.dataset.langSwitchPath}`;
-	form.elements.change_lang.value = lang;
-	// form.submit may be shadowed by a field named "submit" (ucp_register.html)
-	HTMLFormElement.prototype.submit.call(form);
+	const select = document.getElementById(form.dataset.langSelect);
+	if (!select) {
+		return;
+	}
+	document.cookie = `${form.dataset.langSwitch}=${select.value}; path=${form.dataset.langSwitchPath}`;
+	if (form.elements.change_lang) {
+		form.elements.change_lang.value = select.value;
+	}
 });
 
 /**
@@ -2287,6 +2357,63 @@ const framedPage = (() => {
 			}
 		} else if (event.target.closest('[data-smilies-close]')) {
 			close();
+		}
+	});
+})();
+
+/**
+ * Page jump (pagination.html): the "Jump to page" panel holds a number field and a Go button
+ * inside <div data-page-jump data-per-page data-base-url data-start-name data-total-pages>.
+ * Go, or Enter in the field, loads that page; prosilver's pageJump() did the same with jQuery.
+ * Enter is always caught (and skipped while an IME is composing), because the pager can sit
+ * inside a form (the PM folder view), which Enter would otherwise submit. Opening the panel
+ * moves focus into the field.
+ */
+(() => {
+	const jump = (box) => {
+		const input = box.querySelector('input');
+		const page = Number(input.value);
+		const total = Number(box.dataset.totalPages) || Infinity;
+
+		if (!Number.isInteger(page) || page < 1 || page > total) {
+			input.focus();
+			input.select();
+			return;
+		}
+
+		const base = box.dataset.baseUrl.replace(/&amp;/g, '&');
+		const start = (page - 1) * Number(box.dataset.perPage);
+		window.location.href = `${base}${base.includes('?') ? '&' : '?'}${box.dataset.startName}=${start}`;
+	};
+
+	document.addEventListener('click', (event) => {
+		const go = event.target.closest?.('[data-page-jump-go]');
+		if (go) {
+			jump(go.closest('[data-page-jump]'));
+		}
+	});
+
+	// Focus the field once the panel has opened. The dropdown's own click handler stops
+	// propagation, so this listens in the capture phase and waits a tick for it to run.
+	document.addEventListener('click', (event) => {
+		const trigger = event.target.closest?.('.page-jump [data-dropdown-button]');
+		if (trigger) {
+			setTimeout(() => {
+				if (trigger.getAttribute('aria-expanded') === 'true') {
+					trigger.closest('.page-jump').querySelector('[data-page-jump] input')?.focus();
+				}
+			}, 0);
+		}
+	}, true);
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) {
+			return;
+		}
+		const box = event.target.closest?.('[data-page-jump]');
+		if (box) {
+			event.preventDefault();
+			jump(box);
 		}
 	});
 })();

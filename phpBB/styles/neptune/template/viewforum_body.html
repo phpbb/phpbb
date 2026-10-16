@@ -63,7 +63,7 @@
 		{% if MODERATORS %}
 			<div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
 				<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang(S_SINGLE_MODERATOR ? 'MODERATOR' : 'MODERATORS') ~ lang('COLON') }}</span>
-				<span>{{ MODERATORS }}</span>
+				<span class="forum-mods">{{ MODERATORS }}</span>
 			</div>
 		{% endif %}
 	</div>
@@ -110,7 +110,7 @@
 			{{ lang('BUTTON_FORUM_LOCKED') }}
 		</a>
 	{% else %}
-		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('POST_TOPIC') }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" role="button">
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('POST_TOPIC') }}" class="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" role="button">
 			{{ Icon('font', 'plus', '', true, 'w-4 h-4') }}
 			{{ lang('POST_NEW_TOPIC') }}
 		</a>
@@ -195,7 +195,7 @@
 				{{ S_LOGIN_REDIRECT }}
 				{{ S_FORM_TOKEN_LOGIN }}
 
-				<input type="submit" name="login" value="{{ lang('LOGIN') }}" class="button1 button button-form inline-flex items-center px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+				<input type="submit" name="login" value="{{ lang('LOGIN') }}" class="button1 button button-form inline-flex items-center px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
 			</form>
 		{% endif %}
 	</div>

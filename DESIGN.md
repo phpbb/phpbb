@@ -78,7 +78,7 @@ components:
     padding: "8px 16px"
     height: "40px"
   button-primary-hover:
-    backgroundColor: "{colors.brand-500}"
+    backgroundColor: "{colors.brand-700}"
   button-secondary:
     backgroundColor: "{colors.field}"
     textColor: "{colors.ink}"
@@ -140,7 +140,7 @@ Neptune must not drift toward three looks: prosilver's glossy gradients, bevels 
 A slate neutral scale carries almost everything; a single blue ramp carries the brand. Neptune Blue is the name of the default ramp; a board that redefines `--brand-*` replaces it, and every role below follows.
 
 ### Primary
-- **Neptune Blue** (brand-600): primary buttons, the selected navigation item, unread-count badges, links on light surfaces. Hover moves one step lighter to brand-500.
+- **Neptune Blue** (brand-600): primary buttons, the selected navigation item, unread-count badges, links on light surfaces. A primary button's hover moves one step *darker*, to brand-700 (7.2:1 with white), as the danger button does: one step lighter (brand-500) drops white text to 3.7:1. Text links still shift lighter on hover; that is a colour change of the text itself, not of a fill behind white text.
 - **Neptune Blue, bright** (brand-500): focus borders and halos, the unread post dot and the line of the unread divider, the right-hand end of the category bar and hero band. In the dark theme it takes over the roles brand-600 has in light.
 - **Neptune Blue, soft** (brand-400): links and usernames on dark surfaces.
 - **Blue tint** (brand-50, brand-100, brand-300): the selected chip, icon tiles and other quiet "this is on" states.
@@ -233,7 +233,7 @@ Soft rectangles on a fixed scale. Cards and popovers have gently curved corners 
 ### Buttons
 Plain and confident: solid fills, no gradient, no border.
 - **Shape:** gently curved (8px), 40px tall, bold 14px text, 16px horizontal padding.
-- **Primary:** Neptune Blue fill with white text and the resting shadow; hover lightens to brand-500.
+- **Primary** (`c-button-primary`): Neptune Blue fill with white text and the resting shadow; hover darkens to brand-700 so the label keeps 4.5:1 (brand-500 left it at 3.7:1).
 - **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
 - **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
 - **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step: core's confirm page where core has one, otherwise `data-confirm="…"` on the button, which opens the confirm dialog (Cancel focused, the confirm button repeating the action's own label).
@@ -293,5 +293,6 @@ When a member has no avatar, a rounded tile shows their initial on one of five s
 - **Don't** turn lists into a social feed: no endless avatar-first stream in place of forums, topics and pages.
 - **Don't** use a second accent colour for emphasis. Sky, amber, red, purple, emerald and orange are status colours with fixed meanings; no other hue is used except the letter-avatar tints, rose (one of those tints) for the birthday icon, and the amber search highlight (see Tertiary).
 - **Don't** uppercase anything larger than a label.
+- **Don't** mark popups up as ARIA menus. Every Neptune popup (quick links, the user menu, notifications, the phone menu, quick-mod, topic tools, PM tools, sort options) is a disclosure: a button with `aria-expanded` and `aria-controls` that shows a plain list of links or buttons in normal Tab order. Escape closes it and returns focus to the button; tabbing out closes it. `role="menu"`, `menuitem` and `aria-haspopup="true"` promise arrow-key navigation these panels don't have.
 - **Don't** submit a form when a checkbox or select changes. Reloading on toggle is a change of context without warning (WCAG 3.2.2); put a Go button beside the control instead.
 - **Don't** use shadow or palette class names that do not exist in Tailwind 3 (`shadow-xs`, `shadow-2xs`, invented shades); they render as nothing.

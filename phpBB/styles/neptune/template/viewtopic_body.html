@@ -213,7 +213,10 @@
 			</div>
 		{% endif %}
 
-		<article id="p{{ postrow.POST_ID }}"{% if postrow.S_POST_HIDDEN %} hidden{% endif %} aria-label="{{ (postrow.POST_SUBJECT ?: lang('POST')) ~ ' ' ~ lang('POST_BY_AUTHOR') ~ ' ' ~ postrow.POST_AUTHOR }}"
+		{# Accessible name for the post. Core's subjects can carry markup (viewtopic wraps search
+		   matches in <span class="posthilit"> when opened with ?hilit=), and phpBB's Twig doesn't
+		   autoescape, so strip tags before putting them in an attribute. Entities stay as they are. #}
+		<article id="p{{ postrow.POST_ID }}"{% if postrow.S_POST_HIDDEN %} hidden{% endif %} aria-label="{{ ((postrow.POST_SUBJECT|striptags) ?: lang('POST')) ~ ' ' ~ lang('POST_BY_AUTHOR') ~ ' ' ~ postrow.POST_AUTHOR|striptags }}"
 			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
 			<div class="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
@@ -541,7 +544,7 @@
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
 				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
-				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 			</div>
 		</div>
 		{% EVENT quickreply_editor_panel_after %}

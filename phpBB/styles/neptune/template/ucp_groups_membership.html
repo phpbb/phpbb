@@ -36,7 +36,7 @@
 											{% if S_CHANGE_DEFAULT %}
 												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if leader.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ leader.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
 											{% endif %}
-											<a href="{{ leader.U_VIEW_GROUP }}" class="forumtitle font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if leader.GROUP_COLOUR %} style="color:#{{ leader.GROUP_COLOUR }}"{% endif %}>{{ leader.GROUP_NAME }}</a>
+											<a href="{{ leader.U_VIEW_GROUP }}" class="forumtitle group-coloured font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if leader.GROUP_COLOUR %} style="color:#{{ leader.GROUP_COLOUR }}"{% endif %}>{{ leader.GROUP_NAME }}</a>
 											{% if leader.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ leader.GROUP_DESC }}</div>{% endif %}
 											{% if not leader.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ leader.GROUP_STATUS }}</div>{% endif %}
 										</div>
@@ -64,7 +64,7 @@
 											{% if S_CHANGE_DEFAULT %}
 												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if member.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ member.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
 											{% endif %}
-											<a href="{{ member.U_VIEW_GROUP }}" class="forumtitle font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if member.GROUP_COLOUR %} style="color:#{{ member.GROUP_COLOUR }}"{% endif %}>{{ member.GROUP_NAME }}</a>
+											<a href="{{ member.U_VIEW_GROUP }}" class="forumtitle group-coloured font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if member.GROUP_COLOUR %} style="color:#{{ member.GROUP_COLOUR }}"{% endif %}>{{ member.GROUP_NAME }}</a>
 											{% if member.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ member.GROUP_DESC }}</div>{% endif %}
 											{% if not member.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ member.GROUP_STATUS }}</div>{% endif %}
 										</div>
@@ -91,7 +91,7 @@
 								<li class="row {% if pending.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %}">
 									<div class="flex items-start justify-between gap-4 p-3 sm:p-4">
 										<div class="list-inner min-w-0 text-sm">
-											<a href="{{ pending.U_VIEW_GROUP }}" class="forumtitle font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if pending.GROUP_COLOUR %} style="color:#{{ pending.GROUP_COLOUR }}"{% endif %}>{{ pending.GROUP_NAME }}</a>
+											<a href="{{ pending.U_VIEW_GROUP }}" class="forumtitle group-coloured font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if pending.GROUP_COLOUR %} style="color:#{{ pending.GROUP_COLOUR }}"{% endif %}>{{ pending.GROUP_NAME }}</a>
 											{% if pending.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ pending.GROUP_DESC }}</div>{% endif %}
 											{% if not pending.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ pending.GROUP_STATUS }}</div>{% endif %}
 										</div>
@@ -118,7 +118,7 @@
 								<li class="row {% if nonmember.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %}">
 									<div class="flex items-start justify-between gap-4 p-3 sm:p-4">
 										<div class="list-inner min-w-0 text-sm">
-											<a href="{{ nonmember.U_VIEW_GROUP }}" class="forumtitle font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if nonmember.GROUP_COLOUR %} style="color:#{{ nonmember.GROUP_COLOUR }}"{% endif %}>{{ nonmember.GROUP_NAME }}</a>
+											<a href="{{ nonmember.U_VIEW_GROUP }}" class="forumtitle group-coloured font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if nonmember.GROUP_COLOUR %} style="color:#{{ nonmember.GROUP_COLOUR }}"{% endif %}>{{ nonmember.GROUP_NAME }}</a>
 											{% if nonmember.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ nonmember.GROUP_DESC }}</div>{% endif %}
 											{% if not nonmember.GROUP_SPECIAL %}<div class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">{{ nonmember.GROUP_STATUS }}</div>{% endif %}
 										</div>
@@ -137,7 +137,7 @@
 				<fieldset class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
 					{% if S_CHANGE_DEFAULT %}
 						<div class="left-box">
-							<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
+							<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
 							{{ S_FORM_TOKEN }}
 						</div>
 					{% endif %}
@@ -150,7 +150,7 @@
 								<option value="resign">{{ lang('RESIGN_SELECTED') }}</option>
 								<option value="demote">{{ lang('DEMOTE_SELECTED') }}</option>
 							</select>
-							<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+							<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />
 							{{ S_FORM_TOKEN }}
 						</div>
 					{% endif %}

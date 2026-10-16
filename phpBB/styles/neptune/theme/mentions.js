@@ -314,7 +314,8 @@
 	 */
 	const CLOSE_DELAY = 60;
 	textarea.addEventListener('keydown', (event) => {
-		if (!tribute.isActive || ![ 'Escape', 'Enter', 'Tab' ].includes(event.key)) {
+		// Enter while an IME is composing commits the composition (CJK input), not a mention
+		if (event.isComposing || event.keyCode === 229 || !tribute.isActive || ![ 'Escape', 'Enter', 'Tab' ].includes(event.key)) {
 			return;
 		}
 		const choose = event.key !== 'Escape';

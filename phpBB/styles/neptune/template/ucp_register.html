@@ -14,6 +14,10 @@
 		{% endif %}
 
 		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }}{% if LANG_OPTIONS %} data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}"{% endif %} class="space-y-6">
+			{#- The form's first submit button is what Enter clicks without JavaScript. The language Go
+			    button now comes before Submit, so a hidden copy of Submit goes first (theme.js swallows
+			    plain Enter here anyway, see "Posting keys"). -#}
+			{% if LANG_OPTIONS %}<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="sr-only" tabindex="-1" aria-hidden="true" />{% endif %}
 
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
 
@@ -81,8 +85,9 @@
 							<div class="sm:col-span-1 sm:pt-2.5">
 								<label for="{{ LANG_OPTIONS.id }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('LANGUAGE') ~ lang('COLON') }}</label>
 							</div>
-							<div class="sm:col-span-2 space-y-2">
-								{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select w-full max-w-md'})) }}
+							<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
+								{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select w-full max-w-xs'})) }}
+								<button type="submit" data-lang-switch-go class="c-button-secondary">{{ lang('GO') }}</button>
 							</div>
 						</div>
 					{% endif %}

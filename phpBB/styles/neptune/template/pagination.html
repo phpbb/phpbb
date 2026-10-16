@@ -5,18 +5,22 @@
 <{{ pagination_tag }}{% if pagination_tag == 'nav' %} aria-label="{{ lang('PAGINATION') }}"{% endif %}>
 	<ul class="pagination-list flex flex-wrap items-center gap-1 [@media(pointer:coarse)]:gap-3 list-none p-0 m-0 text-xs select-none">
 		{% if BASE_URL and TOTAL_PAGES > 6 %}
-			<li class="dropdown-container relative page-jump">
-				<button type="button" class="button button-icon-only dropdown-trigger relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 transition-colors flex items-center justify-center font-medium" title="{{ lang('JUMP_TO_PAGE') }}" role="button" aria-haspopup="true" aria-expanded="false">
-					{{ Icon('font', 'level-down-alt fa-rotate-90', lang('JUMP_TO_PAGE'), true, 'w-3.5 h-3.5 text-slate-500 dark:text-slate-400') }}
+			{#- Jump to page: a disclosure (data-dropdown, theme.js section 2) holding a number field.
+			    theme.js "Page jump" navigates on Go and on Enter. The field has no name and Enter is
+			    caught, so a pager inside a form (the PM folder) never submits that form. -#}
+			{% set page_jump_id = 'page-jump-' ~ random(100000, 999999) %}
+			<li class="page-jump relative" data-dropdown>
+				<button type="button" data-dropdown-button aria-expanded="false" aria-controls="{{ page_jump_id }}" title="{{ lang('JUMP_TO_PAGE') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 transition-colors flex items-center justify-center font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+					{{ Icon('font', 'level-down-alt fa-rotate-90', '', true, 'w-3.5 h-3.5 text-slate-500 dark:text-slate-400') }}
 					<span class="sr-only">{{ lang('JUMP_TO_PAGE') }}</span>
 				</button>
-				<div class="dropdown hidden absolute start-0 bottom-full mb-2 z-50 p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl min-w-[200px]">
-					<div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+				<div id="{{ page_jump_id }}" data-dropdown-menu class="hidden absolute start-0 bottom-full mb-2 z-50 p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl min-w-[200px]">
+					<label for="{{ page_jump_id }}-input" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
 						{{ lang('JUMP_TO_PAGE') ~ lang('COLON') }}
-					</div>
-					<div class="page-jump-form flex items-center gap-1.5">
-						<input type="number" name="page-number" min="1" max="999999" title="{{ lang('JUMP_PAGE') }}" class="inputbox w-20 px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" data-per-page="{{ PER_PAGE }}" data-base-url="{{ BASE_URL|e('html_attr') }}" data-start-name="{{ START_NAME }}" />
-						<input type="button" class="button2 px-2.5 py-1 text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg cursor-pointer transition-colors shadow-sm" value="{{ lang('GO') }}" />
+					</label>
+					<div class="page-jump-form flex items-center gap-1.5" data-page-jump data-per-page="{{ PER_PAGE }}" data-base-url="{{ BASE_URL|e('html_attr') }}" data-start-name="{{ START_NAME }}" data-total-pages="{{ TOTAL_PAGES }}">
+						<input type="number" id="{{ page_jump_id }}-input" min="1" max="{{ TOTAL_PAGES }}" inputmode="numeric" autocomplete="off" title="{{ lang('JUMP_PAGE') }}" class="c-input h-9 w-20 px-2 text-sm" />
+						<button type="button" data-page-jump-go class="c-button-secondary h-9 px-3 text-xs">{{ lang('GO') }}</button>
 					</div>
 				</div>
 			</li>
