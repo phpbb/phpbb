@@ -28,12 +28,16 @@
 
 				<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
 					<div class="flex flex-wrap items-center justify-end gap-2">
+						{#- prosilver makes "I do not agree" the bold button. Here agreeing is the primary
+						    action, on the end side like Confirm in Neptune's dialogs, with declining as the
+						    secondary. The COPPA question is an age statement, not an action to nudge
+						    towards, so both of its answers carry equal weight. -#}
 						{% if S_SHOW_COPPA %}
-							<input type="submit" name="coppa_no" id="coppa_no" value="{{ L_COPPA_NO }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors" />
-							<input type="submit" name="coppa_yes" id="coppa_yes" value="{{ L_COPPA_YES }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<input type="submit" name="coppa_no" id="coppa_no" value="{{ L_COPPA_NO }}" class="button1 c-button-secondary" />
+							<input type="submit" name="coppa_yes" id="coppa_yes" value="{{ L_COPPA_YES }}" class="button1 c-button-secondary" />
 						{% else %}
-							<input type="submit" name="agreed" id="agreed" value="{{ lang('AGREE') }}" class="button1 button button-form inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors" />
-							<input type="submit" name="not_agreed" value="{{ lang('NOT_AGREE') }}" class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" />
+							<input type="submit" name="not_agreed" value="{{ lang('NOT_AGREE') }}" class="button1 c-button-secondary" />
+							<input type="submit" name="agreed" id="agreed" value="{{ lang('AGREE') }}" class="button1 c-button-primary" />
 						{% endif %}
 						{{ S_HIDDEN_FIELDS }}
 						{{ S_FORM_TOKEN }}
