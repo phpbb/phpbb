@@ -278,6 +278,21 @@
 		:where(select, input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"])) {
 			min-height: 2.75rem;
 		}
+
+		/*
+		 * And at least 16px text: iOS Safari zooms the page in when a field under 16px gets
+		 * focus, and stays zoomed. .c-input / .c-select are 14px and a few fields go smaller
+		 * (topic and forum search, page jump, emoji search, profile group select, the
+		 * display-options selects), so this is a floor rather than a component step: it has to
+		 * beat those utilities (hence !important) and also covers core and extension markup.
+		 * Desktop sizes are untouched. Never maximum-scale=1 instead: that blocks pinch zoom
+		 * (WCAG 1.4.4). Thirteenth audit, P2-1; DESIGN.md Inputs.
+		 */
+		select,
+		textarea,
+		input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"], [type="submit"], [type="button"], [type="reset"]) {
+			font-size: max(16px, 1rem) !important;
+		}
 	}
 
 	/*

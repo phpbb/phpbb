@@ -122,15 +122,30 @@
 		{{ tb_button('w', 'addbbcode16', 'URL', 16, lang('BBCODE_W_HELP'), 'link', tb) }}
 	{% endif %}
 	{{ tb_rule|raw }}
-	<select name="addbbcode18" class="bbcode-size h-8 [@media(pointer:coarse)]:h-11 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500" data-bbcode-size title="{{ lang('BBCODE_F_HELP') }}">
-		<option value="50">{{ lang('FONT_TINY') }}</option>
-		<option value="85">{{ lang('FONT_SMALL') }}</option>
-		<option value="100" selected="selected">{{ lang('FONT_NORMAL') }}</option>
-		{% if not MAX_FONT_SIZE or MAX_FONT_SIZE >= 150 %}
-		<option value="150">{{ lang('FONT_LARGE') }}</option>
-			{% if not MAX_FONT_SIZE or MAX_FONT_SIZE >= 200 %}<option value="200">{{ lang('FONT_HUGE') }}</option>{% endif %}
-		{% endif %}
-	</select>
+	{#- Font size (thirteenth audit P2-2; marc, 2026-10-17: labelled list). A disclosure like the
+	    font colour beside it, not prosilver's <select>: on Windows an arrow key on a closed select
+	    fires "change", which inserted [size] on every key press. Each name is drawn at roughly
+	    its own size. Values and the MAX_FONT_SIZE limit are core's, as in prosilver. Below sm
+	    the panel anchors to the toolbar, like the colour panel. -#}
+	{% set font_sizes = [
+		{ value: 50, name: 'FONT_TINY', text: 'text-[11px]' },
+		{ value: 85, name: 'FONT_SMALL', text: 'text-[13px]' },
+		{ value: 100, name: 'FONT_NORMAL', text: 'text-[15px]' },
+		{ value: 150, name: 'FONT_LARGE', text: 'text-[19px]' },
+		{ value: 200, name: 'FONT_HUGE', text: 'text-2xl' },
+	] %}
+	<div class="sm:relative" data-dropdown>
+		<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-size-panel" title="{{ lang('BBCODE_F_HELP') }}" aria-label="{{ lang('FONT_SIZE') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+			<span class="font-bold leading-none" aria-hidden="true"><span class="text-[10px]">A</span><span class="text-[15px]">A</span></span>
+		</button>
+		<div id="font-size-panel" data-dropdown-menu class="hidden absolute start-0 top-full mt-2 w-max min-w-[8.5rem] rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
+			{% for size in font_sizes %}
+				{% if size.value <= 100 or not MAX_FONT_SIZE or MAX_FONT_SIZE >= size.value %}
+				<button type="button" data-bbcode-size="{{ size.value }}" class="flex w-full items-center min-h-8 [@media(pointer:coarse)]:min-h-11 px-3 py-1 rounded-lg text-start leading-tight {{ size.text }} text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 transition-colors">{{ lang(size.name) }}</button>
+				{% endif %}
+			{% endfor %}
+		</div>
+	</div>
 	{#- Font colour (marc, 2026-10-16: curated swatches plus custom). A disclosure, like every
 	    Neptune popup: the panel is a row of buttons in normal Tab order. The swatches are
 	    tuned for the light theme (each reads at 4.5:1 or better on white); in dark mode

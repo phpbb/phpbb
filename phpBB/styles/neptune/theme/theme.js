@@ -123,7 +123,7 @@ document.addEventListener('click', (event) => {
  * editor functions", ported from editor.js).
  *
  * - [data-bbcode="0"]          toolbar button: bbstyle(0)
- * - select[data-bbcode-size]   font size: wraps the selection in [size=…], then resets
+ * - [data-bbcode-size="85"]    font size disclosure: see the font colour section below
  * - [data-insert-smiley=":)"]  smiley box: insert_text(':)', true)
  * - [data-quote="12"]          quote button: addquote(12, data-quote-author, data-quote-wrote,
  *                              { post_id (if data-quote-post-id), time, user_id })
@@ -157,36 +157,40 @@ document.addEventListener('click', (event) => {
 	}
 });
 
-document.addEventListener('change', (event) => {
-	const select = event.target;
-	if (!select.matches?.('select[data-bbcode-size]') || typeof window.bbfontstyle !== 'function') {
-		return;
-	}
-
-	window.bbfontstyle(`[size=${select.value}]`, '[/size]');
-	// Back to the default ("Normal"), so picking the same size again works
-	const preset = [ ...select.options ].findIndex((option) => option.defaultSelected);
-	select.selectedIndex = Math.max(preset, 0);
-});
-
 /**
- * Font colour disclosure (posting_editor.html). A swatch [data-bbcode-colour="#hex"] or the
- * custom <input type="color" data-bbcode-colour-custom> wraps the selection in [color=#hex].
- * The panel then closes and bbfontstyle() puts focus back in the message. The custom picker inserts on
- * "change" (the native picker closing), not on "input", which fires on every drag step.
+ * Font size and font colour disclosures (posting_editor.html). A size button
+ * [data-bbcode-size="85"] wraps the selection in [size=85]; a swatch [data-bbcode-colour="#hex"]
+ * or the custom <input type="color" data-bbcode-colour-custom> wraps it in [color=#hex].
+ * The panel then closes and bbfontstyle() puts focus back in the message. The custom picker
+ * inserts on "change" (the native picker closing), not on "input", which fires on every drag
+ * step. Font size used to be a <select> acting on "change", which on Windows fires for every
+ * arrow key on a closed select (thirteenth audit, P2-2).
  */
-const insertFontColour = (control, colour) => {
-	if (!/^#[0-9a-f]{6}$/i.test(colour) || typeof window.bbfontstyle !== 'function') {
+const insertFontTag = (control, open, close) => {
+	if (typeof window.bbfontstyle !== 'function') {
 		return;
 	}
 	const parent = control.closest('[data-dropdown]');
 	const button = parent?.querySelector('[data-dropdown-button]');
 	parent?.querySelector('[data-dropdown-menu]')?.classList.add('hidden');
 	button?.setAttribute('aria-expanded', 'false');
-	window.bbfontstyle(`[color=${colour.toUpperCase()}]`, '[/color]');
+	window.bbfontstyle(open, close);
+};
+
+const insertFontColour = (control, colour) => {
+	if (/^#[0-9a-f]{6}$/i.test(colour)) {
+		insertFontTag(control, `[color=${colour.toUpperCase()}]`, '[/color]');
+	}
 };
 
 document.addEventListener('click', (event) => {
+	const size = event.target.closest?.('[data-bbcode-size]');
+	if (size && /^\d+$/.test(size.dataset.bbcodeSize)) {
+		event.preventDefault();
+		insertFontTag(size, `[size=${size.dataset.bbcodeSize}]`, '[/size]');
+		return;
+	}
+
 	const swatch = event.target.closest?.('[data-bbcode-colour]');
 	if (swatch) {
 		event.preventDefault();

@@ -624,6 +624,21 @@ video {
 		:where(select, input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"])) {
 			min-height: 2.75rem;
 		}
+
+		/*
+		 * And at least 16px text: iOS Safari zooms the page in when a field under 16px gets
+		 * focus, and stays zoomed. .c-input / .c-select are 14px and a few fields go smaller
+		 * (topic and forum search, page jump, emoji search, profile group select, the
+		 * display-options selects), so this is a floor rather than a component step: it has to
+		 * beat those utilities (hence !important) and also covers core and extension markup.
+		 * Desktop sizes are untouched. Never maximum-scale=1 instead: that blocks pinch zoom
+		 * (WCAG 1.4.4). Thirteenth audit, P2-1; DESIGN.md Inputs.
+		 */
+		select,
+		textarea,
+		input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"], [type="submit"], [type="button"], [type="reset"]) {
+			font-size: max(16px, 1rem) !important;
+		}
 	}
 
 	/*
@@ -3352,6 +3367,9 @@ video {
 .min-h-full {
   min-height: 100%;
 }
+.min-h-8 {
+  min-height: 2rem;
+}
 .w-0 {
   width: 0px;
 }
@@ -3480,6 +3498,9 @@ video {
 }
 .min-w-\[2rem\] {
   min-width: 2rem;
+}
+.min-w-\[8\.5rem\] {
+  min-width: 8.5rem;
 }
 .max-w-2xl {
   max-width: 42rem;
@@ -4464,6 +4485,22 @@ video {
 .text-xs {
   font-size: 0.75rem;
   line-height: 1rem;
+}
+.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.text-\[10px\] {
+  font-size: 10px;
+}
+.text-\[13px\] {
+  font-size: 13px;
+}
+.text-\[15px\] {
+  font-size: 15px;
+}
+.text-\[19px\] {
+  font-size: 19px;
 }
 .font-black {
   font-weight: 900;
@@ -5723,6 +5760,9 @@ video {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+.focus-visible\:ring-inset:focus-visible {
+  --tw-ring-inset: inset;
 }
 .focus-visible\:ring-amber-700:focus-visible {
   --tw-ring-opacity: 1;
@@ -7381,6 +7421,10 @@ video {
 
   .\[\@media\(pointer\:coarse\)\]\:h-8 {
     height: 2rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:min-h-11 {
+    min-height: 2.75rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:min-w-11 {
