@@ -309,7 +309,10 @@
 	</div>
 
 	<!-- Mobile Menu Panels (Framework-free) -->
-	<div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 pb-4 transition-colors">
+	{#- The header is sticky, so a long menu (quick links, search, user links) would run past the
+	    bottom of a landscape phone with no way to scroll to logout: it scrolls itself instead,
+	    within the viewport below the 4rem header bar. -#}
+	<div id="mobile-menu" class="hidden md:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 pb-4 transition-colors">
 		<div class="px-4 pt-3 pb-2 space-y-1">
 			<a href="{{ U_INDEX }}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-slate-800">
 				{{ lang('INDEX') }}

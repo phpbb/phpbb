@@ -1239,6 +1239,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	const dropdowns = [];
 
 	function closeDropdown(entry, refocus = false) {
+		// An entry with its own close (the phone menu, which also swaps its button icon)
+		if (entry.close) {
+			entry.close(refocus);
+			return;
+		}
 		entry.button.setAttribute('aria-expanded', 'false');
 		entry.menu.classList.add('hidden');
 
@@ -1314,7 +1319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	// Single document listener dismisses whichever dropdown the click fell outside of
 	document.addEventListener('click', (event) => {
 		dropdowns.forEach(entry => {
-			if (!entry.parent.contains(event.target)) {
+			if (!(entry.contains ? entry.contains(event.target) : entry.parent.contains(event.target))) {
 				closeDropdown(entry);
 			}
 		});
@@ -1337,9 +1342,34 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		};
 
+		// Part of the dropdown set (section 2), so the same contract holds: one panel open at
+		// a time (the notifications panel no longer opens over it), a click outside closes it,
+		// and so does Tab leaving it. Button and panel aren't in one wrapper (the panel sits
+		// below the header bar), so the entry says what counts as inside.
+		const mobileEntry = {
+			button: mobileMenuBtn,
+			menu: mobileMenu,
+			parent: mobileMenu,
+			contains: target => mobileMenu.contains(target) || mobileMenuBtn.contains(target),
+			close: refocus => setMobileMenu(false, refocus),
+		};
+		dropdowns.push(mobileEntry);
+
 		mobileMenuBtn.addEventListener('click', () => {
-			setMobileMenu(mobileMenuBtn.getAttribute('aria-expanded') !== 'true');
+			const willOpen = mobileMenuBtn.getAttribute('aria-expanded') !== 'true';
+			if (willOpen) {
+				dropdowns.forEach(other => other !== mobileEntry && closeDropdown(other));
+			}
+			setMobileMenu(willOpen);
 		});
+
+		const closeOnFocusLeave = (e) => {
+			if (e.relatedTarget && !mobileEntry.contains(e.relatedTarget)) {
+				setMobileMenu(false);
+			}
+		};
+		mobileMenu.addEventListener('focusout', closeOnFocusLeave);
+		mobileMenuBtn.addEventListener('focusout', closeOnFocusLeave);
 
 		// A disclosure like the dropdowns: Escape closes it and returns focus to the button
 		mobileMenu.addEventListener('keydown', (e) => {
@@ -1840,6 +1870,25 @@ document.addEventListener('DOMContentLoaded', () => {
 		const match = /rgba?\(([^)]+)\)/.exec(value || '');
 		return match ? match[1].split(/[\s,/]+/).filter(Boolean).slice(0, 3).map(Number) : null;
 	};
+	// [color=darkblue] keeps the keyword in the style attribute, so el.style.color is
+	// "darkblue" and parseRgb() finds nothing. The browser resolves it on a detached-from-view
+	// probe; results are cached, since a page repeats the same few colours.
+	const resolvedColours = new Map();
+	const resolveColour = (value) => {
+		const direct = parseRgb(value);
+		if (direct || !value) {
+			return direct;
+		}
+		if (!resolvedColours.has(value)) {
+			const probe = document.createElement('span');
+			probe.style.color = value;
+			probe.hidden = true;
+			document.body.append(probe);
+			resolvedColours.set(value, probe.style.color ? parseRgb(getComputedStyle(probe).color) : null);
+			probe.remove();
+		}
+		return resolvedColours.get(value);
+	};
 	const adjustGroupColour = (el, isDark) => {
 		if (el.dataset.groupColour === undefined) {
 			if (!el.style.color) {
@@ -1847,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 			el.dataset.groupColour = el.style.color;
 		}
-		const own = parseRgb(el.dataset.groupColour);
+		const own = resolveColour(el.dataset.groupColour);
 		el.style.color = (isDark && own) ? `rgb(${liftForDark(own).join(' ')})` : el.dataset.groupColour;
 	};
 	const adjustGroupColours = (root = document) => {

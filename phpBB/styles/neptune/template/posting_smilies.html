@@ -1,5 +1,7 @@
 {% extends "base.html.twig" %}
 
+{% set simple_page = true %}
+
 {#
 	"More smilies" (posting.php?mode=smilies, generate_smilies('window') in functions_posting.php).
 	Shown in the iframe of the posting page's smilies dialog (posting_editor.html, theme.js "A page
@@ -47,8 +49,5 @@
 
 {% block footer %}
 	{# No site footer inside the dialog; theme.js still drives the pagination's page jump. #}
-	<script src="{{ T_THEME_PATH }}/theme.js?assets_version={{ T_ASSETS_VERSION }}"></script>
-	{{ definition.SCRIPTS }}
-	{{ CODES_FOOTER }}
-	{% EVENT overall_footer_body_after %}
+	{% include 'simple_footer.html' %}
 {% endblock %}

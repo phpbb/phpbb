@@ -1,0 +1,15 @@
+{#
+	Script tail of a page rendered without the site footer (base.html.twig's simple_page): the
+	member search popup, a simple message and the smilies dialog page. The counterpart of the end
+	of prosilver's simple_footer.html, with its two events in the same order around the queued
+	scripts. theme.js comes first, as in footer.html, for the phpbb helpers core scripts expect.
+#}
+<script src="{{ T_THEME_PATH }}/theme.js?assets_version={{ T_ASSETS_VERSION }}"></script>
+
+{% EVENT simple_footer_after %}
+
+{{ definition.SCRIPTS }}
+
+{{ CODES_FOOTER }}
+
+{% EVENT simple_footer_body_after %}

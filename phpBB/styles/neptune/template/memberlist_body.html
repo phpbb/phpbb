@@ -1,5 +1,7 @@
 {% extends "base.html.twig" %}
 
+{% set simple_page = S_IN_SEARCH_POPUP %}
+
 {% block header %}
 	{% if not S_IN_SEARCH_POPUP %}
 		{{ parent() }}
@@ -349,6 +351,6 @@
 		{{ parent() }}
 	{% else %}
 		{# No footer in the popup, but "Mark all" (marklist) needs theme.js #}
-		<script src="{{ T_THEME_PATH }}/theme.js?assets_version={{ T_ASSETS_VERSION }}"></script>
+		{% include 'simple_footer.html' %}
 	{% endif %}
 {% endblock %}

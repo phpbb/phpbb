@@ -3204,6 +3204,9 @@ video {
 .max-h-none {
   max-height: none;
 }
+.max-h-\[calc\(100dvh-4rem\)\] {
+  max-height: calc(100dvh - 4rem);
+}
 .min-h-0 {
   min-height: 0px;
 }
@@ -3675,6 +3678,9 @@ video {
 }
 .overflow-y-auto {
   overflow-y: auto;
+}
+.overscroll-contain {
+  overscroll-behavior: contain;
 }
 .truncate {
   overflow: hidden;

@@ -63,11 +63,22 @@
 
 		<link rel="manifest" href="{{ U_MANIFEST }}" crossorigin="use-credentials">
 
-		{% EVENT overall_header_head_append %}
+		{#- simple_page: set by templates rendered without the site header and footer (the member
+		    search popup, a simple message, the smilies dialog page); they fire prosilver's
+		    simple_header_* / simple_footer_* events instead of the overall_* ones. -#}
+		{% if simple_page %}
+			{% EVENT simple_header_head_append %}
+		{% else %}
+			{% EVENT overall_header_head_append %}
+		{% endif %}
 
 		{{ definition.STYLESHEETS }}
 
-		{% EVENT overall_header_stylesheets_after %}
+		{% if simple_page %}
+			{% EVENT simple_header_stylesheets_after %}
+		{% else %}
+			{% EVENT overall_header_stylesheets_after %}
+		{% endif %}
 
 		{# Sets up phpbbWebpushOptions and queues webpush.js for the footer #}
 		{% if NOTIFICATIONS_WEBPUSH_ENABLE %}
@@ -79,7 +90,11 @@
 </head>
 <body id="phpbb" class="section-{{ SCRIPT_NAME }} {{ S_CONTENT_DIRECTION }} {{ BODY_CLASS }} h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200">
 
-{% EVENT overall_header_body_before %}
+{% if simple_page %}
+	{% EVENT simple_header_body_before %}
+{% else %}
+	{% EVENT overall_header_body_before %}
+{% endif %}
 
 <a id="top" class="top-anchor" accesskey="t"></a>
 

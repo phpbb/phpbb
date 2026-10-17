@@ -1,5 +1,7 @@
 {% extends "base.html.twig" %}
 
+{% set simple_page = S_SIMPLE_MESSAGE %}
+
 {% block header %}
 	{% if not S_SIMPLE_MESSAGE %}
 		{{ parent() }}
@@ -46,5 +48,7 @@
 {% block footer %}
 	{% if not S_SIMPLE_MESSAGE %}
 		{{ parent() }}
+	{% else %}
+		{% include 'simple_footer.html' %}
 	{% endif %}
 {% endblock %}
