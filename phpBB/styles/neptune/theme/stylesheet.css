@@ -5185,6 +5185,9 @@ video {
 .open\:flex[open] {
   display: flex;
 }
+.empty\:mt-0:empty {
+  margin-top: 0px;
+}
 .hover\:scale-110:hover {
   --tw-scale-x: 1.1;
   --tw-scale-y: 1.1;

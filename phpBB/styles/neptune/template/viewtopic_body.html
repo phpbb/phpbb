@@ -174,7 +174,10 @@
 				{{ lang('TOTAL_VOTES') ~ lang('COLON') }} <strong class="poll_total_vote_cnt text-slate-700 dark:text-slate-200">{{ TOTAL_VOTES }}</strong>
 			</p>
 		</div>
-		<p class="vote-submitted hidden mt-3 text-xs font-bold text-emerald-700 dark:text-emerald-400" role="status">{{ lang('VOTE_SUBMITTED') }}</p>
+		{#- Live region for the Ajax vote: always rendered and empty, so screen readers already
+		    track it when theme.js writes the message in (a region that appears together with its
+		    text is often not announced). empty:mt-0 keeps it from adding space while empty. -#}
+		<p class="vote-submitted mt-3 empty:mt-0 text-xs font-bold text-emerald-700 dark:text-emerald-400" role="status" data-message="{{ lang('VOTE_SUBMITTED')|e('html_attr') }}"></p>
 
 		{{ S_FORM_TOKEN }}
 		{{ S_HIDDEN_FIELDS }}
@@ -544,7 +547,7 @@
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
 				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
-				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
 			</div>
 		</div>
 		{% EVENT quickreply_editor_panel_after %}

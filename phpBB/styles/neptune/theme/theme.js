@@ -1614,6 +1614,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				if (totalCount) {
 					totalCount.textContent = String(total);
 				}
+				// Removing the control that has focus (the vote button, an option, "View results")
+				// would drop focus to <body>; the poll question takes it instead
+				const active = document.activeElement;
+
 				form.querySelector('.poll_view_results')?.remove();
 
 				// The vote can't be changed: drop the inputs and the submit button
@@ -1621,10 +1625,23 @@ document.addEventListener('DOMContentLoaded', () => {
 					form.querySelectorAll('.poll_option_select, .poll_vote, .poll_max_votes').forEach(element => element.remove());
 				}
 
+				if (active && form.contains(active) === false && !active.isConnected) {
+					const question = form.querySelector('h2');
+					if (question) {
+						question.tabIndex = -1;
+						question.focus({ preventScroll: true });
+					}
+				}
+
+				// The status line is a live region that is always there; writing the text in is
+				// what gets it announced. It is cleared again after five seconds.
 				const confirmation = form.querySelector('.vote-submitted');
 				if (confirmation) {
-					confirmation.classList.remove('hidden');
-					setTimeout(() => confirmation.classList.add('hidden'), 5000);
+					clearTimeout(confirmation.clearTimer);
+					confirmation.textContent = confirmation.dataset.message || '';
+					confirmation.clearTimer = setTimeout(() => {
+						confirmation.textContent = '';
+					}, 5000);
 				}
 			})
 			.catch(fallback);
