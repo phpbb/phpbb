@@ -31,7 +31,7 @@
 					</div>
 					<div class="sm:col-span-2 space-y-2">
 						{% if S_CHANGE_USERNAME %}
-							<input type="text" name="username" id="username" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" class="inputbox c-input w-full" />
+							<input type="text" name="username" id="username" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="username" class="inputbox c-input w-full" />
 						{% else %}
 							<strong class="text-sm text-slate-800 dark:text-slate-200">{{ USERNAME }}</strong>
 						{% endif %}
@@ -48,7 +48,7 @@
 					</div>
 					<div class="sm:col-span-2 space-y-2">
 						{% if S_CHANGE_EMAIL %}
-							<input type="email" name="email" id="email" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="off" class="inputbox c-input w-full" />
+							<input type="email" name="email" id="email" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="email" class="inputbox c-input w-full" />
 						{% else %}
 							<strong class="text-sm text-slate-800 dark:text-slate-200">{{ EMAIL }}</strong>
 						{% endif %}

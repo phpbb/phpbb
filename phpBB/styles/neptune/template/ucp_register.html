@@ -42,7 +42,7 @@
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USERNAME_EXPLAIN') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="username" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -70,7 +70,7 @@
 							<label for="email" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="email" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="email" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="email" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 

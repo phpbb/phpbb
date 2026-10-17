@@ -15,7 +15,7 @@
 							<label for="username" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="text" name="username" id="username" size="25" class="inputbox narrow c-input w-full max-w-md" />
+							<input type="text" name="username" id="username" size="25" autocomplete="username" class="inputbox narrow c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -25,7 +25,7 @@
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('EMAIL_REMIND') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="email" name="email" id="email" size="25" maxlength="100" class="inputbox narrow c-input w-full max-w-md" />
+							<input type="email" name="email" id="email" size="25" maxlength="100" autocomplete="email" class="inputbox narrow c-input w-full max-w-md" />
 						</div>
 					</div>
 
