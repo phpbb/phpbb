@@ -6340,6 +6340,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
+.dark\:text-slate-900:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
+}
 .dark\:ring-slate-700:is(.dark *) {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(51 65 85 / var(--tw-ring-opacity, 1));
@@ -6429,6 +6433,10 @@ video {
 .dark\:hover\:bg-slate-800\/70:hover:is(.dark *) {
   background-color: rgb(30 41 59 / 0.7);
 }
+.dark\:hover\:bg-brand-300:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-300, 208.6 71.2% 76.9%) / var(--tw-bg-opacity, 1));
+}
 .dark\:hover\:text-amber-300:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(252 211 77 / var(--tw-text-opacity, 1));
@@ -6478,6 +6486,9 @@ video {
 }
 .dark\:focus-visible\:ring-offset-slate-900:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
+}
+.dark\:focus-visible\:ring-offset-slate-800:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #1e293b;
 }
 .dark\:disabled\:text-slate-400:disabled:is(.dark *) {
   --tw-text-opacity: 1;

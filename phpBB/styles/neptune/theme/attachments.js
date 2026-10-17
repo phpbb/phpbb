@@ -278,6 +278,9 @@
 
 	class UploadError extends Error {}
 
+	/** No upload progress (or no answer after sending) for this long aborts the request */
+	const STALL_TIMEOUT = 60000;
+
 	/**
 	 * POST to the upload URL. Resolves with the parsed answer, rejects with an UploadError whose
 	 * message is HTML from the server or the language file, or with an AbortError.
@@ -288,13 +291,29 @@
 		xhr.setRequestHeader('X-PHPBB-USING-PLUPLOAD', '1');
 		xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
-		if (onProgress) {
-			xhr.upload.addEventListener('progress', (event) => {
-				if (event.lengthComputable) {
-					onProgress(event.loaded, event.total);
-				}
-			});
-		}
+		// Stall timer (thirteenth audit, P2-4): a request that hangs would hold up every later
+		// upload and delete in the queue. It is reset by every progress event and once more when
+		// the file has been sent, so a slow upload that keeps moving is never cut off; only 60s
+		// without progress, or 60s waiting for the server's answer, aborts it. The file then gets
+		// the usual error ("Request timed out." from #phpbb_alert, else HTTP_ERROR).
+		let stalled = false;
+		let stallTimer = null;
+		const resetStallTimer = () => {
+			clearTimeout(stallTimer);
+			stallTimer = setTimeout(() => {
+				stalled = true;
+				xhr.abort();
+			}, STALL_TIMEOUT);
+		};
+
+		xhr.upload.addEventListener('progress', (event) => {
+			resetStallTimer();
+			if (onProgress && event.lengthComputable) {
+				onProgress(event.loaded, event.total);
+			}
+		});
+		xhr.upload.addEventListener('load', resetStallTimer);
+		xhr.addEventListener('loadend', () => clearTimeout(stallTimer));
 
 		xhr.addEventListener('load', () => {
 			let json = null;
@@ -325,7 +344,13 @@
 			}
 		});
 		xhr.addEventListener('error', () => reject(new UploadError(lang.HTTP_ERROR)));
-		xhr.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+		xhr.addEventListener('abort', () => {
+			if (stalled) {
+				reject(new UploadError(document.getElementById('phpbb_alert')?.dataset.lTimeoutProcessingReq || lang.HTTP_ERROR));
+				return;
+			}
+			reject(new DOMException('Aborted', 'AbortError'));
+		});
 
 		if (signal) {
 			if (signal.aborted) {
@@ -335,6 +360,7 @@
 			signal.addEventListener('abort', () => xhr.abort(), { once: true });
 		}
 
+		resetStallTimer();
 		xhr.send(fields);
 	});
 

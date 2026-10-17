@@ -117,6 +117,15 @@ document.addEventListener('click', (event) => {
 	});
 });
 
+/** How long an AJAX action may take before it is aborted (prosilver's core.js also uses 60s) */
+const AJAX_TIMEOUT = 60000;
+
+/** "Request timed out." in an alert, with the strings footer.html puts on #phpbb_alert */
+function showAjaxTimeout() {
+	const strings = document.getElementById('phpbb_alert')?.dataset || {};
+	window.phpbb?.alert?.(strings.lErr || '', strings.lTimeoutProcessingReq || '');
+}
+
 /**
  * Message editor bindings (posting_editor.html, the topic review in posting_topic_review.html and the
  * PM history on the compose page). They call the editor functions further down ("Message
@@ -1164,12 +1173,61 @@ document.addEventListener('DOMContentLoaded', () => {
 				document.body.append(indicator);
 			}
 
+			// Safety net for any caller that never fades the indicator out (a request that hangs
+			// rather than fails, or an extension calling phpbb.loadingIndicator() itself): after
+			// the AJAX timeout plus a margin the scrim goes and "Request timed out." is shown, as
+			// prosilver's core.js does. Neptune's own requests abort first (ajaxJson() below), so
+			// this only fires for others (thirteenth audit, P2-4).
+			clearTimeout(indicator.timeoutTimer);
+			indicator.timeoutTimer = setTimeout(() => {
+				fadeOutAndRemove(indicator, phpbb.alertTime);
+				showAjaxTimeout();
+			}, AJAX_TIMEOUT + 5000);
+
 			return {
-				fadeOut: (duration) => fadeOutAndRemove(indicator, duration || phpbb.alertTime),
+				fadeOut: (duration) => {
+					clearTimeout(indicator.timeoutTimer);
+					fadeOutAndRemove(indicator, duration || phpbb.alertTime);
+				},
 			};
 		};
 	}
 })();
+
+/**
+ * Neptune's AJAX actions (mark forums / topics read, poll voting) fetch through ajaxJson(),
+ * which aborts the request after AJAX_TIMEOUT. A request that hangs never rejects, so without
+ * this the full-screen loading scrim stayed up for good. A timeout is reported with core's
+ * TIMEOUT_PROCESSING_REQ ("Request timed out."); other failures keep each action's plain
+ * fallback (follow the link, submit the form). AbortSignal.timeout() is not used: Safari only
+ * has it from 16.0, and the browserslist still includes Safari 14.1 and 15.
+ *
+ * @param {string} url
+ * @param {RequestInit} options
+ * @param {{requireOk?: boolean}} settings requireOk rejects a non-2xx answer instead of parsing it
+ * @returns {Promise<any>} The parsed JSON answer
+ */
+const ajaxJson = (url, options = {}, { requireOk = true } = {}) => {
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), AJAX_TIMEOUT);
+
+	return fetch(url, { ...options, signal: controller.signal })
+		.then(response => (requireOk && !response.ok) ? Promise.reject(response) : response.json())
+		.finally(() => clearTimeout(timer));
+};
+
+/** True for the AbortError ajaxJson() rejects with when it times out */
+const isAjaxTimeout = error => error instanceof DOMException && error.name === 'AbortError';
+
+/**
+ * Remove the scrim and say the request timed out.
+ *
+ * @param {{fadeOut: function(number): void}} indicator Handle from phpbb.loadingIndicator()
+ */
+const ajaxTimedOut = (indicator) => {
+	indicator.fadeOut(phpbb.alertTime);
+	showAjaxTimeout();
+};
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -1464,11 +1522,10 @@ document.addEventListener('DOMContentLoaded', () => {
 		event.preventDefault();
 		const indicator = phpbb.loadingIndicator();
 
-		fetch(link.href, {
+		ajaxJson(link.href, {
 			credentials: 'same-origin',
 			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
 		})
-			.then(response => response.ok ? response.json() : Promise.reject(response))
 			.then((res) => {
 				indicator.fadeOut(phpbb.alertTime);
 
@@ -1513,8 +1570,12 @@ document.addEventListener('DOMContentLoaded', () => {
 					phpbb.closeDarkenWrapper(3000);
 				}
 			})
-			.catch(() => {
-				// Anything unexpected: fall back to the plain, non-JS behaviour
+			.catch((error) => {
+				if (isAjaxTimeout(error)) {
+					ajaxTimedOut(indicator);
+					return;
+				}
+				// Anything else unexpected: fall back to the plain, non-JS behaviour
 				window.location.href = link.href;
 			});
 	});
@@ -1534,11 +1595,10 @@ document.addEventListener('DOMContentLoaded', () => {
 		event.preventDefault();
 		const indicator = phpbb.loadingIndicator();
 
-		fetch(link.href, {
+		ajaxJson(link.href, {
 			credentials: 'same-origin',
 			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
 		})
-			.then(response => response.ok ? response.json() : Promise.reject(response))
 			.then((res) => {
 				indicator.fadeOut(phpbb.alertTime);
 
@@ -1576,8 +1636,12 @@ document.addEventListener('DOMContentLoaded', () => {
 					phpbb.closeDarkenWrapper(3000);
 				}
 			})
-			.catch(() => {
-				// Anything unexpected: fall back to the plain, non-JS behaviour
+			.catch((error) => {
+				if (isAjaxTimeout(error)) {
+					ajaxTimedOut(indicator);
+					return;
+				}
+				// Anything else unexpected: fall back to the plain, non-JS behaviour
 				window.location.href = link.href;
 			});
 	});
@@ -1620,13 +1684,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			HTMLFormElement.prototype.submit.call(form);
 		};
 
-		fetch(form.action, {
+		ajaxJson(form.action, {
 			method: 'POST',
 			body: data,
 			credentials: 'same-origin',
 			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-		})
-			.then(response => response.json())
+		}, { requireOk: false })
 			.then((res) => {
 				indicator.fadeOut(phpbb.alertTime);
 
@@ -1708,7 +1771,7 @@ document.addEventListener('DOMContentLoaded', () => {
 					}, 5000);
 				}
 			})
-			.catch(fallback);
+			.catch(error => (isAjaxTimeout(error) ? ajaxTimedOut(indicator) : fallback()));
 	});
 
 	// 11. Reveal a hidden post (ignored foe or soft-deleted) in place
