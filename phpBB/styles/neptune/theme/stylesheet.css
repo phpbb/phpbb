@@ -2666,8 +2666,11 @@ video {
 .c-emoji-cats button[aria-current="true"]:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
 }
+/* scroll-pt-7: an emoji focused with the arrow keys scrolls clear of the sticky section
+	   heading instead of sitting under it (WCAG 2.4.11; thirteenth audit) */
 .c-emoji-scroll {
   height: 16rem;
+  scroll-padding-top: 1.75rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -3364,11 +3367,11 @@ video {
 .min-h-11 {
   min-height: 2.75rem;
 }
-.min-h-full {
-  min-height: 100%;
-}
 .min-h-8 {
   min-height: 2rem;
+}
+.min-h-full {
+  min-height: 100%;
 }
 .w-0 {
   width: 0px;
@@ -4456,15 +4459,31 @@ video {
 .font-sans {
   font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
 .text-3xl {
   font-size: 1.875rem;
   line-height: 2.25rem;
+}
+.text-\[10px\] {
+  font-size: 10px;
 }
 .text-\[11\.5px\] {
   font-size: 11.5px;
 }
 .text-\[11px\] {
   font-size: 11px;
+}
+.text-\[13px\] {
+  font-size: 13px;
+}
+.text-\[15px\] {
+  font-size: 15px;
+}
+.text-\[19px\] {
+  font-size: 19px;
 }
 .text-base {
   font-size: 1rem;
@@ -4485,22 +4504,6 @@ video {
 .text-xs {
   font-size: 0.75rem;
   line-height: 1rem;
-}
-.text-2xl {
-  font-size: 1.5rem;
-  line-height: 2rem;
-}
-.text-\[10px\] {
-  font-size: 10px;
-}
-.text-\[13px\] {
-  font-size: 13px;
-}
-.text-\[15px\] {
-  font-size: 15px;
-}
-.text-\[19px\] {
-  font-size: 19px;
 }
 .font-black {
   font-weight: 900;
@@ -6332,6 +6335,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(51 65 85 / var(--tw-text-opacity, 1));
 }
+.dark\:text-slate-900:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
+}
 .dark\:text-violet-300:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(196 181 253 / var(--tw-text-opacity, 1));
@@ -6339,10 +6346,6 @@ video {
 .dark\:text-white:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-.dark\:text-slate-900:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
 }
 .dark\:ring-slate-700:is(.dark *) {
   --tw-ring-opacity: 1;
@@ -6392,6 +6395,10 @@ video {
 .dark\:hover\:bg-amber-950\/40:hover:is(.dark *) {
   background-color: rgb(69 26 3 / 0.4);
 }
+.dark\:hover\:bg-brand-300:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-300, 208.6 71.2% 76.9%) / var(--tw-bg-opacity, 1));
+}
 .dark\:hover\:bg-red-950\/20:hover:is(.dark *) {
   background-color: rgb(69 10 10 / 0.2);
 }
@@ -6432,10 +6439,6 @@ video {
 }
 .dark\:hover\:bg-slate-800\/70:hover:is(.dark *) {
   background-color: rgb(30 41 59 / 0.7);
-}
-.dark\:hover\:bg-brand-300:hover:is(.dark *) {
-  --tw-bg-opacity: 1;
-  background-color: hsl(var(--brand-300, 208.6 71.2% 76.9%) / var(--tw-bg-opacity, 1));
 }
 .dark\:hover\:text-amber-300:hover:is(.dark *) {
   --tw-text-opacity: 1;
@@ -6484,11 +6487,11 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(245 158 11 / var(--tw-ring-opacity, 1));
 }
-.dark\:focus-visible\:ring-offset-slate-900:focus-visible:is(.dark *) {
-  --tw-ring-offset-color: #0f172a;
-}
 .dark\:focus-visible\:ring-offset-slate-800:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #1e293b;
+}
+.dark\:focus-visible\:ring-offset-slate-900:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
 }
 .dark\:disabled\:text-slate-400:disabled:is(.dark *) {
   --tw-text-opacity: 1;

@@ -1221,8 +1221,10 @@
 		@apply dark:bg-brand-400 dark:text-slate-900 dark:hover:bg-brand-300 dark:hover:text-slate-900 dark:focus-visible:ring-offset-slate-900;
 	}
 
+	/* scroll-pt-7: an emoji focused with the arrow keys scrolls clear of the sticky section
+	   heading instead of sitting under it (WCAG 2.4.11; thirteenth audit) */
 	.c-emoji-scroll {
-		@apply h-64 overflow-y-auto overscroll-contain focus:outline-none;
+		@apply h-64 overflow-y-auto overscroll-contain scroll-pt-7 focus:outline-none;
 	}
 
 	.c-emoji-heading {

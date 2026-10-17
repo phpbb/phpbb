@@ -26,6 +26,8 @@
 	const search = picker.querySelector('.c-emoji-search');
 	const scroller = picker.querySelector('.c-emoji-scroll');
 	const foot = picker.querySelector('.c-emoji-foot');
+	const status = picker.querySelector('[data-emoji-status]');
+	let statusTimer = null;
 	const toneButton = picker.querySelector('.c-emoji-tone');
 	const catButtons = [...picker.querySelectorAll('.c-emoji-cats [data-group]')];
 	const phone = window.matchMedia('(max-width: 639px)');
@@ -178,6 +180,7 @@
 				: '<p class="c-emoji-empty">' + escapeHtml(picker.dataset.lNoResults) + '</p>';
 			picker.classList.add('is-searching');
 			showInfo(list[0] || null);
+			announceResults(list.length);
 		} else {
 			const r = recentList();
 
@@ -196,6 +199,7 @@
 
 			picker.classList.remove('is-searching');
 			showInfo(null);
+			announceResults(null);
 		}
 
 		scroller.innerHTML = html;
@@ -230,6 +234,24 @@
 			render();
 			scroller.scrollTop = st + (scroller.querySelector('.c-emoji-section')?.offsetHeight || 0);
 		}
+	};
+
+	/**
+	 * Search status for screen readers, once typing pauses: "Search results (12)" or "No emoji
+	 * found.". Cleared when the search is emptied. The visual foot is aria-hidden.
+	 */
+	const announceResults = count => {
+		clearTimeout(statusTimer);
+		if (!status) {
+			return;
+		}
+		if (count === null) {
+			status.textContent = '';
+			return;
+		}
+		statusTimer = setTimeout(() => {
+			status.textContent = count ? picker.dataset.lResults + ' (' + count + ')' : picker.dataset.lNoResults;
+		}, 600);
 	};
 
 	const showInfo = e => {

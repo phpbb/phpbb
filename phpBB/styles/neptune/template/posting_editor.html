@@ -217,7 +217,10 @@
 	<div class="c-emoji-scroll" tabindex="-1">
 		<p class="c-emoji-empty">{{ lang('LOADING') }}</p>
 	</div>
-	<div class="c-emoji-foot" aria-live="polite"></div>
+	{#- The foot shows the hovered or focused emoji for sighted users only (each emoji button is
+	    already named). Search results are announced by the quiet status line instead. -#}
+	<div class="c-emoji-foot" aria-hidden="true"></div>
+	<p class="sr-only" role="status" data-emoji-status></p>
 </div>
 
 {% EVENT posting_editor_message_before %}

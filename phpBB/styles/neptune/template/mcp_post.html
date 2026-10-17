@@ -158,7 +158,7 @@
 
 			{# Limited height with its own scroll, like prosilver's .post_details; the expand
 			   button above lifts the limit (only shown when the post actually overflows). #}
-			<div id="post_details" class="content post_details max-h-[32rem] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 text-sm md:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">
+			<div id="post_details" tabindex="0" role="region" aria-label="{{ lang('POST_DETAILS') }}" class="content post_details max-h-[32rem] overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 text-sm md:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">
 				{{ POST_PREVIEW }}
 			</div>
 
@@ -255,15 +255,15 @@
 												<div class="postbody mt-1 text-sm text-slate-700 dark:text-slate-300 break-words">{{ usernotes.ACTION }}</div>
 											</div>
 											{% if S_CLEAR_ALLOWED %}
-												<input type="checkbox" name="marknote[]" value="{{ usernotes.ID }}" class="c-check mt-0.5" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_AT }}" />
+												<input type="checkbox" name="marknote[]" value="{{ usernotes.ID }}" class="c-check mt-0.5" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_BY|striptags }}, {{ usernotes.REPORT_AT }}" />
 											{% endif %}
 										</li>
 									{% endfor %}
 								</ul>
 								{% if S_CLEAR_ALLOWED %}
 									<div class="flex flex-wrap items-center justify-end gap-2">
-										<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="c-button-secondary">{{ lang('DELETE_ALL') }}</button>
-										<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="c-button-secondary">{{ lang('DELETE_MARKED') }}</button>
+										<button type="submit" name="action[del_all]" value="{{ lang('DELETE_ALL') }}" class="c-button-danger-outline" data-confirm="{{ lang('CONFIRM_OPERATION')|e('html_attr') }}">{{ lang('DELETE_ALL') }}</button>
+										<button type="submit" name="action[del_marked]" value="{{ lang('DELETE_MARKED') }}" class="c-button-danger">{{ lang('DELETE_MARKED') }}</button>
 									</div>
 								{% endif %}
 							{% endif %}

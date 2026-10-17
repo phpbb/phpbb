@@ -35,7 +35,7 @@
 			</div>
 
 			{% if S_DISPLAY_SEARCHBOX %}
-				<form method="get" id="topic-search" action="{{ S_SEARCHBOX_ACTION }}" role="search" class="relative w-full md:w-auto md:min-w-[240px] shrink-0">
+				<form method="get" id="topic-search" action="{{ S_SEARCHBOX_ACTION }}" role="search" aria-label="{{ lang('SEARCH_TOPIC')|replace({'…': '', '...': ''})|trim }}" class="relative w-full md:w-auto md:min-w-[240px] shrink-0">
 					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 					</span>
@@ -552,7 +552,7 @@
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
 				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
-				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="c-button-primary" />
+				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" aria-keyshortcuts="Control+Enter Meta+Enter" class="default-submit-action c-button-primary" />
 			</div>
 		</div>
 		{% EVENT quickreply_editor_panel_after %}

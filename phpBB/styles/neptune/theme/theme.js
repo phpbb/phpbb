@@ -120,6 +120,39 @@ document.addEventListener('click', (event) => {
 /** How long an AJAX action may take before it is aborted (prosilver's core.js also uses 60s) */
 const AJAX_TIMEOUT = 60000;
 
+/**
+ * Short spoken announcements (loading, web push subscribed) through one persistent polite
+ * status region. It is created empty when the page loads and the text is written a moment
+ * later, so screen readers notice the change; a region created with its text already inside
+ * is often not read (thirteenth audit).
+ *
+ * @param {string} text Empty clears the region
+ */
+function announcerRegion() {
+	let region = document.getElementById('c-announcer');
+	if (!region) {
+		region = document.createElement('div');
+		region.id = 'c-announcer';
+		region.className = 'sr-only';
+		region.setAttribute('role', 'status');
+		document.body.append(region);
+	}
+	return region;
+}
+
+function announce(text) {
+	const region = announcerRegion();
+	clearTimeout(region.announceTimer);
+	region.textContent = '';
+	if (text) {
+		region.announceTimer = setTimeout(() => {
+			region.textContent = text;
+		}, 150);
+	}
+}
+
+document.addEventListener('DOMContentLoaded', announcerRegion);
+
 /** "Request timed out." in an alert, with the strings footer.html puts on #phpbb_alert */
 function showAjaxTimeout() {
 	const strings = document.getElementById('phpbb_alert')?.dataset || {};
@@ -1162,15 +1195,14 @@ document.addEventListener('DOMContentLoaded', () => {
 			let indicator = document.getElementById('loading_indicator');
 
 			if (!indicator) {
-				// A status region, so "Loading..." is announced; the spinner only turns when motion
-				// is allowed (with reduced motion it stays a still ring)
+				// "Loading..." is spoken through the persistent announcer (announce()); the spinner
+				// only turns when motion is allowed (with reduced motion it stays a still ring)
 				indicator = document.createElement('div');
 				indicator.id = 'loading_indicator';
-				indicator.setAttribute('role', 'status');
 				indicator.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/30';
-				indicator.innerHTML = '<span class="h-8 w-8 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only"></span>';
-				indicator.lastChild.textContent = document.getElementById('phpbb_alert')?.dataset.lLoading || '';
+				indicator.innerHTML = '<span class="h-8 w-8 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin" aria-hidden="true"></span>';
 				document.body.append(indicator);
+				announce(document.getElementById('phpbb_alert')?.dataset.lLoading || '');
 			}
 
 			// Safety net for any caller that never fades the indicator out (a request that hangs
@@ -1180,6 +1212,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			// this only fires for others (thirteenth audit, P2-4).
 			clearTimeout(indicator.timeoutTimer);
 			indicator.timeoutTimer = setTimeout(() => {
+				// phpbb.alert() can remove the scrim directly (without fadeOut); then there is nothing
+				// left to time out
+				if (!indicator.isConnected || indicator.style.opacity === '0') {
+					return;
+				}
 				fadeOutAndRemove(indicator, phpbb.alertTime);
 				showAjaxTimeout();
 			}, AJAX_TIMEOUT + 5000);
@@ -1398,7 +1435,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		const period = document.getElementById(trigger.getAttribute('aria-controls'))
 			?.querySelector('select[name="st"]')?.selectedOptions[0]?.textContent.trim();
 		if (period) {
-			trigger.setAttribute('aria-label', `${trigger.getAttribute('aria-label')}, ${period}`);
+			// Core's COMMA_SEPARATOR (display_options.html), so the join is localised
+			const separator = trigger.dataset.sortDaysActive || ', ';
+			trigger.setAttribute('aria-label', `${trigger.getAttribute('aria-label')}${separator}${period}`);
 		}
 	});
 
@@ -1471,7 +1510,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	if (webpushBar && subscribeButton) {
 		const syncWebpushBar = () => {
-			webpushBar.classList.toggle('hidden', subscribeButton.classList.contains('hidden'));
+			const subscribed = subscribeButton.classList.contains('hidden');
+			const hadFocus = webpushBar.contains(document.activeElement);
+			webpushBar.classList.toggle('hidden', subscribed);
+			// Subscribing hides the bar under the keyboard user's focus: put focus back on the bell
+			// and say it worked (the unsubscribe switch's name is core's "Subscribed").
+			if (subscribed && hadFocus) {
+				document.querySelector('[aria-controls="notification-menu"]')?.focus();
+				announce(document.getElementById('unsubscribe_webpush')?.getAttribute('aria-label') || '');
+			}
 		};
 
 		new MutationObserver(syncWebpushBar).observe(subscribeButton, {
@@ -1841,6 +1888,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		backToTop.addEventListener('click', (event) => {
 			event.preventDefault();
 			window.scrollTo({ top: 0, behavior: reducedMotionPref.matches ? 'auto' : 'smooth' });
+			// Keyboard focus follows to the top too, instead of staying in the footer. preventScroll
+			// keeps the smooth scroll; tabindex="-1" makes <main> focusable without a Tab stop.
+			const main = document.getElementById('main-content');
+			if (main) {
+				if (!main.hasAttribute('tabindex')) {
+					main.setAttribute('tabindex', '-1');
+				}
+				main.focus({ preventScroll: true });
+			}
 		});
 	}
 

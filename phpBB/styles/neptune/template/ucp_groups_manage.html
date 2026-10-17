@@ -35,7 +35,8 @@
 					<fieldset>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 							<div class="sm:col-span-1 sm:pt-2.5">
-								<label for="group_name" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_NAME') ~ lang('COLON') }}</label>
+								{# A special group's name can't be edited (plain text, hidden field), so there is no control to label #}
+								<{{ S_SPECIAL_GROUP ? 'span' : 'label for="group_name"' }} class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_NAME') ~ lang('COLON') }}</{{ S_SPECIAL_GROUP ? 'span' : 'label' }}>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
 								{% if S_SPECIAL_GROUP %}

@@ -71,7 +71,7 @@
 						{% if S_RULE_SELECT %}
 							<input type="submit" name="back[rule]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-sm" />
 						{% else %}
-							<label class="block text-sm font-semibold text-slate-800 dark:text-slate-200">&nbsp;</label>
+							<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 						{% endif %}
 					</div>
 					<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
@@ -92,7 +92,7 @@
 							{% if S_COND_SELECT %}
 								<input type="submit" name="back[cond]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-sm" />
 							{% else %}
-								<label class="block text-sm font-semibold text-slate-800 dark:text-slate-200">&nbsp;</label>
+								<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 							{% endif %}
 						</div>
 						<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
@@ -122,7 +122,7 @@
 						{% if S_ACTION_SELECT %}
 							<input type="submit" name="back[action]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-sm" />
 						{% else %}
-							<label class="block text-sm font-semibold text-slate-800 dark:text-slate-200">&nbsp;</label>
+							<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 						{% endif %}
 					</div>
 					<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
@@ -234,7 +234,7 @@
 
 			<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 				<div class="sm:col-span-1">
-					<label class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('DEFAULT_ACTION') ~ lang('COLON') }}</label>
+					<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('DEFAULT_ACTION') ~ lang('COLON') }}</span>
 					<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('DEFAULT_ACTION_EXPLAIN') }}</span>
 				</div>
 				<div class="sm:col-span-2 space-y-3">

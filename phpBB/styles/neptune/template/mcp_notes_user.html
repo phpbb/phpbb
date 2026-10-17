@@ -61,7 +61,7 @@
 									<td class="p-3.5 hidden md:table-cell align-top whitespace-nowrap text-slate-500 dark:text-slate-400">{{ usernotes.REPORT_AT }}</td>
 									{% if S_CLEAR_ALLOWED %}
 										<td class="mark p-3.5 pe-4 w-16 text-end align-middle">
-											<input type="checkbox" name="marknote[]" id="note-{{ usernotes.ID }}" value="{{ usernotes.ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_AT }}" />
+											<input type="checkbox" name="marknote[]" id="note-{{ usernotes.ID }}" value="{{ usernotes.ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_BY|striptags }}, {{ usernotes.REPORT_AT }}" />
 										</td>
 									{% endif %}
 								</tr>

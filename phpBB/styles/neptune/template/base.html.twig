@@ -108,7 +108,10 @@
 		{% include 'header.html' %}
 	{% endblock %}
 
-	{% EVENT overall_header_page_body_before %}
+	{#- The four overall_* page-body events stay off simple pages (member-search popup, smilies,
+	    simple message), as in prosilver's simple_header/simple_footer, so an extension's banner
+	    never lands inside a popup (thirteenth audit). -#}
+	{% if not simple_page %}{% EVENT overall_header_page_body_before %}{% endif %}
 
 	<!-- Main Content Landmark -->
 	<main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 focus:outline-none">
@@ -119,15 +122,15 @@
 			</div>
 		{% endif %}
 
-		{% EVENT overall_header_content_before %}
+		{% if not simple_page %}{% EVENT overall_header_content_before %}{% endif %}
 
 		{% block content %}
 		{% endblock %}
 
-		{% EVENT overall_footer_content_after %}
+		{% if not simple_page %}{% EVENT overall_footer_content_after %}{% endif %}
 	</main>
 
-	{% EVENT overall_footer_page_body_after %}
+	{% if not simple_page %}{% EVENT overall_footer_page_body_after %}{% endif %}
 
 	{% block footer %}
 		{% include 'footer.html' %}
