@@ -20,10 +20,10 @@
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 					<div class="sm:col-span-1 sm:pt-2.5">
-						<label for="images1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_IMAGES') ~ lang('COLON') }}</label>
+						<span id="images_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_IMAGES') ~ lang('COLON') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="images_label">
 							<label for="images1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 								<input type="radio" name="images" id="images1" value="1"{% if S_IMAGES %} checked="checked"{% endif %} class="c-choice" />
 								<span>{{ lang('YES') }}</span>
@@ -38,10 +38,10 @@
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 					<div class="sm:col-span-1 sm:pt-2.5">
-						<label for="smilies1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_SMILIES') ~ lang('COLON') }}</label>
+						<span id="smilies_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_SMILIES') ~ lang('COLON') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="smilies_label">
 							<label for="smilies1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 								<input type="radio" name="smilies" id="smilies1" value="1"{% if S_SMILIES %} checked="checked"{% endif %} class="c-choice" />
 								<span>{{ lang('YES') }}</span>
@@ -56,10 +56,10 @@
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 					<div class="sm:col-span-1 sm:pt-2.5">
-						<label for="sigs1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_SIGS') ~ lang('COLON') }}</label>
+						<span id="sigs_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_SIGS') ~ lang('COLON') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="sigs_label">
 							<label for="sigs1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 								<input type="radio" name="sigs" id="sigs1" value="1"{% if S_SIGS %} checked="checked"{% endif %} class="c-choice" />
 								<span>{{ lang('YES') }}</span>
@@ -74,10 +74,10 @@
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 					<div class="sm:col-span-1 sm:pt-2.5">
-						<label for="avatars1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_AVATARS') ~ lang('COLON') }}</label>
+						<span id="avatars_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('VIEW_AVATARS') ~ lang('COLON') }}</span>
 					</div>
 					<div class="sm:col-span-2 space-y-2">
-						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="avatars_label">
 							<label for="avatars1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 								<input type="radio" name="avatars" id="avatars1" value="1"{% if S_AVATARS %} checked="checked"{% endif %} class="c-choice" />
 								<span>{{ lang('YES') }}</span>
@@ -93,10 +93,10 @@
 				{% if S_CHANGE_CENSORS %}
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 						<div class="sm:col-span-1 sm:pt-2.5">
-							<label for="wordcensor1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('DISABLE_CENSORS') ~ lang('COLON') }}</label>
+							<span id="wordcensor_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('DISABLE_CENSORS') ~ lang('COLON') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+							<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="wordcensor_label">
 								<label for="wordcensor1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 									<input type="radio" name="wordcensor" id="wordcensor1" value="1"{% if S_DISABLE_CENSORS %} checked="checked"{% endif %} class="c-choice" />
 									<span>{{ lang('YES') }}</span>

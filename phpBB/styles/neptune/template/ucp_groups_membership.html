@@ -34,7 +34,7 @@
 									<div class="flex items-start justify-between gap-4 p-3 sm:p-4">
 										<div class="list-inner min-w-0 text-sm">
 											{% if S_CHANGE_DEFAULT %}
-												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if leader.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ leader.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
+												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" aria-label="{{ lang('CHANGE_DEFAULT_GROUP') ~ lang('COLON') }} {{ leader.GROUP_NAME|striptags }}" type="radio" name="default"{% if leader.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ leader.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
 											{% endif %}
 											<a href="{{ leader.U_VIEW_GROUP }}" class="forumtitle group-coloured font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if leader.GROUP_COLOUR %} style="color:#{{ leader.GROUP_COLOUR }}"{% endif %}>{{ leader.GROUP_NAME }}</a>
 											{% if leader.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ leader.GROUP_DESC }}</div>{% endif %}
@@ -62,7 +62,7 @@
 									<div class="flex items-start justify-between gap-4 p-3 sm:p-4">
 										<div class="list-inner min-w-0 text-sm">
 											{% if S_CHANGE_DEFAULT %}
-												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" type="radio" name="default"{% if member.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ member.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
+												<input title="{{ lang('CHANGE_DEFAULT_GROUP') }}" aria-label="{{ lang('CHANGE_DEFAULT_GROUP') ~ lang('COLON') }} {{ member.GROUP_NAME|striptags }}" type="radio" name="default"{% if member.S_GROUP_DEFAULT %} checked="checked"{% endif %} value="{{ member.GROUP_ID }}" class="c-choice me-1.5 align-[-2px]" />
 											{% endif %}
 											<a href="{{ member.U_VIEW_GROUP }}" class="forumtitle group-coloured font-bold text-brand-600 dark:text-brand-400 hover:underline"{% if member.GROUP_COLOUR %} style="color:#{{ member.GROUP_COLOUR }}"{% endif %}>{{ member.GROUP_NAME }}</a>
 											{% if member.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ member.GROUP_DESC }}</div>{% endif %}
@@ -145,7 +145,7 @@
 					{% if SHOW_BUTTONS == 1 %}
 						<div class="right-box flex flex-wrap items-center gap-2 sm:ms-auto">
 							<label for="action" class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('SELECT') ~ lang('COLON') }}</label>
-							<select name="action" id="action" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+							<select name="action" id="action" class="c-select">
 								<option value="join">{{ lang('JOIN_SELECTED') }}</option>
 								<option value="resign">{{ lang('RESIGN_SELECTED') }}</option>
 								<option value="demote">{{ lang('DEMOTE_SELECTED') }}</option>

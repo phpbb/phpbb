@@ -29,9 +29,9 @@
 						<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 							<div class="space-y-2">
 								{% EVENT memberlist_body_group_name_before %}
-								<h2 class="group-title group-coloured text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white" {% if GROUP_COLOR %}style="color: #{{ GROUP_COLOR }};"{% endif %}>
+								<h1 class="group-title group-coloured text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white" {% if GROUP_COLOR %}style="color: #{{ GROUP_COLOR }};"{% endif %}>
 									{{ GROUP_NAME }}
-								</h2>
+								</h1>
 								{% EVENT memberlist_body_group_name_after %}
 
 								<div class="group-description text-sm text-slate-600 dark:text-slate-300 flex items-center gap-2 flex-wrap">
@@ -79,14 +79,14 @@
 					{% EVENT memberlist_body_page_title_before %}
 					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 						<div>
-							<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white">
+							<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white">
 								{{ PAGE_TITLE }}
 								{% if SEARCH_WORDS %}
 									<span class="text-sm font-semibold text-slate-500 dark:text-slate-400">
 						{{ lang('COLON') }} <a href="{{ U_SEARCH_WORDS }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ SEARCH_WORDS }}</a>
 					</span>
 								{% endif %}
-							</h2>
+							</h1>
 						</div>
 
 						<div class="flex items-center gap-3">
@@ -106,9 +106,10 @@
 					<!-- Action Bar Top: Alphabetical Jump Index & Pagination Summary -->
 					<div class="action-bar bar-top flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
 						<div class="member-search flex items-center gap-1 flex-wrap text-xs">
+							{#- On touch every letter becomes a 44px box and the row wraps; on a mouse the compact strip stays. -#}
 							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-[11px] tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
 							{% for first_char in loops.first_char %}
-								<a href="{{ first_char.U_SORT }}" class="px-1.5 py-0.5 font-bold rounded text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800 transition-colors">
+								<a href="{{ first_char.U_SORT }}" class="px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center font-bold rounded text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800 transition-colors">
 									{{ first_char.DESC }}
 								</a>
 							{% endfor %}
@@ -197,7 +198,9 @@
 							{% set member_header_rendered = true %}
 							{% endif %}
 
-							<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors {% if memberrow.S_INACTIVE %}opacity-60 italic{% endif %}">
+							{#- Inactive members: a faint row tint, italics and the "(Inactive)" note. No opacity:
+							    opacity-60 took the row's text to about 2.9:1. -#}
+							<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors {% if memberrow.S_INACTIVE %}italic bg-slate-50 dark:bg-slate-800/30{% endif %}">
 								<td class="px-4 py-3.5">
 									<div class="flex items-center gap-3">
 										{% if S_IN_SEARCH_POPUP and not S_SELECT_SINGLE %}
@@ -307,13 +310,13 @@
 					<fieldset class="display-options flex items-center justify-end gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
 						<label for="sk" class="text-slate-600 dark:text-slate-400 font-medium">
 							{{ lang('SELECT_SORT_METHOD') ~ lang('COLON') }}
-							<select name="sk" id="sk" class="ms-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white">
+							<select name="sk" id="sk" class="c-select ms-1">
 								{{ S_MODE_SELECT }}
 							</select>
 						</label>
 						<label for="sd" class="text-slate-600 dark:text-slate-400 font-medium">
 							{{ lang('ORDER') }}
-							<select name="sd" id="sd" class="ms-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white">
+							<select name="sd" id="sd" class="c-select ms-1">
 								{{ S_ORDER_SELECT }}
 							</select>
 						</label>

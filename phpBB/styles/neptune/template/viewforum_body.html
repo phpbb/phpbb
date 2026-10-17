@@ -47,7 +47,7 @@
 				<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 					{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 				</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="w-full ps-9 {% if U_SEARCH_FORUM %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="c-input h-9 w-full text-xs ps-9 {% if U_SEARCH_FORUM %}pe-10{% else %}pe-4{% endif %}" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
 					{% if U_SEARCH_FORUM %}
 						<!-- Advanced search, limited to this forum -->
@@ -105,12 +105,12 @@
 {# New topic button. In a locked forum it stays a link (moderators may still post) but is muted and shows a lock, as in prosilver #}
 {% set new_topic_button %}
 	{% if S_IS_LOCKED %}
-		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="c-button-secondary" role="button">
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="c-button-secondary">
 			{{ Icon('font', 'lock', '', true, 'w-4 h-4') }}
 			{{ lang('BUTTON_FORUM_LOCKED') }}
 		</a>
 	{% else %}
-		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('POST_TOPIC') }}" class="c-button-primary" role="button">
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('POST_TOPIC') }}" class="c-button-primary">
 			{{ Icon('font', 'plus', '', true, 'w-4 h-4') }}
 			{{ lang('POST_NEW_TOPIC') }}
 		</a>
@@ -173,11 +173,11 @@
 
 				<div class="space-y-1.5">
 					<label for="username" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">{{ lang('USERNAME') ~ lang('COLON') }}</label>
-					<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" autocomplete="username" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
+					<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" autocomplete="username" class="inputbox c-input w-full" />
 				</div>
 				<div class="space-y-1.5">
 					<label for="password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
-					<input type="password" name="password" id="password" size="25" autocomplete="current-password" class="inputbox w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors" />
+					<input type="password" name="password" id="password" size="25" autocomplete="current-password" class="inputbox c-input w-full" />
 				</div>
 				<div class="space-y-2">
 					{% if S_AUTOLOGIN_ENABLED %}
@@ -221,7 +221,7 @@
 	{% if loops.topicrow|length %}
 	<div class="bg-gradient-to-r from-brand-600 to-brand-500 px-5 py-3.5 flex items-center justify-between text-white select-none text-[11px] font-bold uppercase tracking-wider">
 		<div class="flex-1 min-w-0">
-			<span{% if S_DISPLAY_ACTIVE %} id="active_topics"{% endif %}>{{ topic_list_title }}</span>
+			<h2{% if S_DISPLAY_ACTIVE %} id="active_topics"{% endif %}>{{ topic_list_title }}</h2>
 		</div>
 		<div class="hidden sm:flex items-center gap-6 text-center flex-shrink-0 pe-8">
 			<span class="w-16">{{ lang('REPLIES') }}</span>
@@ -369,8 +369,8 @@
 							<!-- Attachments Indicator -->
 							{% if topicrow.ATTACH_ICON_IMG %}
 								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-500 dark:text-slate-400">
-							{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}
-						</span>
+									{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span>
+								</span>
 							{% endif %}
 						</div>
 						{% EVENT topiclist_row_topic_title_after %}
@@ -504,7 +504,7 @@
 {% if S_IS_POSTABLE and loops.rules|length %}
 	<div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end text-xs">
 		<div class="md:text-end space-y-1">
-			<h4 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px]">{{ lang('FORUM_PERMISSIONS') }}</h4>
+			<h2 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[11px]">{{ lang('FORUM_PERMISSIONS') }}</h2>
 			<p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
 				{% for rule in loops.rules %}
 					{{ rule.RULE }}<br />
@@ -521,9 +521,9 @@
 	<div class="stat-block online-list mt-6 p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-3 transition-colors duration-200">
 		<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
 			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-brand-500') }}
-			<h4 class="font-bold text-slate-800 dark:text-slate-100">
+			<h2 class="font-bold text-slate-800 dark:text-slate-100">
 				<a href="{{ U_VIEWONLINE }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
-			</h4>
+			</h2>
 		</div>
 		<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
 			{{ LOGGED_IN_USER_LIST }}

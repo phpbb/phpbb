@@ -403,6 +403,12 @@
 			}
 
 			const formData = new FormData(form);
+			// A new upload replaces the avatar. With "Delete avatar" still ticked, core would
+			// answer with its delete confirmation page instead of JSON, so the tick goes.
+			formData.delete('avatar_delete');
+			form.querySelectorAll('input[name="avatar_delete"]').forEach((box) => {
+				box.checked = false;
+			});
 			formData.set('avatar_upload_file', upload);
 			formData.set(submitter.name, submitter.value);
 

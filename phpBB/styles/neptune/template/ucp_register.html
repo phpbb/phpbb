@@ -52,7 +52,7 @@
 							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('PASSWORD_EXPLAIN') }}</span>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="password" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="password" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="new-password" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -61,7 +61,7 @@
 							<label for="password_confirm" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('CONFIRM_PASSWORD') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="password" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="password" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="new-password" class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 

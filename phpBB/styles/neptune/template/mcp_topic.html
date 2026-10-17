@@ -120,7 +120,7 @@
 								{% EVENT mcp_topic_postrow_post_subject_after %}
 								{% EVENT mcp_topic_postrow_post_details_before %}
 								<p class="author flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-									<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST ?: lang('VIEW_POST') }}" class="text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400">{{ Icon('font', 'file', '', true, 'w-3 h-3') }}<span class="sr-only">{{ postrow.MINI_POST ?: lang('VIEW_POST') }}</span></a>
+									<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST ?: lang('VIEW_POST') }}" class="text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ Icon('font', 'file', '', true, 'w-3 h-3') }}<span class="sr-only">{{ postrow.MINI_POST ?: lang('VIEW_POST') }}</span></a>
 									<span>{{ lang('POSTED') }} {{ postrow.POST_DATE }} {{ lang('POST_BY_AUTHOR') }} {% EVENT mcp_topic_post_author_full_prepend %}<strong class="font-semibold">{{ postrow.POST_AUTHOR_FULL }}</strong>{% EVENT mcp_topic_post_author_full_append %}</span>
 								</p>
 								{% EVENT mcp_topic_postrow_post_details_after %}

@@ -73,11 +73,11 @@
 						{% if not S_SPECIAL_GROUP %}
 							<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 								<div class="sm:col-span-1 sm:pt-2.5">
-									<label for="group_type1" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_TYPE') ~ lang('COLON') }}</label>
+									<span id="group_type_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('GROUP_TYPE') ~ lang('COLON') }}</span>
 									<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('GROUP_TYPE_EXPLAIN') }}</span>
 								</div>
 								<div class="sm:col-span-2 space-y-2">
-									<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+									<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="group_type_label">
 										<label for="group_type1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 											<input type="radio" class="radio c-choice" name="group_type" id="group_type1" value="{{ GROUP_TYPE_FREE }}"{{ GROUP_FREE }} />
 											<span>{{ lang('GROUP_OPEN') }}</span>
@@ -263,11 +263,11 @@
 					<fieldset>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 							<div class="sm:col-span-1 sm:pt-2.5">
-								<label for="default0" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USER_GROUP_DEFAULT') ~ lang('COLON') }}</label>
+								<span id="default_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USER_GROUP_DEFAULT') ~ lang('COLON') }}</span>
 								<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USER_GROUP_DEFAULT_EXPLAIN') }}</span>
 							</div>
 							<div class="sm:col-span-2 space-y-2">
-								<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10">
+								<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="default_label">
 									<label for="default1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
 										<input type="radio" name="default" id="default1" value="1" class="c-choice" />
 										<span>{{ lang('YES') }}</span>

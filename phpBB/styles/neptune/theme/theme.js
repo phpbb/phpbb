@@ -286,6 +286,21 @@ document.addEventListener('click', (event) => {
 });
 
 /**
+ * <input data-reset-on-edit="#a, #b">: editing the field clears the fields it names, as
+ * core.js does in prosilver. The Gravatar e-mail uses it, so a new address doesn't keep the
+ * old picture's width and height.
+ */
+document.addEventListener('input', (event) => {
+	const selector = event.target.dataset?.resetOnEdit;
+	if (!selector) {
+		return;
+	}
+	document.querySelectorAll(selector).forEach((field) => {
+		field.value = '';
+	});
+});
+
+/**
  * Attachments panel (posting_attach_body.html).
  *
  * <button type="button" class="hidden" data-attach-inline="0" data-attach-filename="a.png">
@@ -461,7 +476,7 @@ function submitFormWith(form, submitter) {
  * field: "Add"), which is handled first and also works in forms without a default action.
  */
 document.addEventListener('keydown', (event) => {
-	if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) {
+	if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || event.defaultPrevented) {
 		return;
 	}
 
@@ -652,7 +667,7 @@ document.addEventListener('keydown', (event) => {
 	};
 
 	textarea.addEventListener('keydown', (event) => {
-		if (event.isComposing || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+		if (event.isComposing || event.keyCode === 229 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
 			return;
 		}
 
@@ -2111,7 +2126,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	window.addEventListener('load', () => {
 		const rootStyle = getComputedStyle(document.documentElement);
-		const brand = (step) => `hsl(${rootStyle.getPropertyValue(`--brand-${step}`).trim()})`;
+		// cookieconsent derives its hover and focus shades by parsing the colour as hex, so an
+		// hsl() value left those invalid. The browser resolves the brand step to rgb() here,
+		// which is then written out as #rrggbb.
+		const probe = document.createElement('span');
+		document.body.append(probe);
+		const brand = (step) => {
+			probe.style.color = `hsl(${rootStyle.getPropertyValue(`--brand-${step}`).trim()})`;
+			const rgb = getComputedStyle(probe).color.match(/\d+/g) || [ 0, 0, 0 ];
+			return '#' + rgb.slice(0, 3).map(v => Number(v).toString(16).padStart(2, '0')).join('');
+		};
 
 		window.cookieconsent.initialise({
 			palette: {
@@ -2126,6 +2150,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				href: config.dataset.href,
 			},
 		});
+		probe.remove();
 	});
 })();
 
@@ -2395,7 +2420,8 @@ const framedPage = (() => {
 		dropSkipLink: () => document.querySelector('a[href="#main-content"]')?.remove(),
 		// Escape inside an iframe never reaches the parent's dialog
 		forwardEscape: (eventName) => document.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') {
+			// Not while an IME is composing: there Escape cancels the candidate, not the dialog
+			if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
 				window.parent.dispatchEvent(new window.parent.CustomEvent(eventName));
 			}
 		}),

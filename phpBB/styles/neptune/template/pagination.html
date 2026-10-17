@@ -29,7 +29,7 @@
 		{% for page in loops.pagination %}
 			{% if page.S_IS_PREV %}
 				<li class="arrow previous">
-					<a class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" rel="prev" role="button" title="{{ lang('PREVIOUS') }}" aria-label="{{ lang('PREVIOUS') }}">
+					<a class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" rel="prev" title="{{ lang('PREVIOUS') }}" aria-label="{{ lang('PREVIOUS') }}">
 						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, lang('PREVIOUS'), true, 'w-3.5 h-3.5') }}
 						<span class="sr-only">{{ lang('PREVIOUS') }}</span>
 					</a>
@@ -46,14 +46,14 @@
 				</li>
 			{% elseif page.S_IS_NEXT %}
 				<li class="arrow next">
-					<a class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" rel="next" role="button" title="{{ lang('NEXT') }}" aria-label="{{ lang('NEXT') }}">
+					<a class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" rel="next" title="{{ lang('NEXT') }}" aria-label="{{ lang('NEXT') }}">
 						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, lang('NEXT'), true, 'w-3.5 h-3.5') }}
 						<span class="sr-only">{{ lang('NEXT') }}</span>
 					</a>
 				</li>
 			{% else %}
 				<li class="page">
-					<a class="button relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 min-w-[2rem] px-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" role="button">
+					<a class="button relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 min-w-[2rem] px-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}">
 						{{ page.PAGE_NUMBER }}
 					</a>
 				</li>

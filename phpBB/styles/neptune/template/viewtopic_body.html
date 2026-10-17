@@ -39,7 +39,7 @@
 					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 					</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="w-full ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %} py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="c-input h-9 w-full text-xs ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %}" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
 					{% if U_SEARCH %}
 						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
@@ -250,9 +250,11 @@
 
 						<div class="min-w-0">
 							{% EVENT viewtopic_body_post_author_before %}
-							<h3 class="text-sm md:text-base font-bold text-slate-800 dark:text-white truncate [&_a:hover]:underline">
+							{#- Not a heading: the poster column comes before the post's own h2 (its subject), so an
+							    h3 here put a level-3 heading ahead of its level-2 parent. -#}
+							<p class="text-sm md:text-base font-bold text-slate-800 dark:text-white truncate [&_a:hover]:underline">
 								{% if postrow.U_POST_AUTHOR %}{{ postrow.POST_AUTHOR_FULL }}{% else %}<span class="text-slate-500 dark:text-slate-400 italic">{{ postrow.POST_AUTHOR_FULL }}</span>{% endif %}
-							</h3>
+							</p>
 							{% EVENT viewtopic_body_post_author_after %}
 
 							{% EVENT viewtopic_body_postrow_rank_before %}

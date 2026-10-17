@@ -65,11 +65,11 @@
 						{% else %}
 							<div class="{{ row }}">
 								<label for="email" class="{{ row_label }}">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
-								<div><input type="email" name="email" id="email" size="50" maxlength="100" value="{{ EMAIL }}" class="inputbox autowidth c-input w-full max-w-md" /></div>
+								<div><input type="email" name="email" id="email" size="50" maxlength="100" value="{{ EMAIL }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" /></div>
 							</div>
 							<div class="{{ row }}">
 								<label for="name" class="{{ row_label }}">{{ lang('REAL_NAME') ~ lang('COLON') }}</label>
-								<div><input type="text" name="name" id="name" size="50" value="{{ NAME }}" class="inputbox autowidth c-input w-full max-w-md" /></div>
+								<div><input type="text" name="name" id="name" size="50" value="{{ NAME }}" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" /></div>
 							</div>
 							{% if LANG_OPTIONS %}
 								<div class="{{ row }}">

@@ -43,7 +43,7 @@
 													{% if pagination.S_IS_CURRENT %}
 														<span class="px-1.5 py-0.5 rounded bg-brand-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
 													{% elseif not pagination.S_IS_PREV and not pagination.S_IS_NEXT and not pagination.S_IS_ELLIPSIS %}
-														<a href="{{ pagination.PAGE_URL }}" class="px-1.5 py-0.5 rounded text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800">{{ pagination.PAGE_NUMBER }}</a>
+														<a href="{{ pagination.PAGE_URL }}" class="px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center rounded text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800">{{ pagination.PAGE_NUMBER }}</a>
 													{% elseif pagination.S_IS_ELLIPSIS %}
 														<span class="text-slate-500 dark:text-slate-400">{{ lang('ELLIPSIS') }}</span>
 													{% endif %}
@@ -51,7 +51,7 @@
 											</div>
 										{% endif %}
 										<div class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-											{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }} {% endif %}
+											{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
 											{{ lang('POST_BY_AUTHOR') }} {{ topicrow.TOPIC_AUTHOR_FULL }} &raquo; {{ topicrow.FIRST_POST_TIME }}
 										</div>
 									</div>

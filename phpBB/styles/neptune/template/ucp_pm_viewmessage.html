@@ -233,7 +233,7 @@
 		{% if S_MARK_OPTIONS %}
 			<span class="flex items-center gap-2">
 				<label for="mark_option" class="sr-only">{{ lang('MARK') }}</label>
-				<select name="mark_option" id="mark_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_MARK_OPTIONS }}</select>
+				<select name="mark_option" id="mark_option" class="c-select">{{ S_MARK_OPTIONS }}</select>
 				<input class="button1 button c-button-primary" type="submit" name="submit_mark" value="{{ lang('GO') }}" />
 			</span>
 		{% endif %}
@@ -252,7 +252,7 @@
 		{% if not S_UNREAD and not S_SPECIAL_FOLDER %}
 			<span class="flex flex-wrap items-center gap-2 ms-auto">
 				<label for="dest_folder" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{% if S_VIEW_MESSAGE %}{{ lang('MOVE_TO_FOLDER') ~ lang('COLON') }} {% else %}{{ lang('MOVE_MARKED_TO_FOLDER') }}{% endif %}</label>
-				<select name="dest_folder" id="dest_folder" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_TO_FOLDER_OPTIONS }}</select>
+				<select name="dest_folder" id="dest_folder" class="c-select">{{ S_TO_FOLDER_OPTIONS }}</select>
 				<input class="button1 button c-button-primary" type="submit" name="move_pm" value="{{ lang('GO') }}" />
 			</span>
 		{% endif %}

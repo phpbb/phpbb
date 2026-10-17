@@ -11,7 +11,7 @@
 	{% set has_overflow = U_EMAIL_TOPIC or U_PRINT_TOPIC or U_BUMP_TOPIC or S_DISPLAY_TOPIC_TOOLS %}
 
 	{% if U_WATCH_TOPIC %}
-		<a href="{{ U_WATCH_TOPIC }}" role="button"
+		<a href="{{ U_WATCH_TOPIC }}"
 		   class="watch-topic-link relative after:absolute [@media(pointer:coarse)]:after:-inset-1 inline-flex items-center justify-center h-9 w-9 rounded-lg border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 {% if S_WATCHING_TOPIC %}border-brand-600 text-brand-500 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40{% else %}border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}"
 		   title="{{ S_WATCH_TOPIC_TITLE }}"
 		   data-ajax="toggle_link"
@@ -27,7 +27,7 @@
 	{% endif %}
 
 	{% if U_BOOKMARK_TOPIC %}
-		<a href="{{ U_BOOKMARK_TOPIC }}" role="button"
+		<a href="{{ U_BOOKMARK_TOPIC }}"
 		   class="bookmark-link relative after:absolute [@media(pointer:coarse)]:after:-inset-1 inline-flex items-center justify-center h-9 w-9 rounded-lg border shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 {% if S_BOOKMARKED_TOPIC %}border-brand-600 text-brand-500 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40{% else %}border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}"
 		   title="{{ S_BOOKMARK_TOPIC }}"
 		   data-ajax="alt_text"

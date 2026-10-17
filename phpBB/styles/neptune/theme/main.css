@@ -177,8 +177,6 @@
 
 		--radius: 0.5rem;
 
-		--scrollbar-thumb: 0 0% 0% / 0.1;
-
 		/*
 		 * Site hero band.
 		 *
@@ -208,7 +206,6 @@
 
 	.dark {
 		color-scheme: dark;
-		--scrollbar-thumb: 0 0% 0% / 0.5;
 
 		--header-image: none;
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
@@ -596,6 +593,30 @@
 		.c-status-dot {
 			forced-color-adjust: none;
 			background-color: Highlight;
+		}
+
+		/* The active @mention suggestion (mentions.js) and the current emoji category were
+		   colour-only too: Highlight, like the other current states. */
+		.mention-item.is-active,
+		.c-emoji-cats button[aria-current="true"] {
+			forced-color-adjust: none;
+			background-color: Highlight !important;
+			color: HighlightText !important;
+		}
+
+		.mention-item.is-active *,
+		.c-emoji-cats button[aria-current="true"] * {
+			color: HighlightText !important;
+		}
+
+		/* Search terms in results: the system's own highlighter colours (Mark/MarkText),
+		   with Highlight as the fallback where Mark isn't supported. */
+		.posthilit {
+			forced-color-adjust: none;
+			background-color: Highlight !important;
+			background-color: Mark !important;
+			color: HighlightText !important;
+			color: MarkText !important;
 		}
 
 		/* Web push switch (notification dropdown): the knob is a background, so on and off
@@ -1156,21 +1177,6 @@
 	}
 }
 
-@layer utilities {
-	.custom-scrollbar::-webkit-scrollbar {
-		width: 8px;
-	}
-
-	.custom-scrollbar::-webkit-scrollbar-track {
-		background: transparent;
-	}
-
-	.custom-scrollbar::-webkit-scrollbar-thumb {
-		background-color: hsl(var(--scrollbar-thumb));
-		border-radius: 20px;
-	}
-}
-
 /**
 * Posting form submit buttons (unlayered so the prosilver fallback posting templates
 * receive the design-system button styling).
@@ -1322,9 +1328,12 @@
 	input[type="reset"],
 	.button-form,
 	.button-form-bold,
+	.c-button-primary,
 	.c-button-secondary,
 	.c-button-danger,
 	.c-button-danger-outline,
+	.watch-topic-link,
+	.bookmark-link,
 	[role="button"],
 	.pagination-list,
 	[data-print-hide] {

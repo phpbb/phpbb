@@ -40,8 +40,10 @@
 
 {% EVENT posting_editor_topic_icons_before %}
 {% if S_SHOW_TOPIC_ICONS or S_SHOW_PM_ICONS %}
-<div>
-	<label for="icon" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('ICON') ~ lang('COLON') }}</label>
+{#- A fieldset with a legend: the radios are one group, and "No topic icon" keeps the only
+    <label for="icon">. -#}
+<fieldset class="min-w-0">
+	<legend class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('ICON') ~ lang('COLON') }}</legend>
 	{% EVENT posting_editor_topic_icons_prepend %}
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 		<label for="icon" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
@@ -56,14 +58,14 @@
 		{% endfor %}
 	</div>
 	{% EVENT posting_editor_topic_icons_append %}
-</div>
+</fieldset>
 {% endif %}
 {% EVENT posting_editor_topic_icons_after %}
 
 {% if not S_PRIVMSGS and S_DISPLAY_USERNAME %}
 <div>
 	<label for="username" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('USERNAME') ~ lang('COLON') }}</label>
-	<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" class="w-full max-w-sm text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+	<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" class="c-input w-full max-w-sm" />
 </div>
 {% endif %}
 
@@ -72,7 +74,7 @@
 <div>
 	<label for="subject" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
 	{% EVENT posting_editor_subject_prepend %}
-	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 px-3 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="c-input w-full" />
 	{% EVENT posting_editor_subject_append %}
 </div>
 {% if CAPTCHA_TEMPLATE and S_CONFIRM_CODE %}

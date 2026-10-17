@@ -39,7 +39,12 @@
 				window.addEventListener('load', function () {
 					document.documentElement.classList.remove('js-nav-pending');
 				});
-				const savedTheme = localStorage.getItem('neptune-theme');
+				// Storage can be blocked (privacy settings, some embedded views) and then throws,
+				// which would stop this script and leave the page in the wrong scheme
+				let savedTheme = null;
+				try {
+					savedTheme = localStorage.getItem('neptune-theme');
+				} catch (e) {}
 				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 				if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
 					document.documentElement.classList.add('dark');
