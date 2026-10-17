@@ -16,7 +16,7 @@
 					<span class="forum-image flex-shrink-0">{{ forumrow.FORUM_IMAGE|raw }}</span>
 				{% endif %}
 				{% if forumrow.S_IS_CAT %}
-					<a href="{{ forumrow.U_VIEWFORUM }}" class="truncate hover:underline focus:outline-none focus:ring-2 focus:ring-white/40 focus:rounded">
+					<a href="{{ forumrow.U_VIEWFORUM }}" class="truncate hover:underline rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
 						{{ forumrow.FORUM_NAME }}
 					</a>
 				{% else %}

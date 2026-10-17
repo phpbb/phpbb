@@ -1292,6 +1292,12 @@ video {
 		.notification-subscribe-toggle[aria-checked="true"] > span {
 			background-color: HighlightText;
 		}
+
+		/* Chip check mark: a masked background, which forced colours would turn to Canvas */
+		.c-chip-input:checked + .c-chip::before {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
 	}
 @media (prefers-reduced-motion: reduce) {
 		.c-check,
@@ -1356,20 +1362,33 @@ video {
   --tw-text-opacity: 1;
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
+/* Checked: the border must stand out at 3:1 (brand-600 is 5.1:1 on white, brand-400 7.6:1 on
+	   slate-900; brand-300 was 1.8:1), and a check mark before the method icon makes the state a
+	   shape, not only a colour (WCAG 1.4.1). */
 .c-chip-input:checked + .c-chip {
   --tw-border-opacity: 1;
-  border-color: hsl(var(--brand-300, 208.6 71.2% 76.9%) / var(--tw-border-opacity, 1));
+  border-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: hsl(var(--brand-800, 213.2 60.3% 27.6%) / var(--tw-text-opacity, 1));
 }
 .c-chip-input:checked + .c-chip:is(.dark *) {
-  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.6);
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-border-opacity, 1));
   background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
   --tw-text-opacity: 1;
   color: hsl(var(--brand-200, 208.8 68.6% 86.3%) / var(--tw-text-opacity, 1));
 }
+.c-chip-input:checked + .c-chip::before {
+		content: '';
+		width: 0.75rem;
+		height: 0.75rem;
+		flex-shrink: 0;
+		background-color: currentColor;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
 /* The ring is a box-shadow, which forced colours remove; the transparent outline is forced
 	   visible there, so keyboard focus on the (visually hidden) input still shows on the chip. */
 .c-chip-input:focus-visible + .c-chip {
@@ -2213,16 +2232,24 @@ video {
 .c-colour-input[data-empty]::-moz-color-swatch {
 		opacity: 0;
 	}
+/* Same ring as the buttons: brand-500 is 3.7:1 on white and 4.8:1 on slate-900. The old 4px
+	   brand-500/25 halo was 1.33:1. The transparent outline shows in forced colours, where the
+	   box-shadow ring is removed. */
 .c-colour-input:focus-visible {
-  --tw-border-opacity: 1;
-  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
-  outline: 2px solid transparent;
-  outline-offset: 2px;
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
-  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.25);
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+  --tw-ring-offset-width: 2px;
 }
+.c-colour-input:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
+}
+.c-colour-input:focus-visible {
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+	}
 /**
 	* Modal dialog (avatar crop dialog, ucp_avatar_options_upload.html)
 	*
@@ -3986,6 +4013,10 @@ video {
 .bg-slate-50\/90 {
   background-color: rgb(248 250 252 / 0.9);
 }
+.bg-slate-500 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(100 116 139 / var(--tw-bg-opacity, 1));
+}
 .bg-slate-900\/30 {
   background-color: rgb(15 23 42 / 0.3);
 }
@@ -5485,9 +5516,6 @@ video {
 .focus\:resize-y:focus {
   resize: vertical;
 }
-.focus\:rounded:focus {
-  border-radius: 0.25rem;
-}
 .focus\:rounded-md:focus {
   border-radius: calc(var(--radius) - 2px);
 }
@@ -5552,9 +5580,6 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity, 1));
 }
-.focus\:ring-white\/40:focus {
-  --tw-ring-color: rgb(255 255 255 / 0.4);
-}
 .focus\:ring-white\/80:focus {
   --tw-ring-color: rgb(255 255 255 / 0.8);
 }
@@ -5585,6 +5610,10 @@ video {
 .focus-visible\:ring-brand-500:focus-visible {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.focus-visible\:ring-white:focus-visible {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
 }
 .focus-visible\:ring-offset-2:focus-visible {
   --tw-ring-offset-width: 2px;
@@ -5886,6 +5915,10 @@ video {
 .dark\:bg-brand-400:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-bg-opacity, 1));
+}
+.dark\:bg-brand-500:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-bg-opacity, 1));
 }
 .dark\:bg-brand-500\/10:is(.dark *) {
   background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.1);
@@ -7011,6 +7044,9 @@ video {
 .\[\&_a\:hover\]\:underline a:hover {
   text-decoration-line: underline;
 }
+.\[\&_a\:hover\]\:no-underline a:hover {
+  text-decoration-line: none;
+}
 .\[\&_a\]\:font-semibold a {
   font-weight: 600;
 }
@@ -7262,6 +7298,11 @@ video {
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-2\.5::after {
     content: var(--tw-content);
     inset: -0.625rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-3::after {
+    content: var(--tw-content);
+    inset: -0.75rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-\[15px\]::after {

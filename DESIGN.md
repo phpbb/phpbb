@@ -193,6 +193,8 @@ A new core fragment with inline colours gets wrapped in `core-coloured`.
 
 **The Real Step Rule.** Only real palette steps exist (50, 100 … 900, 950). An invented step produces no colour at all and the element silently inherits its parent's.
 
+**The 3:1 State Rule.** Anything that shows state or focus without text clears 3:1 against the surface it sits on, in both themes: focus rings, the checked border of a chip, a switch track, a checkbox outline, an icon-only control. A soft halo (brand-500 at 25%) or a pale border (brand-300, slate-300) is decoration and never the only cue. Focus is the 2px brand-500 ring with a 2px offset (white on the category bar and other blue fills). A state that differs only in colour also gets a shape: the chip's check mark, the switch knob's position.
+
 ## Typography
 
 **Body and Display Font:** Open Sans, bundled with the style, with the system UI font as fallback.
@@ -259,7 +261,7 @@ Plain and confident: solid fills, no gradient, no border.
 
 ### Chips
 - **Style:** 32px pill with a hairline border, card fill and muted bold 12px text.
-- **State:** checked turns to a blue tint with a brand border and deep blue text; focus shows a 4px soft brand halo. A chip is a real checkbox with a visible label.
+- **State:** checked turns to a blue tint with a brand-600 border (brand-400 in dark), deep blue text and a check mark before the icon, so the state is a shape as well as a colour. Focus shows the 2px brand ring offset by 2px, as on buttons. A chip is a real checkbox with a visible label.
 
 ### Cards / Containers
 - **Corner Style:** 12px.

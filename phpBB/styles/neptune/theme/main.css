@@ -646,6 +646,12 @@
 		.notification-subscribe-toggle[aria-checked="true"] > span {
 			background-color: HighlightText;
 		}
+
+		/* Chip check mark: a masked background, which forced colours would turn to Canvas */
+		.c-chip-input:checked + .c-chip::before {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -671,9 +677,19 @@
 		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200;
 	}
 
+	/* Checked: the border must stand out at 3:1 (brand-600 is 5.1:1 on white, brand-400 7.6:1 on
+	   slate-900; brand-300 was 1.8:1), and a check mark before the method icon makes the state a
+	   shape, not only a colour (WCAG 1.4.1). */
 	.c-chip-input:checked + .c-chip {
-		@apply border-brand-300 bg-brand-50 text-brand-800;
-		@apply dark:border-brand-500/60 dark:bg-brand-500/15 dark:text-brand-200;
+		@apply border-brand-600 bg-brand-50 text-brand-800;
+		@apply dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-200;
+	}
+
+	.c-chip-input:checked + .c-chip::before {
+		content: '';
+		@apply size-3 shrink-0 bg-current;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 	}
 
 	/* The ring is a box-shadow, which forced colours remove; the transparent outline is forced
@@ -952,8 +968,13 @@
 		opacity: 0;
 	}
 
+	/* Same ring as the buttons: brand-500 is 3.7:1 on white and 4.8:1 on slate-900. The old 4px
+	   brand-500/25 halo was 1.33:1. The transparent outline shows in forced colours, where the
+	   box-shadow ring is removed. */
 	.c-colour-input:focus-visible {
-		@apply outline-none ring-4 ring-brand-500/25 border-brand-500;
+		@apply ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 	}
 
 	/**

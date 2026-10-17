@@ -46,7 +46,7 @@
 	{% if NUM_NOT_MOVED %}
 		<div class="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-sm text-amber-800 dark:text-amber-200">
 			{{ Icon('font', 'circle-info', '', true, 'w-4 mt-0.5 flex-shrink-0') }}
-			<p>{{ NOT_MOVED_MESSAGES }}<br />{{ RELEASE_MESSAGE_INFO }}</p>
+			<p class="[&_a]:font-semibold [&_a]:underline [&_a:hover]:no-underline">{{ NOT_MOVED_MESSAGES }}<br />{{ RELEASE_MESSAGE_INFO }}</p>
 		</div>
 	{% endif %}
 
