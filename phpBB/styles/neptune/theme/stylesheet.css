@@ -2775,6 +2775,10 @@ video {
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
+.mx-0\.5 {
+  margin-left: 0.125rem;
+  margin-right: 0.125rem;
+}
 .-mb-px {
   margin-bottom: -1px;
 }
