@@ -772,7 +772,7 @@ video {
 	 */
 .display-options select {
   display: block;
-  height: 2.25rem;
+  height: 2rem;
   width: 100%;
   cursor: pointer;
   -webkit-appearance: none;
@@ -3524,17 +3524,11 @@ video {
 .animate-ping {
   animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
-@keyframes spin {
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
 .cursor-pointer {
   cursor: pointer;
+}
+.touch-none {
+  touch-action: none;
 }
 .select-none {
   -webkit-user-select: none;
@@ -3873,9 +3867,6 @@ video {
 .border-dashed {
   border-style: dashed;
 }
-.border-none {
-  border-style: none;
-}
 .border-amber-200 {
   --tw-border-opacity: 1;
   border-color: rgb(253 230 138 / var(--tw-border-opacity, 1));
@@ -4029,6 +4020,10 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1));
 }
+.bg-emerald-700 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(4 120 87 / var(--tw-bg-opacity, 1));
+}
 .bg-orange-100 {
   --tw-bg-opacity: 1;
   background-color: rgb(255 237 213 / var(--tw-bg-opacity, 1));
@@ -4094,10 +4089,6 @@ video {
 }
 .bg-slate-200\/70 {
   background-color: rgb(226 232 240 / 0.7);
-}
-.bg-slate-300 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(203 213 225 / var(--tw-bg-opacity, 1));
 }
 .bg-slate-50 {
   --tw-bg-opacity: 1;
@@ -4624,14 +4615,6 @@ video {
 .underline-offset-2 {
   text-underline-offset: 2px;
 }
-.placeholder-slate-400::placeholder {
-  --tw-placeholder-opacity: 1;
-  color: rgb(148 163 184 / var(--tw-placeholder-opacity, 1));
-}
-.placeholder-slate-500::placeholder {
-  --tw-placeholder-opacity: 1;
-  color: rgb(100 116 139 / var(--tw-placeholder-opacity, 1));
-}
 .opacity-0 {
   opacity: 0;
 }
@@ -4680,6 +4663,11 @@ video {
 }
 .outline {
   outline-style: solid;
+}
+.ring {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
 .ring-0 {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
@@ -5463,10 +5451,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1));
 }
-.hover\:bg-brand-100:hover {
-  --tw-bg-opacity: 1;
-  background-color: hsl(var(--brand-100, 208.7 65.7% 93.1%) / var(--tw-bg-opacity, 1));
-}
 .hover\:bg-brand-50:hover {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
@@ -5493,10 +5477,6 @@ video {
 .hover\:bg-slate-100:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-slate-200:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-slate-200\/60:hover {
   background-color: rgb(226 232 240 / 0.6);
@@ -5624,10 +5604,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-bg-opacity, 1));
 }
-.focus\:bg-white:focus {
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
-}
 .focus\:px-4:focus {
   padding-left: 1rem;
   padding-right: 1rem;
@@ -5669,9 +5645,6 @@ video {
 }
 .focus\:ring-brand-500\/20:focus {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.2);
-}
-.focus\:ring-brand-500\/30:focus {
-  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
 }
 .focus\:ring-red-500:focus {
   --tw-ring-opacity: 1;
@@ -5759,10 +5732,6 @@ video {
 }
 .group\/qr:focus-within .group-focus-within\/qr\:flex {
   display: flex;
-}
-.group:hover .group-hover\:-translate-x-0\.5 {
-  --tw-translate-x: -0.125rem;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 .group:hover .group-hover\:scale-\[1\.02\] {
   --tw-scale-x: 1.02;
@@ -5872,6 +5841,17 @@ video {
 }
 @media (prefers-reduced-motion: no-preference) {
 
+  @keyframes spin {
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .motion-safe\:animate-spin {
+    animation: spin 1s linear infinite;
+  }
+
   .motion-safe\:transition {
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
@@ -5880,9 +5860,20 @@ video {
     transition-duration: 150ms;
   }
 
+  .motion-safe\:transition-transform {
+    transition-property: transform;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
   .motion-safe\:hover\:scale-110:hover {
     --tw-scale-x: 1.1;
     --tw-scale-y: 1.1;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  }
+
+  .group:hover .motion-safe\:group-hover\:-translate-x-0\.5 {
+    --tw-translate-x: -0.125rem;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
   }
 }
@@ -6038,6 +6029,10 @@ video {
 .dark\:bg-brand-950\/60:is(.dark *) {
   background-color: hsl(var(--brand-950, 214.1 64.9% 11.2%) / 0.6);
 }
+.dark\:bg-emerald-500:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1));
+}
 .dark\:bg-emerald-500\/10:is(.dark *) {
   background-color: rgb(16 185 129 / 0.1);
 }
@@ -6086,9 +6081,9 @@ video {
 .dark\:bg-sky-950\/40:is(.dark *) {
   background-color: rgb(8 47 73 / 0.4);
 }
-.dark\:bg-slate-600:is(.dark *) {
+.dark\:bg-slate-400:is(.dark *) {
   --tw-bg-opacity: 1;
-  background-color: rgb(71 85 105 / var(--tw-bg-opacity, 1));
+  background-color: rgb(148 163 184 / var(--tw-bg-opacity, 1));
 }
 .dark\:bg-slate-700:is(.dark *) {
   --tw-bg-opacity: 1;
@@ -6254,10 +6249,6 @@ video {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
-.dark\:placeholder-slate-400:is(.dark *)::placeholder {
-  --tw-placeholder-opacity: 1;
-  color: rgb(148 163 184 / var(--tw-placeholder-opacity, 1));
-}
 .dark\:ring-slate-700:is(.dark *) {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(51 65 85 / var(--tw-ring-opacity, 1));
@@ -6386,10 +6377,6 @@ video {
 .dark\:hover\:file\:bg-slate-700:is(.dark *)::file-selector-button:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
-}
-.dark\:focus\:bg-slate-900:focus:is(.dark *) {
-  --tw-bg-opacity: 1;
-  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
 }
 .dark\:focus\:ring-offset-slate-900:focus:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
@@ -7091,19 +7078,18 @@ video {
   --tw-translate-x: -1rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
-.rtl\:rotate-180:where([dir="rtl"], [dir="rtl"] *) {
-  --tw-rotate: 180deg;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
 .rtl\:divide-x-reverse:where([dir="rtl"], [dir="rtl"] *) > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-x-reverse: 1;
 }
 .rtl\:bg-gradient-to-l:where([dir="rtl"], [dir="rtl"] *) {
   background-image: linear-gradient(to left, var(--tw-gradient-stops));
 }
-.group:hover .rtl\:group-hover\:translate-x-0\.5:where([dir="rtl"], [dir="rtl"] *) {
-  --tw-translate-x: 0.125rem;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+@media (prefers-reduced-motion: no-preference) {
+
+  .group:hover .motion-safe\:rtl\:group-hover\:translate-x-0\.5:where([dir="rtl"], [dir="rtl"] *) {
+    --tw-translate-x: 0.125rem;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  }
 }
 .\[\&\:\:-webkit-details-marker\]\:hidden::-webkit-details-marker {
   display: none;
@@ -7397,6 +7383,11 @@ video {
   .\[\@media\(pointer\:coarse\)\]\:py-3 {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-0\.5::after {
+    content: var(--tw-content);
+    inset: -0.125rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-1::after {

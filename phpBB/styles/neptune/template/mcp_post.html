@@ -375,7 +375,7 @@
 												{% elseif p.S_IS_CURRENT %}
 													<li><span class="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-brand-600 text-white font-bold" aria-current="page">{{ p.PAGE_NUMBER }}</span></li>
 												{% elseif p.S_IS_ELLIPSIS %}
-													<li role="separator" class="px-1 text-slate-500 dark:text-slate-400">{{ lang('ELLIPSIS') }}</li>
+													<li class="px-1 text-slate-500 dark:text-slate-400">{{ lang('ELLIPSIS') }}</li>
 												{% elseif p.S_IS_NEXT %}
 													<li><a href="{{ p.PAGE_URL }}" rel="next" class="{{ icon_btn }}">{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('NEXT') }}</span></a></li>
 												{% else %}

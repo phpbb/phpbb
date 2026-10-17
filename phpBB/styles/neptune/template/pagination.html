@@ -19,7 +19,7 @@
 						{{ lang('JUMP_TO_PAGE') ~ lang('COLON') }}
 					</label>
 					<div class="page-jump-form flex items-center gap-1.5" data-page-jump data-per-page="{{ PER_PAGE }}" data-base-url="{{ BASE_URL|e('html_attr') }}" data-start-name="{{ START_NAME }}" data-total-pages="{{ TOTAL_PAGES }}">
-						<input type="number" id="{{ page_jump_id }}-input" min="1" max="{{ TOTAL_PAGES }}" inputmode="numeric" autocomplete="off" title="{{ lang('JUMP_PAGE') }}" class="c-input h-9 w-20 px-2 text-sm" />
+						<input type="number" id="{{ page_jump_id }}-input" min="1" max="{{ TOTAL_PAGES }}" inputmode="numeric" autocomplete="off" title="{{ lang('JUMP_PAGE') }}" class="c-input h-8 w-20 px-2 text-sm" />
 						<button type="button" data-page-jump-go class="c-button-secondary c-button-sm">{{ lang('GO') }}</button>
 					</div>
 				</div>
@@ -30,7 +30,7 @@
 			{% if page.S_IS_PREV %}
 				<li class="arrow previous">
 					<a class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" rel="prev" title="{{ lang('PREVIOUS') }}" aria-label="{{ lang('PREVIOUS') }}">
-						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, lang('PREVIOUS'), true, 'w-3.5 h-3.5') }}
+						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3.5 h-3.5') }}
 						<span class="sr-only">{{ lang('PREVIOUS') }}</span>
 					</a>
 				</li>
@@ -41,13 +41,13 @@
 				</span>
 				</li>
 			{% elseif page.S_IS_ELLIPSIS %}
-				<li class="ellipsis flex items-center justify-center h-8 px-1 text-slate-500 dark:text-slate-400 font-bold" role="separator">
+				<li class="ellipsis flex items-center justify-center h-8 px-1 text-slate-500 dark:text-slate-400 font-bold">
 					<span>{{ lang('ELLIPSIS') }}</span>
 				</li>
 			{% elseif page.S_IS_NEXT %}
 				<li class="arrow next">
 					<a class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" href="{{ page.PAGE_URL }}" rel="next" title="{{ lang('NEXT') }}" aria-label="{{ lang('NEXT') }}">
-						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, lang('NEXT'), true, 'w-3.5 h-3.5') }}
+						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}
 						<span class="sr-only">{{ lang('NEXT') }}</span>
 					</a>
 				</li>

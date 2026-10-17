@@ -419,15 +419,21 @@
 			formData.set('avatar_upload_file', upload);
 			formData.set(submitter.name, submitter.value);
 
+			// A stalled upload must not leave the dialog locked (setBusy): give up after 60 s and
+			// report it like any other failed upload
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), 60000);
 			fetch(form.action, {
 				method: 'POST',
 				body: formData,
 				credentials: 'same-origin',
 				headers: { 'X-Requested-With': 'XMLHttpRequest' },
+				signal: controller.signal,
 			})
 				.then(response => response.json().catch(() => null))
 				.then(response => done(response, dataUrl))
-				.catch(() => done(null, dataUrl));
+				.catch(() => done(null, dataUrl))
+				.finally(() => clearTimeout(timer));
 		}, format.type, format.quality);
 	});
 })();

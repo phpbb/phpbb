@@ -54,10 +54,9 @@
 					<div class="min-w-0">
 						<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="font-bold text-sm text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ draftrow.DRAFT_SUBJECT }}</a>
 						<div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-							{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="hover:text-brand-600">{{ draftrow.TITLE }}</a>
-							{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="hover:text-brand-600">{{ draftrow.TITLE }}</a>
+							{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="hover:text-brand-600 dark:hover:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>
+							{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="hover:text-brand-600 dark:hover:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>
 							{% else %}{{ lang('NO_TOPIC_FORUM') }}{% endif %}
-							<span class="hidden sm:inline"> • </span>
 							<span class="sm:hidden">{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong>{{ draftrow.DATE }}</strong></span>
 						</div>
 					</div>
@@ -85,10 +84,9 @@
 	<div id="postingbox" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
 		<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
 			<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ lang('POST_A') }}</h2>
-			{% if S_DISPLAY_REVIEW or S_EDIT_DRAFT %}
+			{% if S_DISPLAY_REVIEW %}
 				<div class="text-xs font-bold">
-					{% if S_EDIT_DRAFT %}<a href="{{ S_UCP_ACTION }}" class="c-hit text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 me-3">{{ lang('BACK_TO_DRAFTS') }}</a>{% endif %}
-					{% if S_DISPLAY_REVIEW %}<a href="#review" class="c-hit text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ lang('TOPIC_REVIEW') }}</a>{% endif %}
+					<a href="#review" class="c-hit text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ lang('TOPIC_REVIEW') }}</a>
 				</div>
 			{% endif %}
 		</div>

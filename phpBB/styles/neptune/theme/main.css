@@ -422,7 +422,7 @@
 	* replaced by the .c-select-caret icon the template places over each select.
 	 */
 	.display-options select {
-		@apply block w-full h-9 appearance-none rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-8 text-xs font-medium text-slate-800 cursor-pointer transition-colors;
+		@apply block w-full h-8 appearance-none rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-8 text-xs font-medium text-slate-800 cursor-pointer transition-colors;
 		@apply hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500;
 		@apply dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600;
 	}

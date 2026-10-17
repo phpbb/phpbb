@@ -673,4 +673,19 @@
 			addFiles([ ...event.dataTransfer.files ]);
 		});
 	});
+
+	// A file dropped just outside the drop zone would make the browser open it and leave the
+	// post behind. Anywhere else on the page a file drag shows "no drop" and the drop is ignored.
+	const inZone = target => [ dropzone, message ].some(zone => zone && zone.contains(target));
+	document.addEventListener('dragover', (event) => {
+		if (carriesFiles(event) && !inZone(event.target)) {
+			event.preventDefault();
+			event.dataTransfer.dropEffect = 'none';
+		}
+	});
+	document.addEventListener('drop', (event) => {
+		if (carriesFiles(event) && !inZone(event.target)) {
+			event.preventDefault();
+		}
+	});
 })();

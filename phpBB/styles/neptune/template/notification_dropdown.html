@@ -6,14 +6,14 @@
 	<div class="dropdown-contents relative z-10">
 		<!-- Notification Header Bar: NOTIFICATIONS (left) & Settings • Mark all read (right) -->
 		<div class="header flex items-center justify-between px-4 py-2.5 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 select-none">
-			<h4 class="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
+			<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
 				{{ lang('NOTIFICATIONS') }}
-			</h4>
+			</h2>
 			<div class="header_settings text-xs font-semibold text-brand-600 dark:text-brand-400 flex items-center gap-1.5">
 				<a href="{{ U_NOTIFICATION_SETTINGS }}" class="hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('SETTINGS') }}</a>
 				{% if loops.notifications|length %}
-					<span class="header_separator text-slate-300 dark:text-slate-600">&bull;</span>
-					<a href="{{ U_MARK_ALL_NOTIFICATIONS }}" data-ajax="notification.mark_all_read" class="hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('MARK_ALL_READ') }}</a>
+					<span class="header_separator text-slate-300 dark:text-slate-600" aria-hidden="true">&bull;</span>
+					{# data-ajax: prosilver's hook name, kept for an extension that adds the Ajax back; without it a plain link #}<a href="{{ U_MARK_ALL_NOTIFICATIONS }}" data-ajax="notification.mark_all_read" class="hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('MARK_ALL_READ') }}</a>
 				{% endif %}
 			</div>
 		</div>

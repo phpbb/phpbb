@@ -26,6 +26,12 @@
 
 					<div id="quick-links-menu" class="hidden absolute start-0 mt-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl py-1.5 z-50 duration-150">
 						<ul class="quick-links-contents">
+							{#- quick_links_items renders twice: here (md and up) and in the phone menu below,
+							    with only one copy displayed at any width. So overall_header_navigation_prepend /
+							    _append fire twice per page. An extension adding <li> items must not give them
+							    ids (or should branch on quick_links_copy, 'menu' here and 'phone' below); a
+							    duplicate accesskey is harmless, as the hidden copy can't be activated. -#}
+							{% set quick_links_copy = 'menu' %}
 							{% block quick_links_items %}
 								{% if S_DISPLAY_SEARCH %}
 									{% if S_REGISTERED_USER %}
@@ -314,7 +320,7 @@
 	    within the viewport below the 4rem header bar. -#}
 	<div id="mobile-menu" class="hidden md:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 pb-4 transition-colors">
 		<div class="px-4 pt-3 pb-2 space-y-1">
-			<a href="{{ U_INDEX }}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-slate-800">
+			<a href="{{ U_INDEX }}"{% if SCRIPT_NAME == 'index' %} aria-current="page"{% endif %} class="block px-3 py-2.5 rounded-lg text-base {{ SCRIPT_NAME == 'index' ? 'font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-slate-800' : 'font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800' }}">
 				{{ lang('INDEX') }}
 			</a>
 			{% if S_REGISTERED_USER %}
@@ -328,6 +334,7 @@
 		<div class="px-2 py-1.5 border-t border-slate-100 dark:border-slate-800 mt-1">
 			<p class="px-4 pt-1.5 pb-1 text-[11px] uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400">{{ lang('QUICK_LINKS') }}</p>
 			<ul class="quick-links-contents">
+				{% set quick_links_copy = 'phone' %}
 				{{ block('quick_links_items', _self) }}
 			</ul>
 		</div>

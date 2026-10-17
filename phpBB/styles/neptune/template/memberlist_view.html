@@ -37,7 +37,7 @@
 						{% include 'avatar.html' with {'avatar_data': AVATAR, 'username': USERNAME, 'avatar_size': 'size-full text-3xl'} only %}
 					</div>
 					{% if S_ONLINE %}
-						<span class="c-status-dot absolute bottom-0 end-0 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}"><span class="sr-only">{{ lang('ONLINE') }}</span></span>
+						<span class="c-status-dot absolute bottom-0 end-0 w-5 h-5 rounded-full bg-emerald-700 dark:bg-emerald-500 border-2 border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}"><span class="sr-only">{{ lang('ONLINE') }}</span></span>
 					{% endif %}
 				</div>
 
@@ -151,6 +151,8 @@
 							<strong class="font-bold">{{ POSTS }}</strong>
 							{% if S_DISPLAY_SEARCH and U_SEARCH_USER %} &bull; <a href="{{ U_SEARCH_USER }}" class="{{ text_link }}">{{ lang('SEARCH_USER_POSTS') }}</a>{% endif %}
 							{% if POSTS_PCT %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ POSTS_PCT }} &bull; {{ POSTS_DAY }}</span>{% endif %}
+							{#- With m_approve the count is a link in Moderate; without it (an admin, say) it's text here, as prosilver -#}
+							{% if POSTS_IN_QUEUE and not U_MCP_QUEUE %}<span class="block text-xs text-amber-700 dark:text-amber-400 mt-0.5">{{ L_POSTS_IN_QUEUE }}</span>{% endif %}
 						</dd>
 						<dt class="{{ dt_cls }}">{{ lang('JOINED') }}</dt><dd class="{{ dd_cls }}">{{ JOINED }}</dd>
 						<dt class="{{ dt_cls }}">{{ lang('LAST_ACTIVE') }}</dt><dd class="{{ dd_cls }}">{{ LAST_ACTIVE }}</dd>
@@ -175,7 +177,7 @@
 
 			{#- Moderation: only for moderators and admins, kept apart from the member's own profile -#}
 			{% if has_moderation %}
-				{% set mod_btn = 'c-button-secondary relative h-8 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 after:absolute [@media(pointer:coarse)]:after:-inset-1.5' %}
+				{% set mod_btn = 'c-button-secondary c-button-sm' %}
 				<section class="{{ section }} mt-4" aria-labelledby="profile-moderation">
 					<h2 id="profile-moderation" class="{{ section_title }}">{{ lang('MODERATE') }}</h2>
 					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-3">

@@ -109,7 +109,7 @@
 	(main.css .c-alert-dialog draws the backdrop). The dialog has no padding of its own: a click
 	that lands on the dialog element itself is a click on the backdrop.
 #}
-<template id="phpbb_alert" data-l-err="{{ lang('ERROR') }}" data-l-timeout-processing-req="{{ lang('TIMEOUT_PROCESSING_REQ') }}">
+<template id="phpbb_alert" data-l-loading="{{ lang('LOADING')|e('html_attr') }}" data-l-err="{{ lang('ERROR') }}" data-l-timeout-processing-req="{{ lang('TIMEOUT_PROCESSING_REQ') }}">
 	<dialog class="phpbb-alert c-alert-dialog" role="alertdialog" aria-labelledby="phpbb_alert_title" aria-describedby="phpbb_alert_text">
 		<div class="alert_box relative w-full overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl px-6 pt-6 pb-5 text-center text-slate-800 dark:text-slate-100 outline-none" tabindex="-1">
 			<button type="button" class="alert_close absolute top-2.5 end-2.5 after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors" title="{{ lang('CLOSE_WINDOW') }}">

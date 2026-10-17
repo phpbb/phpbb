@@ -70,6 +70,11 @@
 {% endif %}
 
 {% EVENT posting_editor_subject_before %}
+{#- Editing a draft from UCP » Drafts (ucp_main_drafts.html includes this file): the way back,
+    where prosilver's posting_editor.html puts it. posting.php never sets S_EDIT_DRAFT. -#}
+{% if S_EDIT_DRAFT %}
+<p class="text-xs font-bold"><a href="{{ S_UCP_ACTION }}" class="c-hit inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3.5 h-3.5') }}{{ lang('BACK_TO_DRAFTS') }}</a></p>
+{% endif %}
 {% if S_POST_ACTION or S_PRIVMSGS or S_EDIT_DRAFT %}
 <div>
 	<label for="subject" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
@@ -176,7 +181,11 @@
 	<div class="c-emoji-handle" aria-hidden="true"></div>
 	<div class="flex gap-2">
 		<input type="search" id="emoji-search" class="c-emoji-search inputbox c-input h-9 w-full text-sm" placeholder="{{ lang('EMOJI_SEARCH') }}" aria-label="{{ lang('EMOJI_SEARCH') }}" autocomplete="off" spellcheck="false" />
-		<button type="button" class="c-emoji-tone c-tool-button" title="{{ lang('EMOJI_SKIN_TONE') }}" aria-label="{{ lang('EMOJI_SKIN_TONE') }}" aria-pressed="false"></button>
+		{#- Six tones cycle on one button, so it isn't a toggle (no aria-pressed). Its name is "Skin
+		    tone" plus its own content, the waving hand in the current tone, which screen readers
+		    announce with the tone ("waving hand: medium skin tone"), in the reader's own language. -#}
+		<span id="emoji-tone-label" class="sr-only">{{ lang('EMOJI_SKIN_TONE') }}</span>
+		<button type="button" id="emoji-tone-button" class="c-emoji-tone c-tool-button" title="{{ lang('EMOJI_SKIN_TONE') }}" aria-labelledby="emoji-tone-label emoji-tone-button"></button>
 	</div>
 	<nav class="c-emoji-cats" aria-label="{{ lang('EMOJI_CATEGORIES') }}">
 		<button type="button" data-group="recent" title="{{ lang('EMOJI_RECENT') }}" aria-label="{{ lang('EMOJI_RECENT') }}" hidden>{{ Icon('font', 'clock', '', true) }}</button>
@@ -229,7 +238,7 @@
 					form, which can't be nested).
 				#}
 				<dialog id="smilies-dialog" data-frame-dialog-host data-modeless data-draggable aria-labelledby="smilies-dialog-title" class="open:flex flex-col fixed z-50 m-0 inset-x-4 bottom-4 top-auto w-auto md:start-auto md:end-6 md:top-24 md:bottom-auto md:w-[min(30rem,calc(100vw-3rem))] h-[min(19rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5">
-					<div data-drag-handle class="flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800 select-none">
+					<div data-drag-handle class="touch-none flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800 select-none">
 						<h2 id="smilies-dialog-title" class="text-sm font-black text-slate-800 dark:text-white">{{ lang('SMILIES') }}</h2>
 						<button type="button" data-dialog-close title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}" class="relative after:absolute after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer">
 							{{ Icon('font', 'xmark', '', true, 'w-4') }}

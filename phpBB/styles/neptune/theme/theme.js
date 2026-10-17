@@ -1149,10 +1149,14 @@ document.addEventListener('DOMContentLoaded', () => {
 			let indicator = document.getElementById('loading_indicator');
 
 			if (!indicator) {
+				// A status region, so "Loading..." is announced; the spinner only turns when motion
+				// is allowed (with reduced motion it stays a still ring)
 				indicator = document.createElement('div');
 				indicator.id = 'loading_indicator';
+				indicator.setAttribute('role', 'status');
 				indicator.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/30';
-				indicator.innerHTML = '<span class="h-8 w-8 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>';
+				indicator.innerHTML = '<span class="h-8 w-8 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin" aria-hidden="true"></span><span class="sr-only"></span>';
+				indicator.lastChild.textContent = document.getElementById('phpbb_alert')?.dataset.lLoading || '';
 				document.body.append(indicator);
 			}
 
@@ -1323,6 +1327,17 @@ document.addEventListener('DOMContentLoaded', () => {
 				closeDropdown(entry);
 			}
 		});
+	});
+
+	// Sort menu trigger (display_options.html): with a "Display topics from previous" filter
+	// set, the dot on the button is the only sign of it. Add the chosen period to the name,
+	// e.g. "Sort options, 7 days", from the menu's own select (core's sort-days field is "st").
+	document.querySelectorAll('[data-sort-days-active]').forEach((trigger) => {
+		const period = document.getElementById(trigger.getAttribute('aria-controls'))
+			?.querySelector('select[name="st"]')?.selectedOptions[0]?.textContent.trim();
+		if (period) {
+			trigger.setAttribute('aria-label', `${trigger.getAttribute('aria-label')}, ${period}`);
+		}
 	});
 
 	// 4. Mobile Hamburger Menu Toggler

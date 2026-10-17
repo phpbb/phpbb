@@ -120,14 +120,15 @@
 						<div class="{% if searchresults.S_TOPIC_REPORTED %}reported bg-red-50/60 dark:bg-red-950/20{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
 
 							<div class="flex items-start gap-4 flex-1 min-w-0">
-								{# State tile, as viewforum: icon = type, colour = state #}
+								{# State tile, as viewforum: icon = type, colour = state. Hot comes from TOPIC_IMG_STYLE
+								   (topic_read_hot…): core sends S_TOPIC_HOT to viewforum only. #}
 								{% if searchresults.S_POST_ANNOUNCE or searchresults.S_POST_GLOBAL %}
 									{% set tile_read = 'bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400' %}
 								{% elseif searchresults.S_POST_STICKY %}
 									{% set tile_read = 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' %}
 								{% elseif searchresults.S_TOPIC_MOVED %}
 									{% set tile_read = 'border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500' %}
-								{% elseif searchresults.S_TOPIC_HOT and not searchresults.S_TOPIC_LOCKED %}
+								{% elseif ('_hot' in searchresults.TOPIC_IMG_STYLE) and not searchresults.S_TOPIC_LOCKED %}
 									{% set tile_read = 'bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400' %}
 								{% else %}
 									{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' %}
@@ -142,7 +143,7 @@
 										{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_END, '', true, 'w-5 h-5') }}
 									{% elseif searchresults.S_TOPIC_LOCKED %}
 										{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
-									{% elseif searchresults.S_TOPIC_HOT %}
+									{% elseif ('_hot' in searchresults.TOPIC_IMG_STYLE) %}
 										{{ Icon('font', 'fire', '', true, 'w-5 h-5') }}
 									{% else %}
 										{{ Icon('font', 'comment-dots', '', true, 'w-5 h-5') }}
@@ -234,7 +235,7 @@
 												{% elseif page.S_IS_ELLIPSIS %}
 													<span class="text-[11px] {{ muted }} px-1">&hellip;</span>
 												{% else %}
-													<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">{{ page.PAGE_NUMBER }}</a>
+													<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 dark:hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">{{ page.PAGE_NUMBER }}</a>
 												{% endif %}
 											{% endfor %}
 										</div>

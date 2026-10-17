@@ -39,7 +39,7 @@
 					<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 					</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="c-input h-9 w-full text-xs ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %}" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_TOPIC') }}" aria-label="{{ lang('SEARCH_TOPIC') }}" class="c-input w-full text-xs ps-9 {% if U_SEARCH %}pe-10{% else %}pe-4{% endif %}" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
 					{% if U_SEARCH %}
 						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
@@ -242,7 +242,7 @@
 							{% EVENT viewtopic_body_avatar_after %}
 
 							{% if postrow.S_ONLINE and not postrow.S_POST_HIDDEN %}
-								<span class="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-emerald-500 border border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}">
+								<span class="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-emerald-700 dark:bg-emerald-500 border border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}">
 									<span class="sr-only">{{ lang('ONLINE') }}</span>
 								</span>
 							{% endif %}
@@ -545,7 +545,7 @@
 				</span>
 				<label for="qr_message" class="sr-only">{{ lang('MESSAGE_BODY') }}</label>
 				<textarea name="message" id="qr_message" rows="7" cols="76" placeholder="{{ lang('POST_REPLY') }}"
-				          class="block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
+				          class="inputbox c-input block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
 			</div>
 			{% EVENT quickreply_editor_message_after %}
 			<div class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
@@ -606,9 +606,9 @@
 	<div class="stat-block online-list mt-6 p-5 {{ card }} text-sm text-slate-600 dark:text-slate-300 space-y-3">
 		<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
 			{{ Icon('font', 'users', '', true, 'w-4 h-4 text-brand-600 dark:text-brand-400') }}
-			<h3 class="font-bold text-slate-800 dark:text-slate-100">
+			<h2 class="font-bold text-slate-800 dark:text-slate-100">
 				<a href="{{ U_VIEWONLINE }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
-			</h3>
+			</h2>
 		</div>
 		<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">{{ LOGGED_IN_USER_LIST }}</p>
 	</div>

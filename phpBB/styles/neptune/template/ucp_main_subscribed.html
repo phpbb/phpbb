@@ -96,7 +96,7 @@
 											<div class="flex items-start gap-2.5">
 												<a class="row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5" href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}">
 													{#- Topic type / state icon, as in the forum view (viewforum_body.html); brand when unread -#}
-{% set topic_icon = topicrow.S_POST_GLOBAL or topicrow.S_POST_ANNOUNCE ? 'bullhorn' : (topicrow.S_POST_STICKY ? 'thumbtack' : (topicrow.S_TOPIC_MOVED ? 'arrow-' ~ S_CONTENT_FLOW_END : (topicrow.S_TOPIC_LOCKED ? 'lock' : (topicrow.S_TOPIC_HOT ? 'fire' : 'comment-dots')))) %}
+{% set topic_icon = topicrow.S_POST_GLOBAL or topicrow.S_POST_ANNOUNCE ? 'bullhorn' : (topicrow.S_POST_STICKY ? 'thumbtack' : (topicrow.S_TOPIC_MOVED ? 'arrow-' ~ S_CONTENT_FLOW_END : (topicrow.S_TOPIC_LOCKED ? 'lock' : (('_hot' in topicrow.TOPIC_IMG_STYLE) ? 'fire' : 'comment-dots')))) %}
 {{ Icon('font', topic_icon, '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD_TOPIC ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400')) }}
 													<span class="sr-only">{{ topicrow.TOPIC_FOLDER_IMG_ALT }}</span>
 												</a>

@@ -124,12 +124,25 @@
 		return e.skins === 1 ? e.ch.replace(/️/g, '') + TONES[tone] : e.skins[tone - 1];
 	};
 
-	const cell = e => '<button type="button" class="c-emoji" data-ch="' + escapeHtml(e.ch) + '" aria-label="' + escapeHtml(e.label) + '">' + variant(e) + '</button>';
+	// The grid is one Tab stop (roving tabindex): every emoji is tabindex -1 except the one
+	// last focused, and the arrow keys below move between them.
+	const cell = e => '<button type="button" class="c-emoji" tabindex="-1" data-ch="' + escapeHtml(e.ch) + '" aria-label="' + escapeHtml(e.label) + '">' + variant(e) + '</button>';
 
 	const section = (id, label, list) => '<section class="c-emoji-section" data-group="' + id + '">'
 		+ '<h3 class="c-emoji-heading" id="emoji-h-' + id + '">' + escapeHtml(label) + '</h3>'
 		+ '<div class="c-emoji-grid" role="group" aria-labelledby="emoji-h-' + id + '">' + list.map(cell).join('') + '</div>'
 		+ '</section>';
+
+	const setRover = (btn) => {
+		scroller.querySelectorAll('.c-emoji[tabindex="0"]').forEach(b => b.setAttribute('tabindex', '-1'));
+		btn.setAttribute('tabindex', '0');
+	};
+	const resetRover = () => {
+		const first = scroller.querySelector('.c-emoji');
+		if (first && !scroller.querySelector('.c-emoji[tabindex="0"]')) {
+			first.setAttribute('tabindex', '0');
+		}
+	};
 
 	const recentList = () => recent.map(c => byChar.get(c)).filter(Boolean);
 
@@ -186,6 +199,7 @@
 		}
 
 		scroller.innerHTML = html;
+		resetRover();
 		scroller.scrollTop = 0;
 		rendered = true;
 		catButtons.find(b => b.dataset.group === 'recent').hidden = !recent.length;
@@ -206,6 +220,7 @@
 		if (existing) {
 			const before = existing.offsetHeight;
 			existing.querySelector('.c-emoji-grid').innerHTML = r.map(cell).join('');
+			resetRover();
 			// Keep what is under the pointer in place when the recent row grows.
 			if (scroller.scrollTop > 0) {
 				scroller.scrollTop += existing.offsetHeight - before;
@@ -346,7 +361,6 @@
 
 	const updateToneButton = () => {
 		toneButton.textContent = TONE_HAND + TONES[tone];
-		toneButton.setAttribute('aria-pressed', tone ? 'true' : 'false');
 	};
 
 	// Events
@@ -429,6 +443,12 @@
 	};
 	scroller.addEventListener('pointerover', infoFrom);
 	scroller.addEventListener('focusin', infoFrom);
+	scroller.addEventListener('focusin', ev => {
+		const btn = ev.target.closest('.c-emoji');
+		if (btn) {
+			setRover(btn);
+		}
+	});
 	scroller.addEventListener('scroll', markCategory, { passive: true });
 
 	// Arrow keys move through the grid; up from the first row goes back to the search.

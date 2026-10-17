@@ -183,7 +183,7 @@ A new core fragment with inline colours gets wrapped in `core-coloured`.
 ### Named Rules
 **The One Blue Rule.** Brand colour is always a `--brand-*` step. No literal hex or other blue stands in for it, so a board that redefines the ramp re-colours the whole style.
 
-**The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (darker at the start edge, left to right and mirrored in right-to-left), with no gloss, bevel or sheen. Everything else is a solid fill.
+**The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (darker at the start edge, left to right and mirrored in right-to-left), with no gloss, bevel or sheen. Everything else is a solid fill. Two recorded exceptions, neither a surface: the font-colour button's 4px bar (a red–green–blue sample of what the button does, not decoration) and the 80–96px banner on a member profile (memberlist_view, marc's layout A of 2026-10-16), brand-only and mirrored in RTL like the other two.
 
 **The White-on-Blue Rule.** White text sits only on brand-600 or darker, and only at full opacity. brand-500 is 3.7:1 with white and translucent white drops further (70% white on brand-500 is 2.6:1), so a label, badge or count on a blue fill is solid white, and a selected item that is itself brand-600 inverts its badge to a white pill with brand-700 text. A blue fill behind white text never steps lighter, not on hover and not at the end of a gradient.
 

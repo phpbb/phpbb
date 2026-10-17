@@ -23,14 +23,14 @@
 	{% endif %}
 
 	{% if S_TYPE_TOGGLE %}
-	<div class="mb-4">
-		<span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{% if S_EDIT_POST %}{{ lang('CHANGE_TOPIC_TO') }}{% else %}{{ lang('POST_TOPIC_AS') }}{% endif %}{{ lang('COLON') }}</span>
+	<fieldset class="mb-4 min-w-0 border-0 p-0 m-0">
+		<legend class="block p-0 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{% if S_EDIT_POST %}{{ lang('CHANGE_TOPIC_TO') }}{% else %}{{ lang('POST_TOPIC_AS') }}{% endif %}{{ lang('COLON') }}</legend>
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 			{% for topic_type in loops.topic_type %}
 			<label for="topic_type-{{ topic_type.VALUE }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><input type="radio" name="topic_type" id="topic_type-{{ topic_type.VALUE }}" value="{{ topic_type.VALUE }}"{{ topic_type.S_CHECKED }} class="c-choice" /> {{ topic_type.L_TOPIC_TYPE }}</label>
 			{% endfor %}
 		</div>
-	</div>
+	</fieldset>
 	{% endif %}
 
 	{% if S_TOPIC_TYPE_ANNOUNCE or S_TOPIC_TYPE_STICKY %}
@@ -38,9 +38,9 @@
 		<label for="topic_time_limit" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR') ~ lang('COLON') }}</label>
 		{#- One label for the field; "Days" is its unit, tied on with aria-describedby -#}
 		<span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-			<input type="number" min="0" max="999" name="topic_time_limit" id="topic_time_limit" value="{{ TOPIC_TIME_LIMIT }}" aria-describedby="topic_time_limit_unit" class="inputbox c-input w-28" /> <span id="topic_time_limit_unit">{{ lang('DAYS') }}</span>
+			<input type="number" min="0" max="999" name="topic_time_limit" id="topic_time_limit" value="{{ TOPIC_TIME_LIMIT }}" aria-describedby="topic_time_limit_unit topic_time_limit_explain" class="inputbox c-input w-28" /> <span id="topic_time_limit_unit">{{ lang('DAYS') }}</span>
 		</span>
-		<span class="text-xs text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR_EXPLAIN') }}</span>
+		<span id="topic_time_limit_explain" class="text-xs text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR_EXPLAIN') }}</span>
 	</div>
 	{% endif %}
 
