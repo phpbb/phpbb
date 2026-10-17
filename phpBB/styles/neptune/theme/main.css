@@ -465,14 +465,20 @@
 	}
 
 	/*
-	 * Selected options in multi-select lists. Core colours the PM compose group options inline
-	 * (ucp_pm_compose.php), and the browser's own highlight would draw admin red #AA0000 on
-	 * selection blue at about 1.4:1, with focused Chrome also turning plain options white. A pale
-	 * brand tint keeps both readable: #AA0000 on brand-100 is 6.6:1, and in dark the lifted
-	 * colour (theme.js) on brand-950 is 5.4:1 (brand-900 would only reach 4.0:1).
+	 * Selected options in multi-select lists: friends, foes, Search in forums, PM compose groups
+	 * and the MCP unban list. The selection is a state, so it clears 3:1 against the list
+	 * (3:1 State Rule): brand-600 is 4.6:1 on the slate-100 field (5.1:1 on white), brand-400 is
+	 * 6.6:1 on the dark field and 7.5:1 on slate-900. The text is solid white on brand-600
+	 * (5.1:1, White-on-Blue Rule) and slate-900 on brand-400 (7.5:1); white on a lighter blue
+	 * would drop to 3.7:1. The colour is !important so it also beats the inline colour core puts
+	 * on group options (ucp_pm_compose.php, S_GROUP_OPTIONS) while the option is selected; the
+	 * group colour (lifted in dark by theme.js) returns on deselect, and core's bold stays.
+	 * The pale brand-100 / brand-950 tint used before kept the group colour but was 1.1:1
+	 * against the list, so nobody could see what was picked (twelfth audit, P1-1).
 	 */
-	.c-input[multiple] option:checked {
-		@apply bg-brand-100 text-slate-800 dark:bg-brand-950 dark:text-white;
+	.c-input[multiple] option:checked,
+	.c-unban-select option:checked {
+		@apply bg-brand-600 !text-white dark:bg-brand-400 dark:!text-slate-900;
 	}
 
 	/*

@@ -175,7 +175,7 @@ Core prints some names with an inline colour, and the lift only finds them throu
 | Group names a Neptune template prints with `style="color: …"` | group lists, PM views, MCP | add `group-coloured` to the element |
 | Forum moderators (`get_forum_moderators()`) | forum list, viewforum, viewtopic | wrap in `forum-mods` |
 | `RECIPIENTS` (`get_recipient_strings()`, group links with no class) | PM folder, MCP front page, MCP PM reports | wrap in `core-coloured` |
-| `S_GROUP_OPTIONS` (`ucp_pm_compose.php`, `<option style>`) | PM compose | matched as `#group_list option`; `main.css` tints selected options (brand-100 / brand-950) so the colour stays readable on the selection |
+| `S_GROUP_OPTIONS` (`ucp_pm_compose.php`, `<option style>`) | PM compose | matched as `#group_list option`, so the colour is lifted in dark. A selected option overrides it: `main.css` paints every selected multi-select option brand-600 with white text (brand-400 with slate-900 in dark), `!important` over the inline colour, and the group colour returns on deselect. A pale tint that kept the colour (brand-100 / brand-950) was tried and rejected: the selection was 1.1:1 against the list (twelfth audit, marc 2026-10-17) |
 | `[color]` BBCode | posts, PMs, previews, signatures | inside `.content` or `.signature` |
 
 A new core fragment with inline colours gets wrapped in `core-coloured`.
