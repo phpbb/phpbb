@@ -3,9 +3,12 @@
    Subscribe and bookmark stay visible as state toggles, because a toggle hidden in a
    dropdown cannot show whether it is on. Everything else (email, print, bump) is low
    frequency and carries no state, so it goes in one overflow menu.
-   Moderator actions are deliberately NOT here — see viewtopic_quickmod.html. #}
+   Moderator actions are deliberately NOT here — see viewtopic_quickmod.html.
+   Core never sets S_DISPLAY_TOPIC_TOOLS: an extension that adds items through the
+   viewtopic_topic_tools_before/_after events sets it, so the menu still renders when email,
+   print and bump are all switched off (prosilver checks it the same way). #}
 {% if not S_IS_BOT %}
-	{% set has_overflow = U_EMAIL_TOPIC or U_PRINT_TOPIC or U_BUMP_TOPIC %}
+	{% set has_overflow = U_EMAIL_TOPIC or U_PRINT_TOPIC or U_BUMP_TOPIC or S_DISPLAY_TOPIC_TOOLS %}
 
 	{% if U_WATCH_TOPIC %}
 		<a href="{{ U_WATCH_TOPIC }}" role="button"

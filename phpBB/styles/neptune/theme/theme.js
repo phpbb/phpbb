@@ -953,7 +953,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		 *
 		 * Only one alert is shown at a time; a new one replaces the current one. It closes on
 		 * the close button, a click on the backdrop, Enter or Escape. The markup is the
-		 * #phpbb_alert template in footer.html.
+		 * #phpbb_alert template in footer.html: a <dialog> opened with showModal(), so the rest
+		 * of the page is inert and Tab stays inside the box.
 		 *
 		 * @param {string} title Title of the alert (HTML)
 		 * @param {string} message Message of the alert (HTML)
@@ -961,6 +962,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		 */
 		phpbb.alert = (title, message) => {
 			const template = document.getElementById('phpbb_alert');
+			const node = template?.content.firstElementChild;
 			// When replacing an alert, hand focus back to what had it before the first one
 			const returnFocus = activeAlert ? activeAlert.returnFocus : document.activeElement;
 
@@ -969,16 +971,16 @@ document.addEventListener('DOMContentLoaded', () => {
 				activeAlert.dispose();
 			}
 
-			if (!template) {
-				// A page without the footer template: fall back to the browser's alert.
-				// Parsed in an inert <template>, so nothing in the HTML loads or runs.
+			if (!node || typeof node.showModal !== 'function') {
+				// A page without the footer template, or no <dialog> support: fall back to the
+				// browser's alert. Parsed in an inert <template>, so nothing in the HTML loads or runs.
 				const plain = document.createElement('template');
 				plain.innerHTML = title + '\n\n' + message;
 				window.alert(plain.content.textContent);
 				return null;
 			}
 
-			const overlay = template.content.firstElementChild.cloneNode(true);
+			const overlay = document.importNode(node, true);
 			const box = overlay.querySelector('.alert_box');
 			overlay.returnFocus = returnFocus;
 
@@ -987,9 +989,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			fadeOutAndRemove(document.getElementById('loading_indicator'), phpbb.alertTime);
 			document.body.append(overlay);
+			overlay.showModal();
 			activeAlert = overlay;
 
+			// The backdrop is a pseudo-element; older engines can't animate it, which is harmless
+			const animateBackdrop = (keyframes, options) => {
+				try {
+					return overlay.animate(keyframes, { ...options, pseudoElement: '::backdrop' });
+				} catch (e) {
+					return null;
+				}
+			};
+
 			// In: the backdrop fades, the box rises and settles, the icon follows it in
+			animateBackdrop([{ opacity: 0 }, { opacity: 1 }], { duration: motion(200), easing: 'ease-out' });
 			overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motion(200), easing: 'ease-out' });
 			if (!reducedMotion.matches) {
 				box.animate([
@@ -1002,13 +1015,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				], { duration: 360, delay: 120, easing: easeOutExpo, fill: 'backwards' });
 			}
 
-			const keyHandler = (event) => {
-				const onControl = box.contains(document.activeElement) && document.activeElement.matches('a, button');
-
-				if (event.key === 'Escape' || (event.key === 'Enter' && !onControl)) {
-					event.preventDefault();
-					event.stopPropagation();
-					closeAlert();
+			// Removes the dialog for good and gives focus back. Called at the end of the
+			// out-animation, or straight away when the browser closed the dialog itself.
+			const finish = (restoreFocus) => {
+				if (overlay.open) {
+					overlay.close();
+				}
+				overlay.remove();
+				if (restoreFocus && returnFocus && returnFocus.isConnected) {
+					returnFocus.focus({ preventScroll: true });
 				}
 			};
 
@@ -1018,35 +1033,65 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 				overlay.dataset.closing = 'true';
 				clearTimeout(alertTimer);
-				document.removeEventListener('keydown', keyHandler);
 
 				if (activeAlert === overlay) {
 					activeAlert = null;
 				}
-				if (returnFocus && returnFocus.isConnected && box.contains(document.activeElement)) {
-					returnFocus.focus({ preventScroll: true });
-				}
+				// Only take focus back if it is still in the alert (a closing countdown must not
+				// pull focus away from wherever the visitor has gone since)
+				const restoreFocus = overlay.contains(document.activeElement);
 
-				// Out: the box settles back a little while everything fades
+				// Out: the box settles back a little while everything fades. The dialog stays
+				// modal until the fade is over, then closes.
 				if (!reducedMotion.matches) {
 					box.animate([{ transform: 'none' }, { transform: 'scale(.97)' }], { duration: motion(160), easing: 'ease-in', fill: 'forwards' });
 				}
+				animateBackdrop([{ opacity: 1 }, { opacity: 0 }], { duration: motion(180), easing: 'ease-in', fill: 'forwards' });
 				overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: motion(180), easing: 'ease-in', fill: 'forwards' })
-					.finished.then(() => overlay.remove());
+					.finished.then(() => finish(restoreFocus), () => finish(restoreFocus));
 			}
 
-			// Clicks inside the box keep it open, as in prosilver; the backdrop and the button close it
+			// Escape fires "cancel": run the animated close instead of the instant one. A browser
+			// may still close the dialog anyway (Chrome does on a repeated Escape), so "close"
+			// tidies up whatever is left.
+			overlay.addEventListener('cancel', (event) => {
+				event.preventDefault();
+				closeAlert();
+			});
+			overlay.addEventListener('close', () => {
+				if (!overlay.dataset.closing) {
+					overlay.dataset.closing = 'true';
+					clearTimeout(alertTimer);
+					if (activeAlert === overlay) {
+						activeAlert = null;
+					}
+					finish(true);
+				}
+			});
+
+			// Enter closes too, as in prosilver, unless it is activating a link or the button
+			overlay.addEventListener('keydown', (event) => {
+				if (event.key === 'Enter' && !document.activeElement.matches('a, button')) {
+					event.preventDefault();
+					closeAlert();
+				}
+			});
+
+			// Clicks inside the box keep it open, as in prosilver. The dialog has no padding, so
+			// a click on the dialog element itself is a click on the backdrop.
 			overlay.addEventListener('click', (event) => {
-				if (!box.contains(event.target)) {
+				if (event.target === overlay) {
 					closeAlert();
 				}
 			});
 			overlay.querySelector('.alert_close').addEventListener('click', closeAlert);
-			document.addEventListener('keydown', keyHandler);
 
 			// Instant removal without animation or focus return, for when a new alert replaces this one
 			overlay.dispose = () => {
-				document.removeEventListener('keydown', keyHandler);
+				overlay.dataset.closing = 'true';
+				if (overlay.open) {
+					overlay.close();
+				}
 				overlay.remove();
 				activeAlert = null;
 			};
@@ -1363,14 +1408,23 @@ document.addEventListener('DOMContentLoaded', () => {
 			.then((res) => {
 				indicator.fadeOut(phpbb.alertTime);
 
-				// Forum rows: swap the unread icon styling for the read one and drop the badge
+				// Forum rows: swap the unread icon styling for the read one and drop the badge.
+				// The label (title and the sr-only [data-folder-label] text) changes only where it
+				// said "Unread posts": core's FORUM_FOLDER_IMG_ALT is "Forum locked" for a locked
+				// forum whatever its read state, and that must survive.
 				document.querySelectorAll('.row-item-link.unread').forEach((icon) => {
 					icon.classList.remove('unread', ...forumUnreadClasses);
 					icon.classList.add('read', ...forumReadClasses);
 					icon.querySelectorAll('[data-unread-badge]').forEach(badge => badge.remove());
 
-					if (res.NO_UNREAD_POSTS) {
-						icon.title = res.NO_UNREAD_POSTS;
+					if (res.NO_UNREAD_POSTS && res.UNREAD_POSTS) {
+						if (icon.title === res.UNREAD_POSTS) {
+							icon.title = res.NO_UNREAD_POSTS;
+						}
+						const label = icon.querySelector('[data-folder-label]');
+						if (label && label.textContent.trim() === res.UNREAD_POSTS) {
+							label.textContent = res.NO_UNREAD_POSTS;
+						}
 					}
 				});
 
@@ -1667,17 +1721,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		select.addEventListener('change', sync);
 		sync();
-	});
-
-	// 6. phpBB Accessibility Helper - Keyboard Tab Traps and focus landmarks
-	const focusables = document.querySelectorAll('a[href], button, input, textarea, select');
-	focusables.forEach(elem => {
-		elem.addEventListener('focus', () => {
-			elem.classList.add('ring-2', 'ring-brand-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'outline-none');
-		});
-		elem.addEventListener('blur', () => {
-			elem.classList.remove('ring-2', 'ring-brand-500', 'ring-offset-2', 'dark:ring-offset-slate-900', 'outline-none');
-		});
 	});
 
 	// 14. Group colours on dark surfaces

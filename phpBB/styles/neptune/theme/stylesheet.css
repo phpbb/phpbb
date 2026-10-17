@@ -603,6 +603,20 @@ video {
 }
 
 	/*
+	 * Fallback keyboard focus: a brand outline for any control without a focus style of its
+	 * own (old templates, extension markup). Keyboard only (:focus-visible), so mouse clicks
+	 * show nothing. :where() keeps it at zero specificity: a component's
+	 * focus:outline-none + ring always wins, so nothing gets two indicators. Outlines aren't
+	 * clipped by overflow-hidden parents the way box-shadow rings are offset into them.
+	 * This replaces theme.js's old focus helper, which added ring classes on every focus,
+	 * mouse included, and put two listeners on each control.
+	 */
+	:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+		outline: 2px solid hsl(var(--brand-500));
+		outline-offset: 2px;
+	}
+
+	/*
 	 * Preflight makes every img a block, which puts each smiley in posts, signatures
 	 * and previews on a line of its own. Smilies are part of the text flow.
 	 */
@@ -2199,6 +2213,25 @@ video {
 		.c-confirm-dialog[open] {
 			animation: none;
 		}
+	}
+/**
+	* phpbb.alert() (#phpbb_alert in footer.html, theme.js). The dialog is only a transparent
+	* frame around .alert_box, which carries the look; theme.js runs the in/out animation.
+	 */
+.c-alert-dialog {
+  margin: auto;
+  width: calc(100% - 2rem);
+  max-width: 24rem;
+  overflow: visible;
+  border-width: 0px;
+  background-color: transparent;
+  padding: 0px;
+  color: inherit;
+}
+.c-alert-dialog::backdrop {
+		background: rgb(15 23 42 / 0.5);
+		-webkit-backdrop-filter: blur(3px);
+		        backdrop-filter: blur(3px);
 	}
 @keyframes c-dialog-in {
 		from {
@@ -3832,9 +3865,6 @@ video {
 .bg-slate-900\/30 {
   background-color: rgb(15 23 42 / 0.3);
 }
-.bg-slate-900\/50 {
-  background-color: rgb(15 23 42 / 0.5);
-}
 .bg-transparent {
   background-color: transparent;
 }
@@ -4176,9 +4206,6 @@ video {
 .italic {
   font-style: italic;
 }
-.not-italic {
-  font-style: normal;
-}
 .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
@@ -4438,10 +4465,6 @@ video {
 .ring-black\/10 {
   --tw-ring-color: rgb(0 0 0 / 0.1);
 }
-.ring-brand-500 {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
-}
 .ring-brand-500\/30 {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
 }
@@ -4459,20 +4482,12 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
 }
-.ring-offset-2 {
-  --tw-ring-offset-width: 2px;
-}
 .blur {
   --tw-blur: blur(8px);
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 .filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-}
-.backdrop-blur-\[3px\] {
-  --tw-backdrop-blur: blur(3px);
-  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
-  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
 }
 .transition {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
@@ -6030,9 +6045,6 @@ video {
 }
 .dark\:ring-white\/25:is(.dark *) {
   --tw-ring-color: rgb(255 255 255 / 0.25);
-}
-.dark\:ring-offset-slate-900:is(.dark *) {
-  --tw-ring-offset-color: #0f172a;
 }
 .dark\:file\:bg-slate-800:is(.dark *)::-webkit-file-upload-button {
   --tw-bg-opacity: 1;

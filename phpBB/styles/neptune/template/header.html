@@ -152,10 +152,10 @@
 					<form action="{{ U_SEARCH }}" method="get" id="search" role="search" class="relative">
 						<label for="keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
 						<input type="search" name="keywords" id="keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
-						<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
+						<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 							{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 						</button>
-						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
+						<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 							{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 						</a>
 						{{ S_SEARCH_HIDDEN_FIELDS }}
@@ -328,10 +328,10 @@
 				<form action="{{ U_SEARCH }}" method="get" role="search" class="relative">
 					<label for="mobile-keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
 					<input type="search" name="keywords" id="mobile-keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
-					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
+					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 					</button>
-					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 transition-colors">
+					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 pe-3 ps-1 flex items-center rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 						{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 					</a>
 					{{ S_SEARCH_HIDDEN_FIELDS }}
@@ -359,6 +359,12 @@
 	</div>
 </header>
 
+{#- prosilver's "headerbar" is the band with the site description and search box. Its two
+    events wrap the hero here, outside the site_hero block, so they still fire when the hero
+    is switched off (S_SITE_HERO) or a child style replaces the block. Content an extension
+    puts here sits on the page background, not on the brand band. -#}
+{% EVENT overall_header_headerbar_before %}
+
 <!-- Site Hero Band. Overridable wholesale by a child style; see the S_SITE_HERO note above. -->
 {% block site_hero %}
 	{% if S_SITE_HERO %}
@@ -377,6 +383,7 @@
 		</div>
 	{% endif %}
 {% endblock site_hero %}
+{% EVENT overall_header_headerbar_after %}
 
 <!-- Navigational Link / Breadcrumb Landmark -->
 {% set MICRODATA = 'itemtype="https://schema.org/ListItem" itemprop="itemListElement" itemscope' %}

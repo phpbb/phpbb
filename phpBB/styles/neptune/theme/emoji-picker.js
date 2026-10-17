@@ -396,6 +396,12 @@
 	search.addEventListener('input', render);
 
 	search.addEventListener('keydown', ev => {
+		// While an IME is composing (Japanese, Chinese, Korean…), Enter confirms the candidate
+		// and the arrows move through the candidate list: neither is meant for the picker.
+		// keyCode 229 covers Safari, which fires the confirming keydown after compositionend.
+		if (ev.isComposing || ev.keyCode === 229) {
+			return;
+		}
 		const first = scroller.querySelector('.c-emoji');
 		if (ev.key === 'ArrowDown' && first) {
 			ev.preventDefault();

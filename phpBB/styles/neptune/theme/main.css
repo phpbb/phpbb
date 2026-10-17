@@ -257,6 +257,20 @@
 	}
 
 	/*
+	 * Fallback keyboard focus: a brand outline for any control without a focus style of its
+	 * own (old templates, extension markup). Keyboard only (:focus-visible), so mouse clicks
+	 * show nothing. :where() keeps it at zero specificity: a component's
+	 * focus:outline-none + ring always wins, so nothing gets two indicators. Outlines aren't
+	 * clipped by overflow-hidden parents the way box-shadow rings are offset into them.
+	 * This replaces theme.js's old focus helper, which added ring classes on every focus,
+	 * mouse included, and put two listeners on each control.
+	 */
+	:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+		outline: 2px solid hsl(var(--brand-500));
+		outline-offset: 2px;
+	}
+
+	/*
 	 * Preflight makes every img a block, which puts each smiley in posts, signatures
 	 * and previews on a line of its own. Smilies are part of the text flow.
 	 */
@@ -954,6 +968,19 @@
 		.c-confirm-dialog[open] {
 			animation: none;
 		}
+	}
+
+	/**
+	* phpbb.alert() (#phpbb_alert in footer.html, theme.js). The dialog is only a transparent
+	* frame around .alert_box, which carries the look; theme.js runs the in/out animation.
+	 */
+	.c-alert-dialog {
+		@apply m-auto w-[calc(100%-2rem)] max-w-sm overflow-visible border-0 bg-transparent p-0 text-inherit;
+	}
+
+	.c-alert-dialog::backdrop {
+		background: rgb(15 23 42 / 0.5);
+		backdrop-filter: blur(3px);
 	}
 
 	@keyframes c-dialog-in {
