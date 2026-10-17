@@ -11,12 +11,12 @@
 {% if S_DISPLAY_HISTORY and (U_VIEW_PREVIOUS_HISTORY or U_VIEW_NEXT_HISTORY) %}
 	<fieldset class="display-options clearfix flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
 		{% if U_VIEW_PREVIOUS_HISTORY %}
-			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="c-hit left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_VIEW_NEXT_HISTORY %}
-			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="c-hit right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
@@ -91,19 +91,19 @@
 						<dd class="m-0">
 							<div class="relative" data-dropdown>
 								<button type="button" data-dropdown-button aria-expanded="false" aria-controls="pm-contact-menu" title="{{ CONTACT_USER }}"
-								        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
+								        class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
 									{{ Icon('font', 'comment-dots', '', true, 'far w-4') }}
 									<span class="sr-only">{{ CONTACT_USER }}</span>
 								</button>
 								<div id="pm-contact-menu" data-dropdown-menu class="hidden absolute end-0 top-full mt-2 z-50 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl">
-								<div class="contact-icons flex flex-col gap-1">
+								<div class="contact-icons flex flex-col gap-1 [@media(pointer:coarse)]:gap-3">
 										{% for contact in loops.contact %}
 											{% set REMAINDER = contact.S_ROW_COUNT % 4 %}
 											{% set S_LAST_CELL = ((REMAINDER == 3) or (contact.S_LAST_ROW and contact.S_NUM_ROWS < 4)) %}
 											{% if REMAINDER == 0 %}
-												<div class="flex items-center gap-1">
+												<div class="flex items-center gap-1 [@media(pointer:coarse)]:gap-3">
 											{% endif %}
-												<a href="{% if contact.U_CONTACT %}{{ contact.U_CONTACT }}{% else %}{{ contact.U_PROFILE_AUTHOR }}{% endif %}" title="{{ contact.NAME }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors{% if S_LAST_CELL %} last-cell{% endif %}">
+												<a href="{% if contact.U_CONTACT %}{{ contact.U_CONTACT }}{% else %}{{ contact.U_PROFILE_AUTHOR }}{% endif %}" title="{{ contact.NAME }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors{% if S_LAST_CELL %} last-cell{% endif %}">
 													{% if contact.ID == 'pm' %}
 														{{ Icon('font', 'message', '', true, 'far contact-icon w-4 h-4') }}
 													{% elseif contact.ID == 'email' %}
@@ -145,32 +145,32 @@
 				{% set SHOW_PM_POST_BUTTONS = (U_EDIT or U_DELETE or U_REPORT or U_QUOTE) %}
 				{% EVENT ucp_pm_viewmessage_post_buttons_list_before %}
 				{% if SHOW_PM_POST_BUTTONS %}
-					<ul class="post-buttons flex items-center gap-1 list-none p-0 m-0 flex-shrink-0">
+					<ul class="post-buttons flex items-center gap-1 [@media(pointer:coarse)]:gap-3 list-none p-0 m-0 flex-shrink-0">
 						{% EVENT ucp_pm_viewmessage_post_buttons_before %}
 						{% if U_EDIT %}
 							<li>
-								<a href="{{ U_EDIT }}" title="{{ lang('POST_EDIT_PM') }}" class="button button-icon-only inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 transition-colors">
+								<a href="{{ U_EDIT }}" title="{{ lang('POST_EDIT_PM') }}" class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 transition-colors">
 									{{ Icon('font', 'pencil', lang('BUTTON_EDIT'), true, 'w-3.5 h-3.5') }}
 								</a>
 							</li>
 						{% endif %}
 						{% if U_DELETE %}
 							<li>
-								<a href="{{ U_DELETE }}" title="{{ lang('DELETE_MESSAGE') }}" class="button button-icon-only inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-500 transition-colors">
+								<a href="{{ U_DELETE }}" title="{{ lang('DELETE_MESSAGE') }}" class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:border-red-500 transition-colors">
 									{{ Icon('font', 'xmark', lang('BUTTON_DELETE'), true, 'w-3.5 h-3.5') }}
 								</a>
 							</li>
 						{% endif %}
 						{% if U_REPORT %}
 							<li>
-								<a href="{{ U_REPORT }}" title="{{ lang('REPORT_PM') }}" class="button button-icon-only inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500 transition-colors">
+								<a href="{{ U_REPORT }}" title="{{ lang('REPORT_PM') }}" class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500 transition-colors">
 									{{ Icon('font', 'exclamation', lang('BUTTON_REPORT'), true, 'w-3.5 h-3.5') }}
 								</a>
 							</li>
 						{% endif %}
 						{% if U_QUOTE %}
 							<li>
-								<a href="{{ U_QUOTE }}" title="{{ lang('POST_QUOTE_PM') }}" class="button button-icon-only inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 transition-colors">
+								<a href="{{ U_QUOTE }}" title="{{ lang('POST_QUOTE_PM') }}" class="button button-icon-only relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 transition-colors">
 									{{ Icon('font', 'quote-left', lang('BUTTON_QUOTE'), true, 'w-3.5 h-3.5') }}
 								</a>
 							</li>
@@ -239,12 +239,12 @@
 		{% endif %}
 
 		{% if U_PREVIOUS_PM %}
-			<a href="{{ U_PREVIOUS_PM }}" class="left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_PREVIOUS_PM }}" class="c-hit left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_NEXT_PM %}
-			<a href="{{ U_NEXT_PM }}" class="right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_NEXT_PM }}" class="c-hit right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}

@@ -9,7 +9,7 @@
 	{% set inline_link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
 	{% set field_label = 'block text-sm font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5' %}
 	{% set field_row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
-	{% set tab = 'inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
+	{% set tab = 'inline-flex items-center gap-2 h-9 [@media(pointer:coarse)]:h-11 px-3 rounded-lg text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
 	{% set tab_on = 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' %}
 	{% set tab_off = 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %}
 	{% set active_panel = S_MERGE_VIEW ? 'merge-panel' : (S_SPLIT_VIEW ? 'split-panel' : 'display-panel') %}

@@ -87,8 +87,8 @@
 			<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ lang('POST_A') }}</h2>
 			{% if S_DISPLAY_REVIEW or S_EDIT_DRAFT %}
 				<div class="text-xs font-bold">
-					{% if S_EDIT_DRAFT %}<a href="{{ S_UCP_ACTION }}" class="text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 me-3">{{ lang('BACK_TO_DRAFTS') }}</a>{% endif %}
-					{% if S_DISPLAY_REVIEW %}<a href="#review" class="text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ lang('TOPIC_REVIEW') }}</a>{% endif %}
+					{% if S_EDIT_DRAFT %}<a href="{{ S_UCP_ACTION }}" class="c-hit text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 me-3">{{ lang('BACK_TO_DRAFTS') }}</a>{% endif %}
+					{% if S_DISPLAY_REVIEW %}<a href="#review" class="c-hit text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ lang('TOPIC_REVIEW') }}</a>{% endif %}
 				</div>
 			{% endif %}
 		</div>
@@ -114,7 +114,7 @@
 		Extensions add tabs through posting_editor_add_panel_tab with prosilver's
 		<a href="#panel-id" data-subpanel="panel-id">; those switch the same way.
 	#}
-	{% set tab = 'px-4 py-2.5 -mb-px text-sm font-bold rounded-t-lg border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
+	{% set tab = 'px-4 py-2.5 [@media(pointer:coarse)]:py-3 -mb-px text-sm font-bold rounded-t-lg border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
 	{% set tab_on = 'text-slate-800 dark:text-white border-brand-600 dark:border-brand-400' %}
 	{% set tab_off = 'text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-700 dark:hover:text-slate-200' %}
 	{% set active_panel = SHOW_PANEL ?: 'options-panel' %}

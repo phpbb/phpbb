@@ -41,14 +41,16 @@
 			<img id="avatar-cropper-image" src="" alt="" class="block max-w-full" />
 		</div>
 
-		<div class="mx-auto w-full max-w-md flex items-center gap-4">
+		{#- Wraps: with a large avatar_max_width the fixed-size preview would otherwise squeeze the
+		    zoom row (two 44px buttons on touch and the slider) to nothing on a phone -#}
+		<div class="mx-auto w-full max-w-md flex flex-wrap items-center gap-4">
 			<figure class="shrink-0 flex flex-col items-center gap-1.5">
 				{# Live preview at the stored size; the inline size is the admin's avatar_max_* setting #}
 				<div class="c-avatar-cropper-preview overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700" style="width: {{ AVATAR_MAX_WIDTH }}px; height: {{ AVATAR_MAX_HEIGHT }}px;"></div>
 				<figcaption class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ AVATAR_MAX_WIDTH }}&times;{{ AVATAR_MAX_HEIGHT }} {{ lang('PIXEL') }}</figcaption>
 			</figure>
 
-			<div class="min-w-0 flex-1 space-y-3" role="toolbar" aria-controls="avatar-cropper-image">
+			<div class="min-w-[12rem] flex-1 space-y-3" role="toolbar" aria-controls="avatar-cropper-image">
 				<div class="flex items-center gap-2">
 					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_OUT') }}" aria-label="{{ lang('ZOOM_OUT') }}" data-cropper-action="zoom,-0.1">
 						{{ Icon('font', 'magnifying-glass-minus', '', true) }}

@@ -71,16 +71,16 @@
 												</div>
 											</td>
 											<td class="moderation p-3.5 hidden md:table-cell align-top">
-												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-[11px]">
+												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-3 [@media(pointer:coarse)]:items-center text-[11px]">
 													<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('TOPIC') ~ lang('COLON') }}</dt>
 													<dd class="min-w-0">
 														<a href="{{ unapproved.U_TOPIC }}" class="{{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
-														<a href="{{ unapproved.U_MCP_TOPIC }}" class="ms-1 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400" title="{{ lang('MODERATE_TOPIC') }}">{{ Icon('font', 'gavel', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('MODERATE_TOPIC') }}</span></a>
+														<a href="{{ unapproved.U_MCP_TOPIC }}" class="ms-1 relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center size-5 [@media(pointer:coarse)]:size-8 align-middle rounded-sm text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400" title="{{ lang('MODERATE_TOPIC') }}">{{ Icon('font', 'gavel', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('MODERATE_TOPIC') }}</span></a>
 													</dd>
 													<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('FORUM') ~ lang('COLON') }}</dt>
 													<dd class="min-w-0">
 														{% if unapproved.U_FORUM %}<a href="{{ unapproved.U_FORUM }}" class="{{ inline_link }}">{{ unapproved.FORUM_NAME }}</a>{% else %}{{ unapproved.FORUM_NAME }}{% endif %}
-														{% if unapproved.U_MCP_FORUM %}<a href="{{ unapproved.U_MCP_FORUM }}" class="ms-1 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400" title="{{ lang('MODERATE_FORUM') }}">{{ Icon('font', 'gavel', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('MODERATE_FORUM') }}</span></a>{% endif %}
+														{% if unapproved.U_MCP_FORUM %}<a href="{{ unapproved.U_MCP_FORUM }}" class="ms-1 relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center size-5 [@media(pointer:coarse)]:size-8 align-middle rounded-sm text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400" title="{{ lang('MODERATE_FORUM') }}">{{ Icon('font', 'gavel', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('MODERATE_FORUM') }}</span></a>{% endif %}
 													</dd>
 												</dl>
 											</td>

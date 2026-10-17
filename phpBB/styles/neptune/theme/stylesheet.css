@@ -1199,6 +1199,39 @@ video {
 		-webkit-mask: none;
 		mask: none;
 }
+/*
+	 * Touch: list mark boxes stand alone in a cell (PM folder, bookmarks, attachments, MCP
+	 * lists…), with no label to tap, and an input's ::after is already the tick. So on coarse
+	 * pointers the input itself becomes the 44px target: a 13px transparent border around the
+	 * same 18px box, pulled back by a -13px margin so the layout doesn't move. The fill is
+	 * clipped to the padding box and the outline is an inset shadow (in --tw-shadow, so the
+	 * focus ring still composes with it). Checked and indeterminate fill the box and need none.
+	 * A box inside a <label> is left alone: the label is the target there, and stacked option
+	 * rows (posting options, ~32px apart) would otherwise get overlapping areas. Instead such a
+	 * label grows to 44px tall, as does one around a .c-choice radio (topic icons, Yes/No).
+	 * :has() is missing before Safari 15.4; there the label just keeps its height.
+	 */
+@media (pointer: coarse) {
+		:where(label):has(> .c-check, > .c-choice) {
+			min-height: 2.75rem;
+		}
+
+		.c-check:not(label .c-check) {
+			--tw-shadow: inset 0 0 0 1.5px #64748b;
+			width: 2.75rem;
+			height: 2.75rem;
+			margin: -0.8125rem;
+			border-width: 0.8125rem;
+			border-color: transparent !important;
+			background-clip: padding-box;
+			box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		}
+
+		.c-check:not(label .c-check):checked,
+		.c-check:not(label .c-check):indeterminate {
+			--tw-shadow: 0 0 #0000;
+		}
+	}
 /**
 	* Windows High Contrast / forced colours: the fill, tick and dot are backgrounds, which the
 	* browser forces to Canvas, so checked, unchecked and indeterminate looked the same.
@@ -1293,6 +1326,15 @@ video {
 			background-color: HighlightText;
 		}
 
+		/* Touch .c-check: the 13px border must stay invisible and the box outline (an inset
+		   shadow, which forced colours drop) comes back as a system colour */
+		@media (pointer: coarse) {
+			.c-check:not(label .c-check) {
+				border-color: Canvas !important;
+				box-shadow: inset 0 0 0 1.5px CanvasText;
+			}
+		}
+
 		/* Chip check mark: a masked background, which forced colours would turn to Canvas */
 		.c-chip-input:checked + .c-chip::before {
 			forced-color-adjust: none;
@@ -1341,6 +1383,14 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+@media(pointer:coarse) {
+
+  .c-chip {
+    height: 2.75rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
 }
 .c-chip:hover {
   --tw-border-opacity: 1;
@@ -1551,6 +1601,7 @@ video {
   display: inline-flex;
   width: 2.25rem;
   height: 2.25rem;
+  flex-shrink: 0;
   cursor: pointer;
   align-items: center;
   justify-content: center;
@@ -1562,6 +1613,13 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+@media(pointer:coarse) {
+
+  .c-tool-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 .c-tool-button:hover {
   --tw-bg-opacity: 1;
@@ -2174,6 +2232,22 @@ video {
 			inset: -0.875rem -0.25rem;
 		}
 	}
+/*
+	 * Hit area for a small text link on touch screens (mark read, Find a member, More smilies,
+	 * Topic review…): 14px above and below and 4px to the sides, so a 16px line becomes a 44px
+	 * target, as .c-text-action. No visual change. Rows that stack such links need ~28px between
+	 * lines, or the areas overlap.
+	 */
+.c-hit {
+		position: relative;
+	}
+@media (pointer: coarse) {
+		.c-hit::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
 /* Range slider (avatar zoom): native control, brand coloured */
 .c-range {
   height: 0.5rem;
@@ -2480,6 +2554,12 @@ video {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
+@media(pointer:coarse) {
+
+  .c-emoji-cats button {
+    height: 2.75rem;
+  }
+}
 .c-emoji-cats button:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
@@ -2615,6 +2695,13 @@ video {
   font-size: 1.125rem;
   line-height: 1.75rem;
 }
+@media(pointer:coarse) {
+
+  .c-emoji-tone {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
 .c-emoji-empty {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
@@ -2645,6 +2732,12 @@ video {
   font-weight: 600;
   --tw-text-opacity: 1;
   color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+@media(pointer:coarse) {
+
+  .c-emoji-foot {
+    height: auto;
+  }
 }
 .c-emoji-foot:is(.dark *) {
   --tw-border-opacity: 1;
@@ -3201,11 +3294,11 @@ video {
 .max-h-\[36rem\] {
   max-height: 36rem;
 }
-.max-h-none {
-  max-height: none;
-}
 .max-h-\[calc\(100dvh-4rem\)\] {
   max-height: calc(100dvh - 4rem);
+}
+.max-h-none {
+  max-height: none;
 }
 .min-h-0 {
   min-height: 0px;
@@ -3329,6 +3422,9 @@ video {
 }
 .min-w-\[1\.25rem\] {
   min-width: 1.25rem;
+}
+.min-w-\[12rem\] {
+  min-width: 12rem;
 }
 .min-w-\[14rem\] {
   min-width: 14rem;
@@ -5347,11 +5443,6 @@ video {
 .empty\:mt-0:empty {
   margin-top: 0px;
 }
-.hover\:scale-110:hover {
-  --tw-scale-x: 1.1;
-  --tw-scale-y: 1.1;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
 .hover\:border-amber-500:hover {
   --tw-border-opacity: 1;
   border-color: rgb(245 158 11 / var(--tw-border-opacity, 1));
@@ -6362,6 +6453,10 @@ video {
     position: absolute;
   }
 
+  .sm\:relative {
+    position: relative;
+  }
+
   .sm\:end-0 {
     inset-inline-end: 0px;
   }
@@ -7246,6 +7341,11 @@ video {
     height: 2.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:size-8 {
+    width: 2rem;
+    height: 2rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:h-11 {
     height: 2.75rem;
   }
@@ -7274,6 +7374,10 @@ video {
     gap: 0.5rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:gap-2\.5 {
+    gap: 0.625rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:gap-3 {
     gap: 0.75rem;
   }
@@ -7284,6 +7388,15 @@ video {
 
   .\[\@media\(pointer\:coarse\)\]\:gap-5 {
     gap: 1.25rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:gap-y-3 {
+    row-gap: 0.75rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:py-3 {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-1::after {

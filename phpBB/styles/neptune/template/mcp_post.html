@@ -368,7 +368,7 @@
 								<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded-b-xl">
 									{% if U_LOOKUP_ALL %}<a href="{{ U_LOOKUP_ALL }}#ip" class="text-xs font-semibold {{ link }}">{{ lang('LOOKUP_ALL') }}</a>{% else %}<span></span>{% endif %}
 									{% if loops.pagination_ips %}
-										<ul class="pagination flex items-center gap-1 text-xs">
+										<ul class="pagination flex items-center gap-1 [@media(pointer:coarse)]:gap-3 text-xs">
 											{% for p in loops.pagination_ips %}
 												{% if p.S_IS_PREV %}
 													<li><a href="{{ p.PAGE_URL }}" rel="prev" class="{{ icon_btn }}">{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('PREVIOUS') }}</span></a></li>
@@ -379,7 +379,7 @@
 												{% elseif p.S_IS_NEXT %}
 													<li><a href="{{ p.PAGE_URL }}" rel="next" class="{{ icon_btn }}">{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('NEXT') }}</span></a></li>
 												{% else %}
-													<li><a href="{{ p.PAGE_URL }}" class="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800">{{ p.PAGE_NUMBER }}</a></li>
+													<li><a href="{{ p.PAGE_URL }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800">{{ p.PAGE_NUMBER }}</a></li>
 												{% endif %}
 											{% endfor %}
 										</ul>

@@ -553,6 +553,40 @@
 		mask: none;
 	}
 
+	/*
+	 * Touch: list mark boxes stand alone in a cell (PM folder, bookmarks, attachments, MCP
+	 * lists…), with no label to tap, and an input's ::after is already the tick. So on coarse
+	 * pointers the input itself becomes the 44px target: a 13px transparent border around the
+	 * same 18px box, pulled back by a -13px margin so the layout doesn't move. The fill is
+	 * clipped to the padding box and the outline is an inset shadow (in --tw-shadow, so the
+	 * focus ring still composes with it). Checked and indeterminate fill the box and need none.
+	 * A box inside a <label> is left alone: the label is the target there, and stacked option
+	 * rows (posting options, ~32px apart) would otherwise get overlapping areas. Instead such a
+	 * label grows to 44px tall, as does one around a .c-choice radio (topic icons, Yes/No).
+	 * :has() is missing before Safari 15.4; there the label just keeps its height.
+	 */
+	@media (pointer: coarse) {
+		:where(label):has(> .c-check, > .c-choice) {
+			min-height: 2.75rem;
+		}
+
+		.c-check:not(label .c-check) {
+			--tw-shadow: inset 0 0 0 1.5px theme('colors.slate.500');
+			width: 2.75rem;
+			height: 2.75rem;
+			margin: -0.8125rem;
+			border-width: 0.8125rem;
+			border-color: transparent !important;
+			background-clip: padding-box;
+			box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		}
+
+		.c-check:not(label .c-check):checked,
+		.c-check:not(label .c-check):indeterminate {
+			--tw-shadow: 0 0 #0000;
+		}
+	}
+
 	/**
 	* Windows High Contrast / forced colours: the fill, tick and dot are backgrounds, which the
 	* browser forces to Canvas, so checked, unchecked and indeterminate looked the same.
@@ -647,6 +681,15 @@
 			background-color: HighlightText;
 		}
 
+		/* Touch .c-check: the 13px border must stay invisible and the box outline (an inset
+		   shadow, which forced colours drop) comes back as a system colour */
+		@media (pointer: coarse) {
+			.c-check:not(label .c-check) {
+				border-color: Canvas !important;
+				box-shadow: inset 0 0 0 1.5px CanvasText;
+			}
+		}
+
 		/* Chip check mark: a masked background, which forced colours would turn to Canvas */
 		.c-chip-input:checked + .c-chip::before {
 			forced-color-adjust: none;
@@ -672,7 +715,7 @@
 	}
 
 	.c-chip {
-		@apply inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors;
+		@apply inline-flex h-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-4 cursor-pointer select-none items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors;
 		@apply hover:border-slate-300 hover:text-slate-800;
 		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200;
 	}
@@ -738,7 +781,7 @@
 	* icon is its only content.
 	 */
 	.c-tool-button {
-		@apply inline-flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
+		@apply inline-flex size-9 [@media(pointer:coarse)]:size-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
 		@apply hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
 		@apply dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
 	}
@@ -928,6 +971,24 @@
 		}
 	}
 
+	/*
+	 * Hit area for a small text link on touch screens (mark read, Find a member, More smilies,
+	 * Topic review…): 14px above and below and 4px to the sides, so a 16px line becomes a 44px
+	 * target, as .c-text-action. No visual change. Rows that stack such links need ~28px between
+	 * lines, or the areas overlap.
+	 */
+	.c-hit {
+		position: relative;
+	}
+
+	@media (pointer: coarse) {
+		.c-hit::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
+
 	/* Range slider (avatar zoom): native control, brand coloured */
 	.c-range {
 		@apply h-2 cursor-pointer accent-brand-600 dark:accent-brand-500;
@@ -1108,7 +1169,7 @@
 	}
 
 	.c-emoji-cats button {
-		@apply grid h-8 min-w-0 flex-1 cursor-pointer place-items-center rounded-md text-slate-500 transition-colors;
+		@apply grid h-8 [@media(pointer:coarse)]:h-11 min-w-0 flex-1 cursor-pointer place-items-center rounded-md text-slate-500 transition-colors;
 		@apply hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
 		@apply dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200;
 	}
@@ -1147,7 +1208,7 @@
 	}
 
 	.c-emoji-tone {
-		@apply size-9 shrink-0 text-lg;
+		@apply size-9 [@media(pointer:coarse)]:size-11 shrink-0 text-lg;
 	}
 
 	.c-emoji-empty {
@@ -1155,7 +1216,7 @@
 	}
 
 	.c-emoji-foot {
-		@apply flex h-9 min-w-0 items-center gap-2 border-t border-slate-200 pt-2 text-sm font-semibold text-slate-700;
+		@apply flex h-9 [@media(pointer:coarse)]:h-auto min-w-0 items-center gap-2 border-t border-slate-200 pt-2 text-sm font-semibold text-slate-700;
 		@apply dark:border-slate-700 dark:text-slate-200;
 	}
 
