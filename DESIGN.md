@@ -232,9 +232,10 @@ Soft rectangles on a fixed scale. Cards and popovers have gently curved corners 
 
 ### Buttons
 Plain and confident: solid fills, no gradient, no border.
-- **Shape:** gently curved (8px), 40px tall, bold 14px text, 16px horizontal padding.
+- **Shape:** gently curved (8px), 40px tall (44px on touch screens), bold 14px text, 16px horizontal padding.
 - **Primary** (`c-button-primary`): Neptune Blue fill with white text and the resting shadow; hover darkens to brand-700 so the label keeps 4.5:1 (brand-500 left it at 3.7:1).
-- **Secondary:** Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
+- **Secondary** (`c-button-secondary`): Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
+- **Small** (`c-button-sm`, added to any of the above): 32px tall, 12px text, 12px padding, for buttons inside a panel row (PM Add, list filters, the sort menu, page jump, moderation notices). Still 44px on touch.
 - **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
 - **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step: core's confirm page where core has one, otherwise `data-confirm="…"` on the button, which opens the confirm dialog (Cancel focused, the confirm button repeating the action's own label).
 - **Text action** (`c-text-action`): a button that reads as a link, in brand text with an underline on hover. Used for Mark all / Unmark all at the foot of lists, separated by an `aria-hidden` bullet. On touch screens it gets an invisible 44px-tall hit area, so the row it sits in (`.display-actions`) keeps a 16px row gap on touch screens, enough to clear the hit area's 14px reach.
@@ -254,7 +255,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Category block:** a list card whose header is a blue bar (brand-600 to brand-500, left to right) with a white uppercase title and small column labels.
 
 ### Inputs / Fields
-- **Style:** filled, 40px tall, 8px corners, field fill with no visible border at rest; a slightly darker fill on hover.
+- **Style:** filled, 40px tall (44px on touch screens), 8px corners, field fill with no visible border at rest; a slightly darker fill on hover.
 - **Focus:** the fill becomes the card colour, the border turns brand-500 and a 4px soft brand halo appears.
 - **Select:** same as a field, with a small drawn caret that flips side in right-to-left.
 - **Checkbox:** a drawn 18px rounded box; checked is a brand fill with a white tick, with a dash for the indeterminate state.
@@ -281,7 +282,8 @@ When a member has no avatar, a rounded tile shows their initial on one of five s
 - **Do** keep gradients rare and flat: a two-stop brand gradient highlights the category bar and the hero band, nothing else.
 - **Do** take brand colour from the `--brand-*` ramp only, and neutrals from slate.
 - **Do** build pages from cards (12px corners, hairline border, resting shadow) on the page colour.
-- **Do** keep every control 40px tall so buttons, fields and selects line up in a row.
+- **Do** keep every control 40px tall so buttons, fields and selects line up in a row. On touch screens (`pointer: coarse`) they all grow to 44px together, so the row still lines up. The button components carry that step themselves; a `main.css` base rule does it for every text-like `<input>` and `<select>`.
+- **Do** build every text button from a component class: `c-button-primary`, `c-button-secondary`, `c-button-danger` or `c-button-danger-outline`, plus `c-button-sm` for the 32px size. Don't hand-style a button with `bg-brand-600 px-4 py-2 …`: copies drift (they had settled on 32, 36 and 40px with three text sizes) and miss the touch step. A special colour (the amber Quick-mod tools) is a component class plus colour utilities, which override it.
 - **Do** give every tap target 44px on touch. Smaller icon buttons keep their look and grow an invisible hit area (`relative after:absolute after:-inset-*`), limited to `[@media(pointer:coarse)]` wherever neighbours sit closer than the inset, with the gap widened to match.
 - **Do** check text contrast at 4.5:1 in both themes, using the muted pair the right way round.
 - **Do** use start/end spacing and direction-aware icons so the layout mirrors in right-to-left languages.

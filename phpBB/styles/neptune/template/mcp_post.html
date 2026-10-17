@@ -27,7 +27,7 @@
 {% block content %}
 	{% set link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
 	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
-	{% set icon_btn = 'inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
+	{% set icon_btn = 'relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
 	{% set table_head = 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800' %}
 	{% set table_body = 'divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300' %}
 	{% set field_label = 'block text-xs font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5' %}
@@ -115,7 +115,7 @@
 						</p>
 					{% endif %}
 				</div>
-				<div class="post-buttons flex items-center gap-1 flex-shrink-0">
+				<div class="post-buttons flex items-center gap-1 [@media(pointer:coarse)]:gap-3 flex-shrink-0">
 					<button type="button" class="{{ icon_btn }} hidden" data-expand-target="post_details" data-expand-label="{{ lang('EXPAND_VIEW') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW') }}" title="{{ lang('EXPAND_VIEW') }}" aria-expanded="false" aria-controls="post_details">
 						{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
 					</button>

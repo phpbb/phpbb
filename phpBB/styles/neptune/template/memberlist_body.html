@@ -91,12 +91,12 @@
 
 						<div class="flex items-center gap-3">
 							{% if U_FIND_MEMBER and not S_SEARCH_USER %}
-								<a href="{{ U_FIND_MEMBER }}" id="member_search" data-alt-text="{{ lang('HIDE_MEMBER_SEARCH') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+								<a href="{{ U_FIND_MEMBER }}" id="member_search" data-alt-text="{{ lang('HIDE_MEMBER_SEARCH') }}" class="c-button-secondary c-button-sm">
 									{{ Icon('font', 'search', '', true, 'w-3.5 h-3.5 text-brand-500') }}
 									<span>{{ lang('FIND_USERNAME') }}</span>
 								</a>
 							{% elseif S_SEARCH_USER and U_HIDE_FIND_MEMBER and not S_IN_SEARCH_POPUP %}
-								<a href="{{ U_HIDE_FIND_MEMBER }}" id="member_search" data-alt-text="{{ lang('FIND_USERNAME') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+								<a href="{{ U_HIDE_FIND_MEMBER }}" id="member_search" data-alt-text="{{ lang('FIND_USERNAME') }}" class="c-button-secondary c-button-sm">
 									<span>{{ lang('HIDE_MEMBER_SEARCH') }}</span>
 								</a>
 							{% endif %}
@@ -288,7 +288,7 @@
 				{% if S_IN_SEARCH_POPUP and not S_SELECT_SINGLE %}
 					<!-- Popup Bulk Selection Controls -->
 					<fieldset class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800">
-						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button button-form-bold px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors" />
+						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button c-button-primary c-button-sm" />
 						<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
 							<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
 							<span aria-hidden="true">&bull;</span>
@@ -317,7 +317,7 @@
 								{{ S_ORDER_SELECT }}
 							</select>
 						</label>
-						<input type="submit" name="sort" value="{{ lang('SUBMIT') }}" class="button1 button button-form-bold px-3 py-1.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg cursor-pointer transition-colors" />
+						<input type="submit" name="sort" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary c-button-sm" />
 					</fieldset>
 				{% endif %}
 

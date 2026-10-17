@@ -617,6 +617,19 @@ video {
 	}
 
 	/*
+	 * Touch: fields and selects grow from 40px to 44px on coarse pointers (DESIGN.md "every
+	 * tap target 44px"; marc, 2026-10-17), so they keep lining up with the buttons, whose
+	 * components carry the same step (.c-button-*, .c-button-sm, .button-form). Covers every
+	 * text-like <input> and <select>, including core markup no template styles; min-height
+	 * beats a template's fixed h-8/h-10, and :where() keeps it at zero specificity.
+	 */
+	@media (pointer: coarse) {
+		:where(select, input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"])) {
+			min-height: 2.75rem;
+		}
+	}
+
+	/*
 	 * Preflight makes every img a block, which puts each smiley in posts, signatures
 	 * and previews on a line of its own. Smilies are part of the text flow.
 	 */
@@ -1554,6 +1567,15 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+@media(pointer:coarse) {
+
+  .c-button-secondary {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+.c-button-secondary {
   --tw-bg-opacity: 1;
   background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
@@ -1596,8 +1618,8 @@ video {
 	* Primary button: Neptune Blue (brand-600, 5.1:1 with white) that darkens one step to
 	* brand-700 (7.2:1) on hover. Lightening to brand-500 dropped the bold 14px label to 3.7:1,
 	* below the 4.5:1 normal text needs (full audit 2026-10-15). Same shape and focus ring as
-	* .c-button-secondary; size utilities (h-8 px-3 text-xs) still override it. Templates that
-	* still hand-style a primary button use the same pair: bg-brand-600 hover:bg-brand-700.
+	* .c-button-secondary; add .c-button-sm for the 32px size. Every
+	* primary action uses this class (2026-10-17: the hand-styled copies were folded in).
 	 */
 .c-button-primary {
   display: inline-flex;
@@ -1619,6 +1641,15 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+@media(pointer:coarse) {
+
+  .c-button-primary {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+.c-button-primary {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
@@ -1650,7 +1681,7 @@ video {
 /**
 	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
 	* .button-form. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
-	* drop the bold 14px label to 3.8:1. Size utilities (h-8 px-3 text-xs) still override it.
+	* drop the bold 14px label to 3.8:1. Add .c-button-sm for the 32px size.
 	* Don't combine with .button-form / .button-form-bold: they are unlayered and would win.
 	 */
 .c-button-danger {
@@ -1673,6 +1704,15 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+@media(pointer:coarse) {
+
+  .c-button-danger {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+.c-button-danger {
   --tw-bg-opacity: 1;
   background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
@@ -1723,6 +1763,15 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+@media(pointer:coarse) {
+
+  .c-button-danger-outline {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+.c-button-danger-outline {
   --tw-border-opacity: 1;
   border-color: rgb(252 165 165 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
@@ -1762,6 +1811,25 @@ video {
 .c-button-danger-outline:disabled {
   pointer-events: none;
   opacity: 0.5;
+}
+/**
+	* Compact size for any of the buttons above: 32px, 12px text, for rows that sit inside a
+	* panel (PM Add, list filters, the sort menu, page jump, moderation notices). Combine it
+	* with a colour class: c-button-secondary c-button-sm. On touch it still grows to 44px.
+	* Declared after the colour classes so its height and padding win.
+	 */
+.c-button-sm {
+  height: 2rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+@media(pointer:coarse) {
+
+  .c-button-sm {
+    height: 2.75rem;
+  }
 }
 /**
 	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
@@ -1896,6 +1964,8 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
 }
+/* On touch the label row loses its padding and "Select all" fills a 44px row instead:
+	   .codebox clips overflow, so an ::after hit area reaching past the row would be cut off */
 :where(.content, .signature) .codebox > p {
   margin: 0px;
   display: flex;
@@ -1914,6 +1984,14 @@ video {
   letter-spacing: 0.05em;
   --tw-text-opacity: 1;
   color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
+@media(pointer:coarse) {
+
+  :where(.content, .signature) .codebox > p {
+    min-height: 2.75rem;
+    padding-top: 0px;
+    padding-bottom: 0px;
+  }
 }
 :where(.content, .signature) .codebox > p:is(.dark *) {
   --tw-border-opacity: 1;
@@ -1949,6 +2027,14 @@ video {
 :where(.content, .signature) .codebox > p :where(a, button):is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
+@media(pointer:coarse) {
+
+  :where(.content, .signature) .codebox > p :where(a, button) {
+    min-height: 2.75rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
 }
 /* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
 	   keyboard; the ring is inset because .codebox clips anything outside it */
@@ -2739,6 +2825,10 @@ video {
   margin-top: -0.75rem;
   margin-bottom: -0.75rem;
 }
+.mx-0\.5 {
+  margin-left: 0.125rem;
+  margin-right: 0.125rem;
+}
 .mx-1 {
   margin-left: 0.25rem;
   margin-right: 0.25rem;
@@ -2774,10 +2864,6 @@ video {
 .my-4 {
   margin-top: 1rem;
   margin-bottom: 1rem;
-}
-.mx-0\.5 {
-  margin-left: 0.125rem;
-  margin-right: 0.125rem;
 }
 .-mb-px {
   margin-bottom: -1px;
@@ -3234,6 +3320,9 @@ video {
 .grow {
   flex-grow: 1;
 }
+.basis-56 {
+  flex-basis: 14rem;
+}
 .table-fixed {
   table-layout: fixed;
 }
@@ -3628,10 +3717,6 @@ video {
 .border-amber-200\/80 {
   border-color: rgb(253 230 138 / 0.8);
 }
-.border-amber-300 {
-  --tw-border-opacity: 1;
-  border-color: rgb(252 211 77 / var(--tw-border-opacity, 1));
-}
 .border-amber-600\/50 {
   border-color: rgb(217 119 6 / 0.5);
 }
@@ -3731,10 +3816,6 @@ video {
 }
 .bg-amber-50\/70 {
   background-color: rgb(255 251 235 / 0.7);
-}
-.bg-amber-600 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(217 119 6 / var(--tw-bg-opacity, 1));
 }
 .bg-black {
   --tw-bg-opacity: 1;
@@ -4163,9 +4244,6 @@ video {
 .text-\[11px\] {
   font-size: 11px;
 }
-.text-\[13px\] {
-  font-size: 13px;
-}
 .text-base {
   font-size: 1rem;
   line-height: 1.5rem;
@@ -4431,10 +4509,6 @@ video {
   --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-}
-.shadow-brand-600\/10 {
-  --tw-shadow-color: hsl(var(--brand-600, 211.8 56% 45.5%) / 0.1);
-  --tw-shadow: var(--tw-shadow-colored);
 }
 .outline-none {
   outline: 2px solid transparent;
@@ -4734,6 +4808,16 @@ video {
   padding-right: 1rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
+}
+@media(pointer:coarse) {
+
+  .button-form,
+.button-form-bold {
+    height: 2.75rem;
+  }
+}
+.button-form,
+.button-form-bold {
   white-space: nowrap;
   border-radius: var(--radius);
   font-size: 0.875rem;
@@ -5213,17 +5297,9 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(239 68 68 / var(--tw-border-opacity, 1));
 }
-.hover\:bg-amber-100:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1));
-}
 .hover\:bg-amber-50:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-amber-700:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(180 83 9 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-brand-100:hover {
   --tw-bg-opacity: 1;
@@ -5232,10 +5308,6 @@ video {
 .hover\:bg-brand-50:hover {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-brand-500:hover {
-  --tw-bg-opacity: 1;
-  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-brand-600:hover {
   --tw-bg-opacity: 1;
@@ -5269,10 +5341,6 @@ video {
 }
 .hover\:bg-slate-200\/70:hover {
   background-color: rgb(226 232 240 / 0.7);
-}
-.hover\:bg-slate-300:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(203 213 225 / var(--tw-bg-opacity, 1));
 }
 .hover\:bg-slate-50:hover {
   --tw-bg-opacity: 1;
@@ -5346,10 +5414,6 @@ video {
   --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-}
-.hover\:shadow-brand-500\/15:hover {
-  --tw-shadow-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
-  --tw-shadow: var(--tw-shadow-colored);
 }
 .hover\:file\:bg-slate-200::-webkit-file-upload-button:hover {
   --tw-bg-opacity: 1;
@@ -5487,6 +5551,10 @@ video {
 .focus-visible\:ring-brand-500:focus-visible {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.focus-visible\:ring-amber-500:focus-visible {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(245 158 11 / var(--tw-ring-opacity, 1));
 }
 .focus-visible\:ring-offset-2:focus-visible {
   --tw-ring-offset-width: 2px;
@@ -5691,10 +5759,6 @@ video {
 .dark\:border-amber-500\/30:is(.dark *) {
   border-color: rgb(245 158 11 / 0.3);
 }
-.dark\:border-amber-800:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(146 64 14 / var(--tw-border-opacity, 1));
-}
 .dark\:border-amber-800\/60:is(.dark *) {
   border-color: rgb(146 64 14 / 0.6);
 }
@@ -5723,10 +5787,6 @@ video {
 }
 .dark\:border-red-500\/30:is(.dark *) {
   border-color: rgb(239 68 68 / 0.3);
-}
-.dark\:border-red-800:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(153 27 27 / var(--tw-border-opacity, 1));
 }
 .dark\:border-red-800\/60:is(.dark *) {
   border-color: rgb(153 27 27 / 0.6);
@@ -7105,12 +7165,20 @@ video {
     margin-inline-start: 0.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:h-11 {
+    height: 2.75rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:h-8 {
     height: 2rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:min-w-8 {
     min-width: 2rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:gap-2 {
+    gap: 0.5rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:gap-3 {
@@ -7123,6 +7191,11 @@ video {
 
   .\[\@media\(pointer\:coarse\)\]\:gap-5 {
     gap: 1.25rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-1::after {
+    content: var(--tw-content);
+    inset: -0.25rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-1\.5::after {

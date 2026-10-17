@@ -234,7 +234,7 @@
 			<span class="flex items-center gap-2">
 				<label for="mark_option" class="sr-only">{{ lang('MARK') }}</label>
 				<select name="mark_option" id="mark_option" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_MARK_OPTIONS }}</select>
-				<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="submit_mark" value="{{ lang('GO') }}" />
+				<input class="button1 button c-button-primary" type="submit" name="submit_mark" value="{{ lang('GO') }}" />
 			</span>
 		{% endif %}
 
@@ -253,7 +253,7 @@
 			<span class="flex flex-wrap items-center gap-2 ms-auto">
 				<label for="dest_folder" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{% if S_VIEW_MESSAGE %}{{ lang('MOVE_TO_FOLDER') ~ lang('COLON') }} {% else %}{{ lang('MOVE_MARKED_TO_FOLDER') }}{% endif %}</label>
 				<select name="dest_folder" id="dest_folder" class="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">{{ S_TO_FOLDER_OPTIONS }}</select>
-				<input class="button1 button button-form-bold inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" type="submit" name="move_pm" value="{{ lang('GO') }}" />
+				<input class="button1 button c-button-primary" type="submit" name="move_pm" value="{{ lang('GO') }}" />
 			</span>
 		{% endif %}
 

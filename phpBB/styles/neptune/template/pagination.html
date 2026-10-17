@@ -20,7 +20,7 @@
 					</label>
 					<div class="page-jump-form flex items-center gap-1.5" data-page-jump data-per-page="{{ PER_PAGE }}" data-base-url="{{ BASE_URL|e('html_attr') }}" data-start-name="{{ START_NAME }}" data-total-pages="{{ TOTAL_PAGES }}">
 						<input type="number" id="{{ page_jump_id }}-input" min="1" max="{{ TOTAL_PAGES }}" inputmode="numeric" autocomplete="off" title="{{ lang('JUMP_PAGE') }}" class="c-input h-9 w-20 px-2 text-sm" />
-						<button type="button" data-page-jump-go class="c-button-secondary h-9 px-3 text-xs">{{ lang('GO') }}</button>
+						<button type="button" data-page-jump-go class="c-button-secondary c-button-sm">{{ lang('GO') }}</button>
 					</div>
 				</div>
 			</li>

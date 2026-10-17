@@ -306,10 +306,10 @@
 					<!-- Contact: PM, email, website and contact profile fields as a row of icon buttons -->
 					{% EVENT viewtopic_body_contact_fields_before %}
 					{% if not S_IS_BOT and postrow.contact|length %}
-						<div class="profile-contact hidden md:flex flex-wrap gap-1.5 w-full pt-3 border-t border-slate-100 dark:border-slate-800/80" role="group" aria-label="{{ postrow.CONTACT_USER }}">
+						<div class="profile-contact hidden md:flex flex-wrap gap-1.5 [@media(pointer:coarse)]:gap-3 w-full pt-3 border-t border-slate-100 dark:border-slate-800/80" role="group" aria-label="{{ postrow.CONTACT_USER }}">
 							{% for contact in postrow.contact %}
 								<a href="{{ contact.U_CONTACT ?: postrow.U_POST_AUTHOR }}" title="{{ contact.NAME }}" aria-label="{{ contact.NAME }}"
-								   class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+								   class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
 									{% EVENT viewtopic_body_contact_icon_prepend %}
 									{% if contact.ID == 'pm' %}
 										{{ Icon('font', 'message', '', true, 'far w-3.5 h-3.5') }}
@@ -346,8 +346,8 @@
 									{{ Icon('font', 'circle-question', '', true, 'w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400') }}
 									<strong>{{ lang('POST_UNAPPROVED_ACTION') }}</strong>
 									<span class="ms-auto flex gap-2">
-										<input type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-amber-100 dark:hover:bg-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500" />
-										<input type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500" />
+										<input type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary c-button-sm" />
+										<input type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="c-button-primary c-button-sm" />
 									</span>
 									<input type="hidden" name="post_id_list[]" value="{{ postrow.POST_ID }}" />
 									{{ S_FORM_TOKEN }}
@@ -364,9 +364,9 @@
 								<strong>{{ lang('POST_DELETED_ACTION') }}</strong>
 								<span class="ms-auto flex gap-2">
 									{% if postrow.S_DELETE_PERMANENT %}
-										<input type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-500" />
+										<input type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="c-button-danger-outline c-button-sm" />
 									{% endif %}
-									<input type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-600 hover:bg-amber-700 text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500" />
+									<input type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="c-button-primary c-button-sm" />
 								</span>
 								<input type="hidden" name="post_id_list[]" value="{{ postrow.POST_ID }}" />
 								{{ S_FORM_TOKEN }}
@@ -385,8 +385,11 @@
 
 						<!-- Post meta: unread dot, number, author, date, then the post buttons -->
 						{% EVENT viewtopic_body_postrow_post_details_before %}
-						<div class="flex items-center justify-between gap-4 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400">
-							<div class="author flex items-center flex-wrap gap-1 md:gap-2 min-w-0">
+						{#- The post details and the action buttons share a row; where both don't fit (phones,
+						    where the buttons widen their gaps for touch), the buttons wrap to a row of their
+						    own at the end instead of squeezing the details into a narrow column. -#}
+						<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800/40 text-xs text-slate-500 dark:text-slate-400">
+							<div class="author flex items-center flex-wrap gap-1 md:gap-2 min-w-0 grow basis-56">
 								{% if postrow.S_UNREAD_POST %}
 									<span class="c-status-dot size-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span><span class="sr-only">{{ lang('UNREAD_POST') }}</span>
 								{% endif %}
@@ -402,42 +405,42 @@
 
 							{% EVENT viewtopic_body_post_buttons_list_before %}
 							{% if not S_IS_BOT %}
-								<div class="post-buttons flex items-center gap-1 shrink-0">
+								<div class="post-buttons flex items-center gap-1 [@media(pointer:coarse)]:gap-4 shrink-0 ms-auto">
 									{% EVENT viewtopic_body_post_buttons_before %}
 
 									{% if postrow.U_QUOTE %}
-										<a href="{{ postrow.U_QUOTE }}" title="{{ lang('REPLY_WITH_QUOTE') }}" class="inline-flex items-center justify-center h-7 px-2 gap-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
+										<a href="{{ postrow.U_QUOTE }}" title="{{ lang('REPLY_WITH_QUOTE') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center h-7 px-2 gap-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
 											{{ Icon('font', 'quote-left', '', true, 'w-3.5 h-3.5') }}
 											<span class="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{{ lang('BUTTON_QUOTE') }}</span>
 										</a>
 									{% endif %}
 
 									{% if postrow.U_EDIT %}
-										<a href="{{ postrow.U_EDIT }}" title="{{ lang('EDIT_POST') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
+										<a href="{{ postrow.U_EDIT }}" title="{{ lang('EDIT_POST') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center h-7 w-7 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
 											{{ Icon('font', 'pencil', lang('BUTTON_EDIT'), true, 'w-3.5 h-3.5') }}
 										</a>
 									{% endif %}
 
 									{% if postrow.U_DELETE %}
-										<a href="{{ postrow.U_DELETE }}" title="{{ lang('DELETE_POST') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-all">
+										<a href="{{ postrow.U_DELETE }}" title="{{ lang('DELETE_POST') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center h-7 w-7 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-all">
 											{{ Icon('font', 'xmark', lang('BUTTON_DELETE'), true, 'w-3.5 h-3.5') }}
 										</a>
 									{% endif %}
 
 									{% if postrow.U_REPORT %}
-										<a href="{{ postrow.U_REPORT }}" title="{{ lang('REPORT_POST') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
+										<a href="{{ postrow.U_REPORT }}" title="{{ lang('REPORT_POST') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center h-7 w-7 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
 											{{ Icon('font', 'exclamation', lang('BUTTON_REPORT'), true, 'w-3.5 h-3.5') }}
 										</a>
 									{% endif %}
 
 									{% if postrow.U_WARN %}
-										<a href="{{ postrow.U_WARN }}" title="{{ lang('WARN_USER') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 transition-all">
+										<a href="{{ postrow.U_WARN }}" title="{{ lang('WARN_USER') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center h-7 w-7 rounded hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 transition-all">
 											{{ Icon('font', 'triangle-exclamation', lang('BUTTON_WARN'), true, 'w-3.5 h-3.5') }}
 										</a>
 									{% endif %}
 
 									{% if postrow.U_INFO %}
-										<a href="{{ postrow.U_INFO }}" title="{{ lang('INFORMATION') }}" class="inline-flex items-center justify-center h-7 w-7 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
+										<a href="{{ postrow.U_INFO }}" title="{{ lang('INFORMATION') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center h-7 w-7 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all">
 											{{ Icon('font', 'info', lang('BUTTON_INFORMATION'), true, 'w-3.5 h-3.5') }}
 										</a>
 									{% endif %}
@@ -547,7 +550,7 @@
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
 				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
-				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="px-4 py-2.5 text-xs font-bold rounded-lg shadow-sm text-white bg-brand-600 hover:bg-brand-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" class="c-button-primary" />
 			</div>
 		</div>
 		{% EVENT quickreply_editor_panel_after %}

@@ -29,7 +29,7 @@
 	stays hidden until the script has checked that the browser supports popovers.
 #}
 {% set emoji_button %}
-	<button type="button" id="emoji-button" popovertarget="emoji-picker" aria-haspopup="dialog" aria-expanded="false" title="{{ lang('EMOJI') }}" aria-label="{{ lang('EMOJI') }}" class="hidden ms-auto w-8 h-8 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 transition-colors">{{ Icon('font', 'face-smile', '', true) }}</button>
+	<button type="button" id="emoji-button" popovertarget="emoji-picker" aria-haspopup="dialog" aria-expanded="false" title="{{ lang('EMOJI') }}" aria-label="{{ lang('EMOJI') }}" class="hidden ms-auto relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 transition-colors">{{ Icon('font', 'face-smile', '', true) }}</button>
 {% endset %}
 
 {% if ERROR %}
@@ -88,12 +88,12 @@
 {% EVENT posting_editor_subject_after %}
 
 {% if S_BBCODE_ALLOWED %}
-<div id="format-buttons" class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+<div id="format-buttons" class="flex flex-wrap items-center gap-1.5 [@media(pointer:coarse)]:gap-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
 	{% EVENT posting_editor_buttons_before %}
 	{#- Toolbar buttons are icons named by core's BBCODE_*_HELP strings ("Bold text: [b]text[/b]"),
 	    as in prosilver: nothing on the toolbar is English-only text any more. The help string is
 	    both the tooltip and the accessible name. The thin rules group the buttons. -#}
-	{% set tb = 'w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
+	{% set tb = 'relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
 	{% set tb_rule = '<span class="w-px h-5 mx-0.5 bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>' %}
 	{{ tb_button('b', 'addbbcode0', ' B ', 0, lang('BBCODE_B_HELP'), 'bold', tb) }}
 	{{ tb_button('i', 'addbbcode2', ' i ', 2, lang('BBCODE_I_HELP'), 'italic', tb) }}
@@ -115,7 +115,7 @@
 		{{ tb_button('w', 'addbbcode16', 'URL', 16, lang('BBCODE_W_HELP'), 'link', tb) }}
 	{% endif %}
 	{{ tb_rule|raw }}
-	<select name="addbbcode18" class="bbcode-size h-8 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500" data-bbcode-size title="{{ lang('BBCODE_F_HELP') }}">
+	<select name="addbbcode18" class="bbcode-size h-8 [@media(pointer:coarse)]:h-11 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500" data-bbcode-size title="{{ lang('BBCODE_F_HELP') }}">
 		<option value="50">{{ lang('FONT_TINY') }}</option>
 		<option value="85">{{ lang('FONT_SMALL') }}</option>
 		<option value="100" selected="selected">{{ lang('FONT_NORMAL') }}</option>
@@ -132,7 +132,7 @@
 	    "Font colour #HEX" rather than by an untranslated colour name. -#}
 	{% set font_colours = ['#C53030', '#C05621', '#A0640C', '#2F855A', '#287A7B', '#0E7490', '#2B6CB0', '#4C51BF', '#7E3FB0', '#B83280', '#8B5A2B', '#5A6475'] %}
 	<div class="relative" data-dropdown>
-		<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-colour-panel" title="{{ lang('BBCODE_S_HELP') }}" aria-label="{{ lang('FONT_COLOR') }}" class="w-8 h-8 flex flex-col items-center justify-center gap-0.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+		<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-colour-panel" title="{{ lang('BBCODE_S_HELP') }}" aria-label="{{ lang('FONT_COLOR') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex flex-col items-center justify-center gap-0.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 			<span class="text-sm font-bold leading-none" aria-hidden="true">A</span>
 			<span class="block w-4 h-1 rounded-full" style="background-image: linear-gradient(to right, #C53030, #2F855A, #2B6CB0)" aria-hidden="true"></span>
 		</button>
@@ -152,7 +152,7 @@
 	{% for custom_tags in loops.custom_tags %}
 	{#- Custom BBCodes: the admin's Font Awesome icon when one is set (ACP » BBCodes), else the tag.
 	    bbcode-{tag} is prosilver's class, which extensions style. -#}
-	<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" data-bbcode="{{ custom_tags.BBCODE_ID }}" data-bbcode-name="{{ custom_tags.BBCODE_NAME }}" title="{{ custom_tags.BBCODE_HELPLINE }}"{% if custom_tags.BBCODE_FONT_ICON %} aria-label="{{ custom_tags.BBCODE_HELPLINE|default(custom_tags.BBCODE_TAG) }}"{% endif %} class="bbcode-{{ custom_tags.BBCODE_TAG_CLEAN }} {{ custom_tags.BBCODE_FONT_ICON ? 'w-8' : 'px-2.5 text-xs font-bold' }} h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+	<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" data-bbcode="{{ custom_tags.BBCODE_ID }}" data-bbcode-name="{{ custom_tags.BBCODE_NAME }}" title="{{ custom_tags.BBCODE_HELPLINE }}"{% if custom_tags.BBCODE_FONT_ICON %} aria-label="{{ custom_tags.BBCODE_HELPLINE|default(custom_tags.BBCODE_TAG) }}"{% endif %} class="bbcode-{{ custom_tags.BBCODE_TAG_CLEAN }} relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 {{ custom_tags.BBCODE_FONT_ICON ? 'w-8' : 'px-2.5 text-xs font-bold' }} h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 		{%- if custom_tags.BBCODE_FONT_ICON %}{{ Icon('font', custom_tags.BBCODE_FONT_ICON, '', true, 'w-4 h-4') }}{% else %}{{ custom_tags.BBCODE_TAG }}{% endif -%}
 	</button>
 	{% endfor %}

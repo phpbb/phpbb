@@ -56,8 +56,8 @@
 				<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD_MASS') ~ lang('COLON') }}</label>
 				<textarea id="username_list" name="username_list" rows="2" cols="50" class="inputbox c-input h-auto py-2 w-full resize-y"></textarea>
 					<div class="mt-2 flex flex-wrap items-center gap-2">
-						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary h-8 px-3 text-xs" />
-						<input type="submit" name="add_bcc" value="{{ lang('ADD_BCC') }}" class="c-button-secondary h-8 px-3 text-xs" />
+						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary c-button-sm" />
+						<input type="submit" name="add_bcc" value="{{ lang('ADD_BCC') }}" class="c-button-secondary c-button-sm" />
 						{% EVENT posting_pm_header_find_username_before %}
 						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="ms-1 {{ rcpt_find }}">{{ lang('FIND_USERNAME') }}</a>
 						{% EVENT posting_pm_header_find_username_after %}
