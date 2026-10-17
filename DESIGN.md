@@ -158,7 +158,7 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 ### Tertiary
 - **Unread sky** (unread-sky): the unread forum and topic icon tile, on a sky tint.
 - **Notice amber** (notice-amber): notices, announcements and warnings, on an amber tint.
-- **Danger red** (danger-red): destructive buttons, the notification count dot, reported and disapproved content.
+- **Danger red** (danger-red): destructive buttons, the notification count dot, reported and disapproved content. Reported rows and post cards (topic lists, search results, MCP and UCP lists) use `bg-red-50/60`, `red-950/20` in dark; their muted text steps up to slate-600 (7.2:1), since slate-500 on that tint is 4.50:1 with no margin. Moderation markers on them use notice amber (amber-700), not amber-600 (2.9:1).
 - **Announcement purple** (announce-purple): announcement and global-announcement topics, as the topic icon tile and its tag, on a purple tint.
 - **Online emerald** (online-emerald): presence and success. The online dot and badge (on posts, private messages and profiles), the index statistics icon, and confirmations such as a submitted vote or enabled push notifications, on an emerald tint. A poll is not a status: its tag is brand.
 - **Hot orange** (hot-orange): hot topics, as the topic icon tile on an orange tint.
@@ -166,6 +166,19 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 - **Search highlight** (`.posthilit`): the one use of amber that isn't a notice. Searched words in search results and in a topic opened from them (`?hilit=`) get a soft amber marker (amber-200/80 under slate-900 text in light, amber-400/25 under amber-100 in dark). It reads as a highlighter pen, which a brand tint would not. It's a text mark only, never a tile, tag or fill, so it can't be mistaken for a notice.
 
 **Group colours.** Usernames and group names keep the colour a board admin gave their group. The light theme shows it as set. In the dark theme, `theme.js` raises the OKLCH lightness of any colour below 4.5:1 against slate-800 just far enough to reach it, keeping hue and saturation so a red stays red rather than turning pastel (admin red #AA0000 becomes #F55C4C); names inserted later by script are adjusted too. Group colours follow the same 4.5:1 rule as all other text: usernames are bold but only 14px, which WCAG still counts as normal text.
+
+Core prints some names with an inline colour, and the lift only finds them through a hook. Every print site needs its hook:
+
+| Core output | Printed in | Hook |
+|---|---|---|
+| `get_username_string()` names | everywhere | `username-coloured` (core adds it) |
+| Group names a Neptune template prints with `style="color: …"` | group lists, PM views, MCP | add `group-coloured` to the element |
+| Forum moderators (`get_forum_moderators()`) | forum list, viewforum, viewtopic | wrap in `forum-mods` |
+| `RECIPIENTS` (`get_recipient_strings()`, group links with no class) | PM folder, MCP front page, MCP PM reports | wrap in `core-coloured` |
+| `S_GROUP_OPTIONS` (`ucp_pm_compose.php`, `<option style>`) | PM compose | matched as `#group_list option`; `main.css` tints selected options (brand-100 / brand-950) so the colour stays readable on the selection |
+| `[color]` BBCode | posts, PMs, previews, signatures | inside `.content` or `.signature` |
+
+A new core fragment with inline colours gets wrapped in `core-coloured`.
 
 ### Named Rules
 **The One Blue Rule.** Brand colour is always a `--brand-*` step. No literal hex or other blue stands in for it, so a board that redefines the ramp re-colours the whole style.

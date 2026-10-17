@@ -247,7 +247,9 @@
 
 			{% EVENT viewforum_body_topicrow_row_before %}
 			<!-- Individual Topic Item -->
-			<div class="{% if topicrow.S_TOPIC_REPORTED %}reported bg-red-50 dark:bg-red-950/40{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
+			{#- Reported rows sit on a red tint, where slate-500 is only 4.50:1; their muted text steps to slate-600 (7.2:1) -#}
+			{% set muted = topicrow.S_TOPIC_REPORTED ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400' %}
+			<div class="{% if topicrow.S_TOPIC_REPORTED %}reported bg-red-50/60 dark:bg-red-950/20{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
 				{% EVENT viewforum_body_topic_row_prepend %}
 
 				<!-- Topic Details & Status Icon -->
@@ -297,7 +299,7 @@
 
 						<!-- "You posted in this topic" marker (prosilver's .row-item-link-mine) -->
 						{% if topicrow.S_USER_POSTED %}
-							<span class="absolute -bottom-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700" aria-hidden="true">
+							<span class="absolute -bottom-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-white dark:bg-slate-900 {{ muted }} border border-slate-200 dark:border-slate-700" aria-hidden="true">
 								{{ Icon('font', 'user', '', true, 'w-2.5 h-2.5') }}
 							</span>
 						{% endif %}
@@ -336,7 +338,7 @@
 							{% endif %}
 
 							<!-- Topic Title Link -->
-							<h3 class="text-sm sm:text-base font-bold {% if topicrow.S_TOPIC_MOVED %}text-slate-500 dark:text-slate-400{% else %}text-slate-800 dark:text-white{% endif %} leading-snug">
+							<h3 class="text-sm sm:text-base font-bold {% if topicrow.S_TOPIC_MOVED %}{{ muted }}{% else %}text-slate-800 dark:text-white{% endif %} leading-snug">
 								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
 									{{ topicrow.TOPIC_TITLE }}
 								</a>
@@ -349,12 +351,12 @@
 							<span class="inline-flex items-center gap-1 [@media(pointer:coarse)]:ms-3 [@media(pointer:coarse)]:gap-5">
 								{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
 									{% set unapproved_label = lang(topicrow.S_TOPIC_UNAPPROVED ? 'TOPIC_UNAPPROVED' : 'POSTS_UNAPPROVED') %}
-									<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-600 dark:text-amber-400">
+									<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-700 dark:text-amber-400">
 										{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_label }}</span>
 									</a>
 								{% endif %}
 								{% if topicrow.S_TOPIC_DELETED %}
-									<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-slate-500 dark:text-slate-400">
+									<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 {{ muted }}">
 										{{ Icon('font', 'recycle', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_DELETED') }}</span>
 									</a>
 								{% endif %}
@@ -368,7 +370,7 @@
 
 							<!-- Attachments Indicator -->
 							{% if topicrow.ATTACH_ICON_IMG %}
-								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-500 dark:text-slate-400">
+								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="{{ muted }}">
 									{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span>
 								</span>
 							{% endif %}
@@ -376,7 +378,7 @@
 						{% EVENT topiclist_row_topic_title_after %}
 
 						<!-- Author & Creation Info -->
-						<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+						<p class="text-xs {{ muted }} mt-1">
 							{% EVENT topiclist_row_topic_by_author_before %}
 							{{ lang('POST_BY_AUTHOR') }} {% EVENT viewforum_body_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT viewforum_body_topic_author_username_append %} &bull; <time datetime="{{ topicrow.FIRST_POST_TIME_RFC3339 }}">{{ topicrow.FIRST_POST_TIME }}</time>
 							{% EVENT topiclist_row_topic_by_author_after %}
@@ -385,11 +387,11 @@
 						<!-- Topic Internal Multipage Pagination (if thread has multiple pages) -->
 						{% if topicrow.pagination %}
 							<div class="mt-2 flex flex-wrap items-center gap-1 [@media(pointer:coarse)]:gap-3">
-								<span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
+								<span class="text-[11px] font-bold uppercase tracking-wider {{ muted }} me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
 								{% for page in topicrow.pagination %}
 									{% if page.S_IS_PREV or page.S_IS_NEXT %}
 									{% elseif page.S_IS_ELLIPSIS %}
-										<span class="text-[11px] text-slate-500 dark:text-slate-400 px-1">&hellip;</span>
+										<span class="text-[11px] {{ muted }} px-1">&hellip;</span>
 									{% else %}
 										<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">
 											{{ page.PAGE_NUMBER }}
@@ -410,7 +412,7 @@
 							<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">
 								{{ topicrow.REPLIES }}
 							</div>
-							<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">
+							<div class="text-[11px] uppercase font-bold tracking-wider {{ muted }} mt-0.5">
 								{{ lang('REPLIES') }}
 							</div>
 						</div>
@@ -418,14 +420,14 @@
 							<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">
 								{{ topicrow.VIEWS }}
 							</div>
-							<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">
+							<div class="text-[11px] uppercase font-bold tracking-wider {{ muted }} mt-0.5">
 								{{ lang('VIEWS') }}
 							</div>
 						</div>
 					</div>
 
 					<!-- Last Post Box -->
-					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-500 dark:text-slate-400">
+					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs {{ muted }}">
 						<div class="flex items-center gap-1.5 [@media(pointer:coarse)]:gap-5 text-slate-600 dark:text-slate-300 font-semibold">
 							<span>{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
 							{% if topicrow.U_LAST_POST and not S_IS_BOT %}
@@ -434,7 +436,7 @@
 								</a>
 							{% endif %}
 						</div>
-						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-xs text-slate-500 dark:text-slate-400 block">{{ topicrow.LAST_POST_TIME }}</time>
+						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-xs {{ muted }} block">{{ topicrow.LAST_POST_TIME }}</time>
 					</div>
 				</div>
 

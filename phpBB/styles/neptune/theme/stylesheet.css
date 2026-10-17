@@ -935,6 +935,25 @@ video {
 		background-position: left 0.75rem center;
 	}
 /*
+	 * Selected options in multi-select lists. Core colours the PM compose group options inline
+	 * (ucp_pm_compose.php), and the browser's own highlight would draw admin red #AA0000 on
+	 * selection blue at about 1.4:1, with focused Chrome also turning plain options white. A pale
+	 * brand tint keeps both readable: #AA0000 on brand-100 is 6.6:1, and in dark the lifted
+	 * colour (theme.js) on brand-950 is 5.4:1 (brand-900 would only reach 4.0:1).
+	 */
+.c-input[multiple] option:checked {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-100, 208.7 65.7% 93.1%) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+.c-input[multiple] option:checked:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-950, 214.1 64.9% 11.2%) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+/*
 	 * Code stays left-to-right in a right-to-left page, as in prosilver's bidi.css
 	 * (".rtl code { direction: ltr; }"): otherwise a code block is right-aligned and its
 	 * indentation runs the wrong way. The codebox header ("Code:", "Select all") stays RTL.
@@ -3823,9 +3842,8 @@ video {
   --tw-border-opacity: 1;
   border-top-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
 }
-.\!bg-red-50 {
-  --tw-bg-opacity: 1 !important;
-  background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1)) !important;
+.\!bg-red-50\/60 {
+  background-color: rgb(254 242 242 / 0.6) !important;
 }
 .bg-amber-100 {
   --tw-bg-opacity: 1;
@@ -3987,11 +4005,6 @@ video {
 }
 .bg-gradient-to-r {
   background-image: linear-gradient(to right, var(--tw-gradient-stops));
-}
-.from-brand-600 {
-  --tw-gradient-from: hsl(var(--brand-600, 211.8 56% 45.5%) / 1) var(--tw-gradient-from-position);
-  --tw-gradient-to: hsl(var(--brand-600, 211.8 56% 45.5%) / 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
 }
 .from-brand-700 {
   --tw-gradient-from: hsl(var(--brand-700, 212 60% 36%) / 1) var(--tw-gradient-from-position);
@@ -4465,9 +4478,6 @@ video {
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-.text-white\/70 {
-  color: rgb(255 255 255 / 0.7);
 }
 .underline {
   text-decoration-line: underline;
@@ -5852,8 +5862,8 @@ video {
   --tw-border-opacity: 1;
   border-color: rgb(15 23 42 / var(--tw-border-opacity, 1));
 }
-.dark\:\!bg-red-950\/40:is(.dark *) {
-  background-color: rgb(69 10 10 / 0.4) !important;
+.dark\:\!bg-red-950\/20:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.2) !important;
 }
 .dark\:bg-amber-500\/10:is(.dark *) {
   background-color: rgb(245 158 11 / 0.1);

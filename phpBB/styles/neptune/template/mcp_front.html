@@ -184,7 +184,7 @@
 												<a href="{{ pm_report.U_PM_DETAILS }}" class="{{ row_title }}">{{ pm_report.PM_SUBJECT }}</a>
 												{% if pm_report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 												<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ pm_report.PM_AUTHOR_FULL }} &raquo; {{ pm_report.PM_TIME }}</div>
-												<div class="{{ row_meta }}">{{ lang('MESSAGE_TO') }} {{ pm_report.RECIPIENTS }}</div>
+												<div class="{{ row_meta }}">{{ lang('MESSAGE_TO') }} <span class="core-coloured">{{ pm_report.RECIPIENTS }}</span></div>
 												<div class="md:hidden {{ row_meta }}">{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ pm_report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ pm_report.REPORT_TIME }}</div>
 											</div>
 										</td>

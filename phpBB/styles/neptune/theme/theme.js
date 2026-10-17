@@ -1765,12 +1765,15 @@ document.addEventListener('DOMContentLoaded', () => {
 	// .forum-mods wraps core's forum-moderator list, whose group links carry an inline colour
 	// but no class (functions_display.php get_forum_moderators()). .core-coloured is the same
 	// hook for any other core fragment like that, such as PM group recipients
-	// (functions_privmsgs.php get_recipient_strings()).
+	// (functions_privmsgs.php get_recipient_strings(), printed in the PM folder, the MCP front
+	// page and MCP PM reports). PM compose's group list is a run of <option style="color: …">
+	// from ucp_pm_compose.php that no wrapper can reach, so #group_list is matched directly;
+	// main.css gives its selected options a pale tint so the colour stays readable there too.
 	// [color] BBCode text in posts, PMs, previews and signatures gets the same treatment
 	// (bbcode.html renders it as <span style="color: …">); the editor's swatches are picked
 	// for the light theme, and a poster's dark red would vanish on slate in dark mode.
 	const groupColourSelector = '.username-coloured, .group-coloured, :is(.forum-mods, .core-coloured) [style*="color"], '
-		+ ':is(.content, .signature) span[style^="color"]';
+		+ '#group_list option[style*="color"], :is(.content, .signature) span[style^="color"]';
 	const groupColourTarget = 4.5;
 	const darkSurface = [ 30, 41, 59 ];
 	const toLinear = (v) => {

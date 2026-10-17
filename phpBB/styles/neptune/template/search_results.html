@@ -115,7 +115,9 @@
 				<div class="divide-y divide-slate-100 dark:divide-slate-800">
 					{% for searchresults in loops.searchresults %}
 						{% EVENT search_results_topic_before %}
-						<div class="{% if searchresults.S_TOPIC_REPORTED %}reported bg-red-50 dark:bg-red-950/40{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
+						{#- Reported rows sit on a red tint, where slate-500 is only 4.50:1; their muted text steps to slate-600 (7.2:1) -#}
+						{% set muted = searchresults.S_TOPIC_REPORTED ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400' %}
+						<div class="{% if searchresults.S_TOPIC_REPORTED %}reported bg-red-50/60 dark:bg-red-950/20{% else %}hover:bg-slate-50/60 dark:hover:bg-slate-800/30{% endif %} p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 transition-all duration-150">
 
 							<div class="flex items-start gap-4 flex-1 min-w-0">
 								{# State tile, as viewforum: icon = type, colour = state #}
@@ -155,7 +157,7 @@
 									{% endif %}
 
 									{% if searchresults.S_USER_POSTED %}
-										<span class="absolute -bottom-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700" aria-hidden="true">
+										<span class="absolute -bottom-1 -end-1 flex items-center justify-center w-4 h-4 rounded-full bg-white dark:bg-slate-900 {{ muted }} border border-slate-200 dark:border-slate-700" aria-hidden="true">
 											{{ Icon('font', 'user', '', true, 'w-2.5 h-2.5') }}
 										</span>
 									{% endif %}
@@ -180,7 +182,7 @@
 											<img src="{{ T_ICONS_PATH }}{{ searchresults.TOPIC_ICON_IMG }}" width="{{ searchresults.TOPIC_ICON_IMG_WIDTH }}" height="{{ searchresults.TOPIC_ICON_IMG_HEIGHT }}" loading="lazy" alt="" class="flex-shrink-0 h-5 w-auto" />
 										{% endif %}
 
-										<h2 class="text-sm sm:text-base font-bold {% if searchresults.S_TOPIC_MOVED %}text-slate-500 dark:text-slate-400{% else %}text-slate-800 dark:text-white{% endif %} leading-snug break-words">
+										<h2 class="text-sm sm:text-base font-bold {% if searchresults.S_TOPIC_MOVED %}{{ muted }}{% else %}text-slate-800 dark:text-white{% endif %} leading-snug break-words">
 											{% if searchresults.U_VIEW_TOPIC %}
 												<a href="{{ searchresults.S_UNREAD_TOPIC and searchresults.U_NEWEST_POST and not S_IS_BOT ? searchresults.U_NEWEST_POST : searchresults.U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">{{ searchresults.TOPIC_TITLE }}</a>
 											{% else %}
@@ -194,12 +196,12 @@
 										<span class="inline-flex items-center gap-1 [@media(pointer:coarse)]:ms-3 [@media(pointer:coarse)]:gap-5">
 											{% if searchresults.S_TOPIC_UNAPPROVED or searchresults.S_POSTS_UNAPPROVED %}
 												{% set unapproved_label = lang(searchresults.S_TOPIC_UNAPPROVED ? 'TOPIC_UNAPPROVED' : 'POSTS_UNAPPROVED') %}
-												<a href="{{ searchresults.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-600 dark:text-amber-400">
+												<a href="{{ searchresults.U_MCP_QUEUE }}" title="{{ unapproved_label }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-700 dark:text-amber-400">
 													{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_label }}</span>
 												</a>
 											{% endif %}
 											{% if searchresults.S_TOPIC_DELETED %}
-												<a href="{{ searchresults.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-slate-500 dark:text-slate-400">
+												<a href="{{ searchresults.U_MCP_QUEUE }}" title="{{ lang('TOPIC_DELETED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 {{ muted }}">
 													{{ Icon('font', 'recycle', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_DELETED') }}</span>
 												</a>
 											{% endif %}
@@ -211,14 +213,14 @@
 										</span>
 										{% endif %}
 										{% if searchresults.ATTACH_ICON_IMG %}
-											<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-500 dark:text-slate-400">
+											<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="{{ muted }}">
 												{{ Icon('font', 'paperclip', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span>
 											</span>
 										{% endif %}
 									</div>
 									{% EVENT topiclist_row_topic_title_after %}
 
-									<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+									<p class="text-xs {{ muted }} mt-1">
 										{% EVENT topiclist_row_topic_by_author_before %}
 										{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_topic_author_username_prepend %}{{ searchresults.TOPIC_AUTHOR_FULL }}{% EVENT search_results_topic_author_username_append %} &bull; <time datetime="{{ searchresults.FIRST_POST_TIME_RFC3339 }}">{{ searchresults.FIRST_POST_TIME }}</time> &bull; {{ lang('IN') }} <a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }}">{{ searchresults.FORUM_TITLE }}</a>
 										{% EVENT topiclist_row_topic_by_author_after %}
@@ -226,11 +228,11 @@
 
 									{% if searchresults.pagination %}
 										<div class="mt-2 flex flex-wrap items-center gap-1 [@media(pointer:coarse)]:gap-3">
-											<span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
+											<span class="text-[11px] font-bold uppercase tracking-wider {{ muted }} me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
 											{% for page in searchresults.pagination %}
 												{% if page.S_IS_PREV or page.S_IS_NEXT %}
 												{% elseif page.S_IS_ELLIPSIS %}
-													<span class="text-[11px] text-slate-500 dark:text-slate-400 px-1">&hellip;</span>
+													<span class="text-[11px] {{ muted }} px-1">&hellip;</span>
 												{% else %}
 													<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">{{ page.PAGE_NUMBER }}</a>
 												{% endif %}
@@ -245,15 +247,15 @@
 								<div class="flex items-center gap-4 text-center">
 									<div class="w-16">
 										<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_REPLIES }}</div>
-										<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('REPLIES') }}</div>
+										<div class="text-[11px] uppercase font-bold tracking-wider {{ muted }} mt-0.5">{{ lang('REPLIES') }}</div>
 									</div>
 									<div class="w-16">
 										<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_VIEWS }}</div>
-										<div class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('VIEWS') }}</div>
+										<div class="text-[11px] uppercase font-bold tracking-wider {{ muted }} mt-0.5">{{ lang('VIEWS') }}</div>
 									</div>
 								</div>
 
-								<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs text-slate-500 dark:text-slate-400">
+								<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs {{ muted }}">
 									<div class="flex items-center gap-1.5 [@media(pointer:coarse)]:gap-5 text-slate-600 dark:text-slate-300 font-semibold">
 										<span>{% EVENT search_results_last_post_author_username_prepend %}{{ searchresults.LAST_POST_AUTHOR_FULL }}{% EVENT search_results_last_post_author_username_append %}</span>
 										{% if searchresults.U_LAST_POST and not S_IS_BOT %}
@@ -286,14 +288,16 @@
 					</div>
 				{% else %}
 					{# A reported post is tinted, as a reported topic row; core sends no report link here #}
-					<article class="overflow-hidden {{ card }}{% if searchresults.S_POST_REPORTED %} reported !bg-red-50 dark:!bg-red-950/40{% endif %}">
+					{#- Reported rows sit on a red tint, where slate-500 is only 4.50:1; their muted text steps to slate-600 (7.2:1) -#}
+					{% set muted = searchresults.S_POST_REPORTED ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400' %}
+					<article class="overflow-hidden {{ card }}{% if searchresults.S_POST_REPORTED %} reported !bg-red-50/60 dark:!bg-red-950/20{% endif %}">
 						<div class="p-5 sm:p-6">
 							{% EVENT search_results_post_subject_before %}
 							<h2 class="text-base font-bold text-slate-800 dark:text-white leading-snug break-words">
 								<a href="{{ searchresults.U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">{{ searchresults.POST_SUBJECT }}</a>
 							</h2>
 							{% EVENT search_results_postprofile_before %}
-							<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+							<p class="mt-1 text-xs {{ muted }}">
 								{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_post_author_username_prepend %}{{ searchresults.POST_AUTHOR_FULL }}{% EVENT search_results_post_author_username_append %} &bull; {{ searchresults.POST_DATE }}
 							</p>
 
@@ -301,7 +305,7 @@
 							{% EVENT search_results_content_after %}
 						</div>
 
-						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 px-5 sm:px-6 py-3 text-xs text-slate-500 dark:text-slate-400">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 px-5 sm:px-6 py-3 text-xs {{ muted }}">
 							<span class="inline-flex min-w-0 items-center gap-1.5">
 								{{ Icon('font', 'folder', '', true, 'w-3.5 h-3.5 shrink-0') }}<span class="sr-only">{{ lang('FORUM') ~ lang('COLON') }}</span>
 								<a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }} truncate">{{ searchresults.FORUM_TITLE }}</a>
