@@ -17,17 +17,17 @@
 					The test link (#test_webpush) posts to U_WEBPUSH_TEST and shows #test_webpush_sent or
 					#test_webpush_failed; #resubscribe_webpush is only shown when the subscription is gone.
 				#}
-				<fieldset class="c-webpush rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/60 dark:bg-brand-500/[0.07] p-4">
+				<fieldset aria-labelledby="webpush_label" class="c-webpush rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/60 dark:bg-brand-500/[0.07] p-4">
 					<div class="flex flex-col sm:flex-row sm:items-center gap-4">
 						<span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm">
 							{{ Icon('font', 'bell', '', true, 'w-4 h-4') }}
 						</span>
 						<div class="min-w-0 flex-1 space-y-1">
 							<div class="flex flex-wrap items-center gap-2">
-								<label for="subscribe_webpush" class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('NOTIFY_WEBPUSH_ENABLE') }}</label>
+								<span id="webpush_label" class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('NOTIFY_WEBPUSH_ENABLE') }}</span>
 								<span class="c-webpush-on hidden items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}</span>
 							</div>
-							<p class="text-xs text-slate-600 dark:text-slate-400 max-w-prose">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN')|replace({'<br>': ' ', '<br />': ' '}) }}</p>
+							<p id="webpush_explain" class="text-xs text-slate-600 dark:text-slate-400 max-w-prose">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN')|replace({'<br>': ' ', '<br />': ' '}) }}</p>
 							<button type="button" id="test_webpush" class="inline-flex hidden items-center gap-1.5 pt-1 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline focus:outline-none focus-visible:underline disabled:cursor-default disabled:no-underline disabled:text-slate-500 dark:disabled:text-slate-400"
 								data-l-test="{{ lang('NOTIFY_WEB_PUSH_TEST')|e('html_attr') }}"
 								data-l-again="{{ lang('NOTIFY_WEB_PUSH_TEST_AGAIN')|e('html_attr') }}"
@@ -38,7 +38,7 @@
 							</button>
 						</div>
 						<div class="shrink-0 flex flex-wrap gap-2">
-							<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" class="button1 button button-form" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
+							<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" aria-describedby="webpush_explain" class="button c-button-primary" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
 							<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_UNSUBSCRIBE') }}" class="button c-button-secondary hidden">
 						</div>
 					</div>

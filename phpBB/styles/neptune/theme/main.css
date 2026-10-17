@@ -687,12 +687,21 @@
 			background-color: HighlightText;
 		}
 
-		/* Touch .c-check: the 13px border must stay invisible and the box outline (an inset
-		   shadow, which forced colours drop) comes back as a system colour */
+		/* Touch .c-check: the 13px border must stay invisible, and the box edge (an inset shadow,
+		   which forced colours drop) comes back as an outline pulled in onto the 18px box
+		   (13px border + 1.5px). Focus can't be a second outline, so it replaces the edge with a
+		   2px Highlight ring hugging the box; before, the visible focus was Tailwind's
+		   transparent outline, drawn 2px outside the whole 44px area (twelfth audit, P2-2). */
 		@media (pointer: coarse) {
 			.c-check:not(label .c-check) {
 				border-color: Canvas !important;
-				box-shadow: inset 0 0 0 1.5px CanvasText;
+				outline: 1.5px solid CanvasText;
+				outline-offset: -14.5px;
+			}
+
+			.c-check:not(label .c-check):focus-visible {
+				outline: 2px solid Highlight;
+				outline-offset: -13px;
 			}
 		}
 
@@ -1184,8 +1193,17 @@
 		@apply hidden;
 	}
 
+	/*
+	 * Current category: a solid brand segment, the same "selected = filled blue" as selected
+	 * multi-select options. brand-600 is 5.1:1 on the white picker and white on it 5.1:1;
+	 * in dark brand-400 is 7.5:1 on slate-900 with slate-900 on it (White-on-Blue Rule).
+	 * Hover steps darker in light so white keeps 4.5:1. Focus moves out to a 2px offset,
+	 * since a brand ring on a brand fill disappears. The pale brand-50 tint before was
+	 * 1.07:1 against the picker (twelfth audit, P2-3). Forced colours: Highlight, above.
+	 */
 	.c-emoji-cats button[aria-current="true"] {
-		@apply bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400;
+		@apply bg-brand-600 text-white hover:bg-brand-700 hover:text-white focus-visible:ring-offset-2;
+		@apply dark:bg-brand-400 dark:text-slate-900 dark:hover:bg-brand-300 dark:hover:text-slate-900 dark:focus-visible:ring-offset-slate-900;
 	}
 
 	.c-emoji-scroll {
@@ -1352,8 +1370,11 @@
 	@apply flex cursor-pointer items-center rounded-lg px-2.5 py-2 text-sm text-slate-700 dark:text-slate-200;
 }
 
+/* The row Enter will insert. The tint alone was 1.09:1 (1.21:1 dark), so it also gets the
+   focused emoji's inset 2px brand-500 ring: 3.7:1 on white, 4.8:1 on slate-900 (3:1 State
+   Rule; twelfth audit, P2-3). Forced colours: Highlight, in the forced-colours block. */
 .mention-item.is-active {
-	@apply bg-brand-50 text-slate-900 dark:bg-brand-500/15 dark:text-white;
+	@apply bg-brand-50 text-slate-900 ring-2 ring-inset ring-brand-500 dark:bg-brand-500/15 dark:text-white;
 }
 
 /* slate-500 rank on the brand-50 highlight is 4.37:1; slate-600 is above 4.5:1. */

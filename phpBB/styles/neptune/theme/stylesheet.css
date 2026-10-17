@@ -1333,12 +1333,21 @@ video {
 			background-color: HighlightText;
 		}
 
-		/* Touch .c-check: the 13px border must stay invisible and the box outline (an inset
-		   shadow, which forced colours drop) comes back as a system colour */
+		/* Touch .c-check: the 13px border must stay invisible, and the box edge (an inset shadow,
+		   which forced colours drop) comes back as an outline pulled in onto the 18px box
+		   (13px border + 1.5px). Focus can't be a second outline, so it replaces the edge with a
+		   2px Highlight ring hugging the box; before, the visible focus was Tailwind's
+		   transparent outline, drawn 2px outside the whole 44px area (twelfth audit, P2-2). */
 		@media (pointer: coarse) {
 			.c-check:not(label .c-check) {
 				border-color: Canvas !important;
-				box-shadow: inset 0 0 0 1.5px CanvasText;
+				outline: 1.5px solid CanvasText;
+				outline-offset: -14.5px;
+			}
+
+			.c-check:not(label .c-check):focus-visible {
+				outline: 2px solid Highlight;
+				outline-offset: -13px;
 			}
 		}
 
@@ -2604,16 +2613,43 @@ video {
 .c-emoji-cats button[hidden] {
   display: none;
 }
+/*
+	 * Current category: a solid brand segment, the same "selected = filled blue" as selected
+	 * multi-select options. brand-600 is 5.1:1 on the white picker and white on it 5.1:1;
+	 * in dark brand-400 is 7.5:1 on slate-900 with slate-900 on it (White-on-Blue Rule).
+	 * Hover steps darker in light so white keeps 4.5:1. Focus moves out to a 2px offset,
+	 * since a brand ring on a brand fill disappears. The pale brand-50 tint before was
+	 * 1.07:1 against the picker (twelfth audit, P2-3). Forced colours: Highlight, above.
+	 */
 .c-emoji-cats button[aria-current="true"] {
   --tw-bg-opacity: 1;
-  background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
+  background-color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
-  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button[aria-current="true"]:hover {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-700, 212 60% 36%) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button[aria-current="true"]:focus-visible {
+  --tw-ring-offset-width: 2px;
 }
 .c-emoji-cats button[aria-current="true"]:is(.dark *) {
-  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
-  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button[aria-current="true"]:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-300, 208.6 71.2% 76.9%) / var(--tw-bg-opacity, 1));
+  --tw-text-opacity: 1;
+  color: rgb(15 23 42 / var(--tw-text-opacity, 1));
+}
+.c-emoji-cats button[aria-current="true"]:focus-visible:is(.dark *) {
+  --tw-ring-offset-color: #0f172a;
 }
 .c-emoji-scroll {
   height: 16rem;
@@ -5137,13 +5173,21 @@ video {
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
 
+/* The row Enter will insert. The tint alone was 1.09:1 (1.21:1 dark), so it also gets the
+   focused emoji's inset 2px brand-500 ring: 3.7:1 on white, 4.8:1 on slate-900 (3:1 State
+   Rule; twelfth audit, P2-3). Forced colours: Highlight, in the forced-colours block. */
 .mention-item.is-active {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(15 23 42 / var(--tw-text-opacity, 1));
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-inset: inset;
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
-
 .mention-item.is-active:is(.dark *) {
   background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
   --tw-text-opacity: 1;
@@ -5680,9 +5724,9 @@ video {
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
-.focus-visible\:ring-amber-500:focus-visible {
+.focus-visible\:ring-amber-700:focus-visible {
   --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(245 158 11 / var(--tw-ring-opacity, 1));
+  --tw-ring-color: rgb(180 83 9 / var(--tw-ring-opacity, 1));
 }
 .focus-visible\:ring-brand-500:focus-visible {
   --tw-ring-opacity: 1;
@@ -6387,6 +6431,10 @@ video {
 }
 .dark\:focus\:ring-offset-slate-900:focus:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
+}
+.dark\:focus-visible\:ring-amber-500:focus-visible:is(.dark *) {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(245 158 11 / var(--tw-ring-opacity, 1));
 }
 .dark\:focus-visible\:ring-offset-slate-900:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
