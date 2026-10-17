@@ -107,7 +107,7 @@
 
 						<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
 							{% if S_SHOW_RECIPIENTS %}
-								{{ lang('MESSAGE_TO') }} {{ messagerow.RECIPIENTS }}
+								{{ lang('MESSAGE_TO') }} <span class="core-coloured">{{ messagerow.RECIPIENTS }}</span>
 							{% else %}
 								{{ lang('MESSAGE_BY_AUTHOR') }} {{ messagerow.MESSAGE_AUTHOR_FULL }}
 							{% endif %}

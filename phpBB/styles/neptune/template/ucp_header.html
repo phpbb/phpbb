@@ -24,7 +24,7 @@
 		<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %} class="{{ sub_link }} {{ selected ? sub_active : sub_idle }}">
 			<span class="truncate">{{ title }}</span>
 			{% if badge %}
-				<span class="px-1.5 py-0.5 text-[11px] font-bold rounded-full {{ selected ? 'bg-white/20 text-white' : 'bg-brand-600 text-white' }}">{{ badge }}</span>
+				<span class="px-1.5 py-0.5 text-[11px] font-bold rounded-full {{ selected ? 'bg-white text-brand-700' : 'bg-brand-600 text-white' }}">{{ badge }}</span>
 			{% endif %}
 		</a>
 	</li>

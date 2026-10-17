@@ -151,7 +151,7 @@
 				<div id="search-box" class="hidden md:block flex-1 max-w-sm mx-8">
 					<form action="{{ U_SEARCH }}" method="get" id="search" role="search" class="relative">
 						<label for="keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-						<input type="search" name="keywords" id="keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+						<input type="search" name="keywords" id="keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="c-input w-full ps-10 pe-10" />
 						<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 							{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 						</button>
@@ -334,7 +334,7 @@
 			<div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 mt-1">
 				<form action="{{ U_SEARCH }}" method="get" role="search" class="relative">
 					<label for="mobile-keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-					<input type="search" name="keywords" id="mobile-keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="w-full text-sm bg-slate-100 dark:bg-slate-800 border-none rounded-lg py-2.5 ps-10 pe-10 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all" />
+					<input type="search" name="keywords" id="mobile-keywords" maxlength="128" title="{{ lang('SEARCH_KEYWORDS') }}" value="{{ SEARCH_WORDS }}" placeholder="{{ lang('SEARCH_MINI') }}" class="c-input w-full ps-10 pe-10" />
 					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 ps-3 pe-1 flex items-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 					</button>

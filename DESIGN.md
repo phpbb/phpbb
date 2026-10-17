@@ -140,11 +140,11 @@ Neptune must not drift toward three looks: prosilver's glossy gradients, bevels 
 A slate neutral scale carries almost everything; a single blue ramp carries the brand. Neptune Blue is the name of the default ramp; a board that redefines `--brand-*` replaces it, and every role below follows.
 
 ### Primary
-- **Neptune Blue** (brand-600): primary buttons, the selected navigation item, unread-count badges, links on light surfaces. A primary button's hover moves one step *darker*, to brand-700 (7.2:1 with white), as the danger button does: one step lighter (brand-500) drops white text to 3.7:1. Text links still shift lighter on hover; that is a colour change of the text itself, not of a fill behind white text.
-- **Neptune Blue, bright** (brand-500): focus borders and halos, the unread post dot and the line of the unread divider, the right-hand end of the category bar and hero band. In the dark theme it takes over the roles brand-600 has in light.
+- **Neptune Blue** (brand-600): primary buttons, the selected navigation item, unread-count badges, links on light surfaces, the right-hand end of the category bar. A primary button's hover moves one step *darker*, to brand-700 (7.2:1 with white), as the danger button does: one step lighter (brand-500) drops white text to 3.7:1. Text links still shift lighter on hover; that is a colour change of the text itself, not of a fill behind white text.
+- **Neptune Blue, bright** (brand-500): focus borders and halos, the unread post dot and the line of the unread divider, the right-hand end of the hero band. In the dark theme it takes over the roles brand-600 has in light.
 - **Neptune Blue, soft** (brand-400): links and usernames on dark surfaces.
 - **Blue tint** (brand-50, brand-100, brand-300): the selected chip, icon tiles and other quiet "this is on" states.
-- **Deep blue** (brand-700): the left-hand start of the hero band gradient and emphasised text on a blue tint.
+- **Deep blue** (brand-700): the left-hand start of the category bar and hero band gradients, and emphasised text on a blue tint.
 
 ### Neutral
 - **Page** (page / page-dark): the body background.
@@ -170,7 +170,9 @@ A slate neutral scale carries almost everything; a single blue ramp carries the 
 ### Named Rules
 **The One Blue Rule.** Brand colour is always a `--brand-*` step. No literal hex or other blue stands in for it, so a board that redefines the ramp re-colours the whole style.
 
-**The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (one ramp step to the next, left to right), with no gloss, bevel or sheen. Everything else is a solid fill.
+**The Rare Gradient Rule.** A gradient is a highlight, used in exactly two places: the category bar and the hero band. Both are flat, two-stop and brand-only (darker at the start edge, left to right and mirrored in right-to-left), with no gloss, bevel or sheen. Everything else is a solid fill.
+
+**The White-on-Blue Rule.** White text sits only on brand-600 or darker, and only at full opacity. brand-500 is 3.7:1 with white and translucent white drops further (70% white on brand-500 is 2.6:1), so a label, badge or count on a blue fill is solid white, and a selected item that is itself brand-600 inverts its badge to a white pill with brand-700 text. A blue fill behind white text never steps lighter, not on hover and not at the end of a gradient.
 
 **The Mirror Pair Rule.** Muted text is `ink-muted` on light and `ink-muted-dark` on dark, never the reverse: slate-500 on a dark card is 3.0:1 and slate-400 on white is 2.5:1. All text clears 4.5:1 in both themes, admin-set group colours included (lifted in the dark theme, see Group colours). Icons that carry meaning on their own (the attachment paperclip, a titled status icon) use the same pair and so clear the 3:1 non-text minimum; only `aria-hidden` decoration beside a text label may go lighter.
 
@@ -252,7 +254,7 @@ Plain and confident: solid fills, no gradient, no border.
 - **Shadow Strategy:** resting shadow only; see Elevation.
 - **Border:** 1px hairline.
 - **Internal Padding:** 16px to 24px; list cards have no padding and let rows run edge to edge.
-- **Category block:** a list card whose header is a blue bar (brand-600 to brand-500, left to right) with a white uppercase title and small column labels.
+- **Category block:** a list card whose header is a blue bar (brand-700 to brand-600, left to right, mirrored in right-to-left) with a white uppercase title and small white column labels. White is 7.25:1 at the start and 5.08:1 at the end; the bar was brand-600 to brand-500 until the 2026-10-17 audit, where white fell to 3.7:1 and the 70% white labels to 2.6:1.
 
 ### Inputs / Fields
 - **Style:** filled, 40px tall (44px on touch screens), 8px corners, field fill with no visible border at rest; a slightly darker fill on hover.

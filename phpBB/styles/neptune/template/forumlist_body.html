@@ -9,7 +9,7 @@
 	{% if forumrow.S_IS_CAT or forumrow.S_FIRST_ROW or forumrow.S_NO_CAT %}
 		<div class="mb-6 overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors duration-200">
 		<!-- Category Title bar -->
-		<div class="p-4 sm:px-5 text-white flex items-center justify-between gap-4 bg-gradient-to-r from-brand-600 to-brand-500">
+		<div class="p-4 sm:px-5 text-white flex items-center justify-between gap-4 bg-gradient-to-r rtl:bg-gradient-to-l from-brand-700 to-brand-600">
 			{% EVENT forumlist_body_category_header_row_prepend %}
 			<h2 class="text-sm sm:text-base font-black tracking-wider uppercase flex items-center gap-2.5 min-w-0">
 				{% if forumrow.S_IS_CAT and forumrow.FORUM_IMAGE %}
@@ -25,7 +25,7 @@
 			</h2>
 
 			<!-- Column headings, aligned with the stat columns of each forum row -->
-			<div class="hidden md:flex items-center gap-6 flex-shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-white/70">
+			<div class="hidden md:flex items-center gap-6 flex-shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-white">
 				<div class="flex items-center gap-6 text-center">
 					<div class="w-14">{{ lang('TOPICS') }}</div>
 					<div class="w-14">{{ lang('POSTS') }}</div>
