@@ -1366,10 +1366,11 @@ video {
 			}
 		}
 
-		/* Chip check mark: a masked background, which forced colours would turn to Canvas */
+		/* Chip check mark: a masked background, which forced colours would turn to Canvas. HighlightText,
+		   as the checked chip's text: it sits on the Highlight fill */
 		.c-chip-input:checked + .c-chip::before {
 			forced-color-adjust: none;
-			background-color: CanvasText;
+			background-color: HighlightText;
 		}
 	}
 @media (prefers-reduced-motion: reduce) {
@@ -2230,6 +2231,41 @@ video {
 	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
 	* across the 8px gap and the bullet between them.
 	 */
+/*
+	 * Current sort column of a sortable table (member list, UCP attachments): theme.js sets
+	 * data-sort-current="ascending|descending" on the header link and aria-sort on its <th>.
+	 * The label turns body ink and a chevron shows the direction (marc, 2026-10-17: option A;
+	 * a brand label was rejected because the other headers turn brand on hover).
+	 */
+a[data-sort-current] {
+  --tw-text-opacity: 1;
+  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+}
+a[data-sort-current]:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}
+a[data-sort-current]::after {
+		content: '';
+		display: inline-block;
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-inline-start: 0.25rem;
+		vertical-align: -1px;
+		background-color: currentColor;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+a[data-sort-current="ascending"]::after {
+		transform: rotate(180deg);
+	}
+/* The chevron is a masked background, which forced colours would paint as Canvas */
+@media (forced-colors: active) {
+		a[data-sort-current]::after {
+			forced-color-adjust: none;
+			background-color: LinkText;
+		}
+	}
 .c-text-action {
   position: relative;
   cursor: pointer;
@@ -3581,16 +3617,6 @@ video {
 .transform {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
-@keyframes ping {
-
-  75%, 100% {
-    transform: scale(2);
-    opacity: 0;
-  }
-}
-.animate-ping {
-  animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
 .cursor-pointer {
   cursor: pointer;
 }
@@ -4122,10 +4148,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(224 242 254 / var(--tw-bg-opacity, 1));
 }
-.bg-sky-400 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(56 189 248 / var(--tw-bg-opacity, 1));
-}
 .bg-sky-50 {
   --tw-bg-opacity: 1;
   background-color: rgb(240 249 255 / var(--tw-bg-opacity, 1));
@@ -4407,9 +4429,6 @@ video {
 }
 .pt-0\.5 {
   padding-top: 0.125rem;
-}
-.pt-1 {
-  padding-top: 0.25rem;
 }
 .pt-1\.5 {
   padding-top: 0.375rem;
@@ -4707,9 +4726,6 @@ video {
 .opacity-70 {
   opacity: 0.7;
 }
-.opacity-75 {
-  opacity: 0.75;
-}
 .shadow {
   --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
@@ -4767,22 +4783,18 @@ video {
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
-.ring-4 {
-  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
-}
 .ring-inset {
   --tw-ring-inset: inset;
 }
 .ring-black\/10 {
   --tw-ring-color: rgb(0 0 0 / 0.1);
 }
+.ring-brand-500 {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
 .ring-brand-500\/30 {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
-}
-.ring-brand-500\/40 {
-  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.4);
 }
 .ring-slate-200 {
   --tw-ring-opacity: 1;
@@ -5617,6 +5629,10 @@ video {
   --tw-text-opacity: 1;
   color: rgb(220 38 38 / var(--tw-text-opacity, 1));
 }
+.hover\:text-red-700:hover {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
 .hover\:text-slate-600:hover {
   --tw-text-opacity: 1;
   color: rgb(71 85 105 / var(--tw-text-opacity, 1));
@@ -5751,9 +5767,6 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
-.focus-visible\:underline:focus-visible {
-  text-decoration-line: underline;
-}
 .focus-visible\:ring-0:focus-visible {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);
@@ -5881,6 +5894,10 @@ video {
 .group\/qr:has(textarea:not(:placeholder-shown)) .group-has-\[textarea\:not\(\:placeholder-shown\)\]\/qr\:flex {
   display: flex;
 }
+.group:has(.c-check:checked) .group-has-\[\.c-check\:checked\]\:text-slate-600 {
+  --tw-text-opacity: 1;
+  color: rgb(71 85 105 / var(--tw-text-opacity, 1));
+}
 .aria-busy\:opacity-70[aria-busy="true"] {
   opacity: 0.7;
 }
@@ -5972,10 +5989,6 @@ video {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-
-  .motion-reduce\:animate-none {
-    animation: none;
-  }
 
   .motion-reduce\:transition-none {
     transition-property: none;
@@ -6359,8 +6372,8 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(2 6 23 / var(--tw-ring-opacity, 1));
 }
-.dark\:ring-white\/25:is(.dark *) {
-  --tw-ring-color: rgb(255 255 255 / 0.25);
+.dark\:ring-white\/40:is(.dark *) {
+  --tw-ring-color: rgb(255 255 255 / 0.4);
 }
 .dark\:file\:bg-slate-800:is(.dark *)::-webkit-file-upload-button {
   --tw-bg-opacity: 1;
@@ -6520,6 +6533,10 @@ video {
 }
 .dark\:has-\[\:checked\]\:bg-brand-500\/15:has(:checked):is(.dark *) {
   background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
+}
+.group:has(.c-check:checked) .dark\:group-has-\[\.c-check\:checked\]\:text-slate-400:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 .dark\:aria-expanded\:bg-slate-700[aria-expanded="true"]:is(.dark *) {
   --tw-bg-opacity: 1;

@@ -720,10 +720,11 @@
 			}
 		}
 
-		/* Chip check mark: a masked background, which forced colours would turn to Canvas */
+		/* Chip check mark: a masked background, which forced colours would turn to Canvas. HighlightText,
+		   as the checked chip's text: it sits on the Highlight fill */
 		.c-chip-input:checked + .c-chip::before {
 			forced-color-adjust: none;
-			background-color: CanvasText;
+			background-color: HighlightText;
 		}
 	}
 
@@ -988,6 +989,40 @@
 	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
 	* across the 8px gap and the bullet between them.
 	 */
+	/*
+	 * Current sort column of a sortable table (member list, UCP attachments): theme.js sets
+	 * data-sort-current="ascending|descending" on the header link and aria-sort on its <th>.
+	 * The label turns body ink and a chevron shows the direction (marc, 2026-10-17: option A;
+	 * a brand label was rejected because the other headers turn brand on hover).
+	 */
+	a[data-sort-current] {
+		@apply text-slate-800 dark:text-slate-100;
+	}
+
+	a[data-sort-current]::after {
+		content: '';
+		display: inline-block;
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-inline-start: 0.25rem;
+		vertical-align: -1px;
+		background-color: currentColor;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	a[data-sort-current="ascending"]::after {
+		transform: rotate(180deg);
+	}
+
+	/* The chevron is a masked background, which forced colours would paint as Canvas */
+	@media (forced-colors: active) {
+		a[data-sort-current]::after {
+			forced-color-adjust: none;
+			background-color: LinkText;
+		}
+	}
+
 	.c-text-action {
 		@apply relative cursor-pointer rounded-sm font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
 		@apply dark:text-brand-400;

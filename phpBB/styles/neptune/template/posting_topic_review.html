@@ -50,6 +50,8 @@
 			{% set post_anchor = anchor ~ row.POST_ID %}
 			{% set is_hidden = row.S_IGNORE_POST or row.S_POST_DELETED %}
 			{% set is_reported = REPORTED_POST_ID and row.POST_ID == REPORTED_POST_ID %}
+			{#- A reported post sits on a red tint, where slate-500 is only 4.5:1; its muted text steps to slate-600 -#}
+			{% set muted = is_reported ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400' %}
 			{% set can_quote = is_topic and row.POSTER_QUOTE and row.DECODED_MESSAGE %}
 			<div>
 				{% if is_hidden %}
@@ -71,7 +73,7 @@
 								<{{ hrow }} class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ row.U_MINI_POST }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ row.POST_SUBJECT }}</a></{{ hrow }}>
 							{% endif %}
 							{% if is_topic %}{% EVENT posting_topic_review_row_post_details_before %}{% endif %}
-							<p class="author text-xs text-slate-500 dark:text-slate-400">
+							<p class="author text-xs {{ muted }}">
 								{{ lang('POST_BY_AUTHOR') }}
 								{% if is_topic %}{% EVENT posting_topic_review_row_post_author_username_prepend %}{% else %}{% EVENT posting_review_row_post_author_username_prepend %}{% endif %}<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ row.POST_AUTHOR_FULL }}</strong>{% if is_topic %}{% EVENT posting_topic_review_row_post_author_username_append %}{% else %}{% EVENT posting_review_row_post_author_username_append %}{% endif %}
 								&raquo; {% if row.POST_SUBJECT %}<time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time>{% else %}{# no subject, so no title link: the time links to the post instead #}<a href="{{ row.U_MINI_POST }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"><time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time></a>{% endif %}
@@ -103,7 +105,7 @@
 					   loops.topic_review_row.attachment, i.e. the whole loop, which is never set. #}
 					{% if row.S_HAS_ATTACHMENTS %}
 						<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
-							<p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</p>
+							<p class="mb-2 text-[11px] font-bold uppercase tracking-wider {{ muted }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</p>
 							<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
 								{% for attachment in row.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 							</div>

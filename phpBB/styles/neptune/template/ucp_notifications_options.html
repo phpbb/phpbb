@@ -28,7 +28,7 @@
 								<span class="c-webpush-on hidden items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}</span>
 							</div>
 							<p id="webpush_explain" class="text-xs text-slate-600 dark:text-slate-400 max-w-prose">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN')|replace({'<br>': ' ', '<br />': ' '}) }}</p>
-							<button type="button" id="test_webpush" class="inline-flex hidden items-center gap-1.5 pt-1 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline focus:outline-none focus-visible:underline disabled:cursor-default disabled:no-underline disabled:text-slate-500 dark:disabled:text-slate-400"
+							<button type="button" id="test_webpush" class="c-text-action inline-flex hidden items-center gap-1.5 mt-1 text-xs disabled:cursor-default disabled:no-underline disabled:text-slate-500 dark:disabled:text-slate-400"
 								data-l-test="{{ lang('NOTIFY_WEB_PUSH_TEST')|e('html_attr') }}"
 								data-l-again="{{ lang('NOTIFY_WEB_PUSH_TEST_AGAIN')|e('html_attr') }}"
 								data-l-again-in="{{ lang('NOTIFY_WEB_PUSH_TEST_AGAIN_IN')|e('html_attr') }}"

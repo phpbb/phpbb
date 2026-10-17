@@ -1441,6 +1441,25 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	});
 
+	// Current sort column of a sortable table (memberlist_body.html, ucp_attachments.html).
+	// Core flips sd only on the current column's link, so the template can't tell which column
+	// is current; the sort is read from the URL (sk/sd), else the page's default on the table's
+	// data-sort-default="key dir". The header link gets data-sort-current (main.css draws the
+	// cue) and its <th> aria-sort. An unknown sk (core falls back to its default) marks nothing.
+	document.querySelectorAll('table[data-sort-default]').forEach((table) => {
+		const [defaultKey, defaultDir] = table.dataset.sortDefault.split(' ');
+		const params = new URLSearchParams(window.location.search);
+		const key = params.get('sk') || defaultKey;
+		const dir = (params.get('sd') || defaultDir) === 'd' ? 'descending' : 'ascending';
+
+		table.querySelectorAll('thead a[href]').forEach((link) => {
+			if (new URL(link.href, window.location.href).searchParams.get('sk') === key) {
+				link.dataset.sortCurrent = dir;
+				link.closest('th')?.setAttribute('aria-sort', dir);
+			}
+		});
+	});
+
 	// 4. Mobile Hamburger Menu Toggler
 	const mobileMenuBtn = document.getElementById('mobile-menu-button');
 	const mobileMenu = document.getElementById('mobile-menu');

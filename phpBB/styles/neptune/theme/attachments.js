@@ -664,7 +664,8 @@
 	const carriesFiles = (event) => [ ...(event.dataTransfer?.types || []) ].includes('Files');
 	const highlight = (target, on) => {
 		if (target === message) {
-			[ 'ring-4', 'ring-brand-500/40' ].forEach((name) => message.classList.toggle(name, on));
+			// A solid 2px ring (3.7:1); the 40% halo it replaces was about 1.6:1 (3:1 State Rule)
+			[ 'ring-2', 'ring-brand-500' ].forEach((name) => message.classList.toggle(name, on));
 		} else {
 			target.toggleAttribute('data-drag-over', on);
 		}

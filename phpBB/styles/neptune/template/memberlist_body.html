@@ -129,7 +129,8 @@
 				<!-- Memberlist Directory Table -->
 				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 					<div class="inner overflow-x-auto">
-						<table class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80" id="memberlist">
+						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
+						<table data-sort-default="c a" class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80" id="memberlist">
 							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
 							<tr>
 								<th scope="col" class="name px-4 py-3">
@@ -170,7 +171,8 @@
 			<!-- Table for the group's members -->
 				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 					<div class="inner overflow-x-auto">
-						<table class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80"{% if not S_LEADERS_SET %} id="memberlist"{% endif %}>
+						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
+						<table data-sort-default="c a" class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80"{% if not S_LEADERS_SET %} id="memberlist"{% endif %}>
 							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
 							<tr>
 							{% if not S_LEADERS_SET %}

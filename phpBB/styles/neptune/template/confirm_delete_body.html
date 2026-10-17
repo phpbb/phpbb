@@ -26,11 +26,11 @@
 	{% if not S_SHADOW_TOPICS %}
 		<div class="mt-6 space-y-5">
 			{% if not S_SOFTDELETED and S_ALLOWED_DELETE and S_ALLOWED_SOFTDELETE %}
-				<label for="delete_permanent" class="flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 has-[.c-check:checked]:border-red-300 has-[.c-check:checked]:bg-red-50/60 dark:has-[.c-check:checked]:border-red-900/60 dark:has-[.c-check:checked]:bg-red-950/20 transition-colors">
+				<label for="delete_permanent" class="group flex items-start gap-2.5 rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 has-[.c-check:checked]:border-red-300 has-[.c-check:checked]:bg-red-50/60 dark:has-[.c-check:checked]:border-red-900/60 dark:has-[.c-check:checked]:bg-red-950/20 transition-colors">
 					<input id="delete_permanent" name="delete_permanent" type="checkbox" value="1" class="c-check mt-0.5 flex-shrink-0"{{ S_CHECKED_PERMANENT }} />
 					<span class="space-y-0.5">
 						<span class="block text-sm font-bold text-slate-800 dark:text-slate-200">{{ lang('DELETE_PERMANENTLY') }}</span>
-						<span class="block text-xs text-slate-500 dark:text-slate-400">{{ S_TOPIC_MODE ? (DELETE_TOPIC_PERMANENTLY_EXPLAIN ?: lang('DELETE_TOPIC_PERMANENTLY', 1)) : (DELETE_POST_PERMANENTLY_EXPLAIN ?: lang('DELETE_POST_PERMANENTLY', 1)) }}</span>
+						<span class="block text-xs text-slate-500 group-has-[.c-check:checked]:text-slate-600 dark:text-slate-400 dark:group-has-[.c-check:checked]:text-slate-400">{{ S_TOPIC_MODE ? (DELETE_TOPIC_PERMANENTLY_EXPLAIN ?: lang('DELETE_TOPIC_PERMANENTLY', 1)) : (DELETE_POST_PERMANENTLY_EXPLAIN ?: lang('DELETE_POST_PERMANENTLY', 1)) }}</span>
 					</span>
 				</label>
 			{% endif %}
