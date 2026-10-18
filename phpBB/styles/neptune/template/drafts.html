@@ -18,7 +18,7 @@
 						<tr class="row transition-colors {% if draftrow.S_ROW_COUNT is even %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
 							<td class="p-3.5 ps-4">
 								<div class="list-inner min-w-0">
-									<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ draftrow.DRAFT_SUBJECT }}</a><br />
+									<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="c-hit topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ draftrow.DRAFT_SUBJECT }}</a><br />
 									{% if not S_PRIVMSGS %}
 										<span class="text-[11px] text-slate-500 dark:text-slate-400">
 											{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>

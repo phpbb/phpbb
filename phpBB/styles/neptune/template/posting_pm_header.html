@@ -56,8 +56,8 @@
 				<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD_MASS') ~ lang('COLON') }}</label>
 				<textarea id="username_list" name="username_list" rows="2" cols="50" class="inputbox c-input h-auto py-2 w-full resize-y"></textarea>
 					<div class="mt-2 flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
-						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary c-button-sm" />
-						<input type="submit" name="add_bcc" value="{{ lang('ADD_BCC') }}" class="c-button-secondary c-button-sm" />
+						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary c-button-on-card c-button-sm" />
+						<input type="submit" name="add_bcc" value="{{ lang('ADD_BCC') }}" class="c-button-secondary c-button-on-card c-button-sm" />
 						{% EVENT posting_pm_header_find_username_before %}
 						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit ms-1 {{ rcpt_find }}">{{ lang('FIND_USERNAME') }}</a>
 						{% EVENT posting_pm_header_find_username_after %}
@@ -80,7 +80,7 @@
 					<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD') ~ lang('COLON') }}</label>
 					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
 						<input type="text" name="username_list" id="username_list" size="20" value="" data-enter-click="input[name=add_to]" class="inputbox c-input w-full max-w-xs" />
-						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary" />
+						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary c-button-on-card" />
 						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit ms-1 {{ rcpt_find }}">{{ lang('FIND_USERNAME') }}</a>
 					</div>
 				</div>

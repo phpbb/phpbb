@@ -113,12 +113,12 @@
 														<a href="{{ topicrow.U_VIEW_TOPIC }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ topicrow.TOPIC_TITLE }}</a>
 													{% endif %}
 													{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
-														<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="ms-1 text-amber-700 dark:text-amber-400">
+														<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="relative ms-1 inline-flex size-6 items-center justify-center rounded-sm align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-700 dark:text-amber-400">
 															{{ Icon('font', 'circle-question', lang('TOPIC_UNAPPROVED'), true, 'w-4 h-4') }}
 														</a>
 													{% endif %}
 													{% if topicrow.S_TOPIC_REPORTED %}
-														<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="ms-1 text-red-600 dark:text-red-400">
+														<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="relative ms-1 inline-flex size-6 items-center justify-center rounded-sm align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-red-600 dark:text-red-400">
 															{{ Icon('font', 'triangle-exclamation', lang('TOPIC_REPORTED'), true, 'w-4 h-4') }}
 														</a>
 													{% endif %}

@@ -91,13 +91,22 @@
 	}
 
 	/**
-	 * @param {boolean} state Disable the dialog's controls while the upload runs
+	 * Disable the dialog's controls while the upload runs. The focused one (usually Save) is
+	 * only marked aria-disabled and its clicks are ignored while busy: disabling it would drop
+	 * keyboard focus to <body> (fifteenth audit P3; as attachments.js does for Delete).
+	 *
+	 * @param {boolean} state
 	 */
 	function setBusy(state) {
 		busy = state;
 		dialog.setAttribute('aria-busy', String(state));
 		dialog.querySelectorAll('button, input').forEach((control) => {
-			control.disabled = state;
+			if (state && control === document.activeElement) {
+				control.setAttribute('aria-disabled', 'true');
+			} else {
+				control.disabled = state;
+				control.removeAttribute('aria-disabled');
+			}
 		});
 	}
 
@@ -240,6 +249,9 @@
 	// Buttons: data-cropper-action="method[,arg1[,arg2]]" calls that Cropper.js method
 	dialog.querySelectorAll('[data-cropper-action]').forEach((button) => {
 		button.addEventListener('click', () => {
+			if (busy) {
+				return;
+			}
 			const [action, ...args] = button.dataset.cropperAction.split(',');
 
 			if (action === 'cancel') {
@@ -267,7 +279,7 @@
 
 	if (zoomRange) {
 		zoomRange.addEventListener('input', () => {
-			if (cropper) {
+			if (cropper && !busy) {
 				cropper.zoomTo(fitRatio * (1 + (Number(zoomRange.value) / 100) * ZOOM_RANGE));
 			}
 		});
@@ -278,7 +290,7 @@
 		stage.addEventListener('keydown', (event) => {
 			const moves = { ArrowLeft: [-MOVE_STEP, 0], ArrowRight: [MOVE_STEP, 0], ArrowUp: [0, -MOVE_STEP], ArrowDown: [0, MOVE_STEP] };
 
-			if (cropper && moves[event.key]) {
+			if (cropper && !busy && moves[event.key]) {
 				event.preventDefault();
 				cropper.move(...moves[event.key]);
 			}

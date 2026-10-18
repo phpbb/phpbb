@@ -12,12 +12,12 @@
 	<form method="post" id="mcp" action="{{ S_MCP_ACTION }}" class="space-y-6">
 
 		<div class="flex flex-wrap items-start justify-between gap-3">
-			<div class="min-w-0 space-y-1">
+			<div class="min-w-0 space-y-1 [@media(pointer:coarse)]:space-y-3.5">
 				<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">
 					<a href="{{ U_VIEW_FORUM }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"><span class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('FORUM') ~ lang('COLON') }}</span> {{ FORUM_NAME }}</a>
 				</h2>
 				{% if U_VIEW_FORUM_LOGS %}
-					<a href="{{ U_VIEW_FORUM_LOGS }}" class="inline-flex items-center gap-1.5 text-xs font-semibold {{ inline_link }}">{{ Icon('font', 'clock-rotate-left', '', true, 'w-3 h-3') }}{{ lang('VIEW_FORUM_LOGS') }}</a>
+					<a href="{{ U_VIEW_FORUM_LOGS }}" class="c-hit inline-flex items-center gap-1.5 text-xs font-semibold {{ inline_link }}">{{ Icon('font', 'clock-rotate-left', '', true, 'w-3 h-3') }}{{ lang('VIEW_FORUM_LOGS') }}</a>
 				{% endif %}
 			</div>
 

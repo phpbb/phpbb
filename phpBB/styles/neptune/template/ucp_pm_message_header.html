@@ -9,13 +9,13 @@
 	<div class="inner space-y-4">
 	{% if FOLDER_STATUS and FOLDER_MAX_MESSAGES != 0 %}<p class="text-sm text-slate-600 dark:text-slate-400">{{ FOLDER_STATUS }}</p>{% endif %}
 
-	<div class="action-bar bar-top flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+	<div class="action-bar bar-top flex flex-col sm:flex-row sm:items-center justify-between gap-3 [@media(pointer:coarse)]:gap-3.5">
 		<div class="flex flex-wrap items-center gap-2">
 			{% if U_POST_REPLY_PM or U_POST_NEW_TOPIC or U_FORWARD_PM %}
 				{% if U_POST_REPLY_PM %}
 					<a title="{{ lang('POST_REPLY_PM') }}" href="{{ U_POST_REPLY_PM }}" class="button c-button-primary c-button-sm">
 						<span>{{ lang('BUTTON_PM_REPLY') }}</span>
-						{{ Icon('font', 'reply', '', true, 'w-4') }}
+						{{ Icon('font', 'reply', '', true, 'w-4 rtl:-scale-x-100') }}
 					</a>
 				{% elseif U_POST_NEW_TOPIC %}
 					<a href="{{ U_POST_NEW_TOPIC }}" accesskey="n" title="{{ lang('UCP_PM_COMPOSE') }}" class="button c-button-primary c-button-sm">
@@ -26,7 +26,7 @@
 				{% if U_FORWARD_PM %}
 					<a title="{{ lang('POST_FORWARD_PM') }}" href="{{ U_FORWARD_PM }}" class="button button-secondary c-button-secondary c-button-sm c-button-on-card">
 						<span>{{ lang('BUTTON_PM_FORWARD') }}</span>
-						{{ Icon('font', 'share', '', true, 'w-4') }}
+						{{ Icon('font', 'share', '', true, 'w-4 rtl:-scale-x-100') }}
 					</a>
 				{% endif %}
 				{% if U_POST_REPLY_PM and S_PM_RECIPIENTS > 1 %}
@@ -49,7 +49,7 @@
 						<ul>
 							<li>
 								<a href="{{ U_PRINT_PM }}" accesskey="p"
-								   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+								   class="flex items-center gap-2.5 px-3 py-2 [@media(pointer:coarse)]:py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 									{{ Icon('font', 'print', '', true, 'w-4 h-4 text-slate-400 flex-shrink-0') }}
 									{{ lang('PRINT_PM') }}
 								</a>
@@ -61,7 +61,7 @@
 		</div>
 
 		{% if TOTAL_MESSAGES or S_VIEW_MESSAGE %}
-			<div class="pagination flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+			<div class="pagination flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5 text-xs text-slate-600 dark:text-slate-400">
 				{% if S_VIEW_MESSAGE %}
 					<a class="c-hit arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors" href="{{ U_CURRENT_FOLDER }}">
 						{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('RETURN_TO_FOLDER'), false, 'w-3.5 h-3.5') }}

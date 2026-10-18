@@ -113,7 +113,7 @@
 							{% endif %}
 							&raquo; {{ messagerow.SENT_TIME }}
 							{% if S_UNREAD %}
-								&bull; {% if messagerow.FOLDER %}<a href="{{ messagerow.U_FOLDER }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ messagerow.FOLDER }}</a>{% else %}{{ lang('UNKNOWN_FOLDER') }}{% endif %}
+								&bull; {% if messagerow.FOLDER %}<a href="{{ messagerow.U_FOLDER }}" class="c-hit font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ messagerow.FOLDER }}</a>{% else %}{{ lang('UNKNOWN_FOLDER') }}{% endif %}
 							{% endif %}
 						</p>
 

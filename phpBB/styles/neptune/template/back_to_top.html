@@ -2,7 +2,7 @@
    Fades in after half a screen of scrolling (at most 400px) (theme.js section 13, [data-back-to-top]); inert until then.
    Include once per page, after the main content. #}
 <a href="#top" data-back-to-top inert title="{{ lang('BACK_TO_TOP') }}"
-   class="fixed bottom-6 end-6 z-40 inline-flex items-center justify-center w-11 h-11 rounded-full bg-brand-600 text-white shadow-lg hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 opacity-0 translate-y-2 pointer-events-none data-[visible=true]:opacity-100 data-[visible=true]:translate-y-0 data-[visible=true]:pointer-events-auto transition-all duration-200 motion-reduce:transition-none"
+   class="fixed bottom-6 end-6 z-40 inline-flex items-center justify-center w-11 h-11 rounded-full bg-brand-600 text-white shadow-lg hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 opacity-0 translate-y-2 pointer-events-none data-[visible=true]:opacity-100 data-[visible=true]:translate-y-0 data-[visible=true]:pointer-events-auto transition-all duration-200 motion-reduce:transition-none"
    style="margin-bottom: env(safe-area-inset-bottom, 0px)">
 	{{ Icon('font', 'arrow-up', '', true, 'w-4 h-4') }}
 	<span class="sr-only">{{ lang('BACK_TO_TOP') }}</span>

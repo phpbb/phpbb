@@ -17,7 +17,7 @@
 	</div>
 	<div class="sm:col-span-2">
 		<input type="hidden" name="MAX_FILE_SIZE" value="{{ AVATAR_UPLOAD_SIZE }}" />
-		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" aria-haspopup="dialog" class="inputbox block w-full max-w-md text-sm text-slate-700 dark:text-slate-300 file:h-10 [@media(pointer:coarse)]:file:h-11 file:me-3 file:px-4 file:text-sm file:font-bold file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:cursor-pointer file:transition-colors" />
+		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" class="inputbox c-file-input max-w-md" />
 
 		<input type="hidden" id="avatar-cropper-data" name="avatar_cropper_data" value=""
 			data-min-width="{{ AVATAR_MIN_WIDTH }}" data-max-width="{{ AVATAR_MAX_WIDTH }}"
@@ -51,7 +51,8 @@
 				<figcaption class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ AVATAR_MAX_WIDTH }}&times;{{ AVATAR_MAX_HEIGHT }} {{ lang('PIXEL') }}</figcaption>
 			</figure>
 
-			<div class="min-w-[12rem] flex-1 space-y-3" role="toolbar" aria-controls="avatar-cropper-image">
+			{#- Not role="toolbar": that promises arrow-key movement between the buttons, and the zoom slider takes the arrow keys itself. Plain Tab order, as the other Neptune tool rows. -#}
+			<div class="min-w-[12rem] flex-1 space-y-3">
 				<div class="flex items-center gap-2">
 					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_OUT') }}" aria-label="{{ lang('ZOOM_OUT') }}" data-cropper-action="zoom,-0.1">
 						{{ Icon('font', 'magnifying-glass-minus', '', true) }}
@@ -88,7 +89,7 @@
 	</div>
 
 	<div class="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800">
-		<button type="button" class="c-button-secondary" data-cropper-action="cancel">{{ lang('CANCEL') }}</button>
+		<button type="button" class="c-button-secondary c-button-on-card" data-cropper-action="cancel">{{ lang('CANCEL') }}</button>
 		<button type="button" class="c-button-primary" id="avatar-cropper-save">{{ lang('SUBMIT') }}</button>
 	</div>
 </dialog>

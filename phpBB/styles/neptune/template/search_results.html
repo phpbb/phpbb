@@ -51,14 +51,14 @@
 
 			{# Search within these results; the gear goes to the advanced search form #}
 			{% if TOTAL_MATCHES > 0 %}
-				<form method="post" action="{{ S_SEARCH_ACTION }}" role="search" class="relative w-full md:w-auto md:min-w-[260px] shrink-0">
+				<form method="post" action="{{ S_SEARCH_ACTION }}" role="search" aria-label="{{ lang('SEARCH_IN_RESULTS') }}" class="relative w-full md:w-auto md:min-w-[260px] shrink-0">
 					{#- c-input (40px, 14px text: no iOS zoom on focus). The magnifier submits, so the field
 					    works without Enter; the gear stays inside the field, at the end -#}
-					<input type="search" name="add_keywords" id="add_keywords" value="" placeholder="{{ lang('SEARCH_IN_RESULTS') }}" aria-label="{{ lang('SEARCH_IN_RESULTS') }}" class="c-input w-full ps-10 pe-10" />
-					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 flex w-10 items-center justify-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+					<input type="search" name="add_keywords" id="add_keywords" value="" placeholder="{{ lang('SEARCH_IN_RESULTS') }}" aria-label="{{ lang('SEARCH_IN_RESULTS') }}" class="c-input w-full ps-10 pe-10 [@media(pointer:coarse)]:ps-12 [@media(pointer:coarse)]:pe-12" />
+					<button type="submit" title="{{ lang('SEARCH') }}" class="absolute inset-y-0 start-0 flex w-10 [@media(pointer:coarse)]:w-11 items-center justify-center rounded-s-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 						{{ Icon('font', 'search', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH') }}</span>
 					</button>
-					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+					<a href="{{ U_SEARCH }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex w-10 [@media(pointer:coarse)]:w-11 items-center justify-center rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 						{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 					</a>
 				</form>
@@ -184,7 +184,7 @@
 
 										<h2 class="text-sm sm:text-base font-bold {% if searchresults.S_TOPIC_MOVED %}{{ muted }}{% else %}text-slate-800 dark:text-white{% endif %} leading-snug break-words">
 											{% if searchresults.U_VIEW_TOPIC %}
-												<a href="{{ searchresults.S_UNREAD_TOPIC and searchresults.U_NEWEST_POST and not S_IS_BOT ? searchresults.U_NEWEST_POST : searchresults.U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">{{ searchresults.TOPIC_TITLE }}</a>
+												<a href="{{ searchresults.S_UNREAD_TOPIC and searchresults.U_NEWEST_POST and not S_IS_BOT ? searchresults.U_NEWEST_POST : searchresults.U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ searchresults.TOPIC_TITLE }}</a>
 											{% else %}
 												{{ searchresults.TOPIC_TITLE }}
 											{% endif %}
@@ -295,7 +295,7 @@
 						<div class="p-5 sm:p-6">
 							{% EVENT search_results_post_subject_before %}
 							<h2 class="text-base font-bold text-slate-800 dark:text-white leading-snug break-words">
-								<a href="{{ searchresults.U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">{{ searchresults.POST_SUBJECT }}</a>
+								<a href="{{ searchresults.U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ searchresults.POST_SUBJECT }}</a>
 							</h2>
 							{% EVENT search_results_postprofile_before %}
 							<p class="mt-1 text-xs {{ muted }}">

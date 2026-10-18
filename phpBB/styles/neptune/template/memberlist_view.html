@@ -12,7 +12,7 @@
 {% set dl_grid = 'grid grid-cols-1 sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 sm:gap-y-2 text-sm' %}
 {% set dt_cls = 'text-slate-500 dark:text-slate-400' %}
 {% set dd_cls = 'text-slate-800 dark:text-slate-200 min-w-0 break-words mb-2.5 sm:mb-0' %}
-{% set text_link = 'font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
+{% set text_link = 'c-hit font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
 
 {% set contact_fields = (loops.custom_fields ?? [])|filter(f => f.S_PROFILE_CONTACT) %}
 {% set about_fields = (loops.custom_fields ?? [])|filter(f => not f.S_PROFILE_CONTACT) %}

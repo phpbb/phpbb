@@ -32,7 +32,7 @@
 		<div class="quick-login-block mt-6 p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm transition-colors duration-200">
 			<div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
 				<div class="flex items-center gap-2">
-					{{ Icon('font', 'right-to-bracket', '', true, 'w-4 h-4 text-brand-500') }}
+					{{ Icon('font', 'right-to-bracket', '', true, 'w-4 h-4 text-brand-500 rtl:-scale-x-100') }}
 					<h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-200">
 						<a href="{{ U_LOGIN_LOGOUT }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('LOGIN_LOGOUT') }}</a>
 					</h2>
@@ -82,7 +82,7 @@
 						<div class="md:flex-shrink-0">
 							<button type="submit" name="login" value="{{ lang('LOGIN') }}"
 								class="c-button-primary w-full md:w-auto">
-								{{ Icon('font', 'right-to-bracket', '', true, 'w-4 h-4') }}
+								{{ Icon('font', 'right-to-bracket', '', true, 'w-4 h-4 rtl:-scale-x-100') }}
 								{{ lang('LOGIN') }}
 							</button>
 						</div>
@@ -143,9 +143,9 @@
 						<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang('LEGEND') ~ lang('COLON') }}</span>
 						{% for group in LEGEND -%}
 							{%- if group.GROUP_URL -%}
-								<a href="{{ group.GROUP_URL }}" class="group-coloured" style="color: #{{ group.GROUP_COLOR }}">{{ group.GROUP_NAME }}</a>
+								<a href="{{ group.GROUP_URL }}"{% if group.GROUP_COLOR %} class="group-coloured font-semibold hover:underline underline-offset-2" style="color: #{{ group.GROUP_COLOR }}"{% else %} class="font-semibold text-brand-600 dark:text-brand-400 hover:underline underline-offset-2"{% endif %}>{{ group.GROUP_NAME }}</a>
 							{%- else -%}
-								<span class="group-coloured" style="color: #{{ group.GROUP_COLOR }}">{{ group.GROUP_NAME }}</span>
+								<span{% if group.GROUP_COLOR %} class="group-coloured font-semibold" style="color: #{{ group.GROUP_COLOR }}"{% else %} class="font-semibold"{% endif %}>{{ group.GROUP_NAME }}</span>
 							{%- endif -%}
 							{%- if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif -%}
 						{%- endfor %}

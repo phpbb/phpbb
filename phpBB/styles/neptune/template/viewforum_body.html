@@ -47,11 +47,11 @@
 				<span class="absolute inset-y-0 start-3 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
 					{{ Icon('font', 'search', '', true, 'w-4 h-4') }}
 				</span>
-					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="c-input w-full text-xs ps-9 {% if U_SEARCH_FORUM %}pe-10{% else %}pe-4{% endif %}" />
+					<input type="search" name="keywords" id="search_keywords" size="20" placeholder="{{ lang('SEARCH_FORUM') }}" aria-label="{{ lang('SEARCH_FORUM') }}" class="c-input w-full text-xs ps-9 {% if U_SEARCH_FORUM %}pe-10 [@media(pointer:coarse)]:pe-12{% else %}pe-4{% endif %}" />
 					{{ S_SEARCH_LOCAL_HIDDEN_FIELDS }}
 					{% if U_SEARCH_FORUM %}
 						<!-- Advanced search, limited to this forum -->
-						<a href="{{ U_SEARCH_FORUM }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center px-3 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+						<a href="{{ U_SEARCH_FORUM }}" title="{{ lang('SEARCH_ADV') }}" class="absolute inset-y-0 end-0 flex items-center justify-center px-3 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:px-0 rounded-e-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 							{{ Icon('font', 'gear', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('SEARCH_ADV') }}</span>
 						</a>
 					{% endif %}
@@ -74,7 +74,7 @@
 			<div class="flex items-center gap-2 font-bold uppercase tracking-wider text-[11px] text-amber-700 dark:text-amber-300">
 				{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4') }}
 				{% if U_FORUM_RULES %}
-					<a href="{{ U_FORUM_RULES }}" class="hover:underline">{{ lang('FORUM_RULES') }}</a>
+					<a href="{{ U_FORUM_RULES }}" class="c-hit hover:underline">{{ lang('FORUM_RULES') }}</a>
 				{% else %}
 					{{ lang('FORUM_RULES') }}
 				{% endif %}
@@ -269,7 +269,7 @@
 					{% else %}
 						{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' %}
 					{% endif %}
-					{#- Announcements, stickies and moved topics keep their own colour; the ping alone marks them unread -#}
+					{#- Announcements, stickies and moved topics keep their own colour; the dot alone marks them unread -#}
 					{% set tile_unread = (topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL or topicrow.S_POST_STICKY or topicrow.S_TOPIC_MOVED) ? tile_read : 'bg-brand-500/15 text-brand-600 dark:text-brand-400 shadow-sm' %}
 					<div class="mt-0.5 flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all relative {{ topicrow.S_UNREAD_TOPIC ? tile_unread : tile_read }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}"
 						{%- if topicrow.S_UNREAD_TOPIC %} data-topic-unread data-unread-class="{{ tile_unread }}" data-read-class="{{ tile_read }}" data-read-title="{{ lang(topicrow.S_TOPIC_LOCKED ? 'TOPIC_LOCKED' : 'NO_UNREAD_POSTS')|e('html_attr') }}"{% endif %}>
@@ -289,9 +289,9 @@
 						{% endif %}
 						<span class="sr-only">{{ topicrow.TOPIC_FOLDER_IMG_ALT }}</span>
 
-						<!-- Unread Ping Indicator -->
+						<!-- Unread dot -->
 						{% if topicrow.S_UNREAD_TOPIC %}
-							<span class="absolute -top-1 -end-1 flex h-3 w-3" data-unread-ping>
+							<span class="absolute -top-1 -end-1 flex h-3 w-3" data-unread-dot>
 						<span class="c-status-dot relative inline-flex rounded-full h-3 w-3 bg-brand-500"></span>
 					</span>
 						{% endif %}
@@ -338,7 +338,7 @@
 
 							<!-- Topic Title Link -->
 							<h3 class="text-sm sm:text-base font-bold {% if topicrow.S_TOPIC_MOVED %}{{ muted }}{% else %}text-slate-800 dark:text-white{% endif %} leading-snug">
-								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
+								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
 									{{ topicrow.TOPIC_TITLE }}
 								</a>
 							</h3>

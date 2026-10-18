@@ -144,14 +144,68 @@ function announce(text) {
 	const region = announcerRegion();
 	clearTimeout(region.announceTimer);
 	region.textContent = '';
+	region.pendingText = text || '';
 	if (text) {
 		region.announceTimer = setTimeout(() => {
 			region.textContent = text;
+			region.pendingText = '';
 		}, 150);
 	}
 }
 
+/**
+ * Clear the announcer, but only if it still says (or is about to say) this text, so a newer
+ * announcement isn't wiped.
+ *
+ * @param {string} text
+ */
+function unannounce(text) {
+	const region = document.getElementById('c-announcer');
+	if (text && region && (region.textContent === text || region.pendingText === text)) {
+		announce('');
+	}
+}
+
 document.addEventListener('DOMContentLoaded', announcerRegion);
+
+/**
+ * Keep keyboard focus when a script outside Neptune (core's webpush.js) disables or hides the
+ * control that has it: focus would fall to <body>. Focus moves to the first available fallback
+ * and returns to the control once it is usable again, if the user hasn't moved on. A fallback
+ * that isn't focusable by itself gets tabindex="-1". Neptune's own busy states use aria-disabled
+ * instead (attachments.js, avatars.js), so this is only for markup Neptune doesn't drive.
+ *
+ * @param {HTMLElement} control
+ * @param {HTMLElement[]} fallbacks Tried in order; the first visible, enabled one gets focus
+ */
+function keepFocus(control, fallbacks) {
+	if (!control) {
+		return;
+	}
+	const usable = (element) => element && !element.disabled && !element.hidden
+		&& !element.classList.contains('hidden') && element.getClientRects().length > 0;
+	let parkedOn = null;
+
+	new MutationObserver(() => {
+		if (!usable(control)) {
+			if (document.activeElement === control) {
+				const target = fallbacks.find(usable);
+				if (target) {
+					if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+						target.tabIndex = -1;
+					}
+					target.focus({ preventScroll: true });
+					parkedOn = target;
+				}
+			}
+		} else if (parkedOn) {
+			if (document.activeElement === parkedOn || document.activeElement === document.body) {
+				control.focus({ preventScroll: true });
+			}
+			parkedOn = null;
+		}
+	}).observe(control, { attributes: true, attributeFilter: ['disabled', 'class', 'hidden'] });
+}
 
 /** "Request timed out." in an alert, with the strings footer.html puts on #phpbb_alert */
 function showAjaxTimeout() {
@@ -1049,7 +1103,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			overlay.querySelector('.alert_title').innerHTML = title;
 			overlay.querySelector('.alert_text').innerHTML = message;
 
-			fadeOutAndRemove(document.getElementById('loading_indicator'), phpbb.alertTime);
+			const loadingIndicator = document.getElementById('loading_indicator');
+			unannounce(loadingIndicator?.loadingText);
+			fadeOutAndRemove(loadingIndicator, phpbb.alertTime);
 			document.body.append(overlay);
 			overlay.showModal();
 			activeAlert = overlay;
@@ -1203,7 +1259,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				indicator.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/30';
 				indicator.innerHTML = '<span class="h-8 w-8 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin" aria-hidden="true"></span>';
 				document.body.append(indicator);
-				announce(document.getElementById('phpbb_alert')?.dataset.lLoading || '');
+				indicator.loadingText = document.getElementById('phpbb_alert')?.dataset.lLoading || '';
+				announce(indicator.loadingText);
 			}
 
 			// Safety net for any caller that never fades the indicator out (a request that hangs
@@ -1218,6 +1275,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				if (!indicator.isConnected || indicator.style.opacity === '0') {
 					return;
 				}
+				unannounce(indicator.loadingText);
 				fadeOutAndRemove(indicator, phpbb.alertTime);
 				showAjaxTimeout();
 			}, AJAX_TIMEOUT + 5000);
@@ -1225,6 +1283,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				fadeOut: (duration) => {
 					clearTimeout(indicator.timeoutTimer);
+					// "Loading…" stayed in the status region after the request, where a screen reader
+					// user browsing to it later still found it (fifteenth audit P3)
+					unannounce(indicator.loadingText);
 					fadeOutAndRemove(indicator, duration || phpbb.alertTime);
 				},
 			};
@@ -1466,7 +1527,16 @@ document.addEventListener('DOMContentLoaded', () => {
 		table.querySelectorAll('thead a[href]').forEach((link) => {
 			if (new URL(link.href, window.location.href).searchParams.get('sk') === key) {
 				link.dataset.sortCurrent = dir;
-				link.closest('th')?.setAttribute('aria-sort', dir);
+				// aria-sort names the whole column, so it is set only for the column's own (last)
+				// link. A secondary link sharing the cell (the member list's Rank, beside Username)
+				// is marked aria-current instead; aria-sort there said the names were sorted.
+				const th = link.closest('th');
+				const links = th ? th.querySelectorAll('a[href]') : [];
+				if (th && links[links.length - 1] === link) {
+					th.setAttribute('aria-sort', dir);
+				} else {
+					link.setAttribute('aria-current', 'true');
+				}
 			}
 		});
 	});
@@ -1561,8 +1631,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// UCP notification settings: webpush.js swaps `hidden` between the Subscribe and Unsubscribe
 	// buttons once the request finishes, which hides the button the keyboard user just pressed,
-	// and focus falls to <body>. Move focus to the button now shown and announce the new state
-	// (the "Subscribed" chip, or the Subscribe button's own name after unsubscribing).
+	// and focus falls to <body>. Move focus to the button now shown and announce the new state.
 	const ucpWebpush = document.querySelector('.c-webpush');
 	const unsubscribeButton = document.getElementById('unsubscribe_webpush');
 
@@ -1582,9 +1651,12 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (active === pressed || active === document.body || !active) {
 				const shown = pressed === subscribeButton ? unsubscribeButton : subscribeButton;
 				shown.focus();
-				announce(shown === unsubscribeButton
-					? ucpWebpush.querySelector('.c-webpush-on')?.textContent.trim() || ''
-					: subscribeButton.value);
+				// After subscribing, say so ("Subscribed" chip). After unsubscribing, focus landing on
+				// "Subscribe" already says it, and core has no "unsubscribed" string to add; announcing
+				// the button's name as well only repeated it (fifteenth audit P3).
+				if (shown === unsubscribeButton) {
+					announce(ucpWebpush.querySelector('.c-webpush-on')?.textContent.trim() || '');
+				}
 			}
 			pressed = null;
 		};
@@ -1595,6 +1667,13 @@ document.addEventListener('DOMContentLoaded', () => {
 				attributeFilter: ['class'],
 			});
 		});
+
+		// The test button is disabled while it sends and during its cooldown, and the "Subscribe
+		// again" button hides itself once that worked (webpush.js). Park focus on the next useful
+		// control, or the fieldset, until the button is back.
+		const testButton = document.getElementById('test_webpush');
+		keepFocus(testButton, [ucpWebpush]);
+		keepFocus(document.getElementById('resubscribe_webpush'), [testButton, ucpWebpush]);
 	}
 
 	// 7. Site hero band -> utility bar hand-off
@@ -1717,11 +1796,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			.then((res) => {
 				indicator.fadeOut(phpbb.alertTime);
 
-				// Status tiles: unread colour -> read colour, drop the ping, update the status text
+				// Status tiles: unread colour -> read colour, drop the dot, update the status text
 				document.querySelectorAll('[data-topic-unread]').forEach((tile) => {
 					tile.classList.remove(...tile.dataset.unreadClass.split(/\s+/).filter(Boolean));
 					tile.classList.add(...tile.dataset.readClass.split(/\s+/).filter(Boolean));
-					tile.querySelectorAll('[data-unread-ping]').forEach(ping => ping.remove());
+					tile.querySelectorAll('[data-unread-dot]').forEach(dot => dot.remove());
 
 					const readTitle = tile.dataset.readTitle || res.NO_UNREAD_POSTS;
 					if (readTitle) {
@@ -2587,6 +2666,33 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 	root.addEventListener('tabs:show', (event) => show(event.detail));
 	show(root.dataset.active);
 });
+
+/**
+ * Height-limited scroll boxes (data-scroll-focus: MCP post details, the warn page's post) carry
+ * tabindex="0" so keyboard users can scroll them, which is right only while they overflow. A
+ * short post made an empty Tab stop (fifteenth audit P3), so the box keeps its tabindex only
+ * while its content scrolls; without JavaScript it always stays focusable.
+ */
+(() => {
+	const boxes = document.querySelectorAll('[data-scroll-focus]');
+	const update = (box) => {
+		if (box.scrollHeight > box.clientHeight + 2 || box.scrollWidth > box.clientWidth + 2) {
+			box.setAttribute('tabindex', '0');
+		} else if (document.activeElement !== box) {
+			box.removeAttribute('tabindex');
+		}
+	};
+	boxes.forEach((box) => {
+		update(box);
+		if (typeof ResizeObserver === 'function') {
+			const observer = new ResizeObserver(() => update(box));
+			observer.observe(box);
+			[ ...box.children ].forEach((child) => observer.observe(child));
+		}
+		box.addEventListener('load', () => update(box), true);
+	});
+	window.addEventListener('load', () => boxes.forEach(update));
+})();
 
 /**
  * Expand / collapse for height-limited post bodies (mcp_post.html #post_details,

@@ -448,10 +448,10 @@
 		$('[data-attach-size]', row).textContent = formatSize(file.size);
 		$('[data-attach-progress]', row).setAttribute('aria-label', file.name);
 		$('[data-attach-comment-label]', row).textContent = `${t('FILE_COMMENT')} ${file.name}`;
-		$('[data-attach-delete]', row).setAttribute('aria-label', `${$('[data-attach-delete]', row).textContent.trim()}: ${file.name}`);
+		$('[data-attach-delete]', row).setAttribute('aria-label', `${$('[data-attach-delete]', row).textContent.trim()}${t('COLON') || ':'} ${file.name}`);
 		const inline = $('[data-attach-inline]', row);
 		if (inline) {
-			inline.setAttribute('aria-label', `${inline.textContent.trim()}: ${file.name}`);
+			inline.setAttribute('aria-label', `${inline.textContent.trim()}${t('COLON') || ':'} ${file.name}`);
 		}
 
 		if (config.prepend) {

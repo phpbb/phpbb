@@ -633,8 +633,13 @@
 		*   - current page in the UCP/MCP menu (was a brand fill; only 600 vs 500 weight was left)
 		*   - selected tab (every tab's transparent bottom border turned into the same line)
 		*   - checked notification-method chip (on and off looked the same)
+		*   - current letter of the member list's "Username begins with" strip (fifteenth audit)
+		*   - selected options of a multi-select list (friends, foes, PM groups, unban)
 		 */
 		#navigation a[aria-current="page"],
+		.member-search a[aria-current="page"],
+		.c-input[multiple] option:checked,
+		.c-unban-select option:checked,
 		[role="tab"][aria-selected="true"],
 		.c-chip-input:checked + .c-chip {
 			forced-color-adjust: none;
@@ -644,6 +649,7 @@
 		}
 
 		#navigation a[aria-current="page"] *,
+		.member-search a[aria-current="page"] *,
 		[role="tab"][aria-selected="true"] *,
 		.c-chip-input:checked + .c-chip * {
 			color: HighlightText !important;
@@ -812,9 +818,9 @@
 	}
 
 	/**
-	* File picker (posting_attach_body.html). The native control, with its "Browse…" button
-	* drawn like .c-button-secondary and the chosen file name beside it. 44px on touch, as
-	* the buttons (ucp_avatar_options_upload.html carries a copy of these classes).
+	* File picker (posting_attach_body.html, ucp_avatar_options_upload.html). The native control,
+	* with its "Browse…" button drawn like .c-button-secondary and the chosen file name beside it.
+	* 44px on touch, as the buttons.
 	 */
 	.c-file-input {
 		@apply block w-full rounded-lg text-sm text-slate-700 cursor-pointer;
@@ -830,6 +836,7 @@
 	.c-tool-button {
 		@apply inline-flex size-9 [@media(pointer:coarse)]:size-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
 		@apply hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
 		@apply dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
 	}
 
@@ -1009,13 +1016,6 @@
 		white-space: pre;
 	}
 
-	/**
-	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
-	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
-	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
-	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
-	* across the 8px gap and the bullet between them.
-	 */
 	/*
 	 * Current sort column of a sortable table (member list, UCP attachments): theme.js sets
 	 * data-sort-current="ascending|descending" on the header link and aria-sort on its <th>.
@@ -1050,6 +1050,13 @@
 		}
 	}
 
+	/**
+	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
+	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
+	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
+	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
+	* across the 8px gap and the bullet between them.
+	 */
 	.c-text-action {
 		@apply relative cursor-pointer rounded-sm font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
 		@apply dark:text-brand-400;
@@ -1075,6 +1082,27 @@
 
 	@media (pointer: coarse) {
 		.c-hit::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
+
+	/*
+	 * The same hit area for every link inside a wrapper whose links core writes as HTML and no
+	 * template can class: message pages (MESSAGE_TEXT), the MCP return-link line, log details.
+	 * The quote header's "view quoted post" arrow comes from bbcode.html, compiled into core's
+	 * renderer, so it is reached here too. Wrapping rows of such links need
+	 * [@media(pointer:coarse)]:gap-y-7, as with .c-hit.
+	 */
+	.c-hit-links a,
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a {
+		position: relative;
+	}
+
+	@media (pointer: coarse) {
+		.c-hit-links a::after,
+		:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a::after {
 			content: '';
 			position: absolute;
 			inset: -0.875rem -0.25rem;
@@ -1232,8 +1260,11 @@
 	* an outside click or Escape. From sm up the script places it under the toolbar button;
 	* below sm it is a bottom sheet over a dimmed page.
 	 */
+	/* On a touch tablet (coarse pointer, sm and up) the card widens so the eight columns give
+	   59px cells and the ten category tabs (with their 2px gaps) about 45px; at 22rem they were
+	   41px and 33px, and 29.5rem still left the tabs at 43px. */
 	.c-emoji-picker {
-		@apply m-0 w-[22rem] max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl;
+		@apply m-0 w-[22rem] [@media(pointer:coarse)]:w-[31rem] max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl;
 		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
 		position: fixed;
 		inset: auto;
@@ -1347,13 +1378,14 @@
 		}
 
 		/*
-		 * The handle is a full-width 16px strip at the top of the sheet (pulled up over the
-		 * sheet's top padding), with the 36 x 4px bar drawn in its middle. Dragging it down
+		 * The handle is a full-width 24px strip at the top of the sheet (pulled up over the
+		 * sheet's top padding), with the 36 x 4px bar drawn in its middle (16px was a thin
+		 * target for a drag; fifteenth audit). Dragging it down
 		 * closes the sheet (emoji-picker.js "Swipe to close"); touch-action: none keeps the
 		 * page from scrolling during the drag.
 		 */
 		.c-emoji-handle {
-			@apply relative -mt-2 block h-4 w-full;
+			@apply relative -mt-2 block h-6 w-full;
 			touch-action: none;
 		}
 

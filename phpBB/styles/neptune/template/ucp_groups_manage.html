@@ -321,14 +321,14 @@
 							<ul class="topiclist cplist two-long-columns responsive-show-all divide-y divide-slate-100 dark:divide-slate-800 border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg overflow-hidden">
 								{% for leader in loops.leader %}
 									<li class="row {% if leader.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %}">
-										<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3 sm:p-4">
+										<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 [@media(pointer:coarse)]:gap-3.5 sm:gap-4 p-3 sm:p-4">
 											<div class="list-inner min-w-0 text-sm">
 												<a href="{{ leader.U_EDIT }}" class="topictitle font-bold text-brand-600 dark:text-brand-400 hover:underline{% if leader.GROUP_COLOUR %} group-coloured{% endif %}"{% if leader.GROUP_COLOUR %} style="color: #{{ leader.GROUP_COLOUR }};"{% endif %}>{{ leader.GROUP_NAME }}</a>
 												{% if leader.GROUP_DESC %}<div class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ leader.GROUP_DESC }}</div>{% endif %}
 											</div>
 											<div class="flex flex-shrink-0 items-center gap-3 text-xs">
-												<span class="option"><a href="{{ leader.U_EDIT }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('EDIT') }}</a></span>
-												<span class="option"><a href="{{ leader.U_LIST }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('GROUP_LIST') }}</a></span>
+												<span class="option"><a href="{{ leader.U_EDIT }}" class="c-hit font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('EDIT') }}</a></span>
+												<span class="option"><a href="{{ leader.U_LIST }}" class="c-hit font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('GROUP_LIST') }}</a></span>
 											</div>
 										</div>
 									</li>

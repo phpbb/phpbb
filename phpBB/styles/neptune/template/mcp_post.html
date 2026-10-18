@@ -20,12 +20,12 @@
 {% from _self import ip_line %}
 
 {% macro recipients(list, link) %}
-	{% for r in list %}{% if r.NAME_FULL %}{{ r.NAME_FULL }}{% else %}<a href="{{ r.U_VIEW }}" class="group-coloured font-semibold {{ link }}"{% if r.COLOUR %} style="color: {{ r.COLOUR }};"{% endif %}>{{ r.NAME }}</a>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+	{% for r in list %}{% if r.NAME_FULL %}{{ r.NAME_FULL }}{% else %}<a href="{{ r.U_VIEW }}" class="group-coloured font-semibold {{ link }}"{% if r.COLOUR %} style="color: {{ r.COLOUR }};"{% endif %}>{{ r.NAME }}</a>{% endif %}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}
 {% endmacro %}
 {% from _self import recipients %}
 
 {% block content %}
-	{% set link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
+	{% set link = 'c-hit text-brand-600 dark:text-brand-400 hover:underline' %}
 	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
 	{% set icon_btn = 'relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
 	{% set table_head = 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800' %}
@@ -42,7 +42,7 @@
 			</h2>
 			{# Prosilver's return-link panel, moved up next to the title #}
 			{% if S_MCP_QUEUE or S_MCP_REPORT or RETURN_TOPIC %}
-				<p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">
+				<p class="c-hit-links flex flex-wrap items-center gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-7 text-xs text-slate-500 dark:text-slate-400 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">
 					{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3 h-3') }}
 					{% if S_MCP_QUEUE %}
 						<span>{{ RETURN_QUEUE }}</span><span aria-hidden="true">&bull;</span><span>{{ RETURN_TOPIC_SIMPLE }}</span><span aria-hidden="true">&bull;</span><span>{{ RETURN_POST }}</span>
@@ -150,7 +150,7 @@
 			{% if S_POST_REPORTED and not S_MCP_REPORT %}
 				<p class="post-notice reported flex items-center gap-2 p-3 ps-4 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 text-sm text-red-700 dark:text-red-300">
 					{{ Icon('font', 'flag', '', true, 'w-3.5 h-3.5') }}
-					<a href="{{ U_MCP_REPORT }}" class="font-semibold hover:underline">{{ lang('POST_REPORTED') }}</a>
+					<a href="{{ U_MCP_REPORT }}" class="c-hit font-semibold hover:underline">{{ lang('POST_REPORTED') }}</a>
 				</p>
 			{% endif %}
 
@@ -158,7 +158,7 @@
 
 			{# Limited height with its own scroll, like prosilver's .post_details; the expand
 			   button above lifts the limit (only shown when the post actually overflows). #}
-			<div id="post_details" tabindex="0" role="region" aria-label="{{ lang('POST_DETAILS') }}" class="content post_details max-h-[32rem] overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 text-sm md:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">
+			<div id="post_details" tabindex="0" data-scroll-focus role="region" aria-label="{{ lang('POST_DETAILS') }}" class="content post_details max-h-[32rem] overflow-y-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 text-sm md:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">
 				{{ POST_PREVIEW }}
 			</div>
 
@@ -255,7 +255,7 @@
 												<div class="postbody mt-1 text-sm text-slate-700 dark:text-slate-300 break-words">{{ usernotes.ACTION }}</div>
 											</div>
 											{% if S_CLEAR_ALLOWED %}
-												<input type="checkbox" name="marknote[]" value="{{ usernotes.ID }}" class="c-check mt-0.5" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_BY|striptags }}, {{ usernotes.REPORT_AT }}" />
+												<input type="checkbox" name="marknote[]" value="{{ usernotes.ID }}" class="c-check mt-0.5" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ usernotes.REPORT_BY|striptags }}{{ lang('COMMA_SEPARATOR') }}{{ usernotes.REPORT_AT }}" />
 											{% endif %}
 										</li>
 									{% endfor %}

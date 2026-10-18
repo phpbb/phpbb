@@ -11,12 +11,12 @@
 {% if S_DISPLAY_HISTORY and (U_VIEW_PREVIOUS_HISTORY or U_VIEW_NEXT_HISTORY) %}
 	<fieldset class="display-options clearfix flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
 		{% if U_VIEW_PREVIOUS_HISTORY %}
-			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="c-hit left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="c-hit left-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_VIEW_NEXT_HISTORY %}
-			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="c-hit right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="c-hit right-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
@@ -64,7 +64,7 @@
 			<dl class="w-full border-t border-slate-100 dark:border-slate-800/80 pt-4 space-y-2 text-xs text-slate-500 dark:text-slate-400 m-0">
 				<div class="profile-posts flex items-start justify-between gap-2">
 					<dt class="font-semibold">{{ lang('POSTS') ~ lang('COLON') }}</dt>
-					<dd class="text-end font-mono text-slate-700 dark:text-slate-200 m-0">{% if U_AUTHOR_POSTS != '' %}<a href="{{ U_AUTHOR_POSTS }}" class="text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ AUTHOR_POSTS }}</a>{% else %}{{ AUTHOR_POSTS }}{% endif %}</dd>
+					<dd class="text-end font-mono text-slate-700 dark:text-slate-200 m-0">{% if U_AUTHOR_POSTS != '' %}<a href="{{ U_AUTHOR_POSTS }}" class="c-hit text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ AUTHOR_POSTS }}</a>{% else %}{{ AUTHOR_POSTS }}{% endif %}</dd>
 				</div>
 				{% if AUTHOR_JOINED %}
 					<div class="profile-joined flex items-start justify-between gap-2">
@@ -91,7 +91,7 @@
 						<dd class="m-0">
 							<div class="relative" data-dropdown>
 								<button type="button" data-dropdown-button aria-expanded="false" aria-controls="pm-contact-menu" title="{{ CONTACT_USER }}"
-								        class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
+								        class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
 									{{ Icon('font', 'comment-dots', '', true, 'far w-4') }}
 									<span class="sr-only">{{ CONTACT_USER }}</span>
 								</button>
@@ -228,7 +228,7 @@
 
 {% EVENT ucp_pm_viewmessage_options_before %}
 {% if S_VIEW_MESSAGE %}
-	<fieldset class="display-options flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs">
+	<fieldset class="display-options flex flex-wrap items-center gap-3 [@media(pointer:coarse)]:gap-y-3.5 mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs">
 
 		{% if S_MARK_OPTIONS %}
 			<span class="flex items-center gap-2">
@@ -239,12 +239,12 @@
 		{% endif %}
 
 		{% if U_PREVIOUS_PM %}
-			<a href="{{ U_PREVIOUS_PM }}" class="c-hit left-box arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_PREVIOUS_PM }}" class="c-hit left-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_NEXT_PM %}
-			<a href="{{ U_NEXT_PM }}" class="c-hit right-box arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_NEXT_PM }}" class="c-hit right-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}

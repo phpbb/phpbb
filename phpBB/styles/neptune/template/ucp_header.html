@@ -110,7 +110,7 @@
 								<span class="min-w-0 truncate">{% EVENT ucp_header_friends_online_username_full_prepend %}{{ friends_online.USERNAME_FULL }}{% EVENT ucp_header_friends_online_username_full_append %}</span>
 								<span class="sr-only">({{ lang('FRIENDS_ONLINE') }})</span>
 								{% if S_SHOW_PM_BOX %}
-									<input type="submit" name="add_to[{{ friends_online.USER_ID }}]" value="{{ lang('ADD') }}" class="ms-auto c-button-secondary c-button-sm">
+									<input type="submit" name="add_to[{{ friends_online.USER_ID }}]" value="{{ lang('ADD') }}" class="ms-auto c-button-secondary c-button-on-card c-button-sm">
 								{% endif %}
 							</li>
 						{% endfor %}
@@ -120,7 +120,7 @@
 								<span class="min-w-0 truncate">{% EVENT ucp_header_friends_offline_username_full_prepend %}{{ friends_offline.USERNAME_FULL }}{% EVENT ucp_header_friends_offline_username_full_append %}</span>
 								<span class="sr-only">({{ lang('FRIENDS_OFFLINE') }})</span>
 								{% if S_SHOW_PM_BOX %}
-									<input type="submit" name="add_to[{{ friends_offline.USER_ID }}]" value="{{ lang('ADD') }}" class="ms-auto c-button-secondary c-button-sm">
+									<input type="submit" name="add_to[{{ friends_offline.USER_ID }}]" value="{{ lang('ADD') }}" class="ms-auto c-button-secondary c-button-on-card c-button-sm">
 								{% endif %}
 							</li>
 						{% endfor %}

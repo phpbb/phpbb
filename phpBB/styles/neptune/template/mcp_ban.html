@@ -46,7 +46,7 @@
 					   submits YYYY-MM-DD (what user_ban() expects), so prosilver's "(YYYY-MM-DD)" hint for
 					   its plain text field is left out: it contradicted what the field shows. #}
 					<span id="banlengthother" class="hidden items-center gap-2">
-						<label for="banlengthother_input" class="sr-only">{{ lang('BAN_LENGTH') }}: {{ lang('UNTIL') }}</label>
+						<label for="banlengthother_input" class="sr-only">{{ lang('BAN_LENGTH') ~ lang('COLON') }} {{ lang('UNTIL') }}</label>
 						<input type="date" name="banlengthother" id="banlengthother_input" class="inputbox c-input w-44" />
 					</span>
 				</div>

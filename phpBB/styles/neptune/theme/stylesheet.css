@@ -1285,8 +1285,13 @@ video {
 		*   - current page in the UCP/MCP menu (was a brand fill; only 600 vs 500 weight was left)
 		*   - selected tab (every tab's transparent bottom border turned into the same line)
 		*   - checked notification-method chip (on and off looked the same)
+		*   - current letter of the member list's "Username begins with" strip (fifteenth audit)
+		*   - selected options of a multi-select list (friends, foes, PM groups, unban)
 		 */
 		#navigation a[aria-current="page"],
+		.member-search a[aria-current="page"],
+		.c-input[multiple] option:checked,
+		.c-unban-select option:checked,
 		[role="tab"][aria-selected="true"],
 		.c-chip-input:checked + .c-chip {
 			forced-color-adjust: none;
@@ -1296,6 +1301,7 @@ video {
 		}
 
 		#navigation a[aria-current="page"] *,
+		.member-search a[aria-current="page"] *,
 		[role="tab"][aria-selected="true"] *,
 		.c-chip-input:checked + .c-chip * {
 			color: HighlightText !important;
@@ -1545,9 +1551,9 @@ video {
   color: rgb(248 113 113 / var(--tw-text-opacity, 1));
 }
 /**
-	* File picker (posting_attach_body.html). The native control, with its "Browse…" button
-	* drawn like .c-button-secondary and the chosen file name beside it. 44px on touch, as
-	* the buttons (ucp_avatar_options_upload.html carries a copy of these classes).
+	* File picker (posting_attach_body.html, ucp_avatar_options_upload.html). The native control,
+	* with its "Browse…" button drawn like .c-button-secondary and the chosen file name beside it.
+	* 44px on touch, as the buttons.
 	 */
 .c-file-input {
   display: block;
@@ -1697,6 +1703,14 @@ video {
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.c-tool-button:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.c-tool-button[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
 }
 .c-tool-button:is(.dark *) {
   --tw-bg-opacity: 1;
@@ -2297,13 +2311,6 @@ video {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 		white-space: pre;
 }
-/**
-	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
-	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
-	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
-	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
-	* across the 8px gap and the bullet between them.
-	 */
 /*
 	 * Current sort column of a sortable table (member list, UCP attachments): theme.js sets
 	 * data-sort-current="ascending|descending" on the header link and aria-sort on its <th>.
@@ -2339,6 +2346,13 @@ a[data-sort-current="ascending"]::after {
 			background-color: LinkText;
 		}
 	}
+/**
+	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
+	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
+	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
+	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
+	* across the 8px gap and the bullet between them.
+	 */
 .c-text-action {
   position: relative;
   cursor: pointer;
@@ -2383,6 +2397,25 @@ a[data-sort-current="ascending"]::after {
 	}
 @media (pointer: coarse) {
 		.c-hit::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
+/*
+	 * The same hit area for every link inside a wrapper whose links core writes as HTML and no
+	 * template can class: message pages (MESSAGE_TEXT), the MCP return-link line, log details.
+	 * The quote header's "view quoted post" arrow comes from bbcode.html, compiled into core's
+	 * renderer, so it is reached here too. Wrapping rows of such links need
+	 * [@media(pointer:coarse)]:gap-y-7, as with .c-hit.
+	 */
+.c-hit-links a,
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a {
+		position: relative;
+	}
+@media (pointer: coarse) {
+		.c-hit-links a::after,
+		:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a::after {
 			content: '';
 			position: absolute;
 			inset: -0.875rem -0.25rem;
@@ -2624,6 +2657,9 @@ a[data-sort-current="ascending"]::after {
 	* an outside click or Escape. From sm up the script places it under the toolbar button;
 	* below sm it is a bottom sheet over a dimmed page.
 	 */
+/* On a touch tablet (coarse pointer, sm and up) the card widens so the eight columns give
+	   59px cells and the ten category tabs (with their 2px gaps) about 45px; at 22rem they were
+	   41px and 33px, and 29.5rem still left the tabs at 43px. */
 .c-emoji-picker {
   margin: 0px;
   width: 22rem;
@@ -2642,6 +2678,12 @@ a[data-sort-current="ascending"]::after {
   --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+@media(pointer:coarse) {
+
+  .c-emoji-picker {
+    width: 31rem;
+  }
 }
 .c-emoji-picker:is(.dark *) {
   --tw-border-opacity: 1;
@@ -2944,8 +2986,9 @@ a[data-sort-current="ascending"]::after {
 		}
 
 		/*
-		 * The handle is a full-width 16px strip at the top of the sheet (pulled up over the
-		 * sheet's top padding), with the 36 x 4px bar drawn in its middle. Dragging it down
+		 * The handle is a full-width 24px strip at the top of the sheet (pulled up over the
+		 * sheet's top padding), with the 36 x 4px bar drawn in its middle (16px was a thin
+		 * target for a drag; fifteenth audit). Dragging it down
 		 * closes the sheet (emoji-picker.js "Swipe to close"); touch-action: none keeps the
 		 * page from scrolling during the drag.
 		 */
@@ -2953,7 +2996,7 @@ a[data-sort-current="ascending"]::after {
     position: relative;
     margin-top: -0.5rem;
     display: block;
-    height: 1rem;
+    height: 1.5rem;
     width: 100%;
 			touch-action: none;
   }
@@ -5446,85 +5489,6 @@ a[data-sort-current="ascending"]::after {
 		overflow-wrap: anywhere;
 	}
 }
-.file\:me-3::-webkit-file-upload-button {
-  margin-inline-end: 0.75rem;
-}
-.file\:me-3::file-selector-button {
-  margin-inline-end: 0.75rem;
-}
-.file\:h-10::-webkit-file-upload-button {
-  height: 2.5rem;
-}
-.file\:h-10::file-selector-button {
-  height: 2.5rem;
-}
-.file\:cursor-pointer::-webkit-file-upload-button {
-  cursor: pointer;
-}
-.file\:cursor-pointer::file-selector-button {
-  cursor: pointer;
-}
-.file\:rounded-lg::-webkit-file-upload-button {
-  border-radius: var(--radius);
-}
-.file\:rounded-lg::file-selector-button {
-  border-radius: var(--radius);
-}
-.file\:border-0::-webkit-file-upload-button {
-  border-width: 0px;
-}
-.file\:border-0::file-selector-button {
-  border-width: 0px;
-}
-.file\:bg-slate-100::-webkit-file-upload-button {
-  --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
-}
-.file\:bg-slate-100::file-selector-button {
-  --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
-}
-.file\:px-4::-webkit-file-upload-button {
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-.file\:px-4::file-selector-button {
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-.file\:text-sm::-webkit-file-upload-button {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-.file\:text-sm::file-selector-button {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-.file\:font-bold::-webkit-file-upload-button {
-  font-weight: 700;
-}
-.file\:font-bold::file-selector-button {
-  font-weight: 700;
-}
-.file\:text-slate-700::-webkit-file-upload-button {
-  --tw-text-opacity: 1;
-  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
-}
-.file\:text-slate-700::file-selector-button {
-  --tw-text-opacity: 1;
-  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
-}
-.file\:transition-colors::-webkit-file-upload-button {
-  -webkit-transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
-.file\:transition-colors::file-selector-button {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
 .backdrop\:bg-slate-950\/60::backdrop {
   background-color: rgb(2 6 23 / 0.6);
 }
@@ -5701,14 +5665,6 @@ a[data-sort-current="ascending"]::after {
   --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
-.hover\:file\:bg-slate-200::-webkit-file-upload-button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
-}
-.hover\:file\:bg-slate-200::file-selector-button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
-}
 .focus\:not-sr-only:focus {
   position: static;
   width: auto;
@@ -5783,19 +5739,8 @@ a[data-sort-current="ascending"]::after {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-ring-opacity, 1));
 }
-.focus\:ring-brand-500:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
-}
 .focus\:ring-brand-500\/20:focus {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.2);
-}
-.focus\:ring-red-500:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity, 1));
-}
-.focus\:ring-white\/80:focus {
-  --tw-ring-color: rgb(255 255 255 / 0.8);
 }
 .focus\:ring-offset-2:focus {
   --tw-ring-offset-width: 2px;
@@ -5825,9 +5770,16 @@ a[data-sort-current="ascending"]::after {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
+.focus-visible\:ring-red-500:focus-visible {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(239 68 68 / var(--tw-ring-opacity, 1));
+}
 .focus-visible\:ring-white:focus-visible {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
+}
+.focus-visible\:ring-white\/80:focus-visible {
+  --tw-ring-color: rgb(255 255 255 / 0.8);
 }
 .focus-visible\:ring-offset-2:focus-visible {
   --tw-ring-offset-width: 2px;
@@ -5951,6 +5903,12 @@ a[data-sort-current="ascending"]::after {
 .aria-expanded\:text-brand-600[aria-expanded="true"] {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+.group[aria-expanded="true"] .group-aria-expanded\:inline-block {
+  display: inline-block;
+}
+.group[aria-expanded="true"] .group-aria-expanded\:hidden {
+  display: none;
 }
 .data-\[visible\=true\]\:pointer-events-auto[data-visible="true"] {
   pointer-events: auto;
@@ -6419,22 +6377,6 @@ a[data-sort-current="ascending"]::after {
 .dark\:ring-white\/40:is(.dark *) {
   --tw-ring-color: rgb(255 255 255 / 0.4);
 }
-.dark\:file\:bg-slate-800:is(.dark *)::-webkit-file-upload-button {
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
-}
-.dark\:file\:bg-slate-800:is(.dark *)::file-selector-button {
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
-}
-.dark\:file\:text-slate-200:is(.dark *)::-webkit-file-upload-button {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
-}
-.dark\:file\:text-slate-200:is(.dark *)::file-selector-button {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
-}
 .dark\:hover\:border-brand-400:hover:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-border-opacity, 1));
@@ -6528,17 +6470,6 @@ a[data-sort-current="ascending"]::after {
 .dark\:hover\:text-white:hover:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
-.dark\:hover\:file\:bg-slate-700:is(.dark *)::-webkit-file-upload-button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
-}
-.dark\:hover\:file\:bg-slate-700:is(.dark *)::file-selector-button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
-}
-.dark\:focus\:ring-offset-slate-900:focus:is(.dark *) {
-  --tw-ring-offset-color: #0f172a;
 }
 .dark\:focus-visible\:ring-amber-500:focus-visible:is(.dark *) {
   --tw-ring-opacity: 1;
@@ -7248,6 +7179,10 @@ a[data-sort-current="ascending"]::after {
   --tw-translate-x: -1rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+.rtl\:-scale-x-100:where([dir="rtl"], [dir="rtl"] *) {
+  --tw-scale-x: -1;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
 .rtl\:divide-x-reverse:where([dir="rtl"], [dir="rtl"] *) > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-x-reverse: 1;
 }
@@ -7476,6 +7411,10 @@ a[data-sort-current="ascending"]::after {
 }
 @media(pointer:coarse) {
 
+  .\[\@media\(pointer\:coarse\)\]\:mb-3\.5 {
+    margin-bottom: 0.875rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:ms-3 {
     margin-inline-start: 0.75rem;
   }
@@ -7518,6 +7457,10 @@ a[data-sort-current="ascending"]::after {
     min-height: 2.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:w-11 {
+    width: 2.75rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:min-w-11 {
     min-width: 2.75rem;
   }
@@ -7544,6 +7487,10 @@ a[data-sort-current="ascending"]::after {
 
   .\[\@media\(pointer\:coarse\)\]\:gap-3 {
     gap: 0.75rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:gap-3\.5 {
+    gap: 0.875rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:gap-4 {
@@ -7584,17 +7531,22 @@ a[data-sort-current="ascending"]::after {
     margin-bottom: calc(1rem * var(--tw-space-y-reverse));
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:px-0 {
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:py-3 {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }
 
-  .\[\@media\(pointer\:coarse\)\]\:file\:h-11::-webkit-file-upload-button {
-    height: 2.75rem;
+  .\[\@media\(pointer\:coarse\)\]\:pe-12 {
+    padding-inline-end: 3rem;
   }
 
-  .\[\@media\(pointer\:coarse\)\]\:file\:h-11::file-selector-button {
-    height: 2.75rem;
+  .\[\@media\(pointer\:coarse\)\]\:ps-12 {
+    padding-inline-start: 3rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-1::after {

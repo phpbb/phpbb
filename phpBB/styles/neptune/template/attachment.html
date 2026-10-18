@@ -19,7 +19,7 @@
 
 		{% if file.S_THUMBNAIL or file.S_IMAGE %}
 			<figure class="inline-block align-top max-w-full min-w-0 my-2 [.c-attachbox_&]:my-0 [.c-attachbox_&]:block">
-				<a href="{{ file.S_THUMBNAIL ? file.U_DOWNLOAD_LINK : file.U_INLINE_LINK }}" class="group block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" title="{{ file.DOWNLOAD_NAME }} ({{ file_meta }})">
+				<a href="{{ file.S_THUMBNAIL ? file.U_DOWNLOAD_LINK : file.U_INLINE_LINK }}" class="group block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title="{{ file.DOWNLOAD_NAME }} ({{ file_meta }})">
 					<img src="{{ file.S_THUMBNAIL ? file.THUMB_IMAGE : file.U_INLINE_LINK }}" alt="{{ file_alt }}" loading="lazy"
 					     class="postimage block max-w-full h-auto max-h-[32rem] [.c-attachbox_&]:w-full [.c-attachbox_&]:h-full [.c-attachbox_&]:aspect-[4/3] [.c-attachbox_&]:object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
 				</a>

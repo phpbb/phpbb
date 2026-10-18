@@ -11,7 +11,7 @@
 #}
 {% block content %}
 	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}
-	{% set sort_link = 'hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm transition-colors' %}
+	{% set sort_link = 'c-hit hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm transition-colors' %}
 
 	<div class="mb-6 p-6 {{ card }}">
 		<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight">{{ lang('WHO_IS_ONLINE') }}</h1>
@@ -52,9 +52,9 @@
 									<span class="sm:hidden block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user_row.LASTUPDATE }}</span>
 									{% if user_row.USER_IP %}
 										<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-											<span>{{ lang('IP') ~ lang('COLON') }} <a href="{{ user_row.U_USER_IP }}" title="{{ lang('LOOKUP_IP') }}" class="font-mono text-brand-600 dark:text-brand-400 hover:underline break-all">{{ user_row.USER_IP }}</a></span>
+											<span>{{ lang('IP') ~ lang('COLON') }} <a href="{{ user_row.U_USER_IP }}" title="{{ lang('LOOKUP_IP') }}" class="c-hit font-mono text-brand-600 dark:text-brand-400 hover:underline break-all">{{ user_row.USER_IP }}</a></span>
 											<span aria-hidden="true">&bull;</span>
-											<a href="{{ user_row.U_WHOIS }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('WHOIS') }}</a>
+											<a href="{{ user_row.U_WHOIS }}" class="c-hit font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('WHOIS') }}</a>
 										</div>
 									{% endif %}
 									{% if user_row.USER_BROWSER %}
@@ -89,9 +89,9 @@
 				<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang('LEGEND') ~ lang('COLON') }}</span>
 				{% for group in LEGEND -%}
 					{%- if group.GROUP_URL -%}
-						<a href="{{ group.GROUP_URL }}" class="group-coloured font-semibold hover:underline" style="color: #{{ group.GROUP_COLOR }}">{{ group.GROUP_NAME }}</a>
+						<a href="{{ group.GROUP_URL }}"{% if group.GROUP_COLOR %} class="group-coloured font-semibold hover:underline underline-offset-2" style="color: #{{ group.GROUP_COLOR }}"{% else %} class="font-semibold text-brand-600 dark:text-brand-400 hover:underline underline-offset-2"{% endif %}>{{ group.GROUP_NAME }}</a>
 					{%- else -%}
-						<span class="group-coloured font-semibold" style="color: #{{ group.GROUP_COLOR }}">{{ group.GROUP_NAME }}</span>
+						<span{% if group.GROUP_COLOR %} class="group-coloured font-semibold" style="color: #{{ group.GROUP_COLOR }}"{% else %} class="font-semibold"{% endif %}>{{ group.GROUP_NAME }}</span>
 					{%- endif -%}
 					{%- if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif -%}
 				{%- endfor %}

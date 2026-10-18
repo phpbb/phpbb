@@ -8,9 +8,9 @@
 	{{ S_HIDDEN_ADDRESS_FIELD }}
 	{{ S_HIDDEN_FIELDS }}
 	{% EVENT posting_editor_submit_buttons %}
-	{% if S_HAS_DRAFTS %}<button type="submit" accesskey="d" name="load" class="c-button-secondary">{{ lang('LOAD_DRAFT') }}</button>{% endif %}
-	{% if S_SAVE_ALLOWED %}<button type="submit" accesskey="k" name="save" class="c-button-secondary">{{ lang('SAVE_DRAFT') }}</button>{% endif %}
-	<button type="submit" name="preview"{% if not S_PRIVMSGS %} formaction="{{ S_POST_ACTION }}#preview"{% endif %} class="c-button-secondary">{{ lang('PREVIEW') }}</button>
+	{% if S_HAS_DRAFTS %}<button type="submit" accesskey="d" name="load" class="c-button-secondary c-button-on-card">{{ lang('LOAD_DRAFT') }}</button>{% endif %}
+	{% if S_SAVE_ALLOWED %}<button type="submit" accesskey="k" name="save" class="c-button-secondary c-button-on-card">{{ lang('SAVE_DRAFT') }}</button>{% endif %}
+	<button type="submit" name="preview"{% if not S_PRIVMSGS %} formaction="{{ S_POST_ACTION }}#preview"{% endif %} class="c-button-secondary c-button-on-card">{{ lang('PREVIEW') }}</button>
 	<button type="submit" accesskey="s" name="post" aria-keyshortcuts="Control+Enter Meta+Enter" class="default-submit-action button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
 </div>
 {% endif %}

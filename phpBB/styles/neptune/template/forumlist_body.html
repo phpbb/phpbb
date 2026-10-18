@@ -86,9 +86,9 @@
 			<div class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4 transition-colors duration-150">
 				{% EVENT forumlist_body_forum_row_prepend %}
 				<div class="flex items-start gap-3.5 flex-1 min-w-0">
-					<!-- Speech / Status Icon with unread pulsing dot -->
+					<!-- Speech / Status Icon with unread dot -->
 					<a href="{{ forumrow.U_VIEWFORUM }}" title="{{ forumrow.FORUM_FOLDER_IMG_ALT }}"
-						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-brand-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
+						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
 						{% if forumrow.S_LOCKED_FORUM %}
 							<!-- Locked Icon -->
 							{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
@@ -205,8 +205,9 @@
 						{% if forumrow.LAST_POST_TIME_RFC3339 %}
 							{% if forumrow.S_DISPLAY_SUBJECT %}
 								{% EVENT forumlist_body_last_post_title_prepend %}
-								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject font-black text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 truncate block text-xs mb-1">
-									{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}
+								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject c-hit font-black text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 block min-w-0 text-xs mb-1 [@media(pointer:coarse)]:mb-3.5{% if forumrow.U_UNAPPROVED_TOPICS or forumrow.U_UNAPPROVED_POSTS %} [@media(pointer:coarse)]:mt-3.5{% endif %}">
+									{#- truncate on an inner span: on the link it would clip the c-hit area (DESIGN.md) -#}
+									<span class="block truncate">{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}</span>
 								</a>
 							{% endif %}
 							<span class="inline md:block md:truncate text-[11px] text-slate-600 dark:text-slate-300">

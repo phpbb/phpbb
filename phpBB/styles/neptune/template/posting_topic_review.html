@@ -33,8 +33,9 @@
 			{% if is_topic %}{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} <span class="font-semibold">{{ TOPIC_TITLE }}</span>{% else %}{{ lang('POST_REVIEW') }}{% endif %}
 		</{{ hx }}>
 		{% if is_topic %}
-			<button type="button" class="c-button-secondary c-button-sm hidden flex-shrink-0" title="{{ lang('EXPAND_VIEW') }}" data-expand-target="{{ box_id }}" data-expand-label="{{ lang('EXPAND_VIEW')|e('html_attr') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW')|e('html_attr') }}" aria-expanded="false" aria-controls="{{ box_id }}">
-				{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
+			<button type="button" class="group c-button-secondary c-button-on-card c-button-sm hidden flex-shrink-0" title="{{ lang('EXPAND_VIEW') }}" data-expand-target="{{ box_id }}" data-expand-label="{{ lang('EXPAND_VIEW')|e('html_attr') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW')|e('html_attr') }}" aria-expanded="false" aria-controls="{{ box_id }}">
+				{#- The icon follows aria-expanded, which theme.js toggles: expand arrows, then compress arrows -#}
+				{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3 h-3 group-aria-expanded:hidden') }}{{ Icon('font', 'down-left-and-up-right-to-center', '', true, 'w-3 h-3 hidden group-aria-expanded:inline-block') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
 			</button>
 		{% endif %}
 	</div>
@@ -58,7 +59,7 @@
 					<div id="post_hidden_{{ post_anchor }}" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-300">
 						{{ Icon('font', row.S_POST_DELETED ? 'trash-can' : 'eye-slash', '', true, 'w-3.5 h-3.5 shrink-0 text-slate-400') }}
 						<span class="min-w-0 flex-1">{{ row.S_IGNORE_POST ? row.L_IGNORE_POST : row.L_DELETE_POST }}</span>
-						<a href="{{ row.U_MINI_POST|replace({'#p': '&amp;view=show#p'}) }}" data-reveal="{{ post_anchor }}" class="display_post display_post_review shrink-0 rounded-sm font-bold text-brand-600 dark:text-brand-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('POST_DISPLAY') }}</a>
+						<a href="{{ row.U_MINI_POST|replace({'#p': '&amp;view=show#p'}) }}" data-reveal="{{ post_anchor }}" class="c-hit display_post display_post_review shrink-0 rounded-sm font-bold text-brand-600 dark:text-brand-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('POST_DISPLAY') }}</a>
 					</div>
 				{% endif %}
 

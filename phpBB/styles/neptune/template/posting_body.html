@@ -22,7 +22,7 @@
 {% if S_FORUM_RULES %}
 	<div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-sm text-amber-800 dark:text-amber-200">
 		{% if U_FORUM_RULES %}
-			<a href="{{ U_FORUM_RULES }}" class="font-bold hover:underline">{{ lang('FORUM_RULES') }}</a>
+			<a href="{{ U_FORUM_RULES }}" class="c-hit font-bold hover:underline">{{ lang('FORUM_RULES') }}</a>
 		{% else %}
 			<strong class="font-bold">{{ lang('FORUM_RULES') }}</strong>
 			<div class="forum-rules mt-2 leading-relaxed">{{ FORUM_RULES }}</div>
@@ -52,7 +52,7 @@
 				{% for draftrow in loops.draftrow %}
 				<li class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
 					<div class="min-w-0">
-						<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="font-bold text-sm text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ draftrow.DRAFT_SUBJECT }}</a>
+						<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="c-hit font-bold text-sm text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ draftrow.DRAFT_SUBJECT }}</a>
 						<div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
 							{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2">{{ draftrow.TITLE }}</a>
 							{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2">{{ draftrow.TITLE }}</a>

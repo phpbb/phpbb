@@ -69,7 +69,7 @@
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 					<div class="sm:col-span-1">
 						{% if S_RULE_SELECT %}
-							<input type="submit" name="back[rule]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-sm" />
+							<input type="submit" name="back[rule]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-on-card c-button-sm" />
 						{% else %}
 							<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 						{% endif %}
@@ -90,7 +90,7 @@
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 						<div class="sm:col-span-1">
 							{% if S_COND_SELECT %}
-								<input type="submit" name="back[cond]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-sm" />
+								<input type="submit" name="back[cond]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-on-card c-button-sm" />
 							{% else %}
 								<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 							{% endif %}
@@ -120,7 +120,7 @@
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 					<div class="sm:col-span-1">
 						{% if S_ACTION_SELECT %}
-							<input type="submit" name="back[action]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-sm" />
+							<input type="submit" name="back[action]" value="{{ lang('PREVIOUS_STEP') }}" class="button1 button c-button-secondary c-button-on-card c-button-sm" />
 						{% else %}
 							<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 						{% endif %}

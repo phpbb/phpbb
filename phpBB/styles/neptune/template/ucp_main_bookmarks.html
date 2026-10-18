@@ -63,12 +63,12 @@
 															<a href="{{ topicrow.U_VIEW_TOPIC }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ topicrow.TOPIC_TITLE }}</a>
 														{% endif %}
 														{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
-															<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="ms-1 text-amber-700 dark:text-amber-400">
+															<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="relative ms-1 inline-flex size-6 items-center justify-center rounded-sm align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-700 dark:text-amber-400">
 																{{ Icon('font', 'circle-question', lang('TOPIC_UNAPPROVED'), true, 'w-4 h-4') }}
 															</a>
 														{% endif %}
 														{% if topicrow.S_TOPIC_REPORTED %}
-															<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="ms-1 text-red-600 dark:text-red-400">
+															<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="relative ms-1 inline-flex size-6 items-center justify-center rounded-sm align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-red-600 dark:text-red-400">
 																{{ Icon('font', 'triangle-exclamation', lang('TOPIC_REPORTED'), true, 'w-4 h-4') }}
 															</a>
 														{% endif %}
@@ -102,7 +102,7 @@
 											</td>
 											<td class="lastpost p-3.5 hidden md:table-cell align-top text-[11px] {{ muted }} whitespace-nowrap">
 												<dfn class="sr-only">{{ lang('LAST_POST') }} </dfn>{{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }}
-												<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-brand-600 dark:text-brand-400 hover:underline">
+												<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">
 													{{ Icon('font', 'arrow-up-right-from-square', lang('VIEW_LATEST_POST'), true, 'w-3 h-3 inline-block') }}
 												</a>
 												<br />{{ topicrow.LAST_POST_TIME }}

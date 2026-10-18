@@ -86,7 +86,12 @@
 		const lang = (picker.dataset.lang || 'en').toLowerCase().split(/[-_]/)[0];
 		const files = lang === 'en' ? ['en'] : [lang, 'en'];
 
-		const tryFile = i => fetch(base + files[i] + '.json' + version)
+		// Aborted after 60s like every other request in the style (theme.js AJAX_TIMEOUT), so a
+		// hanging request ends in the error message instead of an endless empty picker
+		const timeout = new AbortController();
+		const timer = setTimeout(() => timeout.abort(), 60000);
+
+		const tryFile = i => fetch(base + files[i] + '.json' + version, { signal: timeout.signal })
 			.then(r => {
 				if (!r.ok) {
 					throw new Error(r.status);
@@ -94,13 +99,14 @@
 				return r.json();
 			})
 			.catch(err => {
-				if (i + 1 < files.length) {
+				if (i + 1 < files.length && !timeout.signal.aborted) {
 					return tryFile(i + 1);
 				}
 				throw err;
 			});
 
 		loading = tryFile(0).then(data => {
+			clearTimeout(timer);
 			emoji = data.emoji.map(([ch, label, kw, g, skins]) => ({
 				ch,
 				label,
@@ -111,8 +117,14 @@
 			byChar = new Map(emoji.map(e => [e.ch, e]));
 			recent = recent.filter(c => byChar.has(c));
 		}).catch(() => {
+			clearTimeout(timer);
 			loading = null;
 			scroller.innerHTML = '<p class="c-emoji-empty">' + escapeHtml(picker.dataset.lError) + '</p>';
+			// The message is drawn in the grid; the status region makes screen readers hear it too
+			if (status) {
+				clearTimeout(statusTimer);
+				status.textContent = picker.dataset.lError || '';
+			}
 			throw new Error('emoji data');
 		});
 
@@ -250,7 +262,8 @@
 			return;
 		}
 		statusTimer = setTimeout(() => {
-			status.textContent = count ? picker.dataset.lResults + ' (' + count + ')' : picker.dataset.lNoResults;
+			// "Search results: 12", with the board language's colon (no hard-coded brackets)
+			status.textContent = count ? picker.dataset.lResults + (picker.dataset.lColon || ':') + ' ' + count : picker.dataset.lNoResults;
 		}, 600);
 	};
 
@@ -618,7 +631,10 @@
 				return;
 			}
 			const dy = Math.max(0, ev.clientY - drag.y0);
-			const close = ev.type === 'pointerup' && (dy > picker.offsetHeight * 0.3 || (dy > 24 && drag.v > 0.5));
+			// A flick counts only if the finger was still moving when it lifted: the last move's
+			// speed is stale once it rested for 100ms, and a slow drag then a pause closed the sheet
+			const flick = drag.v > 0.5 && ev.timeStamp - drag.t < 100;
+			const close = ev.type === 'pointerup' && (dy > picker.offsetHeight * 0.3 || (dy > 24 && flick));
 			drag = null;
 			if (close) {
 				picker.hidePopover();

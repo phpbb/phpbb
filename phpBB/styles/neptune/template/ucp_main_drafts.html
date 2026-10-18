@@ -42,7 +42,7 @@
 									<tr class="row transition-colors {% if draftrow.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
 										<td class="p-3.5 ps-4">
 											<div class="list-inner min-w-0">
-												<a class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400" href="{{ draftrow.U_VIEW_EDIT }}">{{ draftrow.DRAFT_SUBJECT }}</a><br />
+												<a class="c-hit topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400" href="{{ draftrow.U_VIEW_EDIT }}">{{ draftrow.DRAFT_SUBJECT }}</a><br />
 												<span class="text-[11px] text-slate-500 dark:text-slate-400">
 													{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>
 													{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>
@@ -51,12 +51,12 @@
 												</span>
 												<div class="sm:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400">
 													{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong class="text-slate-600 dark:text-slate-300">{{ draftrow.DATE }}</strong><br />
-													{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
+													{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
 												</div>
 											</div>
 										</td>
 										<td class="info p-3.5 hidden sm:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
-											{{ draftrow.DATE }}<br />{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
+											{{ draftrow.DATE }}<br />{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
 										</td>
 										<td class="mark p-3.5 pe-4 text-end align-middle">
 											<input type="checkbox" name="d[{{ draftrow.DRAFT_ID }}]" id="d{{ draftrow.DRAFT_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ draftrow.DRAFT_SUBJECT }}" />
