@@ -26,6 +26,8 @@
 
 {% block content %}
 	{% set link = 'c-hit text-brand-600 dark:text-brand-400 hover:underline' %}
+	{# Usernames in the recipients list are row content (DESIGN.md exception): no c-hit, or the wrapped names' areas overlap #}
+	{% set name_link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
 	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
 	{% set icon_btn = 'relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
 	{% set table_head = 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800' %}
@@ -105,8 +107,8 @@
 						<dl class="author grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
 							<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('SENT_AT') ~ lang('COLON') }}</dt><dd>{{ POST_DATE }}</dd>
 							<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('PM_FROM') ~ lang('COLON') }}</dt><dd>{{ POST_AUTHOR_FULL }}</dd>
-							{% if S_TO_RECIPIENT %}<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</dt><dd>{{ recipients(loops.to_recipient, link) }}</dd>{% endif %}
-							{% if S_BCC_RECIPIENT %}<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</dt><dd>{{ recipients(loops.bcc_recipient, link) }}</dd>{% endif %}
+							{% if S_TO_RECIPIENT %}<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</dt><dd>{{ recipients(loops.to_recipient, name_link) }}</dd>{% endif %}
+							{% if S_BCC_RECIPIENT %}<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</dt><dd>{{ recipients(loops.bcc_recipient, name_link) }}</dd>{% endif %}
 						</dl>
 					{% else %}
 						<p class="author flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
@@ -321,8 +323,8 @@
 									<tbody class="{{ table_body }}">
 										{% for userrow in loops.userrow %}
 											<tr>
-												<td class="p-3 ps-4">{% if userrow.U_PROFILE %}<a href="{{ userrow.U_PROFILE }}" class="{{ link }}">{{ userrow.USERNAME }}</a>{% else %}{{ userrow.USERNAME }}{% endif %}</td>
-												<td class="posts p-3 pe-4 text-end tabular-nums"><a href="{{ userrow.U_SEARCHPOSTS }}" title="{{ lang('SEARCH_POSTS_BY') }} {{ userrow.USERNAME }}" class="{{ link }}">{{ userrow.NUM_POSTS }}</a></td>
+												<td class="p-3 [@media(pointer:coarse)]:py-3.5 ps-4">{% if userrow.U_PROFILE %}<a href="{{ userrow.U_PROFILE }}" class="{{ link }}">{{ userrow.USERNAME }}</a>{% else %}{{ userrow.USERNAME }}{% endif %}</td>
+												<td class="posts p-3 [@media(pointer:coarse)]:py-3.5 pe-4 text-end tabular-nums"><a href="{{ userrow.U_SEARCHPOSTS }}" title="{{ lang('SEARCH_POSTS_BY') }} {{ userrow.USERNAME }}" class="{{ link }}">{{ userrow.NUM_POSTS }}</a></td>
 											</tr>
 										{% else %}
 											<tr><td colspan="2" class="p-3 ps-4 text-slate-500 dark:text-slate-400">{{ lang('NO_MATCHES_FOUND') }}</td></tr>
@@ -349,14 +351,14 @@
 									<tbody class="{{ table_body }}">
 										{% for iprow in loops.iprow %}
 											<tr>
-												<td class="p-3 ps-4">
+												<td class="p-3 [@media(pointer:coarse)]:py-3.5 ps-4">
 													{% if iprow.HOSTNAME %}
 														<a href="{{ iprow.U_WHOIS }}" class="{{ link }}">{{ iprow.HOSTNAME }}</a> <span class="font-mono text-slate-500 dark:text-slate-400">({{ iprow.IP }})</span>
 													{% else %}
 														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="{{ link }}">{{ lang('LOOKUP_IP') }}</a>){% endif %}
 													{% endif %}
 												</td>
-												<td class="posts p-3 pe-4 text-end tabular-nums">{{ iprow.NUM_POSTS }}</td>
+												<td class="posts p-3 [@media(pointer:coarse)]:py-3.5 pe-4 text-end tabular-nums">{{ iprow.NUM_POSTS }}</td>
 											</tr>
 										{% else %}
 											<tr><td colspan="2" class="p-3 ps-4 text-slate-500 dark:text-slate-400">{{ lang('NO_MATCHES_FOUND') }}</td></tr>

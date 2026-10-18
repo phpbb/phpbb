@@ -7541,6 +7541,11 @@ a[data-sort-current="ascending"]::after {
     padding-bottom: 0.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:py-3\.5 {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:pe-12 {
     padding-inline-end: 3rem;
   }

@@ -51,7 +51,7 @@
 									</div>
 									<span class="sm:hidden block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user_row.LASTUPDATE }}</span>
 									{% if user_row.USER_IP %}
-										<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+										<div class="mt-1 [@media(pointer:coarse)]:mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-7 text-xs text-slate-500 dark:text-slate-400">
 											<span>{{ lang('IP') ~ lang('COLON') }} <a href="{{ user_row.U_USER_IP }}" title="{{ lang('LOOKUP_IP') }}" class="c-hit font-mono text-brand-600 dark:text-brand-400 hover:underline break-all">{{ user_row.USER_IP }}</a></span>
 											<span aria-hidden="true">&bull;</span>
 											<a href="{{ user_row.U_WHOIS }}" class="c-hit font-semibold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('WHOIS') }}</a>
