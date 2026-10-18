@@ -26,10 +26,10 @@
 						<p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 							<a href="#f{{ block }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ faq_block.BLOCK_TITLE }}</a>
 						</p>
-						<ul class="space-y-1.5 text-sm">
+						<ul class="space-y-1.5 [@media(pointer:coarse)]:space-y-0 text-sm">
 							{% for faq_row in faq_block.faq_row %}
 								<li>
-									<a href="#f{{ block }}r{{ loop.index0 }}" class="text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:underline transition-colors">{{ faq_row.FAQ_QUESTION }}</a>
+									<a href="#f{{ block }}r{{ loop.index0 }}" class="block [@media(pointer:coarse)]:py-3 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:underline transition-colors">{{ faq_row.FAQ_QUESTION }}</a>
 								</li>
 							{% endfor %}
 						</ul>

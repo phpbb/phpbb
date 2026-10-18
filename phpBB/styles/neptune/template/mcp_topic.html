@@ -96,7 +96,7 @@
 						<div class="space-y-2">
 							<div class="flex flex-wrap items-center gap-3">
 								<input type="number" min="0" max="9999999999" name="to_topic_id" id="to_topic_id" value="{{ TO_TOPIC_ID }}" class="inputbox c-input w-36" />
-								<a href="{{ U_SELECT_TOPIC }}" class="inline-flex items-center gap-1.5 text-xs font-bold {{ inline_link }}">{{ Icon('font', 'list-check', '', true, 'w-3 h-3') }}{{ lang('SELECT_TOPIC') }}</a>
+								<a href="{{ U_SELECT_TOPIC }}" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold {{ inline_link }}">{{ Icon('font', 'list-check', '', true, 'w-3 h-3') }}{{ lang('SELECT_TOPIC') }}</a>
 							</div>
 							{% if TO_TOPIC_INFO %}<p class="text-xs text-slate-600 dark:text-slate-400 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400">{{ TO_TOPIC_INFO }}</p>{% endif %}
 						</div>

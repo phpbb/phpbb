@@ -35,7 +35,7 @@
 								{% if jf.FORUM_ID != -1 %}
 									{% set depth = jf.level|length %}
 									<li>
-										<a href="{{ jf.LINK }}" class="flex items-center gap-1.5 py-1.5 pe-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 {{ jf.S_IS_CAT and not depth ? 'font-bold text-slate-800 dark:text-white' : 'text-slate-700 dark:text-slate-300' }}" style="padding-inline-start: {{ 0.75 + depth * 1 }}rem;">
+										<a href="{{ jf.LINK }}" class="flex items-center gap-1.5 py-1.5 [@media(pointer:coarse)]:py-3 pe-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 {{ jf.S_IS_CAT and not depth ? 'font-bold text-slate-800 dark:text-white' : 'text-slate-700 dark:text-slate-300' }}" style="padding-inline-start: {{ 0.75 + depth * 1 }}rem;">
 											{% if depth %}<span class="text-slate-400 dark:text-slate-500" aria-hidden="true">{{ S_CONTENT_DIRECTION == 'rtl' ? '↲' : '↳' }}</span>{% endif %}
 											<span class="min-w-0 truncate">{{ jf.FORUM_NAME }}</span>
 										</a>

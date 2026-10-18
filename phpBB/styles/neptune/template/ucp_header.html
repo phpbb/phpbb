@@ -14,7 +14,7 @@
 {% set ucp_sel_folder = (loops.folder ?? [])|filter(f => f.S_CUR_FOLDER)|first %}
 {% set ucp_page_title = ucp_sel_page ? ucp_sel_page.L_TITLE : (ucp_sel_folder ? ucp_sel_folder.FOLDER_NAME : PAGE_TITLE) %}
 
-{% set sub_link = 'flex items-center justify-between gap-2 ps-11 pe-3 py-1.5 text-sm rounded-lg transition-colors' %}
+{% set sub_link = 'flex items-center justify-between gap-2 ps-11 pe-3 py-1.5 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors' %}
 {% set sub_active = 'bg-brand-600 text-white font-semibold shadow-sm' %}
 {% set sub_idle = 'font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white' %}
 {% set side_heading = 'px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
@@ -52,7 +52,7 @@
 				<ul class="space-y-0.5">
 					{% for t_block1 in loops.t_block1 %}
 						<li class="tab{% if t_block1.S_SELECTED %} activetab{% endif %}">
-							<a href="{{ t_block1.U_TITLE }}" class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors {% if t_block1.S_SELECTED %}font-bold text-slate-900 dark:text-white{% else %}font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white{% endif %}">
+							<a href="{{ t_block1.U_TITLE }}" class="flex items-center gap-3 px-3 py-2 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors {% if t_block1.S_SELECTED %}font-bold text-slate-900 dark:text-white{% else %}font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white{% endif %}">
 								{{ Icon('font', ucp_module_icons[t_block1.LANGNAME]|default('puzzle-piece'), '', true, 'w-5 h-4 flex-shrink-0 ' ~ (t_block1.S_SELECTED ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
 								<span class="flex-1 min-w-0 truncate">{{ t_block1.L_TITLE }}</span>
 								{{ Icon('font', t_block1.S_SELECTED ? 'chevron-down' : 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-2.5 h-2.5 flex-shrink-0 text-slate-400') }}

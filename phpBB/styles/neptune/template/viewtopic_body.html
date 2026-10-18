@@ -84,7 +84,7 @@
 	{% if loops.pagination or TOTAL_POSTS %}
 		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 			{% if U_VIEW_UNREAD_POST and not S_IS_BOT and not unread_from_top %}
-				<a href="{{ U_VIEW_UNREAD_POST }}" class="inline-flex items-center gap-1.5 font-bold text-brand-600 dark:text-brand-400 hover:underline">
+				<a href="{{ U_VIEW_UNREAD_POST }}" class="c-hit inline-flex items-center gap-1.5 font-bold text-brand-600 dark:text-brand-400 hover:underline">
 					{{ Icon('font', 'arrow-down', '', true, 'w-3.5 h-3.5') }}{{ lang('VIEW_UNREAD_POST') }}
 				</a>
 				<span aria-hidden="true">•</span>
@@ -168,7 +168,7 @@
 				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote button1 button button-form" />
 			{% endif %}
 			{% if not S_DISPLAY_RESULTS %}
-				<a href="{{ U_VIEW_RESULTS }}" class="poll_view_results text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_RESULTS') }}</a>
+				<a href="{{ U_VIEW_RESULTS }}" class="poll_view_results c-hit text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_RESULTS') }}</a>
 			{% endif %}
 			<p class="poll_total_votes text-xs text-slate-500 dark:text-slate-400 tabular-nums group-data-[results=false]/poll:hidden sm:ms-auto">
 				{{ lang('TOTAL_VOTES') ~ lang('COLON') }} <strong class="poll_total_vote_cnt text-slate-700 dark:text-slate-200">{{ TOTAL_VOTES }}</strong>
@@ -212,7 +212,7 @@
 			<div id="post_hidden{{ postrow.POST_ID }}" class="{{ card }} flex items-center gap-3 flex-wrap px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
 				{{ Icon('font', postrow.S_POST_DELETED ? 'trash-can' : 'eye-slash', '', true, 'w-4 h-4 shrink-0 text-slate-400') }}
 				<span class="min-w-0 flex-1">{{ postrow.S_POST_DELETED ? postrow.L_POST_DELETED_MESSAGE : postrow.L_IGNORE_POST }}</span>
-				<a class="display_post shrink-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline" data-post-id="{{ postrow.POST_ID }}" href="{{ postrow.U_MINI_POST_VIEW }}">{{ lang('POST_DISPLAY') }}</a>
+				<a class="display_post c-hit shrink-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline" data-post-id="{{ postrow.POST_ID }}" href="{{ postrow.U_MINI_POST_VIEW }}">{{ lang('POST_DISPLAY') }}</a>
 			</div>
 		{% endif %}
 
@@ -587,12 +587,12 @@
 	{% EVENT viewtopic_dropdown_bottom_custom %}
 
 	{% if U_VIEW_FORUM %}
-		<a href="{{ U_VIEW_FORUM }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1 min-w-0 transition-all">
+		<a href="{{ U_VIEW_FORUM }}" class="c-hit text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1 min-w-0 transition-all">
 			{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4 shrink-0') }}
 			<span class="truncate">{{ lang('RETURN_TO', FORUM_NAME) }}</span>
 		</a>
 	{% else %}
-		<a href="{{ U_INDEX }}" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1 transition-all">
+		<a href="{{ U_INDEX }}" class="c-hit text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 inline-flex items-center gap-1 transition-all">
 			{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-4 h-4 shrink-0') }}
 			<span>{{ lang('RETURN_TO_INDEX') }}</span>
 		</a>

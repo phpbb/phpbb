@@ -35,12 +35,12 @@
 							<input type="password" id="{{ PASSWORD_CREDENTIAL }}" name="{{ PASSWORD_CREDENTIAL }}" size="25" autocomplete="current-password"{% if S_ADMIN_AUTH %} autofocus{% endif %} class="inputbox autowidth c-input w-full max-w-md" />
 
 							{% if S_DISPLAY_FULL_LOGIN and (U_SEND_PASSWORD or U_RESEND_ACTIVATION) %}
-								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 [@media(pointer:coarse)]:gap-y-7 text-xs">
 									{% if U_SEND_PASSWORD %}
-										<a href="{{ U_SEND_PASSWORD }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FORGOT_PASS') }}</a>
+										<a href="{{ U_SEND_PASSWORD }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FORGOT_PASS') }}</a>
 									{% endif %}
 									{% if U_RESEND_ACTIVATION %}
-										<a href="{{ U_RESEND_ACTIVATION }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('RESEND_ACTIVATION') }}</a>
+										<a href="{{ U_RESEND_ACTIVATION }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('RESEND_ACTIVATION') }}</a>
 									{% endif %}
 								</div>
 							{% endif %}

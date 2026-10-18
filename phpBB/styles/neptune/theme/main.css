@@ -1323,6 +1323,17 @@
 			height: 45dvh;
 		}
 
+		/*
+		 * Seven columns: 49px cells on a 375px phone (eight gave 42.9px). The keyboard
+		 * navigation in emoji-picker.js reads the column count from the grid, so it follows.
+		 * The ten category tabs stay in one row at about 32 x 44px: 44px each would need
+		 * 458px, and a scrolling strip hides Objects, Symbols and Flags. A recorded
+		 * exception to the 44px rule (DESIGN.md; marc, 2026-10-18).
+		 */
+		.c-emoji-grid {
+			@apply grid-cols-7;
+		}
+
 		.c-emoji {
 			@apply text-[1.625rem];
 		}

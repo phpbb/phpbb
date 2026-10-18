@@ -20,7 +20,7 @@
 				{% EVENT navbar_header_quick_links_before %}
 				<!-- Quick links (desktop only; on mobile the same items live in the header menu) -->
 				<div class="relative hidden md:block dropdown-container" id="quick-links-parent">
-					<button id="quick-links-button" type="button" aria-expanded="false" aria-controls="quick-links-menu" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
+					<button id="quick-links-button" type="button" aria-expanded="false" aria-controls="quick-links-menu" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1 flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
 						{{ Icon('font', 'bars', '', true, 'w-5 h-5') }}
 					</button>
 
@@ -36,7 +36,7 @@
 								{% if S_DISPLAY_SEARCH %}
 									{% if S_REGISTERED_USER %}
 										<li>
-											<a href="{{ U_SEARCH_SELF }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_SEARCH_SELF }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'file', '', true, 'far w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('SEARCH_SELF') }}
 											</a>
@@ -44,7 +44,7 @@
 									{% endif %}
 									{% if S_USER_LOGGED_IN %}
 										<li>
-											<a href="{{ U_SEARCH_NEW }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_SEARCH_NEW }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'file', '', true, 'far w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('SEARCH_NEW') }}
 											</a>
@@ -52,27 +52,27 @@
 									{% endif %}
 									{% if S_LOAD_UNREADS %}
 										<li>
-											<a href="{{ U_SEARCH_UNREAD }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_SEARCH_UNREAD }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'envelope', '', true, 'far w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('SEARCH_UNREAD') }}
 											</a>
 										</li>
 									{% endif %}
 									<li>
-										<a href="{{ U_SEARCH_UNANSWERED }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<a href="{{ U_SEARCH_UNANSWERED }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'comment-slash', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 											{{ lang('SEARCH_UNANSWERED') }}
 										</a>
 									</li>
 									<li>
-										<a href="{{ U_SEARCH_ACTIVE_TOPICS }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<a href="{{ U_SEARCH_ACTIVE_TOPICS }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'fire', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 											{{ lang('SEARCH_ACTIVE_TOPICS') }}
 										</a>
 									</li>
 									{% if U_MARK_FORUMS %}
 										<li>
-											<a href="{{ U_MARK_FORUMS }}" accesskey="m" data-ajax="mark_forums_read" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_MARK_FORUMS }}" accesskey="m" data-ajax="mark_forums_read" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'book-open-reader', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('MARK_FORUMS_READ') }}
 											</a>
@@ -80,7 +80,7 @@
 									{% endif %}
 									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 									<li>
-										<a href="{{ U_SEARCH }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+										<a href="{{ U_SEARCH }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'magnifying-glass', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 											{{ lang('SEARCH_ADV') }}
 										</a>
@@ -91,7 +91,7 @@
 									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 									{% if S_DISPLAY_MEMBERLIST %}
 										<li>
-											<a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'users', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('MEMBERLIST') }}
 											</a>
@@ -99,7 +99,7 @@
 									{% endif %}
 									{% if U_TEAM %}
 										<li>
-											<a href="{{ U_TEAM }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_TEAM }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'shield-halved', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('THE_TEAM') }}
 											</a>
@@ -110,7 +110,7 @@
 								<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 								{% EVENT overall_header_navigation_prepend %}
 								<li>
-									<a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+									<a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 										{{ Icon('font', 'circle-question', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 										{{ lang('FAQ') }}
 									</a>
@@ -121,7 +121,7 @@
 									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
 									{% if U_ACP %}
 										<li>
-											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'gears', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('ACP') }}
 											</a>
@@ -129,7 +129,7 @@
 									{% endif %}
 									{% if U_MCP %}
 										<li>
-											<a href="{{ U_MCP }}" title="{{ lang('MCP') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
+											<a href="{{ U_MCP }}" title="{{ lang('MCP') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
 												{{ Icon('font', 'gavel', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
 												{{ lang('MCP') }}
 											</a>
@@ -238,24 +238,24 @@
 								<p class="text-sm font-semibold text-slate-800 dark:text-white truncate">{{ CURRENT_USERNAME_SIMPLE }}</p>
 							</div>
 							{% if U_RESTORE_PERMISSIONS %}
-								<a href="{{ U_RESTORE_PERMISSIONS }}" class="flex items-center gap-2 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20 transition-colors">
+								<a href="{{ U_RESTORE_PERMISSIONS }}" class="flex items-center gap-2 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20 transition-colors">
 									{{ Icon('font', 'rotate', '', true, 'w-4 h-4 flex-shrink-0') }}
 									{{ lang('RESTORE_PERMISSIONS') }}
 								</a>
 							{% endif %}
 							{% EVENT navbar_header_profile_list_before %}
-							<a href="{{ U_PROFILE }}" title="{{ lang('PROFILE') }}" class="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+							<a href="{{ U_PROFILE }}" title="{{ lang('PROFILE') }}" class="flex items-center gap-2 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 								{{ Icon('font', 'sliders', '', true, 'w-4 h-4 text-slate-400 flex-shrink-0') }}
 								{{ lang('PROFILE') }}
 							</a>
 							{% if U_USER_PROFILE %}
-								<a href="{{ U_USER_PROFILE }}" title="{{ lang('READ_PROFILE') }}" class="flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+								<a href="{{ U_USER_PROFILE }}" title="{{ lang('READ_PROFILE') }}" class="flex items-center gap-2 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 									{{ Icon('font', 'user', '', true, 'w-4 h-4 text-slate-400 flex-shrink-0') }}
 									{{ lang('READ_PROFILE') }}
 								</a>
 							{% endif %}
 							{% if S_DISPLAY_PM %}
-								<a href="{{ U_PRIVATEMSGS }}" class="flex md:hidden items-center gap-2 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+								<a href="{{ U_PRIVATEMSGS }}" class="flex md:hidden items-center gap-2 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 									{{ Icon('font', 'inbox', '', true, 'w-4 h-4 text-slate-400 flex-shrink-0') }}
 									{{ lang('PRIVATE_MESSAGES') }}
 									{% if PRIVATE_MESSAGE_COUNT %}<span class="ms-auto text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">{{ PRIVATE_MESSAGE_COUNT }}</span>{% endif %}
@@ -269,7 +269,7 @@
 								{'value': 'dark', 'icon': 'moon', 'label': lang('COLOUR_SCHEME_DARK')},
 								{'value': 'auto', 'icon': 'circle-half-stroke', 'label': lang('COLOUR_SCHEME_AUTO')}
 							] %}
-							<button type="button" id="theme-switch" class="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+							<button type="button" id="theme-switch" class="flex w-full items-center gap-2 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 								{% for scheme in colour_schemes %}
 									<span data-theme-icon="{{ scheme.value }}" class="hidden">{{ Icon('font', scheme.icon, '', true, 'w-4 h-4 text-slate-400 flex-shrink-0') }}</span>
 								{% endfor %}
@@ -281,7 +281,7 @@
 								</span>
 							</button>
 							<div class="border-t border-slate-100 dark:border-slate-800 mt-1"></div>
-							<a href="{{ U_LOGIN_LOGOUT }}" title="{{ lang('LOGIN_LOGOUT') }}" accesskey="x" class="flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20 dark:hover:text-red-400 transition-colors">
+							<a href="{{ U_LOGIN_LOGOUT }}" title="{{ lang('LOGIN_LOGOUT') }}" accesskey="x" class="flex items-center gap-2 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20 dark:hover:text-red-400 transition-colors">
 								{{ Icon('font', 'power-off', '', true, 'w-4 h-4 flex-shrink-0') }}
 								{{ lang('LOGIN_LOGOUT') }}
 							</a>
@@ -408,10 +408,10 @@
 <nav id="nav-breadcrumbs" aria-label="{{ lang('BREADCRUMBS') }}" class="bg-slate-100/50 dark:bg-slate-900/40 border-b border-slate-200/40 dark:border-slate-800/20 py-3.5 transition-colors">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		{% EVENT overall_header_breadcrumbs_before %}
-		<ol class="breadcrumbs flex items-center flex-wrap gap-2 text-xs md:text-sm font-medium text-slate-600 dark:text-slate-400" itemscope itemtype="https://schema.org/BreadcrumbList">
+		<ol class="breadcrumbs flex items-center flex-wrap gap-2 [@media(pointer:coarse)]:gap-y-7 text-xs md:text-sm font-medium text-slate-600 dark:text-slate-400" itemscope itemtype="https://schema.org/BreadcrumbList">
 			{% if U_SITE_HOME %}
 				<li class="crumb flex items-center" {{ MICRODATA }}>
-					<a itemprop="item" href="{{ U_SITE_HOME }}" data-navbar-reference="home" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
+					<a itemprop="item" href="{{ U_SITE_HOME }}" data-navbar-reference="home" class="c-hit hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
 						{{ Icon('font', 'home', '', true, 'w-4 h-4') }}
 						<span itemprop="name">{{ L_SITE_HOME }}</span>
 					</a>
@@ -423,7 +423,7 @@
 
 			<li class="crumb flex items-center gap-2" {{ MICRODATA }}>
 				{% if U_SITE_HOME %}{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-4 h-4 text-slate-400 dark:text-slate-600') }}{% endif %}
-				<a itemprop="item" href="{{ U_INDEX }}" accesskey="h" data-navbar-reference="index"{% if SCRIPT_NAME == 'index' %} aria-current="page"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
+				<a itemprop="item" href="{{ U_INDEX }}" accesskey="h" data-navbar-reference="index"{% if SCRIPT_NAME == 'index' %} aria-current="page"{% endif %} class="c-hit hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
 					{% if not U_SITE_HOME %}{{ Icon('font', 'home', '', true, 'w-4 h-4') }}{% endif %}
 					<span itemprop="name">{{ L_INDEX }}</span>
 				</a>
@@ -434,7 +434,7 @@
 				{% EVENT overall_header_navlink_prepend %}
 				<li class="crumb flex items-center gap-2" {{ MICRODATA }}{% if navlink.MICRODATA %} {{ navlink.MICRODATA }}{% endif %}>
 					{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-4 h-4 text-slate-400 dark:text-slate-600') }}
-					<a itemprop="item" href="{{ navlink.U_BREADCRUMB|default(navlink.U_VIEW_FORUM) }}"{% if loop.last and SCRIPT_NAME == 'viewforum' %} aria-current="page"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
+					<a itemprop="item" href="{{ navlink.U_BREADCRUMB|default(navlink.U_VIEW_FORUM) }}"{% if loop.last and SCRIPT_NAME == 'viewforum' %} aria-current="page"{% endif %} class="c-hit hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-sm">
 						<span itemprop="name">{{ navlink.BREADCRUMB_NAME|default(navlink.FORUM_NAME) }}</span>
 					</a>
 					<meta itemprop="position" content="{{ navlink_position }}">{% set navlink_position = navlink_position + 1 %}

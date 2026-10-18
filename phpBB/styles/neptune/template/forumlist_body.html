@@ -151,7 +151,7 @@
 								{% for subforum in forumrow.subforum %}
 									<span class="inline-flex items-center">
 									{% EVENT forumlist_body_subforum_link_prepend %}
-									<a href="{{ subforum.U_SUBFORUM }}" class="subforum {% if subforum.S_UNREAD %}unread{% else %}read{% endif %} text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline transition-colors inline-flex items-center gap-1 {% if subforum.S_UNREAD %}font-black{% endif %}"
+									<a href="{{ subforum.U_SUBFORUM }}" class="subforum c-hit {% if subforum.S_UNREAD %}unread{% else %}read{% endif %} text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline transition-colors inline-flex items-center gap-1 {% if subforum.S_UNREAD %}font-black{% endif %}"
 										title="{% if subforum.IS_LINK %}{{ lang('FORUM_LINK') }}{% elseif subforum.S_UNREAD %}{{ lang('UNREAD_POSTS') }}{% else %}{{ lang('NO_UNREAD_POSTS') }}{% endif %}">
 										{% if subforum.IS_LINK %}
 											{{ Icon('font', 'arrow-up-right-from-square', '', true, 'fas w-3 h-3 opacity-70') }}

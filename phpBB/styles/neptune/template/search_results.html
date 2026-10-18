@@ -305,15 +305,15 @@
 							{% EVENT search_results_content_after %}
 						</div>
 
-						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 px-5 sm:px-6 py-3 text-xs {{ muted }}">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 [@media(pointer:coarse)]:gap-y-7 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 px-5 sm:px-6 py-3 text-xs {{ muted }}">
 							<span class="inline-flex min-w-0 items-center gap-1.5">
 								{{ Icon('font', 'folder', '', true, 'w-3.5 h-3.5 shrink-0') }}<span class="sr-only">{{ lang('FORUM') ~ lang('COLON') }}</span>
-								<a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }} truncate">{{ searchresults.FORUM_TITLE }}</a>
+								<a href="{{ searchresults.U_VIEW_FORUM }}" class="c-hit min-w-0 {{ meta_link }}"><span class="block truncate">{{ searchresults.FORUM_TITLE }}</span></a>
 							</span>
 							<span class="inline-flex min-w-0 items-center gap-1.5">
 								{{ Icon('font', 'comments', '', true, 'w-3.5 h-3.5 shrink-0') }}<span class="sr-only">{{ lang('TOPIC') ~ lang('COLON') }}</span>
 								{% if searchresults.U_VIEW_TOPIC %}
-									<a href="{{ searchresults.U_VIEW_TOPIC }}" class="{{ meta_link }} truncate">{{ searchresults.TOPIC_TITLE }}</a>
+									<a href="{{ searchresults.U_VIEW_TOPIC }}" class="c-hit min-w-0 {{ meta_link }}"><span class="block truncate">{{ searchresults.TOPIC_TITLE }}</span></a>
 								{% else %}
 									<span class="truncate">{{ searchresults.TOPIC_TITLE }}</span>
 								{% endif %}
@@ -322,7 +322,7 @@
 							<span class="tabular-nums">{{ lang('REPLIES') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_REPLIES }}</strong></span>
 							<span class="tabular-nums">{{ lang('VIEWS') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_VIEWS }}</strong></span>
 							{% EVENT search_results_postprofile_after %}
-							<a href="{{ searchresults.U_VIEW_POST }}" class="ms-auto inline-flex items-center gap-1 font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+							<a href="{{ searchresults.U_VIEW_POST }}" class="c-hit ms-auto inline-flex items-center gap-1 font-semibold text-brand-600 dark:text-brand-400 hover:underline">
 								{{ lang('JUMP_TO_POST') }}{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}
 							</a>
 						</div>

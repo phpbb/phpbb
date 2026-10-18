@@ -100,7 +100,7 @@
 								{% if S_TEXT_CONDITION %}
 									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" aria-labelledby="rule_if_label rule_check_current rule_rule_current" maxlength="250" class="inputbox medium c-input w-full sm:w-64" />
 								{% elseif S_USER_CONDITION %}
-									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" aria-labelledby="rule_if_label rule_check_current rule_rule_current" class="inputbox tiny c-input w-full sm:w-40" />&nbsp;<span class="text-sm text-slate-600 dark:text-slate-400">[ <a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FIND_USERNAME') }}</a> ]</span>
+									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" aria-labelledby="rule_if_label rule_check_current rule_rule_current" class="inputbox tiny c-input w-full sm:w-40" />&nbsp;<span class="text-sm text-slate-600 dark:text-slate-400">[ <a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FIND_USERNAME') }}</a> ]</span>
 								{% elseif S_GROUP_CONDITION %}
 									<input type="hidden" name="rule_string" value="{{ CURRENT_STRING }}" />{% if S_GROUP_OPTIONS %}<select name="rule_group_id" aria-labelledby="rule_if_label rule_check_current rule_rule_current" class="c-select">{{ S_GROUP_OPTIONS }}</select>{% else %}<span class="text-sm text-slate-600 dark:text-slate-400">{{ lang('NO_GROUPS') }}</span>{% endif %}
 								{% endif %}
