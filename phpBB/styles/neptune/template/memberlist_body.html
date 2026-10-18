@@ -108,7 +108,8 @@
 							{#- On touch every letter becomes a 44px box and the row wraps; on a mouse the compact strip stays. -#}
 							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-[11px] tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
 							{% for first_char in loops.first_char %}
-								<a href="{{ first_char.U_SORT }}" class="px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center font-bold rounded text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800 transition-colors">
+								{#- The current letter takes the Filled Selection fill (core sets S_SELECTED from first_char) -#}
+								<a href="{{ first_char.U_SORT }}"{% if first_char.S_SELECTED %} aria-current="page"{% endif %} class="px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center font-bold rounded transition-colors {% if first_char.S_SELECTED %}bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900{% else %}text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800{% endif %}">
 									{{ first_char.DESC }}
 								</a>
 							{% endfor %}
@@ -231,7 +232,7 @@
 											{% EVENT memberlist_body_username_append %}
 
 											{% if S_IN_SEARCH_POPUP %}
-												<div class="mt-1 text-xs">
+												<div class="mt-1 [@media(pointer:coarse)]:mt-3.5 text-xs">
 													<button type="button" data-insert-user="{{ memberrow.USERNAME }}" class="c-hit font-bold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('SELECT') }}</button>
 												</div>
 											{% endif %}

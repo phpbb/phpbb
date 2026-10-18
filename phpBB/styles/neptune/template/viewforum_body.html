@@ -105,7 +105,7 @@
 {# New topic button. In a locked forum it stays a link (moderators may still post) but is muted and shows a lock, as in prosilver #}
 {% set new_topic_button %}
 	{% if S_IS_LOCKED %}
-		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="c-button-secondary">
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="c-button-secondary c-button-on-card">
 			{{ Icon('font', 'lock', '', true, 'w-4 h-4') }}
 			{{ lang('BUTTON_FORUM_LOCKED') }}
 		</a>

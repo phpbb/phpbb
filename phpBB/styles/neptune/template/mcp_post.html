@@ -197,7 +197,7 @@
 				{% if S_CAN_CHGPOSTER %}
 					<form method="post" id="mcp_chgposter" action="{{ U_POST_ACTION }}" class="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
 						<label for="chgposter_username" class="{{ field_label }}">{{ lang('CHANGE_POSTER') }}</label>
-						<div class="space-y-2">
+						<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
 							{% if S_USER_SELECT %}
 								<div class="flex flex-wrap items-center gap-2">
 									<select name="u" class="c-select w-full max-w-xs" aria-label="{{ lang('CHANGE_POSTER') }}">{{ S_USER_SELECT }}</select>

@@ -561,6 +561,7 @@
 	 * <label for> keep the label as their target, and their option rows sit too close.
 	 * :has() is missing before Safari 15.4; there the label just keeps its height.
 	 */
+	/* Twin: the forced-colours coarse block below must list the same selectors. */
 	@media (pointer: coarse) {
 		:where(label):has(> .c-check, > .c-choice) {
 			min-height: 2.75rem;
@@ -679,19 +680,24 @@
 			background-color: HighlightText;
 		}
 
-		/* Touch .c-check: the 13px border must stay invisible, and the box edge (an inset shadow,
-		   which forced colours drop) comes back as an outline pulled in onto the 18px box
-		   (13px border + 1.5px). Focus can't be a second outline, so it replaces the edge with a
-		   2px Highlight ring hugging the box; before, the visible focus was Tailwind's
-		   transparent outline, drawn 2px outside the whole 44px area (twelfth audit, P2-2). */
+		/* Touch .c-check and standalone .c-choice: the 13px border must stay invisible, and the
+		   box edge (an inset shadow, which forced colours drop) comes back as an outline pulled in
+		   onto the 18px box (13px border + 1.5px). Focus can't be a second outline, so it replaces
+		   the edge with a 2px Highlight ring hugging the box; before, the visible focus was
+		   Tailwind's transparent outline, drawn 2px outside the whole 44px area (twelfth audit,
+		   P2-2). These selectors are more specific than :checked above, so a checked box keeps
+		   the Canvas border and only its 18px padding box shows the Highlight fill. The radio
+		   selector must match the coarse 44px rule's (fourteenth audit, P2-3). */
 		@media (pointer: coarse) {
-			.c-check:not(label .c-check) {
+			.c-check:not(label .c-check),
+			.c-choice[aria-label]:not(label .c-choice) {
 				border-color: Canvas !important;
 				outline: 1.5px solid CanvasText;
 				outline-offset: -14.5px;
 			}
 
-			.c-check:not(label .c-check):focus-visible {
+			.c-check:not(label .c-check):focus-visible,
+			.c-choice[aria-label]:not(label .c-choice):focus-visible {
 				outline: 2px solid Highlight;
 				outline-offset: -13px;
 			}

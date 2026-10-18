@@ -103,9 +103,9 @@
 					<div class="flex flex-wrap items-center gap-2">
 						{% EVENT posting_attach_body_attach_row_controls_prepend %}
 						{% if S_BBCODE_ALLOWED and S_INLINE_ATTACHMENT_OPTIONS %}
-						<button type="button" class="c-button-secondary hidden" data-attach-inline="{{ attach_row.ASSOC_INDEX }}" data-attach-filename="{{ attach_row.FILENAME }}" aria-label="{{ lang('PLACE_INLINE') ~ lang('COLON') }} {{ attach_row.FILENAME }}">{{ lang('PLACE_INLINE') }}</button>
+						<button type="button" class="c-button-secondary c-button-on-card hidden" data-attach-inline="{{ attach_row.ASSOC_INDEX }}" data-attach-filename="{{ attach_row.FILENAME }}" aria-label="{{ lang('PLACE_INLINE') ~ lang('COLON') }} {{ attach_row.FILENAME }}">{{ lang('PLACE_INLINE') }}</button>
 						{% endif %}
-						<button type="submit" name="delete_file[{{ attach_row.ASSOC_INDEX }}]" value="{{ lang('DELETE_FILE') }}" class="c-button-secondary text-red-700 dark:text-red-300" aria-label="{{ lang('DELETE_FILE') ~ lang('COLON') }} {{ attach_row.FILENAME }}" data-attach-delete>{{ lang('DELETE_FILE') }}</button>
+						<button type="submit" name="delete_file[{{ attach_row.ASSOC_INDEX }}]" value="{{ lang('DELETE_FILE') }}" class="c-button-secondary c-button-on-card text-red-700 dark:text-red-300" aria-label="{{ lang('DELETE_FILE') ~ lang('COLON') }} {{ attach_row.FILENAME }}" data-attach-delete>{{ lang('DELETE_FILE') }}</button>
 						{% EVENT posting_attach_body_attach_row_controls_append %}
 					</div>
 				</li>
@@ -141,9 +141,9 @@
 
 			<div class="flex flex-wrap items-center gap-2">
 				{% if S_BBCODE_ALLOWED %}
-				<button type="button" class="c-button-secondary hidden" data-attach-inline="0" data-attach-filename="">{{ lang('PLACE_INLINE') }}</button>
+				<button type="button" class="c-button-secondary c-button-on-card hidden" data-attach-inline="0" data-attach-filename="">{{ lang('PLACE_INLINE') }}</button>
 				{% endif %}
-				<button type="button" class="c-button-secondary text-red-700 dark:text-red-300" data-attach-delete>{{ lang('DELETE_FILE') }}</button>
+				<button type="button" class="c-button-secondary c-button-on-card text-red-700 dark:text-red-300" data-attach-delete>{{ lang('DELETE_FILE') }}</button>
 			</div>
 		</li>
 	</template>

@@ -234,10 +234,11 @@
 									<img src="{{ postrow.POSTER_AVATAR.src }}" loading="lazy" width="{{ postrow.POSTER_AVATAR.width }}" height="{{ postrow.POSTER_AVATAR.height }}" alt="{{ postrow.POSTER_AVATAR.username }}" class="w-full h-full object-cover" />
 								</span>
 							{% elseif postrow.POSTER_AVATAR.id %}
-								{#- Initial tile tinted by id, as on every page (avatar.html) -#}
-								<span class="block rounded-xl border-2 border-white dark:border-slate-800 shadow-sm">{% include 'avatar.html' with {'avatar_data': postrow.POSTER_AVATAR, 'username': postrow.POST_AUTHOR, 'avatar_size': 'w-12 h-12 md:w-16 md:h-16 text-lg md:text-xl', 'avatar_decorative': true} only %}</span>
+								{#- Initial tile tinted by id, as on every page (avatar.html). No frame: the tint already sets it
+								    off the column, and a wrapper border made it 4px larger than an image avatar (fourteenth audit). -#}
+								{% include 'avatar.html' with {'avatar_data': postrow.POSTER_AVATAR, 'username': postrow.POST_AUTHOR, 'avatar_size': 'w-12 h-12 md:w-16 md:h-16 text-lg md:text-xl', 'avatar_decorative': true} only %}
 							{% else %}
-								<span class="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-lg md:text-xl text-slate-600 dark:text-slate-300 border-2 border-white dark:border-slate-800 shadow-sm select-none">
+								<span class="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-lg md:text-xl text-slate-600 dark:text-slate-300 select-none">
 									{{ postrow.POSTER_AVATAR.username|default(postrow.POST_AUTHOR)|first|upper }}
 								</span>
 							{% endif %}
@@ -351,7 +352,7 @@
 									{{ Icon('font', 'circle-question', '', true, 'w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400') }}
 									<strong>{{ lang('POST_UNAPPROVED_ACTION') }}</strong>
 									<span class="ms-auto flex gap-2">
-										<input type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary c-button-sm" />
+										<input type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary c-button-sm c-button-on-card" />
 										<input type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="c-button-primary c-button-sm" />
 									</span>
 									<input type="hidden" name="post_id_list[]" value="{{ postrow.POST_ID }}" />

@@ -1443,14 +1443,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// Current sort column of a sortable table (memberlist_body.html, ucp_attachments.html).
 	// Core flips sd only on the current column's link, so the template can't tell which column
-	// is current; the sort is read from the URL (sk/sd), else the page's default on the table's
-	// data-sort-default="key dir". The header link gets data-sort-current (main.css draws the
-	// cue) and its <th> aria-sort. An unknown sk (core falls back to its default) marks nothing.
+	// is current. The sort is read, in order, from:
+	// 1. the server-rendered sk/sd selects: the member search form and the UCP Display options
+	//    POST their sort, which core reads before the URL, so the URL has no sk after a search.
+	//    option[selected] is the markup's selection, not a value the browser restored;
+	// 2. the URL (header links and pagination carry sk/sd);
+	// 3. the page's default on the table's data-sort-default="key dir".
+	// The header link gets data-sort-current (main.css draws the cue) and its <th> aria-sort.
+	// An unknown sk (core falls back to its default) marks nothing.
 	document.querySelectorAll('table[data-sort-default]').forEach((table) => {
 		const [defaultKey, defaultDir] = table.dataset.sortDefault.split(' ');
 		const params = new URLSearchParams(window.location.search);
-		const key = params.get('sk') || defaultKey;
-		const dir = (params.get('sd') || defaultDir) === 'd' ? 'descending' : 'ascending';
+		// The member list's table sits in its own form (mark boxes), so fall through to the search form
+		const sortForms = [table.closest('form'), document.getElementById('search_memberlist')];
+		const selected = (name) => sortForms
+			.map((form) => form?.querySelector(`select[name="${name}"] option[selected]`)?.value)
+			.find(Boolean);
+		const key = selected('sk') || params.get('sk') || defaultKey;
+		const dir = (selected('sd') || params.get('sd') || defaultDir) === 'd' ? 'descending' : 'ascending';
 
 		table.querySelectorAll('thead a[href]').forEach((link) => {
 			if (new URL(link.href, window.location.href).searchParams.get('sk') === key) {
@@ -1546,6 +1556,44 @@ document.addEventListener('DOMContentLoaded', () => {
 		});
 
 		syncWebpushBar();
+	}
+
+	// UCP notification settings: webpush.js swaps `hidden` between the Subscribe and Unsubscribe
+	// buttons once the request finishes, which hides the button the keyboard user just pressed,
+	// and focus falls to <body>. Move focus to the button now shown and announce the new state
+	// (the "Subscribed" chip, or the Subscribe button's own name after unsubscribing).
+	const ucpWebpush = document.querySelector('.c-webpush');
+	const unsubscribeButton = document.getElementById('unsubscribe_webpush');
+
+	if (ucpWebpush && subscribeButton && unsubscribeButton) {
+		let pressed = null;
+		[subscribeButton, unsubscribeButton].forEach((button) => {
+			button.addEventListener('click', () => {
+				pressed = button;
+			});
+		});
+
+		const repairFocus = () => {
+			if (!pressed || !pressed.classList.contains('hidden')) {
+				return;
+			}
+			const active = document.activeElement;
+			if (active === pressed || active === document.body || !active) {
+				const shown = pressed === subscribeButton ? unsubscribeButton : subscribeButton;
+				shown.focus();
+				announce(shown === unsubscribeButton
+					? ucpWebpush.querySelector('.c-webpush-on')?.textContent.trim() || ''
+					: subscribeButton.value);
+			}
+			pressed = null;
+		};
+
+		[subscribeButton, unsubscribeButton].forEach((button) => {
+			new MutationObserver(repairFocus).observe(button, {
+				attributes: true,
+				attributeFilter: ['class'],
+			});
+		});
 	}
 
 	// 7. Site hero band -> utility bar hand-off

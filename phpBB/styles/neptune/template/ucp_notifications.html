@@ -13,7 +13,7 @@
 				{% if loops.notification_list %}<span class="inline-flex items-center h-6 px-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums" title="{{ lang('NOTIFICATIONS') }}"><span class="sr-only">{{ lang('NOTIFICATIONS') ~ lang('COLON') }} </span>{{ TOTAL_COUNT }}</span>{% endif %}
 			</h2>
 			{% if loops.notification_list and U_MARK_ALL %}
-				<a href="{{ U_MARK_ALL }}" class="mark c-button-secondary c-button-sm">
+				<a href="{{ U_MARK_ALL }}" class="mark c-button-secondary c-button-sm c-button-on-card">
 					{{ Icon('font', 'check-double', '', true, 'w-3.5 h-3.5') }}
 					{{ lang('NOTIFICATIONS_MARK_ALL_READ') }}
 				</a>

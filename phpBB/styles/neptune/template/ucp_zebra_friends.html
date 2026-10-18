@@ -40,9 +40,9 @@
 						<label for="add" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('ADD_FRIENDS') ~ lang('COLON') }}</label>
 						<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('ADD_FRIENDS_EXPLAIN') }}</span>
 					</div>
-					<div class="sm:col-span-2 space-y-2">
+					<div class="sm:col-span-2 space-y-2 [@media(pointer:coarse)]:space-y-3.5">
 						<textarea name="add" id="add" rows="3" cols="30" class="inputbox c-input h-auto py-2 w-full">{{ USERNAMES }}</textarea>
-						<strong><a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
+						<strong class="block"><a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
 					</div>
 				</div>
 			</fieldset>

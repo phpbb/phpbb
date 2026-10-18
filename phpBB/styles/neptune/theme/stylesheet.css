@@ -1204,6 +1204,7 @@ video {
 	 * <label for> keep the label as their target, and their option rows sit too close.
 	 * :has() is missing before Safari 15.4; there the label just keeps its height.
 	 */
+/* Twin: the forced-colours coarse block below must list the same selectors. */
 @media (pointer: coarse) {
 		:where(label):has(> .c-check, > .c-choice) {
 			min-height: 2.75rem;
@@ -1321,19 +1322,24 @@ video {
 			background-color: HighlightText;
 		}
 
-		/* Touch .c-check: the 13px border must stay invisible, and the box edge (an inset shadow,
-		   which forced colours drop) comes back as an outline pulled in onto the 18px box
-		   (13px border + 1.5px). Focus can't be a second outline, so it replaces the edge with a
-		   2px Highlight ring hugging the box; before, the visible focus was Tailwind's
-		   transparent outline, drawn 2px outside the whole 44px area (twelfth audit, P2-2). */
+		/* Touch .c-check and standalone .c-choice: the 13px border must stay invisible, and the
+		   box edge (an inset shadow, which forced colours drop) comes back as an outline pulled in
+		   onto the 18px box (13px border + 1.5px). Focus can't be a second outline, so it replaces
+		   the edge with a 2px Highlight ring hugging the box; before, the visible focus was
+		   Tailwind's transparent outline, drawn 2px outside the whole 44px area (twelfth audit,
+		   P2-2). These selectors are more specific than :checked above, so a checked box keeps
+		   the Canvas border and only its 18px padding box shows the Highlight fill. The radio
+		   selector must match the coarse 44px rule's (fourteenth audit, P2-3). */
 		@media (pointer: coarse) {
-			.c-check:not(label .c-check) {
+			.c-check:not(label .c-check),
+			.c-choice[aria-label]:not(label .c-choice) {
 				border-color: Canvas !important;
 				outline: 1.5px solid CanvasText;
 				outline-offset: -14.5px;
 			}
 
-			.c-check:not(label .c-check):focus-visible {
+			.c-check:not(label .c-check):focus-visible,
+			.c-choice[aria-label]:not(label .c-choice):focus-visible {
 				outline: 2px solid Highlight;
 				outline-offset: -13px;
 			}
@@ -7254,6 +7260,9 @@ a[data-sort-current="ascending"]::after {
 .\[\&_a\]\:underline a {
   text-decoration-line: underline;
 }
+.\[\&_a\]\:underline-offset-2 a {
+  text-underline-offset: 2px;
+}
 .\[\&_a\]\:transition-opacity a {
   transition-property: opacity;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -7416,6 +7425,10 @@ a[data-sort-current="ascending"]::after {
     margin-inline-start: 0.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:mt-3\.5 {
+    margin-top: 0.875rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:mt-4 {
     margin-top: 1rem;
   }
@@ -7498,6 +7511,12 @@ a[data-sort-current="ascending"]::after {
     --tw-space-y-reverse: 0;
     margin-top: calc(0px * calc(1 - var(--tw-space-y-reverse)));
     margin-bottom: calc(0px * var(--tw-space-y-reverse));
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:space-y-3\.5 > :not([hidden]) ~ :not([hidden]) {
+    --tw-space-y-reverse: 0;
+    margin-top: calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));
+    margin-bottom: calc(0.875rem * var(--tw-space-y-reverse));
   }
 
   .\[\@media\(pointer\:coarse\)\]\:space-y-4 > :not([hidden]) ~ :not([hidden]) {
