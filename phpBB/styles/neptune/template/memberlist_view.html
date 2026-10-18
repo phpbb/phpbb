@@ -179,7 +179,7 @@
 			{% if has_moderation %}
 				{#- Bordered buttons: the default slate-100 fill was ~1.05:1 on this slate-50 section, so the
 				    buttons barely read as buttons (night audit P3, marc picked A). -#}
-				{% set mod_btn = 'c-button-secondary c-button-sm bg-white border border-slate-300 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-slate-800' %}
+				{% set mod_btn = 'c-button-secondary c-button-on-card c-button-sm' %}
 				<section class="{{ section }} mt-4" aria-labelledby="profile-moderation">
 					<h2 id="profile-moderation" class="{{ section_title }}">{{ lang('MODERATE') }}</h2>
 					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-3">

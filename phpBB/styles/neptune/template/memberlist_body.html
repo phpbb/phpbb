@@ -90,12 +90,12 @@
 
 						<div class="flex items-center gap-3">
 							{% if U_FIND_MEMBER and not S_SEARCH_USER %}
-								<a href="{{ U_FIND_MEMBER }}" id="member_search" data-alt-text="{{ lang('HIDE_MEMBER_SEARCH') }}" class="c-button-secondary c-button-sm">
+								<a href="{{ U_FIND_MEMBER }}" id="member_search" class="c-button-secondary c-button-sm">
 									{{ Icon('font', 'search', '', true, 'w-3.5 h-3.5 text-brand-500') }}
 									<span>{{ lang('FIND_USERNAME') }}</span>
 								</a>
 							{% elseif S_SEARCH_USER and U_HIDE_FIND_MEMBER and not S_IN_SEARCH_POPUP %}
-								<a href="{{ U_HIDE_FIND_MEMBER }}" id="member_search" data-alt-text="{{ lang('FIND_USERNAME') }}" class="c-button-secondary c-button-sm">
+								<a href="{{ U_HIDE_FIND_MEMBER }}" id="member_search" class="c-button-secondary c-button-sm">
 									<span>{{ lang('HIDE_MEMBER_SEARCH') }}</span>
 								</a>
 							{% endif %}
@@ -308,7 +308,7 @@
 
 				{% if S_IN_SEARCH_POPUP and not S_SEARCH_USER %}
 					<!-- Popup Display & Sorting Options -->
-					<fieldset class="display-options flex items-center justify-end gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+					<fieldset class="display-options flex flex-wrap items-center justify-end gap-x-3 gap-y-2 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
 						<label for="sk" class="text-slate-600 dark:text-slate-400 font-medium">
 							{{ lang('SELECT_SORT_METHOD') ~ lang('COLON') }}
 							<select name="sk" id="sk" class="c-select ms-1">

@@ -8,7 +8,7 @@
 				<label for="tz_date" class="sr-only">{{ lang('SELECT_CURRENT_TIME') }}</label>
 				{% set tz_date_data = TIMEZONE_OPTIONS | merge({ options: [{ value: "", label: lang('SELECT_CURRENT_TIME') }] | merge(TIMEZONE_OPTIONS.options) }) %}
 				{{ FormsSelect(tz_date_data | merge({class: 'autowidth tz_select c-select w-full max-w-md', id: 'tz_date', name: 'tz_date', group_only: true})) }}
-				<input type="button" id="tz_select_date_suggest" class="button2 c-button-secondary" style="display: none;" timezone-preselect="{% if S_TZ_PRESELECT %}true{% else %}false{% endif %}" data-l-suggestion="{{ lang('TIMEZONE_DATE_SUGGESTION') }}" value="{{ lang('TIMEZONE_DATE_SUGGESTION') }}" />
+				<input type="button" id="tz_select_date_suggest" class="button2 c-button-secondary" style="display: none;" timezone-preselect="{% if S_TZ_PRESELECT %}true{% else %}false{% endif %}" data-l-suggestion="{{ lang('TIMEZONE_DATE_SUGGESTION')|e('html_attr') }}" value="{{ lang('TIMEZONE_DATE_SUGGESTION') }}" />
 			</div>
 		{% endif %}
 		<div>

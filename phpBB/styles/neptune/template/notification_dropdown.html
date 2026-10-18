@@ -22,23 +22,23 @@
 			 toggles the "hidden" class on the two buttons, theme.js hides the whole bar as
 			 soon as the subscribe button is hidden. -->
 		{% if NOTIFICATIONS_WEBPUSH_ENABLE and notification_types is not defined %}
-			<div class="webpush-subscribe px-3.5 py-2.5 bg-sky-50 dark:bg-slate-800 border-b border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2.5 transition-all duration-300 ease-in-out overflow-hidden" style="max-height: 100px;">
+			<div class="webpush-subscribe px-3.5 py-2.5 bg-brand-50/60 dark:bg-brand-500/[0.07] border-b border-brand-200 dark:border-brand-500/30 flex items-center justify-between gap-2.5">
 				<div class="flex items-center gap-2.5 min-w-0">
-					<div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700">
+					<div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm">
 						{{ Icon('font', 'bell', '', true, 'w-3.5 h-3.5') }}
 					</div>
 					<div class="min-w-0">
-						<span class="block text-[11px] font-bold text-sky-900 dark:text-sky-100 leading-tight">
+						<span class="block text-[11px] font-bold text-slate-800 dark:text-white leading-tight">
 							{{ lang('NOTIFY_WEB_PUSH') }}
 						</span>
-						<p class="text-xs text-sky-700 dark:text-sky-300 leading-tight truncate mt-0.5">
+						<p class="text-xs text-slate-600 dark:text-slate-400 leading-tight truncate mt-0.5">
 							{{ lang('NOTIFY_WEB_PUSH_ENABLE') }}
 						</p>
 					</div>
 				</div>
 
 				<!-- Accessible Switch Toggle Buttons. Tracks clear 3:1 against the bar: off is slate-500
-				     (4.5:1 on sky-50, 3.1:1 on slate-800), on is brand-600 / brand-500 in dark (4.8 / 4.0:1).
+				     (4.5:1 on the brand-50/60 tint over white; dark measured live), on is brand-600 / brand-500 in dark (4.8 / 4.0:1).
 				     On touch screens the 36x20 switch grows a 60x44 hit area. -->
 				<button type="button" role="switch" aria-checked="false" id="subscribe_webpush" name="subscribe_webpush"
 						class="notification-subscribe-toggle relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-500 after:absolute [@media(pointer:coarse)]:after:-inset-3 transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
@@ -71,9 +71,8 @@
 						{% if notification.AVATAR.src %}
 							<img src="{{ notification.AVATAR.src }}" width="{{ notification.AVATAR.width }}" height="{{ notification.AVATAR.height }}" alt="{{ notification.AVATAR.title }}" loading="lazy" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover">
 						{% elseif notification.AVATAR.id %}
-							<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-bold text-sm bg-brand-600">
-								{{ notification.AVATAR.username|striptags|trim(' -+_[]', 'left')|slice(0, 1)|upper|default('U') }}
-							</div>
+							{#- Initial tile tinted by id (avatar.html), as on every page -#}
+							{% include 'avatar.html' with {'avatar_data': notification.AVATAR, 'avatar_size': 'w-9 h-9 sm:w-10 sm:h-10 text-sm', 'avatar_round': true, 'avatar_decorative': true} only %}
 						{% else %}
 							<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-bold text-sm bg-brand-600">U</div>
 						{% endif %}

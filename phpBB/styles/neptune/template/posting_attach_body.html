@@ -62,7 +62,7 @@
 			<label for="fileupload" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILENAME') ~ lang('COLON') }}</label>
 			<div class="flex flex-col sm:flex-row sm:items-center gap-3">
 				<input type="file" name="fileupload" id="fileupload"{% if ALLOWED_ATTACHMENTS %} accept="{{ ALLOWED_ATTACHMENTS }}"{% endif %} class="c-file-input min-w-0 flex-1" />
-				<button type="submit" name="add_file" value="{{ lang('ADD_FILE') }}" class="button-form shrink-0">{{ lang('ADD_FILE') }}</button>
+				<button type="submit" name="add_file" value="{{ lang('ADD_FILE') }}" class="c-button-secondary c-button-on-card shrink-0">{{ lang('ADD_FILE') }}</button>
 			</div>
 		</div>
 		<div>
@@ -74,8 +74,9 @@
 	{# Shown by attachments.js. The file input has no name, so it never submits with the form. #}
 	<div id="attach-panel-multi" hidden data-attach-multi>
 		<div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 transition-colors data-[drag-over]:border-brand-500 data-[drag-over]:bg-brand-50 dark:data-[drag-over]:border-brand-400 dark:data-[drag-over]:bg-brand-950/40" data-attach-dropzone>
-			<button type="button" id="add_files" class="button-form shrink-0 gap-2 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed" data-attach-browse>{{ Icon('font', 'paperclip', '', true) }}{{ lang('PLUPLOAD_ADD_FILES') }}</button>
-			<p class="text-sm text-slate-500 dark:text-slate-400">{{ lang('PLUPLOAD_DRAG_TEXTAREA') }}</p>
+			<button type="button" id="add_files" class="c-button-secondary c-button-on-card shrink-0 gap-2 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed" data-attach-browse>{{ Icon('font', 'paperclip', '', true) }}{{ lang('PLUPLOAD_ADD_FILES') }}</button>
+			{# Touch screens can't drag files in, so the hint is hidden there; the button does the job. #}
+			<p class="text-sm text-slate-500 dark:text-slate-400 [@media(pointer:coarse)]:hidden">{{ lang('PLUPLOAD_DRAG_TEXTAREA') }}</p>
 			<input type="file" multiple{% if ALLOWED_ATTACHMENTS %} accept="{{ ALLOWED_ATTACHMENTS }}"{% endif %} class="sr-only" tabindex="-1" aria-hidden="true" data-attach-input />
 		</div>
 	</div>

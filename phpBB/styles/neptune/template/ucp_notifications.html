@@ -96,7 +96,7 @@
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					<input type="hidden" name="form_time" value="{{ FORM_TIME }}" />
 					{{ S_HIDDEN_FIELDS }}
-					<button type="submit" name="submit" value="{{ lang('MARK_READ') }}" class="button1 button button-form" data-mark-count="mark" data-label="{{ lang('MARK_READ') }}">{{ lang('MARK_READ') }}</button>
+					<button type="submit" name="submit" value="{{ lang('MARK_READ') }}" class="button1 button c-button-primary" data-mark-count="mark" data-label="{{ lang('MARK_READ')|e('html_attr') }}">{{ lang('MARK_READ') }}</button>
 					{{ S_FORM_TOKEN }}
 				</div>
 			</div>

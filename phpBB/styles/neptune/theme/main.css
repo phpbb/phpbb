@@ -270,7 +270,7 @@
 	/*
 	 * Touch: fields and selects grow from 40px to 44px on coarse pointers (DESIGN.md "every
 	 * tap target 44px"; marc, 2026-10-17), so they keep lining up with the buttons, whose
-	 * components carry the same step (.c-button-*, .c-button-sm, .button-form). Covers every
+	 * components carry the same step (.c-button-*, .c-button-sm, and the .button-form alias). Covers every
 	 * text-like <input> and <select>, including core markup no template styles; min-height
 	 * beats a template's fixed h-8/h-10, and :where() keeps it at zero specificity.
 	 */
@@ -401,34 +401,6 @@
 	}
 
 	/**
-	* Web push subscribe notification bar
-	*
-	* Animated collapse when dismissing the subscription prompt. The max-height and
-	* opacity transition smoothly as the element is hidden via display:none or
-	* visibility:hidden by theme.js.
-	 */
-	.webpush-subscribe {
-		max-height: 100px;
-		opacity: 1;
-		transition: max-height 0.3s ease-out, opacity 0.25s ease-out, padding 0.3s ease-out;
-	}
-
-	.webpush-subscribe.hidden,
-	.webpush-subscribe[style*="display: none"] {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-		overflow: hidden;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.webpush-subscribe {
-			transition: none;
-		}
-	}
-
-	/**
 	* Display and sorting options (display_options.html)
 	*
 	* phpBB renders these <select> elements itself (S_SELECT_SORT_DAYS, S_SELECT_SORT_KEY,
@@ -451,7 +423,7 @@
 	*
 	* Filled text fields and selects: no border at rest, a darker fill on hover, and on focus
 	* the card colour with a brand border and a soft halo. Every control is h-10 so it lines
-	* up with .button-form. Width stays in the template (w-full max-w-md, w-28, ...), which
+	* up with .c-button-primary. Width stays in the template (w-full max-w-md, w-28, ...), which
 	* the utilities layer lets override these classes.
 	*
 	* Neptune does not load @tailwindcss/forms, so selects and radios/checkboxes are styled
@@ -487,7 +459,7 @@
 	 * (5.1:1, White-on-Blue Rule) and slate-900 on brand-400 (7.5:1); white on a lighter blue
 	 * would drop to 3.7:1. The colour is !important so it also beats the inline colour core puts
 	 * on group options (ucp_pm_compose.php, S_GROUP_OPTIONS) while the option is selected; the
-	 * group colour (lifted in dark by theme.js) returns on deselect, and core's bold stays.
+	 * group colour (lifted in dark by theme.js) returns on deselect.
 	 * The pale brand-100 / brand-950 tint used before kept the group colour but was 1.1:1
 	 * against the list, so nobody could see what was picked (twelfth audit, P1-1).
 	 */
@@ -584,6 +556,9 @@
 	 * A box inside a <label> is left alone: the label is the target there, and stacked option
 	 * rows (posting options, ~32px apart) would otherwise get overlapping areas. Instead such a
 	 * label grows to 44px tall, as does one around a .c-choice radio (topic icons, Yes/No).
+	 * A standalone radio (no label, so it carries an aria-label: UCP » Usergroups, default
+	 * group and select) gets the same 44px treatment as a standalone box; radios with a
+	 * <label for> keep the label as their target, and their option rows sit too close.
 	 * :has() is missing before Safari 15.4; there the label just keeps its height.
 	 */
 	@media (pointer: coarse) {
@@ -591,7 +566,8 @@
 			min-height: 2.75rem;
 		}
 
-		.c-check:not(label .c-check) {
+		.c-check:not(label .c-check),
+		.c-choice[aria-label]:not(label .c-choice) {
 			--tw-shadow: inset 0 0 0 1.5px theme('colors.slate.500');
 			width: 2.75rem;
 			height: 2.75rem;
@@ -603,7 +579,8 @@
 		}
 
 		.c-check:not(label .c-check):checked,
-		.c-check:not(label .c-check):indeterminate {
+		.c-check:not(label .c-check):indeterminate,
+		.c-choice[aria-label]:not(label .c-choice):checked {
 			--tw-shadow: 0 0 #0000;
 		}
 	}
@@ -798,12 +775,13 @@
 
 	/**
 	* File picker (posting_attach_body.html). The native control, with its "Browse…" button
-	* drawn like .c-button-secondary and the chosen file name beside it.
+	* drawn like .c-button-secondary and the chosen file name beside it. 44px on touch, as
+	* the buttons (ucp_avatar_options_upload.html carries a copy of these classes).
 	 */
 	.c-file-input {
 		@apply block w-full rounded-lg text-sm text-slate-700 cursor-pointer;
 		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
-		@apply file:me-3 file:h-10 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:text-sm file:font-bold file:text-slate-800 file:transition-colors hover:file:bg-slate-200;
+		@apply file:me-3 file:h-10 [@media(pointer:coarse)]:file:h-11 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:text-sm file:font-bold file:text-slate-800 file:transition-colors hover:file:bg-slate-200;
 		@apply dark:text-slate-200 dark:focus-visible:ring-offset-slate-900 dark:file:bg-slate-800 dark:file:text-slate-100 dark:hover:file:bg-slate-700;
 	}
 
@@ -837,14 +815,24 @@
 	}
 
 	/**
-	* Secondary button, the quiet partner of .button-form (Cancel next to Submit). A class of
-	* its own because .button-form is unlayered and would win over background utilities.
+	* Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit).
 	 */
 	.c-button-secondary {
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
 		@apply bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900;
 		@apply disabled:pointer-events-none disabled:opacity-50;
+	}
+
+	/*
+	 * On a white card the slate-100 fill is only ~1.1:1, so a secondary button there takes this
+	 * modifier: white fill with a slate-300 border (dark: slate-900 with slate-700), as marc
+	 * chose for the profile moderation strip (2026-10-17) and the side actions (2026-10-18).
+	 * Use with .c-button-secondary (and .c-button-sm); declared after it so it wins.
+	 */
+	.c-button-on-card {
+		@apply border border-slate-300 bg-white hover:bg-slate-50;
+		@apply dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800;
 	}
 
 	/**
@@ -863,7 +851,7 @@
 
 	/**
 	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
-	* .button-form. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
+	* .c-button-primary. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
 	* drop the bold 14px label to 3.8:1. Add .c-button-sm for the 32px size.
 	* Don't combine with .button-form / .button-form-bold: they are unlayered and would win.
 	 */
@@ -1060,11 +1048,12 @@
 	}
 
 	/**
-	* Native colour picker shown as a 40px tile (Manage groups » group colour, theme.js
-	* "Native colour picker"). [data-empty] = the hex field is blank, so no colour is set.
+	* Native colour picker shown as a 40px tile, 44px on touch to match the hex field beside it
+	* (Manage groups » group colour, theme.js "Native colour picker"). [data-empty] = the hex
+	* field is blank, so no colour is set.
 	 */
 	.c-colour-input {
-		@apply size-10 shrink-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-transparent p-0;
+		@apply size-10 [@media(pointer:coarse)]:size-11 shrink-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-transparent p-0;
 		@apply dark:border-slate-700;
 	}
 
@@ -1113,6 +1102,7 @@
 	.c-avatar-dialog {
 		@apply m-auto w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
 		@apply dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100;
+		max-height: calc(100vh - 2rem); /* fallback: no dvh before iOS 15.4 */
 		max-height: calc(100dvh - 2rem);
 	}
 
@@ -1129,7 +1119,9 @@
 	@media (max-width: 639px) {
 		.c-avatar-dialog {
 			@apply max-w-none rounded-none border-0;
+			height: 100vh; /* fallback: no dvh before iOS 15.4 */
 			height: 100dvh;
+			max-height: 100vh;
 			max-height: 100dvh;
 			margin: 0;
 		}
@@ -1315,11 +1307,24 @@
 			background: rgb(2 6 23 / 0.5);
 		}
 
+		/*
+		 * The handle is a full-width 16px strip at the top of the sheet (pulled up over the
+		 * sheet's top padding), with the 36 x 4px bar drawn in its middle. Dragging it down
+		 * closes the sheet (emoji-picker.js "Swipe to close"); touch-action: none keeps the
+		 * page from scrolling during the drag.
+		 */
 		.c-emoji-handle {
-			@apply mx-auto mb-1 block h-1 w-9 rounded-full bg-slate-300 dark:bg-slate-600;
+			@apply relative -mt-2 block h-4 w-full;
+			touch-action: none;
+		}
+
+		.c-emoji-handle::after {
+			content: "";
+			@apply absolute start-1/2 top-1/2 h-1 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-300 rtl:translate-x-1/2 dark:bg-slate-600;
 		}
 
 		.c-emoji-scroll {
+			height: 45vh; /* fallback: no dvh before iOS 15.4 */
 			height: 45dvh;
 		}
 
@@ -1358,8 +1363,10 @@
 }
 
 /**
-* Posting form submit buttons (unlayered so the prosilver fallback posting templates
-* receive the design-system button styling).
+* .button-form / .button-form-bold: prosilver's primary button classes, kept only as an alias
+* for templates Neptune doesn't override (prosilver fallback, extensions), so they get the
+* design-system look. Unlayered, so they beat utilities. Neptune's own templates use
+* .c-button-primary (DESIGN.md Buttons); don't add .button-form to a Neptune template.
  */
 .button-form,
 .button-form-bold {

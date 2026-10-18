@@ -274,7 +274,25 @@
 		if (sections.length && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 && scroller.scrollTop > 0) {
 			current = sections[sections.length - 1].dataset.group;
 		}
-		catButtons.forEach(b => b.setAttribute('aria-current', b.dataset.group === current ? 'true' : 'false'));
+		// Write only what changed: the scroll handler runs every frame while scrolling.
+		catButtons.forEach(b => {
+			const state = b.dataset.group === current ? 'true' : 'false';
+			if (b.getAttribute('aria-current') !== state) {
+				b.setAttribute('aria-current', state);
+			}
+		});
+	};
+
+	// At most once per frame: scroll events can fire several times per frame, and each
+	// markCategory() reads every section's offsetTop.
+	let categoryFrame = 0;
+	const onScrollCategory = () => {
+		if (!categoryFrame) {
+			categoryFrame = requestAnimationFrame(() => {
+				categoryFrame = 0;
+				markCategory();
+			});
+		}
 	};
 
 	/**
@@ -417,6 +435,7 @@
 				search.focus({ preventScroll: true });
 			}
 		} else {
+			clearDrag();
 			window.removeEventListener('resize', reposition);
 			window.removeEventListener('scroll', reposition, true);
 			if (search.value) {
@@ -471,7 +490,7 @@
 			setRover(btn);
 		}
 	});
-	scroller.addEventListener('scroll', markCategory, { passive: true });
+	scroller.addEventListener('scroll', onScrollCategory, { passive: true });
 
 	// Arrow keys move through the grid; up from the first row goes back to the search.
 	scroller.addEventListener('keydown', ev => {
@@ -554,6 +573,73 @@
 		render();
 		scroller.scrollTop = st;
 	});
+
+	/*
+	 * Swipe to close (phone sheet only). The handle strip follows the finger down; released
+	 * past 30% of the sheet's height, or after a quick downward flick, the sheet closes,
+	 * otherwise it springs back. Tapping outside and Escape still close it, so the handle is
+	 * a shortcut and stays aria-hidden.
+	 */
+	const handle = picker.querySelector('.c-emoji-handle');
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	let drag = null;
+
+	const clearDrag = () => {
+		picker.style.transform = '';
+		picker.style.transition = '';
+		drag = null;
+	};
+
+	if (handle) {
+		handle.addEventListener('pointerdown', ev => {
+			if (!phone.matches || !picker.matches(':popover-open') || ev.button > 0) {
+				return;
+			}
+			drag = { id: ev.pointerId, y0: ev.clientY, y: ev.clientY, t: ev.timeStamp, v: 0 };
+			handle.setPointerCapture(ev.pointerId);
+			picker.style.transition = 'none';
+		});
+
+		handle.addEventListener('pointermove', ev => {
+			if (!drag || ev.pointerId !== drag.id) {
+				return;
+			}
+			const dt = ev.timeStamp - drag.t;
+			if (dt > 0) {
+				drag.v = (ev.clientY - drag.y) / dt;
+			}
+			drag.y = ev.clientY;
+			drag.t = ev.timeStamp;
+			picker.style.transform = 'translateY(' + Math.max(0, ev.clientY - drag.y0) + 'px)';
+		});
+
+		const endDrag = ev => {
+			if (!drag || ev.pointerId !== drag.id) {
+				return;
+			}
+			const dy = Math.max(0, ev.clientY - drag.y0);
+			const close = ev.type === 'pointerup' && (dy > picker.offsetHeight * 0.3 || (dy > 24 && drag.v > 0.5));
+			drag = null;
+			if (close) {
+				picker.hidePopover();
+				return;
+			}
+			if (reduceMotion.matches) {
+				clearDrag();
+				return;
+			}
+			picker.style.transition = 'transform 0.18s ease-out';
+			picker.style.transform = '';
+			picker.addEventListener('transitionend', () => {
+				if (!drag) {
+					picker.style.transition = '';
+				}
+			}, { once: true });
+		};
+
+		handle.addEventListener('pointerup', endDrag);
+		handle.addEventListener('pointercancel', endDrag);
+	}
 
 	phone.addEventListener('change', () => {
 		if (picker.matches(':popover-open')) {

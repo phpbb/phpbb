@@ -223,7 +223,7 @@
 		<div class="flex-1 min-w-0">
 			<h2{% if S_DISPLAY_ACTIVE %} id="active_topics"{% endif %}>{{ topic_list_title }}</h2>
 		</div>
-		<div class="hidden sm:flex items-center gap-6 text-center flex-shrink-0 pe-8">
+		<div class="hidden md:flex items-center gap-4 text-center flex-shrink-0 pe-6">
 			<span class="w-16">{{ lang('REPLIES') }}</span>
 			<span class="w-16">{{ lang('VIEWS') }}</span>
 		</div>
@@ -272,7 +272,7 @@
 					{#- Announcements, stickies and moved topics keep their own colour; the ping alone marks them unread -#}
 					{% set tile_unread = (topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL or topicrow.S_POST_STICKY or topicrow.S_TOPIC_MOVED) ? tile_read : 'bg-brand-500/15 text-brand-600 dark:text-brand-400 shadow-sm' %}
 					<div class="mt-0.5 flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all relative {{ topicrow.S_UNREAD_TOPIC ? tile_unread : tile_read }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}"
-						{%- if topicrow.S_UNREAD_TOPIC %} data-topic-unread data-unread-class="{{ tile_unread }}" data-read-class="{{ tile_read }}" data-read-title="{{ lang(topicrow.S_TOPIC_LOCKED ? 'TOPIC_LOCKED' : 'NO_UNREAD_POSTS') }}"{% endif %}>
+						{%- if topicrow.S_UNREAD_TOPIC %} data-topic-unread data-unread-class="{{ tile_unread }}" data-read-class="{{ tile_read }}" data-read-title="{{ lang(topicrow.S_TOPIC_LOCKED ? 'TOPIC_LOCKED' : 'NO_UNREAD_POSTS')|e('html_attr') }}"{% endif %}>
 
 						{% if topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL %}
 							{{ Icon('font', 'bullhorn', '', true, 'w-5 h-5') }}

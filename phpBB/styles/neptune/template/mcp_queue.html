@@ -122,10 +122,10 @@
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{% if S_RESTORE %}
 						<button type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="c-button-danger">{{ lang('DELETE') }}</button>
-						<button type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="button1 button button-form">{{ lang('RESTORE') }}</button>
+						<button type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="button1 button c-button-primary">{{ lang('RESTORE') }}</button>
 					{% else %}
 						<button type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary">{{ lang('DISAPPROVE') }}</button>
-						<button type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="button1 button button-form">{{ lang('APPROVE') }}</button>
+						<button type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="button1 button c-button-primary">{{ lang('APPROVE') }}</button>
 					{% endif %}
 				</div>
 			</div>

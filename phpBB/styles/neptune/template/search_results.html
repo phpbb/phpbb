@@ -104,7 +104,7 @@
 			<div class="overflow-hidden {{ card }}">
 				<div class="bg-gradient-to-r rtl:bg-gradient-to-l from-brand-700 to-brand-600 px-5 py-3.5 flex items-center justify-between text-white select-none text-[11px] font-bold uppercase tracking-wider">
 					<div class="flex-1 min-w-0">{{ lang('TOPICS') }}</div>
-					<div class="hidden sm:flex items-center gap-6 text-center flex-shrink-0 pe-8">
+					<div class="hidden md:flex items-center gap-4 text-center flex-shrink-0 pe-6">
 						<span class="w-16">{{ lang('REPLIES') }}</span>
 						<span class="w-16">{{ lang('VIEWS') }}</span>
 					</div>
@@ -287,7 +287,8 @@
 						{{ searchresults.L_IGNORE_POST }}
 					</div>
 				{% else %}
-					{# A reported post is tinted, as a reported topic row; core sends no report link here #}
+					{# A reported post is tinted, as a reported topic row; core sends no report link here.
+				   search.php never sets S_POST_REPORTED either: kept for extensions that add it. #}
 					{#- Reported rows sit on a red tint, where slate-500 is only 4.50:1; their muted text steps to slate-600 (7.2:1) -#}
 					{% set muted = searchresults.S_POST_REPORTED ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400' %}
 					<article class="overflow-hidden {{ card }}{% if searchresults.S_POST_REPORTED %} reported !bg-red-50/60 dark:!bg-red-950/20{% endif %}">

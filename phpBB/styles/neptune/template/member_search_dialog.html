@@ -3,7 +3,7 @@
 	loads the member search (memberlist.php?mode=searchuser) into the iframe. Include it
 	outside any <form>: the close button relies on its own method="dialog" form.
 #}
-<dialog id="member-search-dialog" aria-labelledby="member-search-title" class="open:flex flex-col w-[min(56rem,calc(100vw-2rem))] h-[min(44rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm">
+<dialog id="member-search-dialog" aria-labelledby="member-search-title" class="open:flex flex-col w-[min(56rem,calc(100vw-2rem))] h-[min(44rem,calc(100vh-2rem))] supports-[height:100dvh]:h-[min(44rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm">
 	<div class="flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800">
 		<h2 id="member-search-title" class="text-sm font-black text-slate-800 dark:text-white">{{ lang('FIND_USERNAME') }}</h2>
 		<form method="dialog">

@@ -245,7 +245,7 @@
 				</div>
 			{% endif %}
 			{% if S_SHOW_SMILEY_LINK and S_SMILIES_ALLOWED %}
-				<div class="mt-3 text-center"><a href="{{ U_MORE_SMILIES }}" data-frame-dialog="smilies-dialog" target="_blank" rel="opener" class="c-hit text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('MORE_SMILIES') }}</a></div>
+				<div class="mt-3 [@media(pointer:coarse)]:mt-4 text-center"><a href="{{ U_MORE_SMILIES }}" data-frame-dialog="smilies-dialog" target="_blank" rel="opener" class="c-hit text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('MORE_SMILIES') }}</a></div>
 				{#
 					"More smilies" in a dialog instead of prosilver's popup window (theme.js, "A page in a
 					dialog"). The iframe shows posting_smilies.html, which inserts into this page's textarea
@@ -255,7 +255,7 @@
 					inside the posting form, so its close button is a plain button (no method="dialog"
 					form, which can't be nested).
 				#}
-				<dialog id="smilies-dialog" data-frame-dialog-host data-modeless data-draggable aria-labelledby="smilies-dialog-title" class="open:flex flex-col fixed z-50 m-0 inset-x-4 bottom-4 top-auto w-auto md:start-auto md:end-6 md:top-24 md:bottom-auto md:w-[min(30rem,calc(100vw-3rem))] h-[min(19rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5">
+				<dialog id="smilies-dialog" data-frame-dialog-host data-modeless data-draggable aria-labelledby="smilies-dialog-title" class="open:flex flex-col fixed z-50 m-0 inset-x-4 bottom-4 top-auto w-auto md:start-auto md:end-6 md:top-24 md:bottom-auto md:w-[min(30rem,calc(100vw-3rem))] h-[min(19rem,calc(100vh-2rem))] supports-[height:100dvh]:h-[min(19rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5">
 					<div data-drag-handle class="touch-none flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800 select-none">
 						<h2 id="smilies-dialog-title" class="text-sm font-black text-slate-800 dark:text-white">{{ lang('SMILIES') }}</h2>
 						<button type="button" data-dialog-close title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}" class="relative after:absolute after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer">

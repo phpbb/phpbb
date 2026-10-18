@@ -85,7 +85,7 @@
 					{% EVENT mcp_post_report_buttons_top_before %}
 					<button type="submit" name="action[delete]" value="{{ lang('DELETE_REPORT') }}" class="c-button-danger">{{ lang('DELETE_REPORT') }}</button>
 					{% if not S_REPORT_CLOSED %}
-						<button type="submit" name="action[close]" value="{{ lang('CLOSE_REPORT') }}" class="button1 button button-form">{{ lang('CLOSE_REPORT') }}</button>
+						<button type="submit" name="action[close]" value="{{ lang('CLOSE_REPORT') }}" class="button1 button c-button-primary">{{ lang('CLOSE_REPORT') }}</button>
 					{% endif %}
 					{% EVENT mcp_post_report_buttons_top_after %}
 					<input type="hidden" name="report_id_list[]" value="{{ REPORT_ID }}" />
@@ -116,7 +116,7 @@
 					{% endif %}
 				</div>
 				<div class="post-buttons flex items-center gap-1 [@media(pointer:coarse)]:gap-3 flex-shrink-0">
-					<button type="button" class="{{ icon_btn }} hidden" data-expand-target="post_details" data-expand-label="{{ lang('EXPAND_VIEW') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW') }}" title="{{ lang('EXPAND_VIEW') }}" aria-expanded="false" aria-controls="post_details">
+					<button type="button" class="{{ icon_btn }} hidden" data-expand-target="post_details" data-expand-label="{{ lang('EXPAND_VIEW')|e('html_attr') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW')|e('html_attr') }}" title="{{ lang('EXPAND_VIEW') }}" aria-expanded="false" aria-controls="post_details">
 						{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
 					</button>
 					{% if U_EDIT %}
@@ -134,11 +134,11 @@
 					<span class="flex flex-wrap items-center gap-2">
 						{% if S_POST_UNAPPROVED %}
 							<button type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary">{{ lang('DISAPPROVE') }}</button>
-							<button type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="button1 button button-form">{{ lang('APPROVE') }}</button>
+							<button type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="button1 button c-button-primary">{{ lang('APPROVE') }}</button>
 							{% if not S_FIRST_POST %}<input type="hidden" name="mode" value="unapproved_posts" />{% endif %}
 						{% else %}
 							{% if S_CAN_DELETE_POST %}<button type="submit" name="action[delete]" value="{{ lang('DELETE') }}" class="c-button-danger">{{ lang('DELETE') }}</button>{% endif %}
-							<button type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="button1 button button-form">{{ lang('RESTORE') }}</button>
+							<button type="submit" name="action[restore]" value="{{ lang('RESTORE') }}" class="button1 button c-button-primary">{{ lang('RESTORE') }}</button>
 							{% if not S_FIRST_POST %}<input type="hidden" name="mode" value="deleted_posts" />{% endif %}
 						{% endif %}
 						<input type="hidden" name="post_id_list[]" value="{{ POST_ID }}" />
@@ -276,7 +276,7 @@
 						</div>
 						<div class="flex flex-wrap items-center justify-end gap-2">
 							<button type="reset" class="c-button-secondary">{{ lang('RESET') }}</button>
-							<button type="submit" name="action[add_feedback]" value="{{ lang('SUBMIT') }}" class="button1 button button-form">{{ lang('SUBMIT') }}</button>
+							<button type="submit" name="action[add_feedback]" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
 							{{ S_FORM_TOKEN }}
 						</div>
 					</form>

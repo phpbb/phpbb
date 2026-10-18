@@ -33,7 +33,7 @@
 			{% if is_topic %}{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} <span class="font-semibold">{{ TOPIC_TITLE }}</span>{% else %}{{ lang('POST_REVIEW') }}{% endif %}
 		</{{ hx }}>
 		{% if is_topic %}
-			<button type="button" class="c-button-secondary c-button-sm hidden flex-shrink-0" title="{{ lang('EXPAND_VIEW') }}" data-expand-target="{{ box_id }}" data-expand-label="{{ lang('EXPAND_VIEW') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW') }}" aria-expanded="false" aria-controls="{{ box_id }}">
+			<button type="button" class="c-button-secondary c-button-sm hidden flex-shrink-0" title="{{ lang('EXPAND_VIEW') }}" data-expand-target="{{ box_id }}" data-expand-label="{{ lang('EXPAND_VIEW')|e('html_attr') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW')|e('html_attr') }}" aria-expanded="false" aria-controls="{{ box_id }}">
 				{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
 			</button>
 		{% endif %}
@@ -84,7 +84,7 @@
 						{% if can_quote or row.U_MCP_DETAILS %}
 							<div class="post-buttons flex flex-shrink-0 items-center gap-1 [@media(pointer:coarse)]:gap-4">
 								{% if can_quote %}
-									<button type="button" data-quote="{{ row.POST_ID }}" data-quote-author="{{ row.POST_AUTHOR }}" data-quote-wrote="{{ lang('WROTE') }}" data-quote-post-id="{{ row.POST_ID }}" data-quote-time="{{ row.POST_TIME }}" data-quote-user-id="{{ row.USER_ID }}" title="{{ lang('QUOTE') }} {{ row.POST_AUTHOR }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+									<button type="button" data-quote="{{ row.POST_ID }}" data-quote-author="{{ row.POST_AUTHOR }}" data-quote-wrote="{{ lang('WROTE')|e('html_attr') }}" data-quote-post-id="{{ row.POST_ID }}" data-quote-time="{{ row.POST_TIME }}" data-quote-user-id="{{ row.USER_ID }}" title="{{ lang('QUOTE') }} {{ row.POST_AUTHOR }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
 										{{ Icon('font', 'quote-left', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('QUOTE') }} {{ row.POST_AUTHOR }}</span>
 									</button>
 								{% endif %}

@@ -58,7 +58,7 @@ body {
 }
 
 .wrap { max-width: 50rem; margin: 0 auto; }
-a { color: #1d4f91; }
+a { color: hsl(var(--brand-700, 212 60% 36%)); } /* brand-700; print.css loads without stylesheet.css */
 hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.25rem 0; }
 
 #page-header { padding-bottom: 1rem; border-bottom: 2px solid #1e293b; margin-bottom: 1rem; }

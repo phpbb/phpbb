@@ -7,12 +7,16 @@
 	  avatar_link  optional URL to wrap the avatar in
 	  username     optional name for the initial, defaults to avatar_data.username
 	  avatar_size  optional size and text classes for the initial tile, default 'size-16 text-xl'
+	  avatar_round optional, true for a round tile (header, notification dropdown)
+	  avatar_decorative optional, true where the name is already beside it: the tile is
+	               aria-hidden instead of an image labelled "User avatar"
 
 	The image keeps its own width/height and is only capped by its container. The class
 	names .avatar and .avatar-placeholder are hooks for theme/avatars.js, not styling.
 
 	Initial tiles are tinted by id like prosilver (id % 5, avatar-color-0 … 4, kept as a
-	hook class); group avatars (id "g…") stay neutral. Each tint pair clears 4.5:1.
+	hook class); group avatars (id "g…") stay neutral. Each tint pair clears 4.5:1. Every
+	initial tile in Neptune comes from here, so a member has one colour on every page.
 #}
 {% set avatar_tag = avatar_link ? 'a' : 'span' %}
 {% if avatar_data.src %}
@@ -32,7 +36,7 @@
 	{% else %}
 		{% set avatar_colour = 'avatar-color-' ~ (avatar_data.id % 5) ~ ' ' ~ avatar_tints[avatar_data.id % 5] %}
 	{% endif %}
-	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% else %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}" class="avatar-placeholder {{ avatar_colour }} flex {{ avatar_size ?: 'size-16 text-xl' }} items-center justify-center rounded-xl font-bold select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %}{% if avatar_decorative and not avatar_link %} aria-hidden="true"{% else %}{% if not avatar_link %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}"{% endif %} class="avatar-placeholder {{ avatar_colour }} flex {{ avatar_size ?: 'size-16 text-xl' }} items-center justify-center {{ avatar_round ? 'rounded-full' : 'rounded-xl' }} font-bold select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
 		{% if initial %}<span aria-hidden="true">{{ initial }}</span>{% else %}{{ Icon('font', 'user', '', true) }}{% endif %}
 	</{{ avatar_tag }}>
 {% endif %}

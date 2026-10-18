@@ -252,8 +252,9 @@ Soft rectangles on a fixed scale. Cards and popovers have gently curved corners 
 ### Buttons
 Plain and confident: solid fills, no gradient, no border.
 - **Shape:** gently curved (8px), 40px tall (44px on touch screens), bold 14px text, 16px horizontal padding.
-- **Primary** (`c-button-primary`): Neptune Blue fill with white text and the resting shadow; hover darkens to brand-700 so the label keeps 4.5:1 (brand-500 left it at 3.7:1).
+- **Primary** (`c-button-primary`): Neptune Blue fill with white text and the resting shadow; hover darkens to brand-700 so the label keeps 4.5:1 (brand-500 left it at 3.7:1). prosilver's `button-form` / `button-form-bold` are styled the same, but only as an alias for templates Neptune doesn't override (fallbacks, extensions); Neptune's templates use `c-button-primary` and keep `button1 button` as hooks.
 - **Secondary** (`c-button-secondary`): Field fill with ink text; hover darkens to the hairline colour. Used for Cancel, Reset and similar.
+- **Secondary on a white card** (`c-button-secondary c-button-on-card`): the field fill is only about 1.1:1 against white, so on a white card the secondary button is white with a slate-300 border (dark: slate-900 with slate-700). Used for side actions on cards: Add files, the PM "Go" buttons, the Usergroups actions, the avatar gallery "Go" and the profile moderation strip. A view's one main action stays `c-button-primary`; apply-to-selection and pick-a-file buttons are secondary.
 - **Small** (`c-button-sm`, added to any of the above): 32px tall, 12px text, 12px padding, for buttons inside a panel row (PM Add, list filters, the sort menu, page jump, moderation notices). Still 44px on touch.
 - **Destructive** (`c-button-danger`): Danger red fill with white text, same shape; hover darkens to red-700 so the label keeps 4.5:1.
 - **Destructive outline** (`c-button-danger-outline`): red text and a red hairline on the card fill. Only for the broader action of a destructive pair (Delete all beside Delete marked), and always behind a confirm step: core's confirm page where core has one, otherwise `data-confirm="…"` on the button, which opens the confirm dialog (Cancel focused, the confirm button repeating the action's own label).
@@ -294,7 +295,7 @@ Plain and confident: solid fills, no gradient, no border.
 The signature component. A card split into a poster column on a faintly tinted background and a content column. The first unread post is preceded by the unread divider: a 1px brand line either side of an 11px uppercase "Unread posts" label in brand text, which is also the jump target for "View first unread post". Each unread post shows a small brand dot before its number, with "Unread post" for screen readers. Actions sit in the post's top corner as quiet icon buttons; the card lifts slightly on hover.
 
 ### Letter avatar
-When a member has no avatar, a rounded tile shows their initial on one of five soft tints (rose, amber, violet, emerald, sky), chosen from their id.
+When a member has no avatar, a rounded tile shows their initial on one of five soft tints (rose, amber, violet, emerald, sky), chosen from their id. Every initial tile comes from `avatar.html` (posts, quick reply, the header, the notification dropdown, PMs, profiles, lists), so a member has the same colour on every page; `avatar_round` gives the round version and `avatar_decorative` hides it from screen readers where the name is beside it.
 
 ## Do's and Don'ts
 

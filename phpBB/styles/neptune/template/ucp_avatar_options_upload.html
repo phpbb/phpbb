@@ -17,13 +17,13 @@
 	</div>
 	<div class="sm:col-span-2">
 		<input type="hidden" name="MAX_FILE_SIZE" value="{{ AVATAR_UPLOAD_SIZE }}" />
-		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" aria-haspopup="dialog" class="inputbox block w-full max-w-md text-sm text-slate-700 dark:text-slate-300 file:h-10 file:me-3 file:px-4 file:text-sm file:font-bold file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:cursor-pointer file:transition-colors" />
+		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" aria-haspopup="dialog" class="inputbox block w-full max-w-md text-sm text-slate-700 dark:text-slate-300 file:h-10 [@media(pointer:coarse)]:file:h-11 file:me-3 file:px-4 file:text-sm file:font-bold file:rounded-lg file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:cursor-pointer file:transition-colors" />
 
 		<input type="hidden" id="avatar-cropper-data" name="avatar_cropper_data" value=""
 			data-min-width="{{ AVATAR_MIN_WIDTH }}" data-max-width="{{ AVATAR_MAX_WIDTH }}"
 			data-min-height="{{ AVATAR_MIN_HEIGHT }}" data-max-height="{{ AVATAR_MAX_HEIGHT }}"
 			data-allowed-extensions="{{ AVATAR_ALLOWED_EXTENSIONS }}"
-			data-l-error-text="{{ lang('AJAX_ERROR_TEXT') }}" />
+			data-l-error-text="{{ lang('AJAX_ERROR_TEXT')|e('html_attr') }}" />
 	</div>
 </div>
 
@@ -89,7 +89,7 @@
 
 	<div class="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800">
 		<button type="button" class="c-button-secondary" data-cropper-action="cancel">{{ lang('CANCEL') }}</button>
-		<button type="button" class="button-form" id="avatar-cropper-save">{{ lang('SUBMIT') }}</button>
+		<button type="button" class="c-button-primary" id="avatar-cropper-save">{{ lang('SUBMIT') }}</button>
 	</div>
 </dialog>
 

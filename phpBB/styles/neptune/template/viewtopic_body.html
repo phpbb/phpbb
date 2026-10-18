@@ -140,7 +140,7 @@
 					data-poll-option-id="{{ poll_option.POLL_OPTION_ID }}"
 					data-voted="{{ poll_option.POLL_OPTION_VOTED ? 'true' : 'false' }}"
 					data-most="{{ poll_option.POLL_OPTION_MOST_VOTES and S_DISPLAY_RESULTS ? 'true' : 'false' }}"
-					data-alt-text="{{ lang('POLL_VOTED_OPTION') }}"
+					data-alt-text="{{ lang('POLL_VOTED_OPTION')|e('html_attr') }}"
 					{% if poll_option.POLL_OPTION_VOTED %} title="{{ lang('POLL_VOTED_OPTION') }}"{% endif %}
 					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-brand-500 dark:data-[voted=true]:border-brand-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-brand-400 dark:hover:border-brand-400 has-[:checked]:border-brand-500 dark:has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-500/15 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500{% endif %}">
 					<span class="poll-fill absolute inset-y-0 start-0 bg-slate-100 dark:bg-slate-800 group-data-[voted=true]:bg-brand-100 dark:group-data-[voted=true]:bg-brand-900/60 group-data-[results=false]/poll:hidden transition-[width] duration-700 ease-out motion-reduce:transition-none" style="width: {{ poll_option.POLL_OPTION_PCT }}%" aria-hidden="true"></span>
@@ -165,7 +165,7 @@
 
 		<div class="mt-4 flex items-center gap-3 flex-wrap">
 			{% if S_CAN_VOTE %}
-				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote button1 button button-form" />
+				<input type="submit" name="update" value="{{ lang('SUBMIT_VOTE') }}" class="poll_vote button1 button c-button-primary" />
 			{% endif %}
 			{% if not S_DISPLAY_RESULTS %}
 				<a href="{{ U_VIEW_RESULTS }}" class="poll_view_results c-hit text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_RESULTS') }}</a>
@@ -233,6 +233,9 @@
 								<span class="block w-12 h-12 md:w-16 md:h-16 rounded-xl overflow-hidden bg-slate-200 border-2 border-white dark:border-slate-800 shadow-sm">
 									<img src="{{ postrow.POSTER_AVATAR.src }}" loading="lazy" width="{{ postrow.POSTER_AVATAR.width }}" height="{{ postrow.POSTER_AVATAR.height }}" alt="{{ postrow.POSTER_AVATAR.username }}" class="w-full h-full object-cover" />
 								</span>
+							{% elseif postrow.POSTER_AVATAR.id %}
+								{#- Initial tile tinted by id, as on every page (avatar.html) -#}
+								<span class="block rounded-xl border-2 border-white dark:border-slate-800 shadow-sm">{% include 'avatar.html' with {'avatar_data': postrow.POSTER_AVATAR, 'username': postrow.POST_AUTHOR, 'avatar_size': 'w-12 h-12 md:w-16 md:h-16 text-lg md:text-xl', 'avatar_decorative': true} only %}</span>
 							{% else %}
 								<span class="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-lg md:text-xl text-slate-600 dark:text-slate-300 border-2 border-white dark:border-slate-800 shadow-sm select-none">
 									{{ postrow.POSTER_AVATAR.username|default(postrow.POST_AUTHOR)|first|upper }}
@@ -540,9 +543,13 @@
 			<input type="hidden" name="subject" value="{{ SUBJECT }}" />
 			{% EVENT quickreply_editor_message_before %}
 			<div class="flex items-start gap-3">
+				{% if not CURRENT_USER_AVATAR.src and CURRENT_USER_AVATAR.id %}
+				<span class="hidden sm:flex shrink-0">{% include 'avatar.html' with {'avatar_data': CURRENT_USER_AVATAR, 'username': CURRENT_USERNAME_SIMPLE, 'avatar_size': 'size-10 text-base', 'avatar_decorative': true} only %}</span>
+				{% else %}
 				<span class="hidden sm:flex shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 items-center justify-center font-bold text-slate-600 dark:text-slate-300 [&_img]:w-full [&_img]:h-full [&_img]:object-cover" aria-hidden="true">
 					{% if CURRENT_USER_AVATAR.src %}{{ avatar(CURRENT_USER_AVATAR, '') }}{% else %}{{ CURRENT_USERNAME_SIMPLE|striptags|trim|first|upper|default('U') }}{% endif %}
 				</span>
+				{% endif %}
 				<label for="qr_message" class="sr-only">{{ lang('MESSAGE_BODY') }}</label>
 				<textarea name="message" id="qr_message" rows="7" cols="76" placeholder="{{ lang('POST_REPLY') }}"
 				          class="inputbox c-input block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
@@ -551,7 +558,7 @@
 			<div class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
-				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="me-auto bg-transparent p-0 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 rounded" />
+				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="c-text-action me-auto bg-transparent p-0 text-xs" />
 				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" aria-keyshortcuts="Control+Enter Meta+Enter" class="default-submit-action c-button-primary" />
 			</div>
 		</div>

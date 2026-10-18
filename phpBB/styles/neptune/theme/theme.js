@@ -1955,7 +1955,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	// (functions_privmsgs.php get_recipient_strings(), printed in the PM folder, the MCP front
 	// page and MCP PM reports). PM compose's group list is a run of <option style="color: …">
 	// from ucp_pm_compose.php that no wrapper can reach, so #group_list is matched directly;
-	// main.css gives its selected options a pale tint so the colour stays readable there too.
+	// main.css fills its selected options with brand-600 and white text (!important); the group
+	// colour returns on deselect.
 	// [color] BBCode text in posts, PMs, previews and signatures gets the same treatment
 	// (bbcode.html renders it as <span style="color: …">); the editor's swatches are picked
 	// for the light theme, and a poster's dark red would vanish on slate in dark mode.

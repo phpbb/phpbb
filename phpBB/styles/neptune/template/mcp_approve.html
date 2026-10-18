@@ -52,7 +52,7 @@
 
 {% block confirm_yes %}
 	{% if S_APPROVE or S_RESTORE %}
-		<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="button1 button button-form">{{ lang('YES') }}</button>
+		<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="button1 button c-button-primary">{{ lang('YES') }}</button>
 	{% else %}
 		{# Disapprove deletes the post: red, like the other destructive confirms. #}
 		<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="c-button-danger">{{ lang('YES') }}</button>

@@ -616,7 +616,7 @@ video {
 	/*
 	 * Touch: fields and selects grow from 40px to 44px on coarse pointers (DESIGN.md "every
 	 * tap target 44px"; marc, 2026-10-17), so they keep lining up with the buttons, whose
-	 * components carry the same step (.c-button-*, .c-button-sm, .button-form). Covers every
+	 * components carry the same step (.c-button-*, .c-button-sm, and the .button-form alias). Covers every
 	 * text-like <input> and <select>, including core markup no template styles; min-height
 	 * beats a template's fixed h-8/h-10, and :where() keeps it at zero specificity.
 	 */
@@ -686,13 +686,6 @@ video {
 .c-logo {
   display: block;
 }
-.webpush-subscribe.c-logo-compact .logo-tagline {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0;
-		padding-bottom: 0;
-		overflow: hidden;
-	}
 .c-logo-compact .logo-tagline {
   display: none;
 }
@@ -749,31 +742,6 @@ video {
 	}
 @media (prefers-reduced-motion: reduce) {
 		.c-bar-brand-reveal {
-			transition: none;
-		}
-	}
-/**
-	* Web push subscribe notification bar
-	*
-	* Animated collapse when dismissing the subscription prompt. The max-height and
-	* opacity transition smoothly as the element is hidden via display:none or
-	* visibility:hidden by theme.js.
-	 */
-.webpush-subscribe {
-		max-height: 100px;
-		opacity: 1;
-		transition: max-height 0.3s ease-out, opacity 0.25s ease-out, padding 0.3s ease-out;
-	}
-.webpush-subscribe.hidden,
-	.webpush-subscribe[style*="display: none"] {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-		overflow: hidden;
-	}
-@media (prefers-reduced-motion: reduce) {
-		.webpush-subscribe {
 			transition: none;
 		}
 	}
@@ -858,7 +826,7 @@ video {
 	*
 	* Filled text fields and selects: no border at rest, a darker fill on hover, and on focus
 	* the card colour with a brand border and a soft halo. Every control is h-10 so it lines
-	* up with .button-form. Width stays in the template (w-full max-w-md, w-28, ...), which
+	* up with .c-button-primary. Width stays in the template (w-full max-w-md, w-28, ...), which
 	* the utilities layer lets override these classes.
 	*
 	* Neptune does not load @tailwindcss/forms, so selects and radios/checkboxes are styled
@@ -957,7 +925,7 @@ video {
 	 * (5.1:1, White-on-Blue Rule) and slate-900 on brand-400 (7.5:1); white on a lighter blue
 	 * would drop to 3.7:1. The colour is !important so it also beats the inline colour core puts
 	 * on group options (ucp_pm_compose.php, S_GROUP_OPTIONS) while the option is selected; the
-	 * group colour (lifted in dark by theme.js) returns on deselect, and core's bold stays.
+	 * group colour (lifted in dark by theme.js) returns on deselect.
 	 * The pale brand-100 / brand-950 tint used before kept the group colour but was 1.1:1
 	 * against the list, so nobody could see what was picked (twelfth audit, P1-1).
 	 */
@@ -1231,6 +1199,9 @@ video {
 	 * A box inside a <label> is left alone: the label is the target there, and stacked option
 	 * rows (posting options, ~32px apart) would otherwise get overlapping areas. Instead such a
 	 * label grows to 44px tall, as does one around a .c-choice radio (topic icons, Yes/No).
+	 * A standalone radio (no label, so it carries an aria-label: UCP » Usergroups, default
+	 * group and select) gets the same 44px treatment as a standalone box; radios with a
+	 * <label for> keep the label as their target, and their option rows sit too close.
 	 * :has() is missing before Safari 15.4; there the label just keeps its height.
 	 */
 @media (pointer: coarse) {
@@ -1238,7 +1209,8 @@ video {
 			min-height: 2.75rem;
 		}
 
-		.c-check:not(label .c-check) {
+		.c-check:not(label .c-check),
+		.c-choice[aria-label]:not(label .c-choice) {
 			--tw-shadow: inset 0 0 0 1.5px #64748b;
 			width: 2.75rem;
 			height: 2.75rem;
@@ -1250,7 +1222,8 @@ video {
 		}
 
 		.c-check:not(label .c-check):checked,
-		.c-check:not(label .c-check):indeterminate {
+		.c-check:not(label .c-check):indeterminate,
+		.c-choice[aria-label]:not(label .c-choice):checked {
 			--tw-shadow: 0 0 #0000;
 		}
 	}
@@ -1527,7 +1500,8 @@ video {
 }
 /**
 	* File picker (posting_attach_body.html). The native control, with its "Browse…" button
-	* drawn like .c-button-secondary and the chosen file name beside it.
+	* drawn like .c-button-secondary and the chosen file name beside it. 44px on touch, as
+	* the buttons (ucp_avatar_options_upload.html carries a copy of these classes).
 	 */
 .c-file-input {
   display: block;
@@ -1597,6 +1571,16 @@ video {
 .c-file-input::file-selector-button:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+}
+@media(pointer:coarse) {
+
+  .c-file-input::-webkit-file-upload-button {
+    height: 2.75rem;
+  }
+
+  .c-file-input::file-selector-button {
+    height: 2.75rem;
+  }
 }
 .c-file-input:is(.dark *) {
   --tw-text-opacity: 1;
@@ -1696,8 +1680,7 @@ video {
   background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
 }
 /**
-	* Secondary button, the quiet partner of .button-form (Cancel next to Submit). A class of
-	* its own because .button-form is unlayered and would win over background utilities.
+	* Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit).
 	 */
 .c-button-secondary {
   display: inline-flex;
@@ -1762,6 +1745,33 @@ video {
 .c-button-secondary:disabled {
   pointer-events: none;
   opacity: 0.5;
+}
+/*
+	 * On a white card the slate-100 fill is only ~1.1:1, so a secondary button there takes this
+	 * modifier: white fill with a slate-300 border (dark: slate-900 with slate-700), as marc
+	 * chose for the profile moderation strip (2026-10-17) and the side actions (2026-10-18).
+	 * Use with .c-button-secondary (and .c-button-sm); declared after it so it wins.
+	 */
+.c-button-on-card {
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+.c-button-on-card:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+}
+.c-button-on-card:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+.c-button-on-card:hover:is(.dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 /**
 	* Primary button: Neptune Blue (brand-600, 5.1:1 with white) that darkens one step to
@@ -1829,7 +1839,7 @@ video {
 }
 /**
 	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
-	* .button-form. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
+	* .c-button-primary. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
 	* drop the bold 14px label to 3.8:1. Add .c-button-sm for the 32px size.
 	* Don't combine with .button-form / .button-form-bold: they are unlayered and would win.
 	 */
@@ -2325,8 +2335,9 @@ a[data-sort-current="ascending"]::after {
   accent-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 1);
 }
 /**
-	* Native colour picker shown as a 40px tile (Manage groups » group colour, theme.js
-	* "Native colour picker"). [data-empty] = the hex field is blank, so no colour is set.
+	* Native colour picker shown as a 40px tile, 44px on touch to match the hex field beside it
+	* (Manage groups » group colour, theme.js "Native colour picker"). [data-empty] = the hex
+	* field is blank, so no colour is set.
 	 */
 .c-colour-input {
   width: 2.5rem;
@@ -2342,6 +2353,13 @@ a[data-sort-current="ascending"]::after {
   border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
   background-color: transparent;
   padding: 0px;
+}
+@media(pointer:coarse) {
+
+  .c-colour-input {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 .c-colour-input:is(.dark *) {
   --tw-border-opacity: 1;
@@ -2426,6 +2444,7 @@ a[data-sort-current="ascending"]::after {
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
 .c-avatar-dialog {
+		max-height: calc(100vh - 2rem); /* fallback: no dvh before iOS 15.4 */
 		max-height: calc(100dvh - 2rem);
 	}
 .c-avatar-dialog[open] {
@@ -2442,7 +2461,9 @@ a[data-sort-current="ascending"]::after {
     max-width: none;
     border-radius: 0px;
     border-width: 0px;
+			height: 100vh; /* fallback: no dvh before iOS 15.4 */
 			height: 100dvh;
+			max-height: 100vh;
 			max-height: 100dvh;
 			margin: 0;
   }
@@ -2582,13 +2603,6 @@ a[data-sort-current="ascending"]::after {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-.webpush-subscribe.c-emoji-handle {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0;
-		padding-bottom: 0;
-		overflow: hidden;
-	}
 .c-emoji-handle {
   display: none;
 }
@@ -2654,13 +2668,6 @@ a[data-sort-current="ascending"]::after {
   --tw-text-opacity: 1;
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
-.webpush-subscribe.c-emoji-cats button[hidden] {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0;
-		padding-bottom: 0;
-		overflow: hidden;
-	}
 .c-emoji-cats button[hidden] {
   display: none;
 }
@@ -2873,24 +2880,48 @@ a[data-sort-current="ascending"]::after {
 			background: rgb(2 6 23 / 0.5);
 		}
 
+		/*
+		 * The handle is a full-width 16px strip at the top of the sheet (pulled up over the
+		 * sheet's top padding), with the 36 x 4px bar drawn in its middle. Dragging it down
+		 * closes the sheet (emoji-picker.js "Swipe to close"); touch-action: none keeps the
+		 * page from scrolling during the drag.
+		 */
 		.c-emoji-handle {
-    margin-left: auto;
-    margin-right: auto;
-    margin-bottom: 0.25rem;
+    position: relative;
+    margin-top: -0.5rem;
     display: block;
-    height: 0.25rem;
-    width: 2.25rem;
-    border-radius: 9999px;
-    --tw-bg-opacity: 1;
-    background-color: rgb(203 213 225 / var(--tw-bg-opacity, 1));
+    height: 1rem;
+    width: 100%;
+			touch-action: none;
   }
 
-		.c-emoji-handle:is(.dark *) {
+		.c-emoji-handle::after {
+			content: "";
+			position: absolute;
+			inset-inline-start: 50%;
+			top: 50%;
+			height: 0.25rem;
+			width: 2.25rem;
+			--tw-translate-x: -50%;
+			--tw-translate-y: -50%;
+			transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+			border-radius: 9999px;
+			--tw-bg-opacity: 1;
+			background-color: rgb(203 213 225 / var(--tw-bg-opacity, 1));
+		}
+
+		.c-emoji-handle:is(.dark *)::after {
     --tw-bg-opacity: 1;
     background-color: rgb(71 85 105 / var(--tw-bg-opacity, 1));
   }
 
+		.c-emoji-handle:where([dir="rtl"], [dir="rtl"] *)::after {
+    --tw-translate-x: 50%;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  }
+
 		.c-emoji-scroll {
+			height: 45vh; /* fallback: no dvh before iOS 15.4 */
 			height: 45dvh;
 		}
 
@@ -2910,14 +2941,6 @@ a[data-sort-current="ascending"]::after {
   }
 
 		/* A tap inserts and closes the sheet, so the name line would never be read. */
-
-	.webpush-subscribe.c-emoji-foot {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0;
-		padding-bottom: 0;
-		overflow: hidden;
-	}
 		.c-emoji-foot {
     display: none;
   }
@@ -3366,11 +3389,11 @@ a[data-sort-current="ascending"]::after {
 .h-\[3px\] {
   height: 3px;
 }
-.h-\[min\(19rem\2c calc\(100dvh-2rem\)\)\] {
-  height: min(19rem, calc(100dvh - 2rem));
+.h-\[min\(19rem\2c calc\(100vh-2rem\)\)\] {
+  height: min(19rem, calc(100vh - 2rem));
 }
-.h-\[min\(44rem\2c calc\(100dvh-2rem\)\)\] {
-  height: min(44rem, calc(100dvh - 2rem));
+.h-\[min\(44rem\2c calc\(100vh-2rem\)\)\] {
+  height: min(44rem, calc(100vh - 2rem));
 }
 .h-auto {
   height: auto;
@@ -3402,8 +3425,8 @@ a[data-sort-current="ascending"]::after {
 .max-h-\[36rem\] {
   max-height: 36rem;
 }
-.max-h-\[calc\(100dvh-4rem\)\] {
-  max-height: calc(100dvh - 4rem);
+.max-h-\[calc\(100vh-4rem\)\] {
+  max-height: calc(100vh - 4rem);
 }
 .max-h-none {
   max-height: none;
@@ -4021,10 +4044,6 @@ a[data-sort-current="ascending"]::after {
 .border-red-200\/80 {
   border-color: rgb(254 202 202 / 0.8);
 }
-.border-red-300 {
-  --tw-border-opacity: 1;
-  border-color: rgb(252 165 165 / var(--tw-border-opacity, 1));
-}
 .border-slate-100 {
   --tw-border-opacity: 1;
   border-color: rgb(241 245 249 / var(--tw-border-opacity, 1));
@@ -4048,9 +4067,6 @@ a[data-sort-current="ascending"]::after {
 .border-slate-300 {
   --tw-border-opacity: 1;
   border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
-}
-.border-slate-300\/60 {
-  border-color: rgb(203 213 225 / 0.6);
 }
 .border-transparent {
   border-color: transparent;
@@ -4159,10 +4175,6 @@ a[data-sort-current="ascending"]::after {
   --tw-bg-opacity: 1;
   background-color: rgb(224 242 254 / var(--tw-bg-opacity, 1));
 }
-.bg-sky-50 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(240 249 255 / var(--tw-bg-opacity, 1));
-}
 .bg-sky-50\/70 {
   background-color: rgb(240 249 255 / 0.7);
 }
@@ -4186,9 +4198,6 @@ a[data-sort-current="ascending"]::after {
 }
 .bg-slate-200\/60 {
   background-color: rgb(226 232 240 / 0.6);
-}
-.bg-slate-200\/70 {
-  background-color: rgb(226 232 240 / 0.7);
 }
 .bg-slate-50 {
   --tw-bg-opacity: 1;
@@ -4408,8 +4417,8 @@ a[data-sort-current="ascending"]::after {
 .pe-4 {
   padding-inline-end: 1rem;
 }
-.pe-8 {
-  padding-inline-end: 2rem;
+.pe-6 {
+  padding-inline-end: 1.5rem;
 }
 .ps-1 {
   padding-inline-start: 0.25rem;
@@ -4624,10 +4633,6 @@ a[data-sort-current="ascending"]::after {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-800, 213.2 60.3% 27.6%) / var(--tw-text-opacity, 1));
 }
-.text-emerald-500 {
-  --tw-text-opacity: 1;
-  color: rgb(16 185 129 / var(--tw-text-opacity, 1));
-}
 .text-emerald-600 {
   --tw-text-opacity: 1;
   color: rgb(5 150 105 / var(--tw-text-opacity, 1));
@@ -4675,10 +4680,6 @@ a[data-sort-current="ascending"]::after {
 .text-sky-700 {
   --tw-text-opacity: 1;
   color: rgb(3 105 161 / var(--tw-text-opacity, 1));
-}
-.text-sky-900 {
-  --tw-text-opacity: 1;
-  color: rgb(12 74 110 / var(--tw-text-opacity, 1));
 }
 .text-slate-300 {
   --tw-text-opacity: 1;
@@ -4873,9 +4874,6 @@ a[data-sort-current="ascending"]::after {
 .duration-200 {
   transition-duration: 200ms;
 }
-.duration-300 {
-  transition-duration: 300ms;
-}
 .duration-700 {
   transition-duration: 700ms;
 }
@@ -5052,8 +5050,10 @@ a[data-sort-current="ascending"]::after {
 }
 
 /**
-* Posting form submit buttons (unlayered so the prosilver fallback posting templates
-* receive the design-system button styling).
+* .button-form / .button-form-bold: prosilver's primary button classes, kept only as an alias
+* for templates Neptune doesn't override (prosilver fallback, extensions), so they get the
+* design-system look. Unlayered, so they beat utilities. Neptune's own templates use
+* .c-button-primary (DESIGN.md Buttons); don't add .button-form to a Neptune template.
  */
 .button-form,
 .button-form-bold {
@@ -5383,40 +5383,6 @@ a[data-sort-current="ascending"]::after {
 		overflow-wrap: anywhere;
 	}
 }
-.group\/poll[data-results="false"] .group-data-\[results\=false\]\/poll\:hidden.webpush-subscribe {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-		overflow: hidden;
-	}
-@media (min-width: 640px) {
-
-	.sm\:hidden.webpush-subscribe {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-		overflow: hidden;
-	}
-}
-@media (min-width: 768px) {
-
-	.md\:hidden.webpush-subscribe {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-		overflow: hidden;
-	}
-}
-.\[\&\:\:-webkit-details-marker\]\:hidden.webpush-subscribe::-webkit-details-marker {
-		max-height: 0;
-		opacity: 0;
-		padding-top: 0 !important;
-		padding-bottom: 0 !important;
-		overflow: hidden;
-	}
 .file\:me-3::-webkit-file-upload-button {
   margin-inline-end: 0.75rem;
 }
@@ -5961,6 +5927,20 @@ a[data-sort-current="ascending"]::after {
 .group[data-voted="true"] .group-data-\[voted\=true\]\:font-bold {
   font-weight: 700;
 }
+@supports (height:100dvh) {
+
+  .supports-\[height\:100dvh\]\:h-\[min\(19rem\2c calc\(100dvh-2rem\)\)\] {
+    height: min(19rem, calc(100dvh - 2rem));
+  }
+
+  .supports-\[height\:100dvh\]\:h-\[min\(44rem\2c calc\(100dvh-2rem\)\)\] {
+    height: min(44rem, calc(100dvh - 2rem));
+  }
+
+  .supports-\[height\:100dvh\]\:max-h-\[calc\(100dvh-4rem\)\] {
+    max-height: calc(100dvh - 4rem);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
 
   @keyframes spin {
@@ -6062,9 +6042,6 @@ a[data-sort-current="ascending"]::after {
 }
 .dark\:border-red-900\/50:is(.dark *) {
   border-color: rgb(127 29 29 / 0.5);
-}
-.dark\:border-red-900\/60:is(.dark *) {
-  border-color: rgb(127 29 29 / 0.6);
 }
 .dark\:border-slate-600:is(.dark *) {
   --tw-border-opacity: 1;
@@ -6318,10 +6295,6 @@ a[data-sort-current="ascending"]::after {
 .dark\:text-rose-300:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(253 164 175 / var(--tw-text-opacity, 1));
-}
-.dark\:text-sky-100:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(224 242 254 / var(--tw-text-opacity, 1));
 }
 .dark\:text-sky-300:is(.dark *) {
   --tw-text-opacity: 1;
@@ -7443,8 +7416,16 @@ a[data-sort-current="ascending"]::after {
     margin-inline-start: 0.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:mt-4 {
+    margin-top: 1rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:inline-flex {
     display: inline-flex;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:hidden {
+    display: none;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:size-11 {
@@ -7519,14 +7500,23 @@ a[data-sort-current="ascending"]::after {
     margin-bottom: calc(0px * var(--tw-space-y-reverse));
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    --tw-space-y-reverse: 0;
+    margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+    margin-bottom: calc(1rem * var(--tw-space-y-reverse));
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:py-3 {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }
 
-  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-0\.5::after {
-    content: var(--tw-content);
-    inset: -0.125rem;
+  .\[\@media\(pointer\:coarse\)\]\:file\:h-11::-webkit-file-upload-button {
+    height: 2.75rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:file\:h-11::file-selector-button {
+    height: 2.75rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-1::after {
@@ -7557,5 +7547,9 @@ a[data-sort-current="ascending"]::after {
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-\[15px\]::after {
     content: var(--tw-content);
     inset: -15px;
+  }
+
+  input+.\[\@media\(pointer\:coarse\)\]\:\[input\+\&\]\:ms-3 {
+    margin-inline-start: 0.75rem;
   }
 }
