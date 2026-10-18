@@ -355,7 +355,8 @@ document.addEventListener('input', (event) => {
  */
 document.addEventListener('click', (event) => {
 	const button = event.target.closest?.('[data-attach-inline]');
-	if (!button || typeof window.attachInline !== 'function') {
+	// aria-disabled: its row is busy deleting (attachments.js setBusy keeps the focused button enabled)
+	if (!button || button.getAttribute('aria-disabled') === 'true' || typeof window.attachInline !== 'function') {
 		return;
 	}
 
@@ -2005,11 +2006,12 @@ document.addEventListener('DOMContentLoaded', () => {
 	// from ucp_pm_compose.php that no wrapper can reach, so #group_list is matched directly;
 	// main.css fills its selected options with brand-600 and white text (!important); the group
 	// colour returns on deselect.
-	// [color] BBCode text in posts, PMs, previews and signatures gets the same treatment
+	// [color] BBCode text in posts, PMs, previews, signatures, forum rules and forum descriptions
+	// (.forum-rules, .forum-desc) gets the same treatment
 	// (bbcode.html renders it as <span style="color: …">); the editor's swatches are picked
 	// for the light theme, and a poster's dark red would vanish on slate in dark mode.
 	const groupColourSelector = '.username-coloured, .group-coloured, :is(.forum-mods, .core-coloured) [style*="color"], '
-		+ '#group_list option[style*="color"], :is(.content, .signature) span[style^="color"]';
+		+ '#group_list option[style*="color"], :is(.content, .signature, .forum-rules, .forum-desc) span[style^="color"]';
 	const groupColourTarget = 4.5;
 	const darkSurface = [ 30, 41, 59 ];
 	const toLinear = (v) => {

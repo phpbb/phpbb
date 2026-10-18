@@ -423,6 +423,8 @@
 		}
 	};
 
+	// The focused button is only marked aria-disabled (styled like disabled, clicks ignored while
+	// the row is aria-busy): disabling it would drop keyboard focus to <body> (fifteenth audit P2-4)
 	const setBusy = (row, busy) => {
 		if (busy) {
 			row.setAttribute('aria-busy', 'true');
@@ -430,7 +432,12 @@
 			row.removeAttribute('aria-busy');
 		}
 		row.querySelectorAll('button').forEach((button) => {
-			button.disabled = busy;
+			if (busy && button === document.activeElement) {
+				button.setAttribute('aria-disabled', 'true');
+			} else {
+				button.disabled = busy;
+				button.removeAttribute('aria-disabled');
+			}
 		});
 	};
 
@@ -600,11 +607,12 @@
 			return;
 		}
 
+		const hadFocus = row.contains(document.activeElement);
 		setBusy(row, true);
 		enqueue(async () => {
 			const index = indexOf(row.dataset.attachId);
 			if (index < 0) {
-				removeRow(row);
+				removeRow(row, hadFocus);
 				return;
 			}
 
@@ -614,18 +622,22 @@
 				const answer = await send(fields);
 				updateBbcode('removal', index);
 				setData(answer);
-				removeRow(row);
+				removeRow(row, hadFocus);
 			} catch (error) {
 				setBusy(row, false);
+				// Back on Delete before the alert opens, so closing the alert returns here
+				if (hadFocus) {
+					$('[data-attach-delete]', row)?.focus();
+				}
 				alertError([ error instanceof UploadError ? error.message : lang.GENERIC_ERROR ]);
 			}
 		});
 	};
 
-	// Drop a row and keep keyboard focus nearby
-	const removeRow = (row) => {
+	// Drop a row and keep keyboard focus nearby. A delete that waited for the server passes
+	// hadFocus from before the request, since focus may have moved since.
+	const removeRow = (row, hadFocus = row.contains(document.activeElement)) => {
 		const next = row.nextElementSibling || row.previousElementSibling;
-		const hadFocus = row.contains(document.activeElement);
 		row.remove();
 		sync();
 		if (hadFocus) {
@@ -655,7 +667,11 @@
 		const button = event.target.closest('[data-attach-delete]');
 		if (button && list.contains(button)) {
 			event.preventDefault();
-			remove(button.closest('[data-attach-row]'));
+			const row = button.closest('[data-attach-row]');
+			// Already deleting: the focused Delete stays enabled (aria-disabled) to keep focus
+			if (!row.hasAttribute('aria-busy')) {
+				remove(row);
+			}
 		}
 	});
 

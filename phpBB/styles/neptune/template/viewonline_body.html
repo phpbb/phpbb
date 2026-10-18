@@ -46,7 +46,7 @@
 						{% for user_row in loops.user_row %}
 							<tr class="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
 								<td class="px-4 sm:px-5 py-3.5">
-									<div class="font-semibold text-slate-800 dark:text-slate-100 break-words">
+									<div class="c-username-title font-semibold text-slate-800 dark:text-slate-100 break-words">
 										{% EVENT viewonline_body_username_prepend %}{{ user_row.USERNAME_FULL }}{% EVENT viewonline_body_username_append %}
 									</div>
 									<span class="sm:hidden block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ user_row.LASTUPDATE }}</span>

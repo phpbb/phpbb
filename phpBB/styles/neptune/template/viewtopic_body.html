@@ -69,7 +69,7 @@
 				{% endif %}
 			</div>
 			{% if FORUM_RULES %}
-				<div class="leading-relaxed ps-6">{{ FORUM_RULES }}</div>
+				<div class="forum-rules leading-relaxed ps-6">{{ FORUM_RULES }}</div>
 			{% endif %}
 		</div>
 	{% endif %}
@@ -256,7 +256,7 @@
 							{% EVENT viewtopic_body_post_author_before %}
 							{#- Not a heading: the poster column comes before the post's own h2 (its subject), so an
 							    h3 here put a level-3 heading ahead of its level-2 parent. -#}
-							<p class="text-sm md:text-base font-bold text-slate-800 dark:text-white truncate [&_a:hover]:underline">
+							<p class="c-username-title text-sm md:text-base font-bold text-slate-800 dark:text-white truncate">
 								{% if postrow.U_POST_AUTHOR %}{{ postrow.POST_AUTHOR_FULL }}{% else %}<span class="text-slate-500 dark:text-slate-400 italic">{{ postrow.POST_AUTHOR_FULL }}</span>{% endif %}
 							</p>
 							{% EVENT viewtopic_body_post_author_after %}

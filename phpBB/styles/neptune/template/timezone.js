@@ -167,7 +167,18 @@
 		tzDate.addEventListener('change', () => phpbb.timezoneSwitchDate(false));
 
 		if (suggest) {
-			suggest.addEventListener('click', () => phpbb.timezonePreselectSelect(true));
+			suggest.addEventListener('click', () => {
+				phpbb.timezonePreselectSelect(true);
+
+				// Taking the suggestion hides the button that was just pressed. Move focus to the
+				// zone select it narrowed (its label and value are read on focus) and announce the
+				// chosen time through theme.js's live region (fifteenth audit P2-4).
+				byId('timezone')?.focus();
+				const chosen = tzDate.selectedOptions[0]?.textContent.trim();
+				if (chosen && typeof window.announce === 'function') {
+					window.announce(chosen);
+				}
+			});
 		}
 
 		phpbb.timezoneEnableDateSelection();

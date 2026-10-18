@@ -20,9 +20,9 @@
 				<li class="inline-flex items-center gap-1 [@media(pointer:coarse)]:gap-2.5 h-8 ps-3 {{ S_EDIT_POST ? 'pe-3' : 'pe-1' }} rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200">
 					{% if recipient.IS_GROUP %}
 						{{ Icon('font', 'users', '', true, 'w-4 text-slate-500 dark:text-slate-400') }}
-						<a href="{{ recipient.U_VIEW }}"{% if recipient.COLOUR %} style="color: {{ recipient.COLOUR }}"{% endif %} class="group-coloured hover:opacity-80 transition-opacity">{{ recipient.NAME }}</a>
+						<a href="{{ recipient.U_VIEW }}"{% if recipient.COLOUR %} style="color: {{ recipient.COLOUR }}"{% endif %} class="group-coloured hover:underline underline-offset-2">{{ recipient.NAME }}</a>
 					{% else %}
-						<span class="[&_a]:hover:opacity-80 [&_a]:transition-opacity">{{ recipient.NAME_FULL }}</span>
+						<span class="c-username-title">{{ recipient.NAME_FULL }}</span>
 					{% endif %}
 					{% if not S_EDIT_POST %}
 						<button type="submit" name="remove_{{ recipient.TYPE }}[{{ recipient.UG_ID }}]" title="{{ lang('REMOVE') }}" aria-label="{{ lang('REMOVE') ~ lang('COLON') }} {{ (recipient.IS_GROUP ? recipient.NAME : recipient.NAME_FULL)|striptags|replace({'"': '&quot;'}) }}" class="relative ms-0.5 inline-flex items-center justify-center size-6 rounded-full text-slate-500 dark:text-slate-400 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-950/60 dark:hover:text-red-400 transition-colors cursor-pointer">
@@ -55,7 +55,7 @@
 			<div>
 				<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD_MASS') ~ lang('COLON') }}</label>
 				<textarea id="username_list" name="username_list" rows="2" cols="50" class="inputbox c-input h-auto py-2 w-full resize-y"></textarea>
-					<div class="mt-2 flex flex-wrap items-center gap-2">
+					<div class="mt-2 flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
 						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary c-button-sm" />
 						<input type="submit" name="add_bcc" value="{{ lang('ADD_BCC') }}" class="c-button-secondary c-button-sm" />
 						{% EVENT posting_pm_header_find_username_before %}
@@ -78,7 +78,7 @@
 			<div class="{{ add_grid }}">
 				<div>
 					<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD') ~ lang('COLON') }}</label>
-					<div class="flex flex-wrap items-center gap-2">
+					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
 						<input type="text" name="username_list" id="username_list" size="20" value="" data-enter-click="input[name=add_to]" class="inputbox c-input w-full max-w-xs" />
 						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary" />
 						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit ms-1 {{ rcpt_find }}">{{ lang('FIND_USERNAME') }}</a>

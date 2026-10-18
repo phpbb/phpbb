@@ -42,7 +42,7 @@
 					{% endif %}
 				</div>
 				<div class="min-w-0">
-					<div class="text-sm md:text-base font-bold text-slate-800 dark:text-white break-words">
+					<div class="c-username-title text-sm md:text-base font-bold text-slate-800 dark:text-white break-words">
 						{% apply spaceless %}
 							{% EVENT ucp_pm_viewmessage_author_full_before %}
 							{{ MESSAGE_AUTHOR_FULL }}
@@ -184,8 +184,8 @@
 			<p class="author text-xs text-slate-500 dark:text-slate-400 leading-relaxed pb-3 border-b border-slate-100 dark:border-slate-800/60">
 				<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('SENT_AT') ~ lang('COLON') }}</strong> {{ SENT_DATE }}
 				<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('PM_FROM') ~ lang('COLON') }}</strong> {{ MESSAGE_AUTHOR_FULL }}
-				{% if S_TO_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</strong> {% for to_recipient in loops.to_recipient %}{% if to_recipient.NAME_FULL %}{{ to_recipient.NAME_FULL }}{% else %}<a href="{{ to_recipient.U_VIEW }}"{% if to_recipient.COLOUR %} style="color:{{ to_recipient.COLOUR }};"{% endif %} class="group-coloured hover:opacity-80 transition-opacity"><strong>{{ to_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
-				{% if S_BCC_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</strong> {% for bcc_recipient in loops.bcc_recipient %}{% if bcc_recipient.NAME_FULL %}{{ bcc_recipient.NAME_FULL }}{% else %}<a href="{{ bcc_recipient.U_VIEW }}"{% if bcc_recipient.COLOUR %} style="color:{{ bcc_recipient.COLOUR }};"{% endif %} class="group-coloured hover:opacity-80 transition-opacity"><strong>{{ bcc_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
+				{% if S_TO_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('TO') ~ lang('COLON') }}</strong> {% for to_recipient in loops.to_recipient %}{% if to_recipient.NAME_FULL %}{{ to_recipient.NAME_FULL }}{% else %}<a href="{{ to_recipient.U_VIEW }}"{% if to_recipient.COLOUR %} style="color:{{ to_recipient.COLOUR }};" class="group-coloured hover:underline underline-offset-2"{% else %} class="text-brand-600 dark:text-brand-400 hover:underline underline-offset-2"{% endif %}><strong>{{ to_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
+				{% if S_BCC_RECIPIENT %}<br /><strong class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('BCC') ~ lang('COLON') }}</strong> {% for bcc_recipient in loops.bcc_recipient %}{% if bcc_recipient.NAME_FULL %}{{ bcc_recipient.NAME_FULL }}{% else %}<a href="{{ bcc_recipient.U_VIEW }}"{% if bcc_recipient.COLOUR %} style="color:{{ bcc_recipient.COLOUR }};" class="group-coloured hover:underline underline-offset-2"{% else %} class="text-brand-600 dark:text-brand-400 hover:underline underline-offset-2"{% endif %}><strong>{{ bcc_recipient.NAME }}</strong></a>{% endif %}&nbsp;{% endfor %}{% endif %}
 			</p>
 
 			{% EVENT ucp_pm_viewmessage_message_content_before %}

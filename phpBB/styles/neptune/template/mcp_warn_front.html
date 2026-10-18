@@ -17,7 +17,7 @@
 				{% for row in rows %}
 					<tr class="row transition-colors {% if row.S_ROW_COUNT is odd %}bg2 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg1 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
 						<td class="p-3.5 ps-4 align-top">
-							<div class="text-sm font-semibold">{{ row.USERNAME_FULL }}</div>
+							<div class="c-username-title text-sm font-semibold">{{ row.USERNAME_FULL }}</div>
 							<div class="sm:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400">{{ row.WARNING_TIME }}</div>
 						</td>
 						<td class="p-3.5 align-top text-end tabular-nums">

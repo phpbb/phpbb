@@ -649,6 +649,34 @@ video {
 		display: inline;
 		vertical-align: text-bottom;
 	}
+
+	/*
+	 * Usernames from core's get_username_string(): <a class="username"> for a member without a
+	 * group colour, <a class="username-coloured" style="color: …"> with one. Preflight makes
+	 * links inherit colour and lose their underline, so a name read as the text around it
+	 * (WCAG 1.4.1). Semibold everywhere, brand when there is no group colour, underline on
+	 * hover (marc, 2026-10-18: option A, fifteenth audit P2-1). Set here so core, child-style
+	 * and extension markup is covered; a:where() weighs (0,0,1), enough to beat preflight's
+	 * "a { color: inherit }" and nothing more, so any utility still wins. A name that is the
+	 * title of its row or header keeps that text's ink and weight through .c-username-title.
+	 */
+	a:where(.username, .username-coloured) {
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+	a:where(.username, .username-coloured):hover {
+  text-decoration-line: underline;
+}
+
+	a:where(.username) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
+}
+
+	a:where(.username):is(.dark *) {
+  --tw-text-opacity: 1;
+  color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
+}
 .container {
   width: 100%;
   margin-right: auto;
@@ -1494,6 +1522,18 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
+/*
+	 * A username that is the title of its row or header (the poster column, the PM author, the
+	 * member list, team and who-is-online rows, MCP user headers) reads like a topic title: it
+	 * keeps the wrapper's ink and weight instead of the brand semibold of names inside text.
+	 * A group colour still shows, and the hover underline stays.
+	 */
+.c-username-title a:where(.username) {
+		color: inherit;
+	}
+.c-username-title a:where(.username, .username-coloured) {
+		font-weight: inherit;
+	}
 .notification-reported .c-notification-title strong,
 	.notification-disapproved .c-notification-title strong {
   --tw-text-opacity: 1;
@@ -1752,6 +1792,10 @@ video {
   pointer-events: none;
   opacity: 0.5;
 }
+.c-button-secondary[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
 /*
 	 * On a white card the slate-100 fill is only ~1.1:1, so a secondary button there takes this
 	 * modifier: white fill with a slate-300 border (dark: slate-900 with slate-700), as marc
@@ -1843,6 +1887,10 @@ video {
   pointer-events: none;
   opacity: 0.5;
 }
+.c-button-primary[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
 /**
 	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
 	* .c-button-primary. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
@@ -1903,6 +1951,10 @@ video {
   --tw-ring-offset-color: #0f172a;
 }
 .c-button-danger:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.c-button-danger[aria-disabled="true"] {
   pointer-events: none;
   opacity: 0.5;
 }
@@ -1977,6 +2029,10 @@ video {
   pointer-events: none;
   opacity: 0.5;
 }
+.c-button-danger-outline[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
 /**
 	* Compact size for any of the buttons above: 32px, 12px text, for rows that sit inside a
 	* panel (PM Add, list filters, the sort menu, page jump, moderation notices). Combine it
@@ -1998,12 +2054,13 @@ video {
 }
 /**
 	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
-	* signatures. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
+	* signatures, plus forum rules and forum descriptions (.forum-rules, .forum-desc), which core
+	* also renders from BBCode. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
 	* tag still comes from core's s9e defaults, so the shared look lives here. Preflight strips it all otherwise: links
 	* looked like body text, lists lost their bullets, quotes and code had no box at all.
 	* Wrapped in :where() so the rules weigh nothing and any utility on a .content panel wins.
 	 */
-:where(.content, .signature) a.postlink {
+:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]) {
   font-weight: 500;
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
@@ -2011,41 +2068,41 @@ video {
   text-decoration-color: hsl(var(--brand-600, 211.8 56% 45.5%) / 0.4);
   text-underline-offset: 2px;
 }
-:where(.content, .signature) a.postlink:hover {
+:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]):hover {
   text-decoration-color: currentColor;
 }
-:where(.content, .signature) a.postlink:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]):is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
   text-decoration-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / 0.4);
 }
 /* Named element, not :where(ul, ol): the zero-specificity form lost to preflight's
 	   "ul, ol { margin: 0; padding: 0 }", so lists sat flush with their bullets outside */
-:where(.content, .signature) ul,
-	:where(.content, .signature) ol {
+:where(.content, .signature, .forum-rules, .forum-desc) ul,
+	:where(.content, .signature, .forum-rules, .forum-desc) ol {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
   padding-inline-start: 1.5rem;
 }
-:where(.content, .signature) ul {
+:where(.content, .signature, .forum-rules, .forum-desc) ul {
 		list-style-type: disc;
 	}
 /* [list=1], [list=a] … set list-style-type inline; a bare <ol> gets numbers */
-:where(.content, .signature) ol:not([style*="list-style-type"]) {
+:where(.content, .signature, .forum-rules, .forum-desc) ol:not([style*="list-style-type"]) {
 		list-style-type: decimal;
 	}
-:where(.content, .signature) li {
+:where(.content, .signature, .forum-rules, .forum-desc) li {
   margin-top: 0.125rem;
   margin-bottom: 0.125rem;
 }
-:where(.content, .signature) img.postimage {
+:where(.content, .signature, .forum-rules, .forum-desc) img.postimage {
   display: inline-block;
   height: auto;
   max-width: 100%;
   border-radius: var(--radius);
 }
 /* Quote: a field-coloured panel; a nested quote steps back to the card colour */
-:where(.content, .signature) blockquote {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
   border-radius: var(--radius);
@@ -2060,20 +2117,20 @@ video {
   padding-bottom: 0.75rem;
   font-size: 0.95em;
 }
-:where(.content, .signature) blockquote:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   background-color: rgb(30 41 59 / 0.6);
 }
-:where(.content, .signature) blockquote blockquote {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote blockquote {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
-:where(.content, .signature) blockquote blockquote:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote blockquote:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
 }
-:where(.content, .signature) blockquote cite {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite {
   margin-bottom: 0.375rem;
   display: flex;
   flex-wrap: wrap;
@@ -2086,33 +2143,33 @@ video {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) blockquote cite:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) blockquote cite a {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a {
   font-weight: 400;
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) blockquote cite a:hover {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a:hover {
   text-decoration-line: underline;
 }
-:where(.content, .signature) blockquote cite a:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) blockquote cite .responsive-hide {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite .responsive-hide {
   font-weight: 400;
   --tw-text-opacity: 1;
   color: rgb(100 116 139 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) blockquote cite .responsive-hide:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite .responsive-hide:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 /* Code: a bordered box with a label row ("Code: Select all") over a scrolling <pre> */
-:where(.content, .signature) .codebox {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
   overflow: hidden;
@@ -2123,7 +2180,7 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
-:where(.content, .signature) .codebox:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
@@ -2131,7 +2188,7 @@ video {
 }
 /* On touch the label row loses its padding and "Select all" fills a 44px row instead:
 	   .codebox clips overflow, so an ::after hit area reaching past the row would be cut off */
-:where(.content, .signature) .codebox > p {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p {
   margin: 0px;
   display: flex;
   align-items: center;
@@ -2152,19 +2209,19 @@ video {
 }
 @media(pointer:coarse) {
 
-  :where(.content, .signature) .codebox > p {
+  :where(.content, .signature, .forum-rules, .forum-desc) .codebox > p {
     min-height: 2.75rem;
     padding-top: 0px;
     padding-bottom: 0px;
   }
 }
-:where(.content, .signature) .codebox > p:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(30 41 59 / var(--tw-border-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) .codebox > p :where(a, button) {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button) {
   margin-inline-start: auto;
   border-radius: calc(var(--radius) - 4px);
   font-size: 0.75rem;
@@ -2175,27 +2232,27 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) .codebox > p :where(a, button):hover {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):hover {
   text-decoration-line: underline;
 }
-:where(.content, .signature) .codebox > p :where(a, button):focus {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-:where(.content, .signature) .codebox > p :where(a, button):focus-visible {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):focus-visible {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
-:where(.content, .signature) .codebox > p :where(a, button):is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
 @media(pointer:coarse) {
 
-  :where(.content, .signature) .codebox > p :where(a, button) {
+  :where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button) {
     min-height: 2.75rem;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
@@ -2203,7 +2260,7 @@ video {
 }
 /* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
 	   keyboard; the ring is inset because .codebox clips anything outside it */
-:where(.content, .signature) .codebox pre {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
   margin: 0px;
   max-height: 24rem;
   overflow: auto;
@@ -2216,15 +2273,15 @@ video {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) .codebox pre:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature) .codebox pre:focus {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-:where(.content, .signature) .codebox pre:focus-visible {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre:focus-visible {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
@@ -2232,11 +2289,11 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
-:where(.content, .signature) .codebox pre {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
 		-moz-tab-size: 4;
 		     tab-size: 4;
 	}
-:where(.content, .signature) .codebox code {
+:where(.content, .signature, .forum-rules, .forum-desc) .codebox code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 		white-space: pre;
 }
@@ -4859,11 +4916,6 @@ a[data-sort-current="ascending"]::after {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
-.transition-opacity {
-  transition-property: opacity;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
 .transition-shadow {
   transition-property: box-shadow;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -5111,6 +5163,11 @@ a[data-sort-current="ascending"]::after {
   pointer-events: none;
   opacity: 0.5;
 }
+.button-form[aria-disabled="true"],
+.button-form-bold[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.5;
+}
 .button-form,
 .button-form-bold {
   cursor: pointer;
@@ -5273,18 +5330,18 @@ a[data-sort-current="ascending"]::after {
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 
-:where(.content, .signature) .mention {
+:where(.content, .signature, .forum-rules, .forum-desc) .mention {
   font-weight: 600;
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
 
-:where(.content, .signature) .mention:is(.dark *) {
+:where(.content, .signature, .forum-rules, .forum-desc) .mention:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
 
-:where(.content, .signature) a.mention:hover {
+:where(.content, .signature, .forum-rules, .forum-desc) a.mention:hover {
   text-decoration-line: underline;
 }
 
@@ -5368,22 +5425,22 @@ a[data-sort-current="ascending"]::after {
 	}
 
 	/* Code prints in full instead of being cut off at the scroll box */
-	:where(.content, .signature) .codebox pre {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
 		max-height: none;
 		overflow: visible;
 	}
 
-	:where(.content, .signature) .codebox code {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox code {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 
 	/* Links in posts keep their underline and print their address */
-	:where(.content, .signature) a.postlink {
+	:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]) {
 		text-decoration: underline;
 	}
 
-	:where(.content, .signature) a.postlink[href^="http"]::after {
+	:where(.content, .signature, .forum-rules, .forum-desc) a.postlink[href^="http"]::after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
 		overflow-wrap: anywhere;
@@ -5638,9 +5695,6 @@ a[data-sort-current="ascending"]::after {
 }
 .hover\:underline:hover {
   text-decoration-line: underline;
-}
-.hover\:opacity-80:hover {
-  opacity: 0.8;
 }
 .hover\:shadow-md:hover {
   --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -7244,6 +7298,15 @@ a[data-sort-current="ascending"]::after {
   width: 100%;
   height: 100%;
 }
+.\[\&_\.footer-copyright_a\]\:font-semibold .footer-copyright a {
+  font-weight: 600;
+}
+.\[\&_\.footer-copyright_a\]\:underline .footer-copyright a {
+  text-decoration-line: underline;
+}
+.\[\&_\.footer-copyright_a\]\:underline-offset-2 .footer-copyright a {
+  text-underline-offset: 2px;
+}
 .\[\&_a\:hover\]\:underline a:hover {
   text-decoration-line: underline;
 }
@@ -7262,14 +7325,6 @@ a[data-sort-current="ascending"]::after {
 }
 .\[\&_a\]\:underline-offset-2 a {
   text-underline-offset: 2px;
-}
-.\[\&_a\]\:transition-opacity a {
-  transition-property: opacity;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
-.\[\&_a\]\:hover\:opacity-80:hover a {
-  opacity: 0.8;
 }
 .dark\:\[\&_a\]\:text-brand-400 a:is(.dark *) {
   --tw-text-opacity: 1;
@@ -7501,6 +7556,10 @@ a[data-sort-current="ascending"]::after {
 
   .\[\@media\(pointer\:coarse\)\]\:gap-y-3 {
     row-gap: 0.75rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:gap-y-3\.5 {
+    row-gap: 0.875rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:gap-y-7 {

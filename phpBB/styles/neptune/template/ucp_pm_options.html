@@ -95,7 +95,7 @@
 								<span class="block text-sm font-semibold text-slate-800 dark:text-slate-200" aria-hidden="true">&nbsp;</span>
 							{% endif %}
 						</div>
-						<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
+						<div class="sm:col-span-2 flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
 							{% if S_COND_SELECT %}
 								{% if S_TEXT_CONDITION %}
 									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" aria-labelledby="rule_if_label rule_check_current rule_rule_current" maxlength="250" class="inputbox medium c-input w-full sm:w-64" />

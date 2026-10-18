@@ -31,7 +31,7 @@
 						<div class="sm:col-span-1 sm:pt-2.5">
 							<label for="{{ PASSWORD_CREDENTIAL }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
 						</div>
-						<div class="sm:col-span-2 space-y-2">
+						<div class="sm:col-span-2 space-y-2 [@media(pointer:coarse)]:space-y-3.5">
 							<input type="password" id="{{ PASSWORD_CREDENTIAL }}" name="{{ PASSWORD_CREDENTIAL }}" size="25" autocomplete="current-password"{% if S_ADMIN_AUTH %} autofocus{% endif %} class="inputbox autowidth c-input w-full max-w-md" />
 
 							{% if S_DISPLAY_FULL_LOGIN and (U_SEND_PASSWORD or U_RESEND_ACTIVATION) %}

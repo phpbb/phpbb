@@ -64,7 +64,7 @@
 							</a>
 						</h3>
 						{% if forumrow.FORUM_DESC %}
-							<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">{{ forumrow.FORUM_DESC|raw }}</p>
+							<p class="forum-desc text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">{{ forumrow.FORUM_DESC|raw }}</p>
 						{% endif %}
 						{% if forumrow.MODERATORS %}
 							<p class="forum-mods text-xs text-slate-500 dark:text-slate-400 mt-1.5">
@@ -146,7 +146,7 @@
 						<!-- Subforums inline list -->
 						{% if forumrow.subforum and forumrow.S_LIST_SUBFORUMS %}
 							{% EVENT forumlist_body_subforums_before %}
-							<div class="forum-subs flex items-center gap-2 mt-1.5 flex-wrap">
+							<div class="forum-subs flex items-center gap-2 mt-1.5 [@media(pointer:coarse)]:mt-3.5 [@media(pointer:coarse)]:gap-y-7 flex-wrap">
 								<span class="text-[11px] uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400">{{ forumrow.L_SUBFORUM_STR ~ lang('COLON') }}</span>
 								{% for subforum in forumrow.subforum %}
 									<span class="inline-flex items-center">
@@ -209,7 +209,7 @@
 									{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}
 								</a>
 							{% endif %}
-							<span class="inline md:block md:truncate text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
+							<span class="inline md:block md:truncate text-[11px] text-slate-600 dark:text-slate-300">
 								{{ lang('POST_BY_AUTHOR') }} {% EVENT forumlist_body_last_poster_username_prepend %}{{ forumrow.LAST_POSTER_FULL|raw }}{% EVENT forumlist_body_last_poster_username_append %}
 								{# The subject already links to the last post; the icon is only needed without it #}
 								{% if not S_IS_BOT and not forumrow.S_DISPLAY_SUBJECT %}

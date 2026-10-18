@@ -35,7 +35,7 @@
 				</h1>
 				{% EVENT viewforum_forum_title_after %}
 				{% if FORUM_DESC %}
-					<p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed max-w-3xl">
+					<p class="forum-desc text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed max-w-3xl">
 						{{ FORUM_DESC }}
 					</p>
 				{% endif %}
@@ -80,7 +80,7 @@
 				{% endif %}
 			</div>
 			{% if FORUM_RULES %}
-				<div class="leading-relaxed ps-6">
+				<div class="forum-rules leading-relaxed ps-6">
 					{{ FORUM_RULES }}
 				</div>
 			{% endif %}

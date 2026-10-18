@@ -303,6 +303,24 @@
 		display: inline;
 		vertical-align: text-bottom;
 	}
+
+	/*
+	 * Usernames from core's get_username_string(): <a class="username"> for a member without a
+	 * group colour, <a class="username-coloured" style="color: …"> with one. Preflight makes
+	 * links inherit colour and lose their underline, so a name read as the text around it
+	 * (WCAG 1.4.1). Semibold everywhere, brand when there is no group colour, underline on
+	 * hover (marc, 2026-10-18: option A, fifteenth audit P2-1). Set here so core, child-style
+	 * and extension markup is covered; a:where() weighs (0,0,1), enough to beat preflight's
+	 * "a { color: inherit }" and nothing more, so any utility still wins. A name that is the
+	 * title of its row or header keeps that text's ink and weight through .c-username-title.
+	 */
+	a:where(.username, .username-coloured) {
+		@apply font-semibold underline-offset-2 hover:underline;
+	}
+
+	a:where(.username) {
+		@apply text-brand-600 dark:text-brand-400;
+	}
 }
 
 /**
@@ -774,6 +792,20 @@
 		@apply font-semibold text-brand-700 dark:text-brand-400;
 	}
 
+	/*
+	 * A username that is the title of its row or header (the poster column, the PM author, the
+	 * member list, team and who-is-online rows, MCP user headers) reads like a topic title: it
+	 * keeps the wrapper's ink and weight instead of the brand semibold of names inside text.
+	 * A group colour still shows, and the hover underline stays.
+	 */
+	.c-username-title a:where(.username) {
+		color: inherit;
+	}
+
+	.c-username-title a:where(.username, .username-coloured) {
+		font-weight: inherit;
+	}
+
 	.notification-reported .c-notification-title strong,
 	.notification-disapproved .c-notification-title strong {
 		@apply text-red-600 dark:text-red-400;
@@ -827,7 +859,7 @@
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
 		@apply bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900;
-		@apply disabled:pointer-events-none disabled:opacity-50;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
 	}
 
 	/*
@@ -852,7 +884,7 @@
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
 		@apply bg-brand-600 text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:focus-visible:ring-offset-slate-900;
-		@apply disabled:pointer-events-none disabled:opacity-50;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
 	}
 
 	/**
@@ -865,7 +897,7 @@
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
 		@apply bg-red-600 text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:focus-visible:ring-offset-slate-900;
-		@apply disabled:pointer-events-none disabled:opacity-50;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
 	}
 
 	/**
@@ -876,7 +908,7 @@
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
 		@apply border-red-300 bg-white text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
 		@apply dark:border-red-900/60 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/30 dark:focus-visible:ring-offset-slate-900;
-		@apply disabled:pointer-events-none disabled:opacity-50;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
 	}
 
 	/**
@@ -891,87 +923,88 @@
 
 	/**
 	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
-	* signatures. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
+	* signatures, plus forum rules and forum descriptions (.forum-rules, .forum-desc), which core
+	* also renders from BBCode. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
 	* tag still comes from core's s9e defaults, so the shared look lives here. Preflight strips it all otherwise: links
 	* looked like body text, lists lost their bullets, quotes and code had no box at all.
 	* Wrapped in :where() so the rules weigh nothing and any utility on a .content panel wins.
 	 */
-	:where(.content, .signature) a.postlink {
+	:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]) {
 		@apply font-medium text-brand-600 underline decoration-brand-600/40 underline-offset-2 hover:decoration-current dark:text-brand-400 dark:decoration-brand-400/40;
 	}
 
 	/* Named element, not :where(ul, ol): the zero-specificity form lost to preflight's
 	   "ul, ol { margin: 0; padding: 0 }", so lists sat flush with their bullets outside */
-	:where(.content, .signature) ul,
-	:where(.content, .signature) ol {
+	:where(.content, .signature, .forum-rules, .forum-desc) ul,
+	:where(.content, .signature, .forum-rules, .forum-desc) ol {
 		@apply my-2 ps-6;
 	}
 
-	:where(.content, .signature) ul {
+	:where(.content, .signature, .forum-rules, .forum-desc) ul {
 		list-style-type: disc;
 	}
 
 	/* [list=1], [list=a] … set list-style-type inline; a bare <ol> gets numbers */
-	:where(.content, .signature) ol:not([style*="list-style-type"]) {
+	:where(.content, .signature, .forum-rules, .forum-desc) ol:not([style*="list-style-type"]) {
 		list-style-type: decimal;
 	}
 
-	:where(.content, .signature) li {
+	:where(.content, .signature, .forum-rules, .forum-desc) li {
 		@apply my-0.5;
 	}
 
-	:where(.content, .signature) img.postimage {
+	:where(.content, .signature, .forum-rules, .forum-desc) img.postimage {
 		@apply inline-block h-auto max-w-full rounded-lg;
 	}
 
 	/* Quote: a field-coloured panel; a nested quote steps back to the card colour */
-	:where(.content, .signature) blockquote {
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote {
 		@apply my-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[0.95em];
 		@apply dark:border-slate-700 dark:bg-slate-800/60;
 	}
 
-	:where(.content, .signature) blockquote blockquote {
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote blockquote {
 		@apply bg-white dark:bg-slate-900;
 	}
 
-	:where(.content, .signature) blockquote cite {
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite {
 		@apply mb-1.5 flex flex-wrap items-baseline gap-x-2 text-xs font-bold not-italic text-slate-800 dark:text-slate-100;
 	}
 
-	:where(.content, .signature) blockquote cite a {
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a {
 		@apply font-normal text-brand-600 hover:underline dark:text-brand-400;
 	}
 
-	:where(.content, .signature) blockquote cite .responsive-hide {
+	:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite .responsive-hide {
 		@apply font-normal text-slate-500 dark:text-slate-400;
 	}
 
 	/* Code: a bordered box with a label row ("Code: Select all") over a scrolling <pre> */
-	:where(.content, .signature) .codebox {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox {
 		@apply my-3 overflow-hidden rounded-lg border border-slate-200 bg-slate-50;
 		@apply dark:border-slate-700 dark:bg-slate-950;
 	}
 
 	/* On touch the label row loses its padding and "Select all" fills a 44px row instead:
 	   .codebox clips overflow, so an ::after hit area reaching past the row would be cut off */
-	:where(.content, .signature) .codebox > p {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p {
 		@apply m-0 flex items-center gap-2 border-b border-slate-200 px-3 py-1.5 [@media(pointer:coarse)]:py-0 [@media(pointer:coarse)]:min-h-[2.75rem] text-[11px] font-bold uppercase tracking-wider text-slate-500;
 		@apply dark:border-slate-800 dark:text-slate-400;
 	}
 
-	:where(.content, .signature) .codebox > p :where(a, button) {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button) {
 		@apply ms-auto [@media(pointer:coarse)]:min-h-[2.75rem] [@media(pointer:coarse)]:px-2 rounded-sm normal-case tracking-normal text-xs font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400;
 	}
 
 	/* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
 	   keyboard; the ring is inset because .codebox clips anything outside it */
-	:where(.content, .signature) .codebox pre {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
 		@apply m-0 max-h-96 overflow-auto px-3 py-2.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-200;
 		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500;
 		tab-size: 4;
 	}
 
-	:where(.content, .signature) .codebox code {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox code {
 		@apply font-mono;
 		white-space: pre;
 	}
@@ -1379,7 +1412,7 @@
 	@apply h-10 [@media(pointer:coarse)]:h-11 px-4 py-2 gap-2 inline-flex items-center justify-center;
 	@apply whitespace-nowrap rounded-lg text-sm font-bold transition-all;
 	@apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900;
-	@apply disabled:pointer-events-none disabled:opacity-50;
+	@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
 	@apply border-0 shadow-sm cursor-pointer;
 	@apply bg-brand-600 hover:bg-brand-700 text-white;
 	background-image: none;
@@ -1458,11 +1491,11 @@
 	@apply text-slate-600 dark:text-slate-400;
 }
 
-:where(.content, .signature) .mention {
+:where(.content, .signature, .forum-rules, .forum-desc) .mention {
 	@apply font-semibold text-brand-600 dark:text-brand-400;
 }
 
-:where(.content, .signature) a.mention:hover {
+:where(.content, .signature, .forum-rules, .forum-desc) a.mention:hover {
 	@apply underline;
 }
 
@@ -1546,22 +1579,22 @@
 	}
 
 	/* Code prints in full instead of being cut off at the scroll box */
-	:where(.content, .signature) .codebox pre {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
 		max-height: none;
 		overflow: visible;
 	}
 
-	:where(.content, .signature) .codebox code {
+	:where(.content, .signature, .forum-rules, .forum-desc) .codebox code {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 
 	/* Links in posts keep their underline and print their address */
-	:where(.content, .signature) a.postlink {
+	:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]) {
 		text-decoration: underline;
 	}
 
-	:where(.content, .signature) a.postlink[href^="http"]::after {
+	:where(.content, .signature, .forum-rules, .forum-desc) a.postlink[href^="http"]::after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
 		overflow-wrap: anywhere;
