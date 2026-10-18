@@ -3,16 +3,17 @@
     (ucp_pm_viewfolder.html) and the sidebar legend (ucp_header.html).
     Input: pm_class (the CLASS / PM_CLASS value), pm_label (the matching pm_colour_info.LANG).
     Marked = amber (notice), reported = red (danger); replied, friend and foe have no status
-    colour, so they are a neutral tag with an icon. -#}
+    colour, so they are a neutral tag with an icon. An optional third item holds extra icon
+    classes (the reply arrow mirrors in RTL). -#}
 {% set pm_tag_styles = {
 	'pm_marked_colour': ['text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50', 'flag'],
 	'pm_message_reported_colour': ['text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-950/50', 'triangle-exclamation'],
-	'pm_replied_colour': ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', 'reply'],
+	'pm_replied_colour': ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', 'reply', 'rtl:-scale-x-100'],
 	'pm_friend_colour': ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', 'user-check'],
 	'pm_foe_colour': ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', 'user-slash'],
 } %}
 {% set pm_tag = pm_tag_styles[pm_class] ?? ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', ''] %}
 <span class="pm-tag {{ pm_class }} inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md whitespace-nowrap {{ pm_tag[0] }}">
-	{%- if pm_tag[1] %}{{ Icon('font', pm_tag[1], '', true, 'w-3') }}{% endif -%}
+	{%- if pm_tag[1] %}{{ Icon('font', pm_tag[1], '', true, 'w-3' ~ (pm_tag[2] is defined ? ' ' ~ pm_tag[2] : '')) }}{% endif -%}
 	{{ pm_label }}
 </span>

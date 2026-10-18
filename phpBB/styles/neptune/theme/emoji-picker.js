@@ -121,9 +121,13 @@
 			loading = null;
 			scroller.innerHTML = '<p class="c-emoji-empty">' + escapeHtml(picker.dataset.lError) + '</p>';
 			// The message is drawn in the grid; the status region makes screen readers hear it too
+			// Emptied first, so the same message is read again on a second failure
 			if (status) {
 				clearTimeout(statusTimer);
-				status.textContent = picker.dataset.lError || '';
+				status.textContent = '';
+				statusTimer = setTimeout(() => {
+					status.textContent = picker.dataset.lError || '';
+				}, 150);
 			}
 			throw new Error('emoji data');
 		});
@@ -249,7 +253,7 @@
 	};
 
 	/**
-	 * Search status for screen readers, once typing pauses: "Search results (12)" or "No emoji
+	 * Search status for screen readers, once typing pauses: "Search results: 12" or "No emoji
 	 * found.". Cleared when the search is emptied. The visual foot is aria-hidden.
 	 */
 	const announceResults = count => {

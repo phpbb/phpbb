@@ -608,11 +608,14 @@
 		}
 
 		const hadFocus = row.contains(document.activeElement);
+		// Still ours to move when the request ends: focus is in the row, or was lost with it
+		const keepsFocus = () => hadFocus && (row.contains(document.activeElement)
+			|| !document.activeElement || document.activeElement === document.body);
 		setBusy(row, true);
 		enqueue(async () => {
 			const index = indexOf(row.dataset.attachId);
 			if (index < 0) {
-				removeRow(row, hadFocus);
+				removeRow(row, keepsFocus());
 				return;
 			}
 
@@ -622,11 +625,12 @@
 				const answer = await send(fields);
 				updateBbcode('removal', index);
 				setData(answer);
-				removeRow(row, hadFocus);
+				removeRow(row, keepsFocus());
 			} catch (error) {
+				const refocus = keepsFocus();
 				setBusy(row, false);
 				// Back on Delete before the alert opens, so closing the alert returns here
-				if (hadFocus) {
+				if (refocus) {
 					$('[data-attach-delete]', row)?.focus();
 				}
 				alertError([ error instanceof UploadError ? error.message : lang.GENERIC_ERROR ]);
@@ -635,7 +639,7 @@
 	};
 
 	// Drop a row and keep keyboard focus nearby. A delete that waited for the server passes
-	// hadFocus from before the request, since focus may have moved since.
+	// whether focus is still in the row or was lost with it (not moved on by the user).
 	const removeRow = (row, hadFocus = row.contains(document.activeElement)) => {
 		const next = row.nextElementSibling || row.previousElementSibling;
 		row.remove();

@@ -80,7 +80,7 @@
 				{% endif %}
 			</div>
 			{% if FORUM_RULES %}
-				<div class="forum-rules leading-relaxed ps-6">
+				<div class="forum-rules leading-relaxed ps-6{% if U_FORUM_RULES %} [@media(pointer:coarse)]:!mt-3.5{% endif %}">
 					{{ FORUM_RULES }}
 				</div>
 			{% endif %}
@@ -105,7 +105,7 @@
 {# New topic button. In a locked forum it stays a link (moderators may still post) but is muted and shows a lock, as in prosilver #}
 {% set new_topic_button %}
 	{% if S_IS_LOCKED %}
-		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="c-button-secondary c-button-on-card">
+		<a href="{{ U_POST_NEW_TOPIC }}" title="{{ lang('FORUM_LOCKED') }}" class="c-button-secondary">
 			{{ Icon('font', 'lock', '', true, 'w-4 h-4') }}
 			{{ lang('BUTTON_FORUM_LOCKED') }}
 		</a>

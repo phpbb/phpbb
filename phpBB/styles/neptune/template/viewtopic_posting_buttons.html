@@ -2,7 +2,7 @@
    Bump topic lives in the topic tools menu (viewtopic_topic_tools.html) only. #}
 {% if not S_IS_BOT %}
 	{% if S_DISPLAY_REPLY_INFO and U_POST_REPLY_TOPIC %}
-		<a href="{{ U_POST_REPLY_TOPIC }}" title="{{ S_IS_LOCKED ? lang('TOPIC_LOCKED') : lang('POST_REPLY') }}" class="{{ S_IS_LOCKED ? 'c-button-secondary c-button-on-card' : 'c-button-primary' }}">
+		<a href="{{ U_POST_REPLY_TOPIC }}" title="{{ S_IS_LOCKED ? lang('TOPIC_LOCKED') : lang('POST_REPLY') }}" class="{{ S_IS_LOCKED ? 'c-button-secondary' : 'c-button-primary' }}">
 			{% if S_IS_LOCKED %}
 				{{ Icon('font', 'lock', '', true, 'w-4') }}
 				{{ lang('BUTTON_TOPIC_LOCKED') }}

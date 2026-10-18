@@ -169,6 +169,29 @@ function unannounce(text) {
 document.addEventListener('DOMContentLoaded', announcerRegion);
 
 /**
+ * Breadcrumb aria-current. header.html marks the last crumb itself on index and viewforum; on
+ * other pages whose trail ends at the page you are on (the member list, the UCP front page,
+ * extension pages) the last crumb is marked here when its URL is this page's URL, ignoring
+ * sid, style and the hash. Trails that end at a parent (a topic's forum) stay unmarked.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+	const crumbs = document.querySelectorAll('#nav-breadcrumbs .crumb > a[href]');
+	const last = crumbs[crumbs.length - 1];
+	if (!last || document.querySelector('#nav-breadcrumbs [aria-current]')) {
+		return;
+	}
+	const key = (href) => {
+		const url = new URL(href, document.baseURI);
+		['sid', 'style'].forEach(name => url.searchParams.delete(name));
+		url.searchParams.sort();
+		return url.origin + url.pathname + '?' + url.searchParams;
+	};
+	if (key(last.href) === key(location.href)) {
+		last.setAttribute('aria-current', 'page');
+	}
+});
+
+/**
  * Keep keyboard focus when a script outside Neptune (core's webpush.js) disables or hides the
  * control that has it: focus would fall to <body>. Focus moves to the first available fallback
  * and returns to the control once it is usable again, if the user hasn't moved on. A fallback
@@ -185,14 +208,27 @@ function keepFocus(control, fallbacks) {
 	const usable = (element) => element && !element.disabled && !element.hidden
 		&& !element.classList.contains('hidden') && element.getClientRects().length > 0;
 	let parkedOn = null;
+	// True from the moment the control gets focus until focus lands somewhere else. Focus that
+	// the browser drops to <body> (a disabled or hidden control, in browsers that blur it before
+	// this observer runs) sends no focusin, so the control still counts as focused.
+	let hasFocus = document.activeElement === control;
+	document.addEventListener('focusin', (event) => {
+		hasFocus = event.target === control;
+		if (parkedOn && event.target !== parkedOn && event.target !== control) {
+			parkedOn = null;
+		}
+	});
 
 	new MutationObserver(() => {
 		if (!usable(control)) {
-			if (document.activeElement === control) {
+			const dropped = document.activeElement === document.body || !document.activeElement;
+			if (document.activeElement === control || (hasFocus && dropped)) {
 				const target = fallbacks.find(usable);
 				if (target) {
 					if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
 						target.tabIndex = -1;
+						// Only while it holds the parked focus, so it doesn't stay a click target
+						target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
 					}
 					target.focus({ preventScroll: true });
 					parkedOn = target;
@@ -1723,14 +1759,14 @@ document.addEventListener('DOMContentLoaded', () => {
 			.then((res) => {
 				indicator.fadeOut(phpbb.alertTime);
 
-				// Forum rows: swap the unread icon styling for the read one and drop the badge.
+				// Forum rows: swap the unread icon styling for the read one and drop the dot.
 				// The label (title and the sr-only [data-folder-label] text) changes only where it
 				// said "Unread posts": core's FORUM_FOLDER_IMG_ALT is "Forum locked" for a locked
 				// forum whatever its read state, and that must survive.
 				document.querySelectorAll('.row-item-link.unread').forEach((icon) => {
 					icon.classList.remove('unread', ...forumUnreadClasses);
 					icon.classList.add('read', ...forumReadClasses);
-					icon.querySelectorAll('[data-unread-badge]').forEach(badge => badge.remove());
+					icon.querySelectorAll('[data-unread-dot]').forEach(dot => dot.remove());
 
 					if (res.NO_UNREAD_POSTS && res.UNREAD_POSTS) {
 						if (icon.title === res.UNREAD_POSTS) {

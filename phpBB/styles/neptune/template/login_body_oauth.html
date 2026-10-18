@@ -18,7 +18,7 @@
 	<div class="flex flex-wrap gap-2">
 		{% for oauth in loops.oauth %}
 			{% set service = oauth.LOGIN_URL|split('?')|first|split('/')|last %}
-			{% set brand = brand_icons[service] ?? {icon: 'right-to-bracket', classes: 'fas text-slate-500 dark:text-slate-400'} %}
+			{% set brand = brand_icons[service] ?? {icon: 'right-to-bracket', classes: 'fas text-slate-500 dark:text-slate-400 rtl:-scale-x-100'} %}
 			<a href="{{ oauth.LOGIN_URL }}" class="c-button-secondary">
 				{{ Icon('font', brand.icon, '', true, brand.classes ~ ' w-4 h-4 text-base') }}
 				<span>{{ oauth.SERVICE_NAME }}</span>

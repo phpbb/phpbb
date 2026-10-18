@@ -137,7 +137,7 @@
 				<fieldset class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
 					{% if S_CHANGE_DEFAULT %}
 						<div class="left-box">
-							<input class="button1 button c-button-secondary c-button-on-card" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
+							<input class="button1 button c-button-secondary" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
 							{{ S_FORM_TOKEN }}
 						</div>
 					{% endif %}
@@ -150,7 +150,7 @@
 								<option value="resign">{{ lang('RESIGN_SELECTED') }}</option>
 								<option value="demote">{{ lang('DEMOTE_SELECTED') }}</option>
 							</select>
-							<input class="button1 button c-button-secondary c-button-on-card" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+							<input class="button1 button c-button-secondary" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />
 							{{ S_FORM_TOKEN }}
 						</div>
 					{% endif %}

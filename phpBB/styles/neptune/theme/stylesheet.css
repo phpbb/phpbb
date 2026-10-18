@@ -1582,9 +1582,12 @@ video {
   height: 2.5rem;
   cursor: pointer;
   border-radius: var(--radius);
-  border-width: 0px;
+  border-width: 1px;
+  border-style: solid;
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
   padding-left: 1rem;
   padding-right: 1rem;
   font-size: 0.875rem;
@@ -1602,9 +1605,12 @@ video {
   height: 2.5rem;
   cursor: pointer;
   border-radius: var(--radius);
-  border-width: 0px;
+  border-width: 1px;
+  border-style: solid;
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
   padding-left: 1rem;
   padding-right: 1rem;
   font-size: 0.875rem;
@@ -1618,11 +1624,11 @@ video {
 }
 .c-file-input::-webkit-file-upload-button:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
 .c-file-input::file-selector-button:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
 @media(pointer:coarse) {
 
@@ -1639,24 +1645,28 @@ video {
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
 .c-file-input:is(.dark *)::-webkit-file-upload-button {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
 .c-file-input:is(.dark *)::file-selector-button {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
 .c-file-input:is(.dark *)::-webkit-file-upload-button:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 .c-file-input:is(.dark *)::file-selector-button:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 .c-file-input:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
@@ -1740,7 +1750,12 @@ video {
   background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
 }
 /**
-	* Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit).
+	* Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit). White with
+	* a slate-300 border (dark: slate-900 with slate-700). It used to be a slate-100 fill, but that
+	* is only ~1.1:1 against white cards and ~1.05:1 against the slate-50 page, and every one of
+	* the style's 71 secondary buttons sat on one of those, so 41 had a .c-button-on-card modifier
+	* and three sweeps kept missing twins (2026-10-18 evening). The modifier is gone; the look
+	* marc chose for it (2026-10-17, 2026-10-18) is now the button itself.
 	 */
 .c-button-secondary {
   display: inline-flex;
@@ -1768,14 +1783,17 @@ video {
   }
 }
 .c-button-secondary {
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
-  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
 }
 .c-button-secondary:hover {
   --tw-bg-opacity: 1;
-  background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
 .c-button-secondary:focus {
   outline: 2px solid transparent;
@@ -1790,14 +1808,16 @@ video {
   --tw-ring-offset-width: 2px;
 }
 .c-button-secondary:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
 .c-button-secondary:hover:is(.dark *) {
   --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 .c-button-secondary:focus-visible:is(.dark *) {
   --tw-ring-offset-color: #0f172a;
@@ -1809,33 +1829,6 @@ video {
 .c-button-secondary[aria-disabled="true"] {
   pointer-events: none;
   opacity: 0.5;
-}
-/*
-	 * On a white card the slate-100 fill is only ~1.1:1, so a secondary button there takes this
-	 * modifier: white fill with a slate-300 border (dark: slate-900 with slate-700), as marc
-	 * chose for the profile moderation strip (2026-10-17) and the side actions (2026-10-18).
-	 * Use with .c-button-secondary (and .c-button-sm); declared after it so it wins.
-	 */
-.c-button-on-card {
-  border-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
-}
-.c-button-on-card:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
-}
-.c-button-on-card:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
-}
-.c-button-on-card:hover:is(.dark *) {
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 /**
 	* Primary button: Neptune Blue (brand-600, 5.1:1 with white) that darkens one step to
@@ -7411,6 +7404,10 @@ a[data-sort-current="ascending"]::after {
 }
 @media(pointer:coarse) {
 
+  .\[\@media\(pointer\:coarse\)\]\:\!mt-3\.5 {
+    margin-top: 0.875rem !important;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:mb-3\.5 {
     margin-bottom: 0.875rem;
   }
@@ -7583,6 +7580,23 @@ a[data-sort-current="ascending"]::after {
     content: var(--tw-content);
     inset: -15px;
   }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-x-4::after {
+    content: var(--tw-content);
+    left: -1rem;
+    right: -1rem;
+  }
+}
+@media (min-width: 640px) {
+
+  @media(pointer:coarse) {
+
+    .sm\:\[\@media\(pointer\:coarse\)\]\:gap-y-7 {
+      row-gap: 1.75rem;
+    }
+  }
+}
+@media(pointer:coarse) {
 
   input+.\[\@media\(pointer\:coarse\)\]\:\[input\+\&\]\:ms-3 {
     margin-inline-start: 0.75rem;

@@ -69,7 +69,7 @@
 				{% endif %}
 			</div>
 			{% if FORUM_RULES %}
-				<div class="forum-rules leading-relaxed ps-6">{{ FORUM_RULES }}</div>
+				<div class="forum-rules leading-relaxed ps-6{% if U_FORUM_RULES %} [@media(pointer:coarse)]:!mt-3.5{% endif %}">{{ FORUM_RULES }}</div>
 			{% endif %}
 		</div>
 	{% endif %}
@@ -352,7 +352,7 @@
 									{{ Icon('font', 'circle-question', '', true, 'w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400') }}
 									<strong>{{ lang('POST_UNAPPROVED_ACTION') }}</strong>
 									<span class="ms-auto flex gap-2">
-										<input type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary c-button-sm c-button-on-card" />
+										<input type="submit" name="action[disapprove]" value="{{ lang('DISAPPROVE') }}" class="c-button-secondary c-button-sm" />
 										<input type="submit" name="action[approve]" value="{{ lang('APPROVE') }}" class="c-button-primary c-button-sm" />
 									</span>
 									<input type="hidden" name="post_id_list[]" value="{{ postrow.POST_ID }}" />

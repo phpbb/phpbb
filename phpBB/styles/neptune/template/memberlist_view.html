@@ -9,7 +9,7 @@
 {% set section = 'rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4 min-w-0' %}
 {% set section_title = 'text-sm font-bold text-slate-800 dark:text-white mb-3' %}
 {#- Label beside value from sm; on phones the label sits above its value -#}
-{% set dl_grid = 'grid grid-cols-1 sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 sm:gap-y-2 text-sm' %}
+{% set dl_grid = 'grid grid-cols-1 sm:grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 sm:gap-y-2 sm:[@media(pointer:coarse)]:gap-y-7 text-sm' %}
 {% set dt_cls = 'text-slate-500 dark:text-slate-400' %}
 {% set dd_cls = 'text-slate-800 dark:text-slate-200 min-w-0 break-words mb-2.5 sm:mb-0' %}
 {% set text_link = 'c-hit font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
@@ -179,7 +179,7 @@
 			{% if has_moderation %}
 				{#- Bordered buttons: the default slate-100 fill was ~1.05:1 on this slate-50 section, so the
 				    buttons barely read as buttons (night audit P3, marc picked A). -#}
-				{% set mod_btn = 'c-button-secondary c-button-on-card c-button-sm' %}
+				{% set mod_btn = 'c-button-secondary c-button-sm' %}
 				<section class="{{ section }} mt-4" aria-labelledby="profile-moderation">
 					<h2 id="profile-moderation" class="{{ section_title }}">{{ lang('MODERATE') }}</h2>
 					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-3">
