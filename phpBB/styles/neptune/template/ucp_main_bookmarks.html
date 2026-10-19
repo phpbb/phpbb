@@ -78,7 +78,7 @@
 																{% for pagination in topicrow.pagination %}
 																	{% if pagination.S_IS_PREV %}
 																	{% elseif pagination.S_IS_CURRENT %}
-																		<span class="active px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center rounded bg-brand-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
+																		<span aria-current="page" class="active px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center rounded bg-brand-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
 																	{% elseif pagination.S_IS_ELLIPSIS %}
 																		<span class="ellipsis {{ muted }}">{{ lang('ELLIPSIS') }}</span>
 																	{% elseif pagination.S_IS_NEXT %}

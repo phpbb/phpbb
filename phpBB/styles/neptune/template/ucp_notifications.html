@@ -43,7 +43,7 @@
 											<div class="list-inner notification-item flex items-start gap-3">
 												<div class="relative w-10 shrink-0">
 													{% include 'avatar.html' with {'avatar_data': notification_list.AVATAR, 'avatar_size': 'size-10 text-sm'} only %}
-													{% if notification_list.UNREAD %}<span class="absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-brand-500 ring-2 ring-white dark:ring-slate-900" aria-hidden="true"></span>{% endif %}
+													{% if notification_list.UNREAD %}<span class="c-status-dot absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-brand-500 ring-2 ring-white dark:ring-slate-900" aria-hidden="true"></span>{% endif %}
 												</div>
 												<div class="notification-text min-w-0 flex-1 space-y-0.5">
 													{% if notification_list.URL %}<a href="{% if notification_list.UNREAD %}{{ notification_list.U_MARK_READ }}{% else %}{{ notification_list.URL }}{% endif %}"{% if notification_list.UNREAD %} data-real-url="{{ notification_list.URL }}"{% endif %} class="group block rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{% endif %}

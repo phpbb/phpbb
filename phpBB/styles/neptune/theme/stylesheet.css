@@ -1287,13 +1287,17 @@ video {
 		*   - checked notification-method chip (on and off looked the same)
 		*   - current letter of the member list's "Username begins with" strip (fifteenth audit)
 		*   - selected options of a multi-select list (friends, foes, PM groups, unban)
+		*   - current page of every pager (pagination.html and the mini pagers in topic rows, the
+		*     UCP front page and MCP post details), keyed on aria-current (2026-10-19)
 		 */
 		#navigation a[aria-current="page"],
 		.member-search a[aria-current="page"],
 		.c-input[multiple] option:checked,
 		.c-unban-select option:checked,
 		[role="tab"][aria-selected="true"],
-		.c-chip-input:checked + .c-chip {
+		.c-chip-input:checked + .c-chip,
+		.pagination-list [aria-current="page"] > span,
+		span[aria-current="page"] {
 			forced-color-adjust: none;
 			background-color: Highlight !important; /* beats the dark: variants, as on .c-check */
 			border-color: Highlight !important;
@@ -1303,7 +1307,8 @@ video {
 		#navigation a[aria-current="page"] *,
 		.member-search a[aria-current="page"] *,
 		[role="tab"][aria-selected="true"] *,
-		.c-chip-input:checked + .c-chip * {
+		.c-chip-input:checked + .c-chip *,
+		span[aria-current="page"] * {
 			color: HighlightText !important;
 			background-color: transparent !important;
 		}
@@ -3722,14 +3727,11 @@ a[data-sort-current="ascending"]::after {
 .grow {
   flex-grow: 1;
 }
-.basis-56 {
-  flex-basis: 14rem;
-}
-.basis-48 {
-  flex-basis: 12rem;
-}
 .basis-40 {
   flex-basis: 10rem;
+}
+.basis-56 {
+  flex-basis: 14rem;
 }
 .table-fixed {
   table-layout: fixed;
@@ -6632,10 +6634,6 @@ a[data-sort-current="ascending"]::after {
     width: 16rem;
   }
 
-  .sm\:w-72 {
-    width: 18rem;
-  }
-
   .sm\:w-\[380px\] {
     width: 380px;
   }
@@ -7033,10 +7031,6 @@ a[data-sort-current="ascending"]::after {
     border-bottom-width: calc(0px * var(--tw-divide-y-reverse));
   }
 
-  .md\:self-auto {
-    align-self: auto;
-  }
-
   .md\:truncate {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -7152,10 +7146,6 @@ a[data-sort-current="ascending"]::after {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .lg\:grid-cols-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .lg\:grid-cols-\[repeat\(3\2c auto\)\] {
     grid-template-columns: repeat(3,auto);
   }
@@ -7179,24 +7169,12 @@ a[data-sort-current="ascending"]::after {
 }
 @media (min-width: 1280px) {
 
-  .xl\:grid-cols-\[minmax\(0\2c 18rem\)_minmax\(0\2c 1fr\)\] {
-    grid-template-columns: minmax(0,18rem) minmax(0,1fr);
-  }
-
   .xl\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .xl\:flex-row {
-    flex-direction: row;
-  }
-
-  .xl\:items-center {
-    align-items: center;
-  }
-
-  .xl\:self-auto {
-    align-self: auto;
+  .xl\:grid-cols-\[minmax\(0\2c 18rem\)_minmax\(0\2c 1fr\)\] {
+    grid-template-columns: minmax(0,18rem) minmax(0,1fr);
   }
 }
 .rtl\:origin-right:where([dir="rtl"], [dir="rtl"] *) {
@@ -7394,6 +7372,10 @@ a[data-sort-current="ascending"]::after {
 .\[\&_strong\]\:font-bold strong {
   font-weight: 700;
 }
+.\[\&_strong\]\:text-slate-700 strong {
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
 .\[\&_strong\]\:text-slate-800 strong {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
@@ -7402,21 +7384,17 @@ a[data-sort-current="ascending"]::after {
   --tw-text-opacity: 1;
   color: rgb(15 23 42 / var(--tw-text-opacity, 1));
 }
-.\[\&_strong\]\:text-slate-700 strong {
-  --tw-text-opacity: 1;
-  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
-}
 .dark\:\[\&_strong\]\:text-slate-100 strong:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
-.dark\:\[\&_strong\]\:text-white strong:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
-}
 .dark\:\[\&_strong\]\:text-slate-300 strong:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(203 213 225 / var(--tw-text-opacity, 1));
+}
+.dark\:\[\&_strong\]\:text-white strong:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 .\[\&_svg\]\:size-8 svg {
   width: 2rem;
@@ -7458,16 +7436,16 @@ a[data-sort-current="ascending"]::after {
     margin-inline-start: 0.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:ms-3\.5 {
+    margin-inline-start: 0.875rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:mt-3\.5 {
     margin-top: 0.875rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:mt-4 {
     margin-top: 1rem;
-  }
-
-  .\[\@media\(pointer\:coarse\)\]\:ms-3\.5 {
-    margin-inline-start: 0.875rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:inline-flex {
@@ -7552,12 +7530,12 @@ a[data-sort-current="ascending"]::after {
     row-gap: 0.875rem;
   }
 
-  .\[\@media\(pointer\:coarse\)\]\:gap-y-7 {
-    row-gap: 1.75rem;
-  }
-
   .\[\@media\(pointer\:coarse\)\]\:gap-y-5 {
     row-gap: 1.25rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:gap-y-7 {
+    row-gap: 1.75rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:space-y-0 > :not([hidden]) ~ :not([hidden]) {

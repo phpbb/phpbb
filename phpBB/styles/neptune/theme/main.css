@@ -635,13 +635,17 @@
 		*   - checked notification-method chip (on and off looked the same)
 		*   - current letter of the member list's "Username begins with" strip (fifteenth audit)
 		*   - selected options of a multi-select list (friends, foes, PM groups, unban)
+		*   - current page of every pager (pagination.html and the mini pagers in topic rows, the
+		*     UCP front page and MCP post details), keyed on aria-current (2026-10-19)
 		 */
 		#navigation a[aria-current="page"],
 		.member-search a[aria-current="page"],
 		.c-input[multiple] option:checked,
 		.c-unban-select option:checked,
 		[role="tab"][aria-selected="true"],
-		.c-chip-input:checked + .c-chip {
+		.c-chip-input:checked + .c-chip,
+		.pagination-list [aria-current="page"] > span,
+		span[aria-current="page"] {
 			forced-color-adjust: none;
 			background-color: Highlight !important; /* beats the dark: variants, as on .c-check */
 			border-color: Highlight !important;
@@ -651,7 +655,8 @@
 		#navigation a[aria-current="page"] *,
 		.member-search a[aria-current="page"] *,
 		[role="tab"][aria-selected="true"] *,
-		.c-chip-input:checked + .c-chip * {
+		.c-chip-input:checked + .c-chip *,
+		span[aria-current="page"] * {
 			color: HighlightText !important;
 			background-color: transparent !important;
 		}
