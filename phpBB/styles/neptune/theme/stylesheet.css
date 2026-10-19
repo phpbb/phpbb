@@ -7164,6 +7164,18 @@ a[data-sort-current="ascending"]::after {
   .xl\:grid-cols-\[minmax\(0\2c 18rem\)_minmax\(0\2c 1fr\)\] {
     grid-template-columns: minmax(0,18rem) minmax(0,1fr);
   }
+
+  .xl\:flex-row {
+    flex-direction: row;
+  }
+
+  .xl\:items-center {
+    align-items: center;
+  }
+
+  .xl\:self-auto {
+    align-self: auto;
+  }
 }
 .rtl\:origin-right:where([dir="rtl"], [dir="rtl"] *) {
   transform-origin: right;
@@ -7368,6 +7380,10 @@ a[data-sort-current="ascending"]::after {
   --tw-text-opacity: 1;
   color: rgb(15 23 42 / var(--tw-text-opacity, 1));
 }
+.\[\&_strong\]\:text-slate-700 strong {
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
 .dark\:\[\&_strong\]\:text-slate-100 strong:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
@@ -7375,6 +7391,10 @@ a[data-sort-current="ascending"]::after {
 .dark\:\[\&_strong\]\:text-white strong:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.dark\:\[\&_strong\]\:text-slate-300 strong:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(203 213 225 / var(--tw-text-opacity, 1));
 }
 .\[\&_svg\]\:size-8 svg {
   width: 2rem;
@@ -7422,6 +7442,10 @@ a[data-sort-current="ascending"]::after {
 
   .\[\@media\(pointer\:coarse\)\]\:mt-4 {
     margin-top: 1rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:ms-3\.5 {
+    margin-inline-start: 0.875rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:inline-flex {
@@ -7510,6 +7534,10 @@ a[data-sort-current="ascending"]::after {
     row-gap: 1.75rem;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:gap-y-5 {
+    row-gap: 1.25rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:space-y-0 > :not([hidden]) ~ :not([hidden]) {
     --tw-space-y-reverse: 0;
     margin-top: calc(0px * calc(1 - var(--tw-space-y-reverse)));
@@ -7585,6 +7613,11 @@ a[data-sort-current="ascending"]::after {
     content: var(--tw-content);
     left: -1rem;
     right: -1rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:start-0::after {
+    content: var(--tw-content);
+    inset-inline-start: 0px;
   }
 }
 @media (min-width: 640px) {

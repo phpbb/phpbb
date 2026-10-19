@@ -130,7 +130,7 @@
 	</div>
 
 	<!-- Pagination and Mark Read -->
-	<div class="flex items-center gap-4 flex-wrap text-xs text-slate-500 dark:text-slate-400">
+	<div class="flex items-center gap-4 [@media(pointer:coarse)]:gap-y-5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 		{% if not S_IS_BOT and U_MARK_TOPICS and loops.topicrow|length %}
 			<a href="{{ U_MARK_TOPICS }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400 transition-colors font-semibold" data-ajax="mark_topics_read">
 				{{ lang('MARK_TOPICS_READ') }}
@@ -468,7 +468,7 @@
      As prosilver: only when there are topics and not in the "Active topics" view of a category.
      Also kept while a time filter is active, so an empty result can be sorted/filtered back. -->
 {% if (loops.topicrow|length or S_SORT_DAYS) and not S_DISPLAY_ACTIVE and not S_NO_READ_ACCESS %}
-<div class="flex items-center justify-between flex-wrap gap-4 mt-6 select-none">
+<div class="flex items-center justify-between flex-wrap gap-4 [@media(pointer:coarse)]:gap-y-5 mt-6 select-none">
 	<div class="flex items-center gap-2">
 		{% if not S_IS_BOT and S_DISPLAY_POST_INFO %}
 			{% EVENT viewforum_buttons_bottom_before %}

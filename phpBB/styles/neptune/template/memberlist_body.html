@@ -103,7 +103,10 @@
 					</div>
 
 					<!-- Action Bar Top: Alphabetical Jump Index & Pagination Summary -->
-					<div class="action-bar bar-top flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
+					{#- Always stacked: the letter strip and a one-line pager need more than the 1216px content
+					    width, so side by side one of them wrapped. The pager sat in ~300px and broke over
+					    two lines (2026-10-19, marc); from xl the letters did instead. -#}
+					<div class="action-bar bar-top flex flex-col justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
 						<div class="member-search flex items-center gap-1 flex-wrap text-xs">
 							{#- On touch every letter becomes a 44px box and the row wraps; on a mouse the compact strip stays. -#}
 							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-[11px] tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
@@ -115,8 +118,8 @@
 							{% endfor %}
 						</div>
 
-						<div class="pagination flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 self-end md:self-auto">
-							<span>{{ TOTAL_USERS }}</span>
+						<div class="pagination flex shrink-0 items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 self-end">
+							<span class="whitespace-nowrap">{{ TOTAL_USERS }}</span>
 							{% if loops.pagination %}
 								{% include 'pagination.html' %}
 							{% else %}

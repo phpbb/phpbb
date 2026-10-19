@@ -93,9 +93,9 @@
 						{% if notification.URL %}
 						<a href="{{ notification.UNREAD ? notification.U_MARK_READ : notification.URL }}"{% if notification.UNREAD %} data-real-url="{{ notification.URL }}"{% endif %} class="group block focus:outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-500">
 						{% endif %}
-							<span class="notification-title block text-slate-700 dark:text-slate-200 [&_strong]:text-slate-900 dark:[&_strong]:text-white{% if notification.URL %} group-hover:underline decoration-slate-400/60 underline-offset-2{% endif %}">{{ notification.FORMATTED_TITLE|raw }}</span>
+							<span class="notification-title block {{ notification.UNREAD ? 'text-slate-800 dark:text-white [&_strong]:text-slate-900 dark:[&_strong]:text-white' : 'text-slate-600 dark:text-slate-400 [&_strong]:text-slate-700 dark:[&_strong]:text-slate-300' }}{% if notification.URL %} group-hover:underline decoration-slate-400/60 underline-offset-2{% endif %}"{% if notification.UNREAD %} data-ink-unread="text-slate-800 dark:text-white [&_strong]:text-slate-900 dark:[&_strong]:text-white" data-ink-read="text-slate-600 dark:text-slate-400 [&_strong]:text-slate-700 dark:[&_strong]:text-slate-300"{% endif %}>{{ notification.FORMATTED_TITLE|raw }}</span>
 							{% if notification.REFERENCE %}
-								<span class="notification-reference block mt-0.5 font-medium text-slate-800 dark:text-slate-100 break-words">{{ notification.REFERENCE }}</span>
+								<span class="notification-reference block mt-0.5 font-medium {{ notification.UNREAD ? 'text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-400' }} break-words"{% if notification.UNREAD %} data-ink-unread="text-slate-800 dark:text-slate-100" data-ink-read="text-slate-600 dark:text-slate-400"{% endif %}>{{ notification.REFERENCE }}</span>
 							{% endif %}
 						{% if notification.URL %}
 						</a>

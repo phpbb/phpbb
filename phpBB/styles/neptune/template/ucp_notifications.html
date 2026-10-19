@@ -47,7 +47,7 @@
 												</div>
 												<div class="notification-text min-w-0 flex-1 space-y-0.5">
 													{% if notification_list.URL %}<a href="{% if notification_list.UNREAD %}{{ notification_list.U_MARK_READ }}{% else %}{{ notification_list.URL }}{% endif %}"{% if notification_list.UNREAD %} data-real-url="{{ notification_list.URL }}"{% endif %} class="group block rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{% endif %}
-														<span class="notification-title c-notification-title block text-sm leading-snug text-slate-700 dark:text-slate-300{% if notification_list.URL %} group-hover:underline decoration-slate-400/60 underline-offset-2{% endif %}">{{ notification_list.FORMATTED_TITLE }}{% if notification_list.REFERENCE %} {{ notification_list.REFERENCE }}{% endif %}</span>
+														<span class="notification-title c-notification-title block text-sm leading-snug {% if notification_list.UNREAD %}text-slate-800 dark:text-white{% else %}text-slate-600 dark:text-slate-400{% endif %}{% if notification_list.URL %} group-hover:underline decoration-slate-400/60 underline-offset-2{% endif %}">{{ notification_list.FORMATTED_TITLE }}{% if notification_list.REFERENCE %} {{ notification_list.REFERENCE }}{% endif %}</span>
 													{% if notification_list.URL %}</a>{% endif %}
 													{% if notification_list.FORUM %}<p class="notifications-forum text-xs text-slate-600 dark:text-slate-400">{{ notification_list.FORUM }}</p>{% endif %}
 													{% if notification_list.REASON %}<p class="notifications-reason text-xs text-slate-600 dark:text-slate-400">{{ notification_list.REASON }}</p>{% endif %}
@@ -56,10 +56,11 @@
 											</div>
 										</td>
 										<td class="mark p-3.5 pe-4 w-20 text-end align-middle">
+											{#- Read rows leave the cell empty: a tick under "Mark read" looked like a checked box
+											    (2026-10-18, marc). Unread rows carry the tint, the avatar dot, the darker title
+											    and this checkbox, whose name says what it marks. -#}
 											{% if notification_list.UNREAD %}
 												<input type="checkbox" name="mark[]" value="{{ notification_list.NOTIFICATION_ID }}" class="c-check" aria-label="{{ lang('MARK_READ') ~ lang('COLON') }} {{ notification_list.FORMATTED_TITLE|striptags|replace({'"': '&quot;'}) }}" />
-											{% else %}
-												<span class="inline-flex text-slate-500 dark:text-slate-400">{{ Icon('font', 'check', '', true, 'w-3.5 h-3.5') }}</span>
 											{% endif %}
 										</td>
 									</tr>

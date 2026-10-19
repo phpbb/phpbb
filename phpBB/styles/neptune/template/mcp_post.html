@@ -10,10 +10,10 @@
 		<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ label }}</strong>
 		{% if U_WHOIS %}
 			<a href="{{ U_WHOIS }}" class="font-mono {{ link }}">{{ POST_IPADDR ?: POST_IP }}</a>
-			{% if POST_IPADDR %}<span class="font-mono">({{ POST_IP }})</span>{% elseif U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }}">{{ lookup_label }}</a>){% endif %}
+			{% if POST_IPADDR %}<span class="font-mono">({{ POST_IP }})</span>{% elseif U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
 		{% else %}
 			<span class="font-mono">{{ POST_IPADDR ? POST_IPADDR ~ ' (' ~ POST_IP ~ ')' : POST_IP }}</span>
-			{% if not POST_IPADDR and U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }}">{{ lookup_label }}</a>){% endif %}
+			{% if not POST_IPADDR and U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
 		{% endif %}
 	</p>
 {% endmacro %}
@@ -355,7 +355,7 @@
 													{% if iprow.HOSTNAME %}
 														<a href="{{ iprow.U_WHOIS }}" class="{{ link }}">{{ iprow.HOSTNAME }}</a> <span class="font-mono text-slate-500 dark:text-slate-400">({{ iprow.IP }})</span>
 													{% else %}
-														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="{{ link }}">{{ lang('LOOKUP_IP') }}</a>){% endif %}
+														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="{{ link }} [@media(pointer:coarse)]:after:start-0">{{ lang('LOOKUP_IP') }}</a>){% endif %}
 													{% endif %}
 												</td>
 												<td class="posts p-3 [@media(pointer:coarse)]:py-3.5 pe-4 text-end tabular-nums">{{ iprow.NUM_POSTS }}</td>

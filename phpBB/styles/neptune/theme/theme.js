@@ -349,8 +349,9 @@ document.addEventListener('change', (event) => {
  * - <a class="mark_read" data-ajax="notification.mark_read">: the dot marks the item read
  *   in place instead of navigating (U_MARK_READ would redirect to URL).
  *
- * Either way the dropdown row loses its unread styling, and the bell's badge and the "(n)"
- * in the page title count down.
+ * Either way the dropdown row loses its unread styling (tint, dot, and the title and reference
+ * ink, swapped from data-ink-unread to data-ink-read), and the bell's badge and the "(n)" in
+ * the page title count down.
  */
 const markNotificationRead = (url) => fetch(url, {
 	credentials: 'same-origin',
@@ -366,6 +367,13 @@ const showNotificationRead = (item) => {
 	item.classList.remove('bg-sky-50/70', 'dark:bg-sky-950/25');
 	item.classList.add('bg-white', 'dark:bg-slate-900');
 	item.querySelector('a.mark_read')?.remove();
+	// Title and reference step down to the read ink (classes from the template's data-ink-*)
+	item.querySelectorAll('[data-ink-read]').forEach((element) => {
+		element.classList.remove(...element.dataset.inkUnread.split(' '));
+		element.classList.add(...element.dataset.inkRead.split(' '));
+		element.removeAttribute('data-ink-read');
+		element.removeAttribute('data-ink-unread');
+	});
 
 	const badge = document.querySelector('#notification-button [data-notification-count]');
 	const count = Math.max(0, (Number(badge?.textContent) || 0) - 1);

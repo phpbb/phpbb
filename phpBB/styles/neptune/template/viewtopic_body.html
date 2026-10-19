@@ -576,7 +576,7 @@
 </div>
 
 <!-- Lower board navigation: pagination, post count and sort options; back to the forum -->
-<div class="flex items-center justify-between gap-4 mt-4 flex-wrap">
+<div class="flex items-center justify-between gap-4 [@media(pointer:coarse)]:gap-y-5 mt-4 flex-wrap">
 	{% if loops.pagination or TOTAL_POSTS %}
 		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 			<span class="font-semibold tabular-nums">{{ TOTAL_POSTS }}</span>
