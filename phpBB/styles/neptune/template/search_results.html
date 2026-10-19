@@ -74,7 +74,7 @@
 
 	{# Top bar: mark read and pagination. The match count is in the header already. #}
 	{% if U_MARK_ALL_READ or loops.pagination %}
-		<div class="flex items-center justify-between flex-wrap gap-4 mb-4 select-none">
+		<div class="flex items-center justify-between flex-wrap gap-4 [@media(pointer:coarse)]:gap-y-5 mb-4 select-none">
 			<div class="text-xs">
 				{% if U_MARK_ALL_READ %}
 					<a href="{{ U_MARK_ALL_READ }}" accesskey="m" class="c-hit font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('MARK_ALL_READ') }}</a>

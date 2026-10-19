@@ -165,7 +165,7 @@
 				</span>
 			</div>
 
-			<div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400 sm:justify-end">
+			<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-5 text-xs text-slate-600 dark:text-slate-400 sm:justify-end">
 				{% include 'display_options.html' %}
 				<input type="hidden" name="cur_folder_id" value="{{ CUR_FOLDER_ID }}" />
 				<span>{{ TOTAL_MESSAGES }}</span>

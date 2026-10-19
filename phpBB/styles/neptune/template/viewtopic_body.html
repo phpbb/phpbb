@@ -82,7 +82,7 @@
 <!-- Top action bar: first unread, post count and pagination; then member tools, moderation and the primary action -->
 <div class="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-4 mb-6">
 	{% if loops.pagination or TOTAL_POSTS %}
-		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
+		<div class="flex items-center gap-3 [@media(pointer:coarse)]:gap-y-5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
 			{% if U_VIEW_UNREAD_POST and not S_IS_BOT and not unread_from_top %}
 				<a href="{{ U_VIEW_UNREAD_POST }}" class="c-hit inline-flex items-center gap-1.5 font-bold text-brand-600 dark:text-brand-400 hover:underline">
 					{{ Icon('font', 'arrow-down', '', true, 'w-3.5 h-3.5') }}{{ lang('VIEW_UNREAD_POST') }}
@@ -256,8 +256,9 @@
 							{% EVENT viewtopic_body_post_author_before %}
 							{#- Not a heading: the poster column comes before the post's own h2 (its subject), so an
 							    h3 here put a level-3 heading ahead of its level-2 parent. -#}
-							<p class="c-username-title text-sm md:text-base font-bold text-slate-800 dark:text-white truncate">
-								{% if postrow.U_POST_AUTHOR %}{{ postrow.POST_AUTHOR_FULL }}{% else %}<span class="text-slate-500 dark:text-slate-400 italic">{{ postrow.POST_AUTHOR_FULL }}</span>{% endif %}
+							<p class="c-username-title text-sm md:text-base font-bold text-slate-800 dark:text-white">
+								{#- truncate on an inner span, with 4px of padding on every side for the focus ring (2px outline + 2px offset): the span clips what is outside its padding box -#}
+								<span class="block truncate -m-1 p-1">{% if postrow.U_POST_AUTHOR %}{{ postrow.POST_AUTHOR_FULL }}{% else %}<span class="text-slate-500 dark:text-slate-400 italic">{{ postrow.POST_AUTHOR_FULL }}</span>{% endif %}</span>
 							</p>
 							{% EVENT viewtopic_body_post_author_after %}
 

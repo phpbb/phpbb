@@ -210,11 +210,13 @@
 									<span class="block truncate">{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}</span>
 								</a>
 							{% endif %}
-							<span class="inline md:block md:truncate text-2xs text-slate-600 dark:text-slate-300">
-								{{ lang('POST_BY_AUTHOR') }} {% EVENT forumlist_body_last_poster_username_prepend %}{{ forumrow.LAST_POSTER_FULL|raw }}{% EVENT forumlist_body_last_poster_username_append %}
+							{#- From md the line is a flex row: only the name truncates, so the icon link (and its hit area and
+							    focus ring) stays outside the clipping box (DESIGN.md: no c-hit on a truncating element) -#}
+							<span class="inline md:flex md:min-w-0 md:items-center md:justify-end text-2xs text-slate-600 dark:text-slate-300">
+								<span class="min-w-0 md:truncate">{{ lang('POST_BY_AUTHOR') }} {% EVENT forumlist_body_last_poster_username_prepend %}{{ forumrow.LAST_POSTER_FULL|raw }}{% EVENT forumlist_body_last_poster_username_append %}</span>
 								{# The subject already links to the last post; the icon is only needed without it #}
 								{% if not S_IS_BOT and not forumrow.S_DISPLAY_SUBJECT %}
-									<a href="{{ forumrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative inline-flex items-center justify-center w-6 h-6 -my-1.5 align-middle rounded after:absolute after:-inset-2.5 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+									<a href="{{ forumrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative inline-flex shrink-0 items-center justify-center w-6 h-6 -my-1.5 md:ms-1 align-middle rounded after:absolute after:-inset-2.5 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
 										{{ Icon('font', 'arrow-up-right-from-square', '', true, 'fas w-3 h-3') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
 									</a>
 								{% endif %}

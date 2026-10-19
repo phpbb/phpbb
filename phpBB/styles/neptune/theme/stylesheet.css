@@ -3208,6 +3208,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .m-0 {
   margin: 0px;
 }
+.-m-1 {
+  margin: -0.25rem;
+}
 .\!my-2 {
   margin-top: 0.5rem !important;
   margin-bottom: 0.5rem !important;
@@ -3259,6 +3262,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .my-4 {
   margin-top: 1rem;
   margin-bottom: 1rem;
+}
+.-mx-1 {
+  margin-left: -0.25rem;
+  margin-right: -0.25rem;
 }
 .-mb-px {
   margin-bottom: -1px;
@@ -5519,6 +5526,16 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   left: -0.625rem;
   right: -0.625rem;
 }
+.after\:-inset-x-3::after {
+  content: var(--tw-content);
+  left: -0.75rem;
+  right: -0.75rem;
+}
+.after\:-inset-y-2\.5::after {
+  content: var(--tw-content);
+  top: -0.625rem;
+  bottom: -0.625rem;
+}
 .after\:-top-2\.5::after {
   content: var(--tw-content);
   top: -0.625rem;
@@ -5526,6 +5543,14 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .after\:bottom-0::after {
   content: var(--tw-content);
   bottom: 0px;
+}
+.after\:-end-2::after {
+  content: var(--tw-content);
+  inset-inline-end: -0.5rem;
+}
+.after\:-start-3::after {
+  content: var(--tw-content);
+  inset-inline-start: -0.75rem;
 }
 .last\:border-0:last-child {
   border-width: 0px;
@@ -6895,6 +6920,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     margin-top: 0.125rem;
   }
 
+  .md\:ms-1 {
+    margin-inline-start: 0.25rem;
+  }
+
   .md\:block {
     display: block;
   }
@@ -6949,6 +6978,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 
   .md\:min-w-\[260px\] {
     min-width: 260px;
+  }
+
+  .md\:min-w-0 {
+    min-width: 0px;
   }
 
   .md\:flex-shrink-0 {
