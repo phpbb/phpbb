@@ -175,9 +175,10 @@
 					<span aria-hidden="true">&bull;</span>
 					<button type="button" data-marklist="mcp" data-marklist-name="topic_id_list" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
 				</div>
-				<div class="flex flex-wrap items-center justify-end gap-2">
+				{#- Never wraps: the select shrinks, so Submit stays beside it -#}
+				<div class="flex min-w-0 items-center justify-end gap-2">
 					<label for="forum_action" class="sr-only">{{ lang('SELECT_ACTION') }}</label>
-					<select name="action" id="forum_action" class="c-select w-full sm:w-64">
+					<select name="action" id="forum_action" class="c-select min-w-0 flex-1 basis-40 sm:grow-0 sm:basis-64">
 						<option value="" selected>{{ lang('SELECT_ACTION') }}</option>
 						{% if S_CAN_DELETE %}<option value="delete_topic">{{ lang('DELETE') }}</option>{% endif %}
 						{% if S_CAN_RESTORE %}<option value="restore_topic">{{ lang('RESTORE') }}</option>{% endif %}
@@ -192,7 +193,7 @@
 						{% if S_CAN_MAKE_ANNOUNCE_GLOBAL %}<option value="make_global">{{ lang('MAKE_GLOBAL') }}</option>{% endif %}
 						{% EVENT mcp_forum_actions_append %}
 					</select>
-					<button type="submit" class="button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
+					<button type="submit" class="button1 button c-button-primary shrink-0">{{ lang('SUBMIT') }}</button>
 				</div>
 			</div>
 		{% endif %}

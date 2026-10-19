@@ -3725,6 +3725,12 @@ a[data-sort-current="ascending"]::after {
 .basis-56 {
   flex-basis: 14rem;
 }
+.basis-48 {
+  flex-basis: 12rem;
+}
+.basis-40 {
+  flex-basis: 10rem;
+}
 .table-fixed {
   table-layout: fixed;
 }
@@ -6646,6 +6652,18 @@ a[data-sort-current="ascending"]::after {
     flex: none;
   }
 
+  .sm\:grow-0 {
+    flex-grow: 0;
+  }
+
+  .sm\:basis-64 {
+    flex-basis: 16rem;
+  }
+
+  .sm\:basis-72 {
+    flex-basis: 18rem;
+  }
+
   .sm\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -7163,6 +7181,10 @@ a[data-sort-current="ascending"]::after {
 
   .xl\:grid-cols-\[minmax\(0\2c 18rem\)_minmax\(0\2c 1fr\)\] {
     grid-template-columns: minmax(0,18rem) minmax(0,1fr);
+  }
+
+  .xl\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .xl\:flex-row {

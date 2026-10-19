@@ -202,13 +202,13 @@
 						<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
 							{% if S_USER_SELECT %}
 								<div class="flex flex-wrap items-center gap-2">
-									<select name="u" class="c-select w-full max-w-xs" aria-label="{{ lang('CHANGE_POSTER') }}">{{ S_USER_SELECT }}</select>
-									<button type="submit" name="action[chgposter_ip]" value="{{ lang('CONFIRM') }}" class="c-button-secondary">{{ lang('CONFIRM') }}</button>
+									<select name="u" class="c-select min-w-0 flex-1 basis-40 max-w-xs" aria-label="{{ lang('CHANGE_POSTER') }}">{{ S_USER_SELECT }}</select>
+									<button type="submit" name="action[chgposter_ip]" value="{{ lang('CONFIRM') }}" class="c-button-secondary shrink-0">{{ lang('CONFIRM') }}</button>
 								</div>
 							{% endif %}
 							<div class="flex flex-wrap items-center gap-2">
-								<input type="text" name="username" id="chgposter_username" value="" class="inputbox c-input w-full max-w-xs" />
-								<button type="submit" name="action[chgposter]" value="{{ lang('CONFIRM') }}" class="c-button-secondary">{{ lang('CONFIRM') }}</button>
+								<input type="text" name="username" id="chgposter_username" value="" class="inputbox c-input min-w-0 flex-1 basis-40 max-w-xs" />
+								<button type="submit" name="action[chgposter]" value="{{ lang('CONFIRM') }}" class="c-button-secondary shrink-0">{{ lang('CONFIRM') }}</button>
 							</div>
 							<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold {{ link }}">{{ Icon('font', 'user', '', true, 'w-3') }}{{ lang('FIND_USERNAME') }}</a>
 						</div>
@@ -222,7 +222,7 @@
 					<form method="post" id="mcp" action="{{ U_MCP_ACTION }}" class="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
 						<label for="mcp_post_action" class="{{ field_label }}">{{ lang('MOD_OPTIONS') }}</label>
 						<div class="flex flex-wrap items-center gap-2">
-							<select name="action" id="mcp_post_action" class="c-select w-full max-w-xs">
+							<select name="action" id="mcp_post_action" class="c-select min-w-0 flex-1 basis-40 max-w-xs">
 								{% if S_CAN_LOCK_POST %}
 									{% if S_POST_LOCKED %}
 										<option value="unlock_post">{{ lang('UNLOCK_POST') }} [{{ lang('UNLOCK_POST_EXPLAIN') }}]</option>
@@ -232,7 +232,7 @@
 								{% endif %}
 								{% if S_CAN_DELETE_POST %}<option value="delete_post">{{ lang('DELETE_POST') }}</option>{% endif %}
 							</select>
-							<button type="submit" class="c-button-secondary">{{ lang('SUBMIT') }}</button>
+							<button type="submit" class="c-button-secondary shrink-0">{{ lang('SUBMIT') }}</button>
 						</div>
 						{{ S_FORM_TOKEN }}
 					</form>
@@ -310,7 +310,9 @@
 				<section id="ip" class="space-y-4">
 					{{ ip_line(lang('THIS_POST_IP') ~ lang('COLON'), POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lang('LOOKUP_IP'), link) }}
 
-					<div class="grid gap-4 lg:grid-cols-2 items-start">
+					{#- Side by side from xl: at lg each table is ~240px and "IP addresses this user has posted
+					    from" wrapped, so the two headers no longer lined up (2026-10-19). -#}
+					<div class="grid gap-4 xl:grid-cols-2 items-start">
 						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
 							<div class="overflow-x-auto rounded-xl">
 								<table class="table1 w-full text-start text-xs">

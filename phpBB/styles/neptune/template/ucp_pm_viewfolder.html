@@ -146,21 +146,23 @@
 				<span aria-hidden="true">&bull;</span>
 				<button type="button" data-marklist="viewfolder" data-marklist-name="marked_msg" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
 			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<select name="mark_option" aria-label="{{ lang('OPTIONS') }}" class="c-select">{{ S_MARK_OPTIONS }}{{ S_MOVE_MARKED_OPTIONS }}</select>
-				<input type="submit" name="submit_mark" value="{{ lang('GO') }}" class="c-button-secondary" />
+			<div class="flex min-w-0 items-center gap-2">
+				<select name="mark_option" aria-label="{{ lang('OPTIONS') }}" class="c-select min-w-0">{{ S_MARK_OPTIONS }}{{ S_MOVE_MARKED_OPTIONS }}</select>
+				<input type="submit" name="submit_mark" value="{{ lang('GO') }}" class="c-button-secondary shrink-0" />
 			</div>
 		</div>
 
 		<div class="action-bar bar-bottom flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
 			<div class="flex flex-wrap items-center gap-2">
 				<label for="export_option" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ lang('EXPORT_FOLDER') ~ lang('COLON') }}</label>
-				<select name="export_option" id="export_option" class="c-select">
-					<option value="CSV">{{ lang('EXPORT_AS_CSV') }}</option>
-					<option value="CSV_EXCEL">{{ lang('EXPORT_AS_CSV_EXCEL') }}</option>
-					<option value="XML">{{ lang('EXPORT_AS_XML') }}</option>
-				</select>
-				<input type="submit" name="submit_export" value="{{ lang('GO') }}" class="c-button-secondary" />
+				<span class="flex min-w-0 items-center gap-2">
+					<select name="export_option" id="export_option" class="c-select min-w-0">
+						<option value="CSV">{{ lang('EXPORT_AS_CSV') }}</option>
+						<option value="CSV_EXCEL">{{ lang('EXPORT_AS_CSV_EXCEL') }}</option>
+						<option value="XML">{{ lang('EXPORT_AS_XML') }}</option>
+					</select>
+					<input type="submit" name="submit_export" value="{{ lang('GO') }}" class="c-button-secondary shrink-0" />
+				</span>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400 sm:justify-end">

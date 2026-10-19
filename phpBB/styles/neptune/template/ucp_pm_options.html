@@ -153,8 +153,8 @@
 						{% if S_MAX_FOLDER_REACHED %}
 							<span class="text-sm text-slate-600 dark:text-slate-400">{{ lang('MAX_FOLDER_REACHED') }}</span>
 						{% else %}
-							<input type="text" name="foldername" id="foldername" size="30" maxlength="30" class="inputbox medium c-input w-full sm:w-64" />
-							<input class="button1 button c-button-primary" type="submit" name="addfolder" value="{{ lang('ADD') }}" />
+							<input type="text" name="foldername" id="foldername" size="30" maxlength="30" class="inputbox medium c-input min-w-0 flex-1 basis-40 sm:grow-0 sm:basis-64" />
+							<input class="button1 button c-button-primary shrink-0" type="submit" name="addfolder" value="{{ lang('ADD') }}" />
 						{% endif %}
 					</div>
 				</div>
