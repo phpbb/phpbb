@@ -6,7 +6,7 @@
 {% block content %}
 	{% set mark_name = S_TOPICS ? 'topic_id_list' : 'post_id_list' %}
 	{% set inline_link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
-	{% set row_meta = 'mt-1 text-[11px] text-slate-500 dark:text-slate-400' %}
+	{% set row_meta = 'mt-1 text-2xs text-slate-500 dark:text-slate-400' %}
 
 	{% include 'mcp_header.html' %}
 
@@ -66,7 +66,7 @@
 												</div>
 											</td>
 											<td class="moderation p-3.5 hidden md:table-cell align-top">
-												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-[11px]">
+												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-2xs">
 													{% if not S_TOPICS %}
 														<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('TOPIC') ~ lang('COLON') }}</dt>
 														<dd class="min-w-0"><a href="{{ postrow.U_TOPIC }}" class="{{ inline_link }}">{{ postrow.TOPIC_TITLE }}</a></dd>

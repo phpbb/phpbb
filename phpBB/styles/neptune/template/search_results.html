@@ -102,7 +102,7 @@
 
 		{% if loops.searchresults %}
 			<div class="overflow-hidden {{ card }}">
-				<div class="bg-gradient-to-r rtl:bg-gradient-to-l from-brand-700 to-brand-600 px-5 py-3.5 flex items-center justify-between text-white select-none text-[11px] font-bold uppercase tracking-wider">
+				<div class="bg-gradient-to-r rtl:bg-gradient-to-l from-brand-700 to-brand-600 px-5 py-3.5 flex items-center justify-between text-white select-none text-2xs font-bold uppercase tracking-wider">
 					<div class="flex-1 min-w-0">{{ lang('TOPICS') }}</div>
 					<div class="hidden md:flex items-center gap-4 text-center flex-shrink-0 pe-6">
 						<span class="w-16">{{ lang('REPLIES') }}</span>
@@ -167,15 +167,15 @@
 									{% EVENT topiclist_row_prepend %}
 									<div class="flex items-center gap-2 flex-wrap">
 										{% if searchresults.S_POST_GLOBAL %}
-											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">{{ lang('VIEW_TOPIC_GLOBAL')|trim(': ', 'right') }}</span>
+											<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">{{ lang('VIEW_TOPIC_GLOBAL')|trim(': ', 'right') }}</span>
 										{% elseif searchresults.S_POST_ANNOUNCE %}
-											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">{{ lang('VIEW_TOPIC_ANNOUNCEMENT')|trim(': ', 'right') }}</span>
+											<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/50 rounded-md">{{ lang('VIEW_TOPIC_ANNOUNCEMENT')|trim(': ', 'right') }}</span>
 										{% elseif searchresults.S_POST_STICKY %}
-											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 rounded-md">{{ lang('VIEW_TOPIC_STICKY')|trim(': ', 'right') }}</span>
+											<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/50 rounded-md">{{ lang('VIEW_TOPIC_STICKY')|trim(': ', 'right') }}</span>
 										{% elseif searchresults.S_TOPIC_MOVED %}
-											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-md">{{ lang('VIEW_TOPIC_MOVED')|trim(': ', 'right') }}</span>
+											<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-md">{{ lang('VIEW_TOPIC_MOVED')|trim(': ', 'right') }}</span>
 										{% elseif searchresults.S_HAS_POLL %}
-											<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-100 dark:bg-brand-500/15 rounded-md">{{ lang('VIEW_TOPIC_POLL')|trim(': ', 'right') }}</span>
+											<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-100 dark:bg-brand-500/15 rounded-md">{{ lang('VIEW_TOPIC_POLL')|trim(': ', 'right') }}</span>
 										{% endif %}
 
 										{% if searchresults.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
@@ -228,13 +228,13 @@
 
 									{% if searchresults.pagination %}
 										<div class="mt-2 flex flex-wrap items-center gap-1 [@media(pointer:coarse)]:gap-3">
-											<span class="text-[11px] font-bold uppercase tracking-wider {{ muted }} me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
+											<span class="text-2xs font-bold uppercase tracking-wider {{ muted }} me-1">{{ lang('GOTO_PAGE') ~ lang('COLON') }}</span>
 											{% for page in searchresults.pagination %}
 												{% if page.S_IS_PREV or page.S_IS_NEXT %}
 												{% elseif page.S_IS_ELLIPSIS %}
-													<span class="text-[11px] {{ muted }} px-1">&hellip;</span>
+													<span class="text-2xs {{ muted }} px-1">&hellip;</span>
 												{% else %}
-													<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 dark:hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">{{ page.PAGE_NUMBER }}</a>
+													<a href="{{ page.PAGE_URL }}" class="relative inline-flex min-w-6 items-center justify-center px-2 py-0.5 text-2xs font-semibold rounded bg-slate-100 dark:bg-slate-800 hover:bg-brand-600 hover:text-white text-slate-600 dark:text-slate-300 dark:hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:h-8 [@media(pointer:coarse)]:min-w-8 [@media(pointer:coarse)]:after:-inset-1.5">{{ page.PAGE_NUMBER }}</a>
 												{% endif %}
 											{% endfor %}
 										</div>
@@ -247,11 +247,11 @@
 								<div class="flex items-center gap-4 text-center">
 									<div class="w-16">
 										<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_REPLIES }}</div>
-										<div class="text-[11px] uppercase font-bold tracking-wider {{ muted }} mt-0.5">{{ lang('REPLIES') }}</div>
+										<div class="text-2xs uppercase font-bold tracking-wider {{ muted }} mt-0.5">{{ lang('REPLIES') }}</div>
 									</div>
 									<div class="w-16">
 										<div class="text-sm font-mono font-bold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_VIEWS }}</div>
-										<div class="text-[11px] uppercase font-bold tracking-wider {{ muted }} mt-0.5">{{ lang('VIEWS') }}</div>
+										<div class="text-2xs uppercase font-bold tracking-wider {{ muted }} mt-0.5">{{ lang('VIEWS') }}</div>
 									</div>
 								</div>
 

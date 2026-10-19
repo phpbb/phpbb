@@ -23,7 +23,7 @@
 				{% for faq_block in loops.faq_block %}
 					{% set block = loop.index0 %}
 					<div class="break-inside-avoid pb-5">
-						<p class="mb-2 [@media(pointer:coarse)]:mb-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+						<p class="mb-2 [@media(pointer:coarse)]:mb-3.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 							<a href="#f{{ block }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ faq_block.BLOCK_TITLE }}</a>
 						</p>
 						<ul class="space-y-1.5 [@media(pointer:coarse)]:space-y-0 text-sm">

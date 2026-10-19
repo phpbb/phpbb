@@ -20,6 +20,13 @@ export default {
 			fontFamily: {
 				sans: [ '"Open Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"' ],
 			},
+			/*
+			 * The label step (DESIGN.md `label`, 0.6875rem). A rem value, so it scales with the reader's
+			 * font-size setting; a size without a line height, so it renders as text-[11px] did.
+			 */
+			fontSize: {
+				'2xs': '0.6875rem',
+			},
 			colors: {
 				/*
 				 * Brand ramp.

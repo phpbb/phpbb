@@ -60,14 +60,14 @@
 
 	<fieldset id="attach-panel-basic" class="grid gap-4 max-w-2xl" data-attach-basic>
 		<div>
-			<label for="fileupload" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILENAME') ~ lang('COLON') }}</label>
+			<label for="fileupload" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILENAME') ~ lang('COLON') }}</label>
 			<div class="flex flex-col sm:flex-row sm:items-center gap-3">
 				<input type="file" name="fileupload" id="fileupload"{% if ALLOWED_ATTACHMENTS %} accept="{{ ALLOWED_ATTACHMENTS }}"{% endif %} class="c-file-input min-w-0 flex-1" />
 				<button type="submit" name="add_file" value="{{ lang('ADD_FILE') }}" class="c-button-secondary shrink-0">{{ lang('ADD_FILE') }}</button>
 			</div>
 		</div>
 		<div>
-			<label for="filecomment" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILE_COMMENT') ~ lang('COLON') }}</label>
+			<label for="filecomment" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILE_COMMENT') ~ lang('COLON') }}</label>
 			<textarea name="filecomment" id="filecomment" rows="2" cols="40" class="inputbox c-input h-auto py-2 w-full resize-y">{{ FILE_COMMENT }}</textarea>
 		</div>
 	</fieldset>
@@ -84,7 +84,7 @@
 
 	{% EVENT posting_attach_body_file_list_before %}
 	<div id="file-list-container" class="pt-5 border-t border-slate-200 dark:border-slate-800"{% if not loops.attach_row %} hidden{% endif %} data-attach-list-container>
-		<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">{{ lang('POSTED_ATTACHMENTS') }}</h4>
+		<h4 class="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">{{ lang('POSTED_ATTACHMENTS') }}</h4>
 		<ul id="file-list" class="flex flex-col gap-3" data-attach-list>
 			{% EVENT posting_attach_body_attach_row_before %}
 			{% for attach_row in loops.attach_row %}

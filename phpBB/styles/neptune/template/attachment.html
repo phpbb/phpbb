@@ -23,7 +23,7 @@
 					<img src="{{ file.S_THUMBNAIL ? file.THUMB_IMAGE : file.U_INLINE_LINK }}" alt="{{ file_alt }}" loading="lazy"
 					     class="postimage block max-w-full h-auto max-h-[32rem] [.c-attachbox_&]:w-full [.c-attachbox_&]:h-full [.c-attachbox_&]:aspect-[4/3] [.c-attachbox_&]:object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
 				</a>
-				<figcaption class="mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+				<figcaption class="mt-1.5 text-2xs leading-snug text-slate-500 dark:text-slate-400">
 					{% if file.COMMENT %}<span class="block text-xs text-slate-700 dark:text-slate-200">{{ file.COMMENT }}</span>{% endif %}
 					<span class="block truncate" title="{{ file.DOWNLOAD_NAME }}">{{ file.DOWNLOAD_NAME }}</span>
 					<span class="block tabular-nums">{{ file_meta }}</span>
@@ -47,7 +47,7 @@
 					<div class="min-w-0 flex-1">
 						<a href="{{ file.U_DOWNLOAD_LINK }}" download class="postlink block truncate text-sm font-semibold text-brand-700 dark:text-brand-300 hover:underline">{{ file.DOWNLOAD_NAME }}</a>
 						{% if file.COMMENT %}<div class="text-xs text-slate-600 dark:text-slate-300">{{ file.COMMENT }}</div>{% endif %}
-						<div class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{{ file_meta }}</div>
+						<div class="text-2xs tabular-nums text-slate-500 dark:text-slate-400">{{ file_meta }}</div>
 					</div>
 				</div>
 			</div>
@@ -61,7 +61,7 @@
 				<div class="min-w-0 flex-1">
 					<a href="{{ file.U_DOWNLOAD_LINK }}" class="postlink block truncate text-sm font-semibold text-brand-700 dark:text-brand-300 hover:underline">{{ file.DOWNLOAD_NAME }}</a>
 					{% if file.COMMENT %}<div class="text-xs text-slate-600 dark:text-slate-300">{{ file.COMMENT }}</div>{% endif %}
-					<div class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{{ file_meta }}</div>
+					<div class="text-2xs tabular-nums text-slate-500 dark:text-slate-400">{{ file_meta }}</div>
 				</div>
 				<a href="{{ file.U_DOWNLOAD_LINK }}" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" aria-hidden="true" tabindex="-1">
 					{{ Icon('font', 'download', '', true, 'w-4 h-4') }}

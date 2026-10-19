@@ -433,7 +433,7 @@
 	}
 
 	.display-options .c-select-caret {
-		@apply pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-[10px] text-slate-500 dark:text-slate-400;
+		@apply pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-[0.625rem] text-slate-500 dark:text-slate-400;
 	}
 
 	/**
@@ -994,7 +994,7 @@
 	/* On touch the label row loses its padding and "Select all" fills a 44px row instead:
 	   .codebox clips overflow, so an ::after hit area reaching past the row would be cut off */
 	:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p {
-		@apply m-0 flex items-center gap-2 border-b border-slate-200 px-3 py-1.5 [@media(pointer:coarse)]:py-0 [@media(pointer:coarse)]:min-h-[2.75rem] text-[11px] font-bold uppercase tracking-wider text-slate-500;
+		@apply m-0 flex items-center gap-2 border-b border-slate-200 px-3 py-1.5 [@media(pointer:coarse)]:py-0 [@media(pointer:coarse)]:min-h-[2.75rem] text-2xs font-bold uppercase tracking-wider text-slate-500;
 		@apply dark:border-slate-800 dark:text-slate-400;
 	}
 
@@ -1005,7 +1005,7 @@
 	/* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
 	   keyboard; the ring is inset because .codebox clips anything outside it */
 	:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
-		@apply m-0 max-h-96 overflow-auto px-3 py-2.5 text-[13px] leading-relaxed text-slate-800 dark:text-slate-200;
+		@apply m-0 max-h-96 overflow-auto px-3 py-2.5 text-[0.8125rem] leading-relaxed text-slate-800 dark:text-slate-200;
 		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500;
 		tab-size: 4;
 	}
@@ -1324,7 +1324,7 @@
 	}
 
 	.c-emoji-heading {
-		@apply sticky top-0 z-[1] bg-white px-1 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500;
+		@apply sticky top-0 z-[1] bg-white px-1 py-1 text-2xs font-bold uppercase tracking-wider text-slate-500;
 		@apply dark:bg-slate-900 dark:text-slate-400;
 	}
 

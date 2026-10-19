@@ -43,19 +43,19 @@
 										<td class="p-3.5 ps-4">
 											<div class="list-inner min-w-0">
 												<a class="c-hit topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400" href="{{ draftrow.U_VIEW_EDIT }}">{{ draftrow.DRAFT_SUBJECT }}</a>
-												<span class="block [@media(pointer:coarse)]:mt-3.5 text-[11px] text-slate-500 dark:text-slate-400">
+												<span class="block [@media(pointer:coarse)]:mt-3.5 text-2xs text-slate-500 dark:text-slate-400">
 													{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>
 													{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ draftrow.TITLE }}</a>
 													{% elseif S_PRIVMSGS %}
 													{% else %}{{ lang('NO_TOPIC_FORUM') }}{% endif %}
 												</span>
-												<div class="sm:hidden mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+												<div class="sm:hidden mt-1 text-2xs text-slate-500 dark:text-slate-400">
 													{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong class="text-slate-600 dark:text-slate-300">{{ draftrow.DATE }}</strong><br />
 													{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
 												</div>
 											</div>
 										</td>
-										<td class="info p-3.5 hidden sm:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+										<td class="info p-3.5 hidden sm:table-cell align-top text-2xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
 											{{ draftrow.DATE }}<br />{% if draftrow.U_INSERT %}<a href="{{ draftrow.U_INSERT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('LOAD_DRAFT') }}</a> &bull; {% endif %}<a href="{{ draftrow.U_VIEW_EDIT }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('VIEW_EDIT') }}</a>
 										</td>
 										<td class="mark p-3.5 pe-4 text-end align-middle">

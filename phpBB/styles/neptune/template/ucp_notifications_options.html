@@ -25,7 +25,7 @@
 						<div class="min-w-0 flex-1 space-y-1">
 							<div class="flex flex-wrap items-center gap-2">
 								<span id="webpush_label" class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('NOTIFY_WEBPUSH_ENABLE') }}</span>
-								<span class="c-webpush-on hidden items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}</span>
+								<span class="c-webpush-on hidden items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}</span>
 							</div>
 							<p id="webpush_explain" class="text-xs text-slate-600 dark:text-slate-400 max-w-prose">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN')|replace({'<br>': ' ', '<br />': ' '}) }}</p>
 							<button type="button" id="test_webpush" class="c-text-action inline-flex hidden items-center gap-1.5 mt-1 text-xs disabled:cursor-default disabled:no-underline disabled:text-slate-500 dark:disabled:text-slate-400"
@@ -79,7 +79,7 @@
 					{% if notification_type.GROUP_NAME %}
 						{% if not loop.first %}</ul></section>{% endif %}
 						<section class="space-y-1">
-							<h3 class="px-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">{{ notification_type.GROUP_NAME }}</h3>
+							<h3 class="px-1 pb-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">{{ notification_type.GROUP_NAME }}</h3>
 							<ul class="list-none m-0 p-0 divide-y divide-slate-100 dark:divide-slate-800">
 					{% else %}
 						<li class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-1 py-3">

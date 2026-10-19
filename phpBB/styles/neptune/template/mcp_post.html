@@ -72,7 +72,7 @@
 							<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 								<h3 class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('REPORT_REASON') ~ lang('COLON') }} {{ REPORT_REASON_TITLE }}</h3>
 								{% if S_REPORT_CLOSED %}
-									<span class="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-slate-200 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">{{ Icon('font', 'lock', '', true, 'w-2.5 h-2.5') }}{{ lang('REPORT_CLOSED') }}</span>
+									<span class="inline-flex items-center gap-1 h-5 px-2 rounded-full bg-slate-200 dark:bg-slate-800 text-2xs font-bold text-slate-600 dark:text-slate-300">{{ Icon('font', 'lock', '', true, 'w-2.5 h-2.5') }}{{ lang('REPORT_CLOSED') }}</span>
 								{% endif %}
 							</div>
 							<p class="text-xs text-slate-600 dark:text-slate-400">{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ REPORTER_FULL }} &laquo; {{ REPORT_DATE }}</p>
@@ -168,7 +168,7 @@
 
 			{% if S_HAS_ATTACHMENTS %}
 				<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
-					<h4 class="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h4>
+					<h4 class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h4>
 					<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
 						{% for attachment in loops.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 					</div>
@@ -253,7 +253,7 @@
 									{% for usernotes in loops.usernotes %}
 										<li class="flex items-start gap-3 p-3.5 ps-4">
 											<div class="min-w-0 flex-1">
-												<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ lang('REPORTED_BY') ~ lang('COLON') }} {{ usernotes.REPORT_BY }} &laquo; {{ usernotes.REPORT_AT }}</p>
+												<p class="text-2xs font-semibold text-slate-500 dark:text-slate-400">{{ lang('REPORTED_BY') ~ lang('COLON') }} {{ usernotes.REPORT_BY }} &laquo; {{ usernotes.REPORT_AT }}</p>
 												<div class="postbody mt-1 text-sm text-slate-700 dark:text-slate-300 break-words">{{ usernotes.ACTION }}</div>
 											</div>
 											{% if S_CLEAR_ALLOWED %}
@@ -292,7 +292,7 @@
 					<ul class="rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
 						{% for reports in loops.reports %}
 							<li class="p-3.5 ps-4 space-y-1">
-								<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+								<p class="text-2xs font-semibold text-slate-500 dark:text-slate-400">
 									{{ lang('REPORTED_BY') ~ lang('COLON') }}
 									{% if reports.U_REPORTER %}<a href="{{ reports.U_REPORTER }}" class="{{ link }}">{{ reports.REPORTER }}</a>{% else %}{{ reports.REPORTER }}{% endif %}
 									&laquo; {{ reports.REPORT_TIME }}

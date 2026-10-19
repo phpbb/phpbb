@@ -174,7 +174,7 @@
 										<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors {% if leader.S_ROW_COUNT is even %}bg1{% else %}bg2{% endif %}">
 											<td class="name p-3.5 ps-4 font-semibold text-slate-800 dark:text-white">
 												{{ leader.USERNAME_FULL }}
-												<div class="sm:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+												<div class="sm:hidden text-2xs text-slate-500 dark:text-slate-400 mt-1">
 													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if leader.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} &bull; {{ leader.USER_POSTS }} &bull; {{ leader.JOINED }}
 												</div>
 											</td>
@@ -203,17 +203,17 @@
 								{% for member in loops.member %}
 									{% if member.S_PENDING %}
 										<tr class="bg-slate-50 dark:bg-slate-800/60">
-											<th scope="colgroup" colspan="5" class="p-3.5 ps-4 text-start text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('GROUP_PENDING') }}</th>
+											<th scope="colgroup" colspan="5" class="p-3.5 ps-4 text-start text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('GROUP_PENDING') }}</th>
 										</tr>
 									{% elseif member.S_APPROVED %}
 										<tr class="bg-slate-50 dark:bg-slate-800/60">
-											<th scope="colgroup" colspan="5" class="p-3.5 ps-4 text-start text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('GROUP_APPROVED') }}</th>
+											<th scope="colgroup" colspan="5" class="p-3.5 ps-4 text-start text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('GROUP_APPROVED') }}</th>
 										</tr>
 									{% else %}
 										<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors {% if member.S_ROW_COUNT is even %}bg1{% else %}bg2{% endif %}">
 											<td class="name p-3.5 ps-4 font-semibold text-slate-800 dark:text-white">
 												{{ member.USERNAME_FULL }}
-												<div class="sm:hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+												<div class="sm:hidden text-2xs text-slate-500 dark:text-slate-400 mt-1">
 													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if member.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} &bull; {{ member.USER_POSTS }} &bull; {{ member.JOINED }}
 												</div>
 											</td>
@@ -314,7 +314,7 @@
 
 					{% if loops.leader %}
 						<section class="space-y-0">
-							<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
 								<span>{{ lang('GROUP_LEADER') }}</span>
 								<span class="info flex-shrink-0">{{ lang('OPTIONS') }}</span>
 							</div>

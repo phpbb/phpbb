@@ -6,7 +6,7 @@
 	<div class="dropdown-contents relative z-10">
 		<!-- Notification Header Bar: NOTIFICATIONS (left) & Settings • Mark all read (right) -->
 		<div class="header flex items-center justify-between px-4 py-2.5 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 select-none">
-			<h2 class="text-[11px] font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
+			<h2 class="text-2xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
 				{{ lang('NOTIFICATIONS') }}
 			</h2>
 			<div class="header_settings text-xs font-semibold text-brand-600 dark:text-brand-400 flex items-center gap-1.5">
@@ -28,7 +28,7 @@
 						{{ Icon('font', 'bell', '', true, 'w-3.5 h-3.5') }}
 					</div>
 					<div class="min-w-0">
-						<span class="block text-[11px] font-bold text-slate-800 dark:text-white leading-tight">
+						<span class="block text-2xs font-bold text-slate-800 dark:text-white leading-tight">
 							{{ lang('NOTIFY_WEB_PUSH') }}
 						</span>
 						<p class="text-xs text-slate-600 dark:text-slate-400 leading-tight truncate mt-0.5">
@@ -102,10 +102,10 @@
 						{% endif %}
 
 						{% if notification.FORUM %}
-							<p class="notification-forum mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 [&_em]:not-italic [&_em]:font-medium">{{ notification.FORUM }}</p>
+							<p class="notification-forum mt-0.5 text-2xs text-slate-500 dark:text-slate-400 [&_em]:not-italic [&_em]:font-medium">{{ notification.FORUM }}</p>
 						{% endif %}
 						{% if notification.REASON %}
-							<p class="notification-reason mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 [&_em]:not-italic [&_em]:font-medium break-words">{{ notification.REASON }}</p>
+							<p class="notification-reason mt-0.5 text-2xs text-slate-500 dark:text-slate-400 [&_em]:not-italic [&_em]:font-medium break-words">{{ notification.REASON }}</p>
 						{% endif %}
 
 						<p class="notification-time mt-1 text-end font-medium text-slate-500 dark:text-slate-400 select-none">

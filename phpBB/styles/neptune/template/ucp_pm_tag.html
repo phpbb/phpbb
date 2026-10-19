@@ -13,7 +13,7 @@
 	'pm_foe_colour': ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', 'user-slash'],
 } %}
 {% set pm_tag = pm_tag_styles[pm_class] ?? ['text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800', ''] %}
-<span class="pm-tag {{ pm_class }} inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md whitespace-nowrap {{ pm_tag[0] }}">
+<span class="pm-tag {{ pm_class }} inline-flex items-center gap-1 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider rounded-md whitespace-nowrap {{ pm_tag[0] }}">
 	{%- if pm_tag[1] %}{{ Icon('font', pm_tag[1], '', true, 'w-3' ~ (pm_tag[2] is defined ? ' ' ~ pm_tag[2] : '')) }}{% endif -%}
 	{{ pm_label }}
 </span>

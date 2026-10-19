@@ -28,7 +28,7 @@
 	{% set list_head = 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800' %}
 	{% set list_body = 'divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300' %}
 	{% set row_title = 'topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400' %}
-	{% set row_meta = 'mt-1 text-[11px] text-slate-500 dark:text-slate-400' %}
+	{% set row_meta = 'mt-1 text-2xs text-slate-500 dark:text-slate-400' %}
 	{% set inline_link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
 	{% set empty_box = 'flex items-center gap-2.5 px-4 py-3.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 text-sm text-slate-600 dark:text-slate-400' %}
 
@@ -71,7 +71,7 @@
 												</div>
 											</td>
 											<td class="moderation p-3.5 hidden md:table-cell align-top">
-												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-3 [@media(pointer:coarse)]:items-center text-[11px]">
+												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-3 [@media(pointer:coarse)]:items-center text-2xs">
 													<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('TOPIC') ~ lang('COLON') }}</dt>
 													<dd class="min-w-0 flex items-center">
 														<a href="{{ unapproved.U_TOPIC }}" class="min-w-0 {{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
@@ -144,7 +144,7 @@
 												</div>
 											</div>
 										</td>
-										<td class="moderation p-3.5 pe-4 hidden md:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400">
+										<td class="moderation p-3.5 pe-4 hidden md:table-cell align-top text-2xs text-slate-500 dark:text-slate-400">
 											<div>{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ report.REPORT_TIME }}</div>
 											<div class="mt-1">{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ report.U_FORUM }}" class="{{ inline_link }}">{{ report.FORUM_NAME }}</a></div>
 										</td>
@@ -188,7 +188,7 @@
 												<div class="md:hidden {{ row_meta }}">{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ pm_report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ pm_report.REPORT_TIME }}</div>
 											</div>
 										</td>
-										<td class="moderation p-3.5 pe-4 hidden md:table-cell align-top text-[11px] text-slate-500 dark:text-slate-400">
+										<td class="moderation p-3.5 pe-4 hidden md:table-cell align-top text-2xs text-slate-500 dark:text-slate-400">
 											{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ pm_report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ pm_report.REPORT_TIME }}
 										</td>
 									</tr>
@@ -230,7 +230,7 @@
 											</div>
 										</td>
 										<td class="p-3.5 hidden sm:table-cell align-top whitespace-nowrap">{{ log.USERNAME }}</td>
-										<td class="p-3.5 hidden lg:table-cell align-top whitespace-nowrap font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ log.IP }}</td>
+										<td class="p-3.5 hidden lg:table-cell align-top whitespace-nowrap font-mono text-2xs text-slate-500 dark:text-slate-400">{{ log.IP }}</td>
 										<td class="p-3.5 hidden md:table-cell align-top whitespace-nowrap text-slate-500 dark:text-slate-400">{{ log.TIME }}</td>
 										<td class="p-3.5 pe-4 align-top text-end whitespace-nowrap">
 											<span class="inline-flex items-center gap-1 [@media(pointer:coarse)]:gap-4">

@@ -17,14 +17,14 @@
 {% set sub_link = 'flex items-center justify-between gap-2 ps-11 pe-3 py-1.5 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors' %}
 {% set sub_active = 'bg-brand-600 text-white font-semibold shadow-sm' %}
 {% set sub_idle = 'font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white' %}
-{% set side_heading = 'px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+{% set side_heading = 'px-3 pb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
 
 {% macro sub_item(url, title, selected, sub_link, sub_active, sub_idle, badge) %}
 	<li{% if selected %} id="active-subsection" class="active-subsection"{% endif %}>
 		<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %} class="{{ sub_link }} {{ selected ? sub_active : sub_idle }}">
 			<span class="truncate">{{ title }}</span>
 			{% if badge %}
-				<span class="px-1.5 py-0.5 text-[11px] font-bold rounded-full {{ selected ? 'bg-white text-brand-700' : 'bg-brand-600 text-white' }}">{{ badge }}</span>
+				<span class="px-1.5 py-0.5 text-2xs font-bold rounded-full {{ selected ? 'bg-white text-brand-700' : 'bg-brand-600 text-white' }}">{{ badge }}</span>
 			{% endif %}
 		</a>
 	</li>

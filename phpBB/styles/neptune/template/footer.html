@@ -66,8 +66,8 @@
 				<span title="SQL time: …">Time: 0.030s</span> | Peak Memory Usage: 1.71 MiB | GZIP: Off | <span title="Cached: 7">Queries: 15</span> | <a href="…">SQL Explain</a>
 				Each part is split into label and value at its first ": "; hover titles and links are kept.
 			#}
-			<div class="footer-info mt-6 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 font-mono text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
-				<span class="inline-flex items-center gap-1.5 font-sans text-[11px] font-extrabold uppercase tracking-wider">
+			<div class="footer-info mt-6 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 font-mono text-[0.72rem] tabular-nums text-slate-500 dark:text-slate-400">
+				<span class="inline-flex items-center gap-1.5 font-sans text-2xs font-extrabold uppercase tracking-wider">
 					{{ Icon('font', 'bug', '', true, 'w-3 h-3') }}{{ lang('DEBUG') }}
 				</span>
 				{% for part in DEBUG_OUTPUT|split(' | ') %}

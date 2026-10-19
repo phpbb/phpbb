@@ -117,13 +117,13 @@
 													</div>
 												{% endif %}
 
-												<div class="mt-1 text-[11px] {{ muted }}">
+												<div class="mt-1 text-2xs {{ muted }}">
 													{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
 													{% EVENT topiclist_row_topic_by_author_before %}
 													{{ lang('POST_BY_AUTHOR') }} {% EVENT mcp_forum_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT mcp_forum_topic_author_username_append %} &raquo; {{ topicrow.FIRST_POST_TIME }}
 													{% EVENT topiclist_row_topic_by_author_after %}
 												</div>
-												<div class="md:hidden mt-1 text-[11px] {{ muted }}">
+												<div class="md:hidden mt-1 text-2xs {{ muted }}">
 													{{ lang('REPLIES') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-300">{{ topicrow.REPLIES }}</strong>
 													&bull; {{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo; {{ topicrow.LAST_POST_TIME }}
 												</div>
@@ -132,7 +132,7 @@
 										</div>
 									</td>
 									<td class="posts p-3.5 hidden md:table-cell align-top text-end tabular-nums text-sm">{{ topicrow.REPLIES }}</td>
-									<td class="lastpost p-3.5 hidden md:table-cell align-top text-[11px] {{ muted }} whitespace-nowrap">
+									<td class="lastpost p-3.5 hidden md:table-cell align-top text-2xs {{ muted }} whitespace-nowrap">
 										<dfn class="sr-only">{{ lang('LAST_POST') }} </dfn>{{ lang('POST_BY_AUTHOR') }} {% EVENT mcp_forum_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT mcp_forum_last_post_author_username_append %}
 										<br />{{ topicrow.LAST_POST_TIME }}
 									</td>

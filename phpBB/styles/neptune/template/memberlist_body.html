@@ -109,7 +109,7 @@
 					<div class="action-bar bar-top flex flex-col justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
 						<div class="member-search flex items-center gap-1 flex-wrap text-xs">
 							{#- On touch every letter becomes a 44px box and the row wraps; on a mouse the compact strip stays. -#}
-							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-[11px] tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
+							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-2xs tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
 							{% for first_char in loops.first_char %}
 								{#- The current letter takes the Filled Selection fill (core sets S_SELECTED from first_char) -#}
 								<a href="{{ first_char.U_SORT }}"{% if first_char.S_SELECTED %} aria-current="page"{% endif %} class="px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center font-bold rounded transition-colors {% if first_char.S_SELECTED %}bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900{% else %}text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800{% endif %}">
@@ -135,7 +135,7 @@
 					<div class="inner overflow-x-auto">
 						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
 						<table data-sort-default="c a" class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80" id="memberlist">
-							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-2xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
 							<tr>
 								<th scope="col" class="name px-4 py-3">
 									<span class="rank-img me-2"><a href="{{ U_SORT_RANK }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('RANK') }}</a></span>
@@ -177,7 +177,7 @@
 					<div class="inner overflow-x-auto">
 						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
 						<table data-sort-default="c a" class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80"{% if not S_LEADERS_SET %} id="memberlist"{% endif %}>
-							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-2xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
 							<tr>
 							{% if not S_LEADERS_SET %}
 								<th scope="col" class="name px-4 py-3">
@@ -217,7 +217,7 @@
 											{% if memberrow.RANK_IMG %}
 												{{ memberrow.RANK_IMG }}
 											{% elseif memberrow.RANK_TITLE %}
-												<span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+												<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
 							{{ memberrow.RANK_TITLE }}
 						</span>
 											{% endif %}

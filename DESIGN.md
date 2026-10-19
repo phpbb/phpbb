@@ -213,8 +213,10 @@ Open Sans ships with the style as local font files (weights 300 to 800, upright 
 - **UI** (400 to 600, 0.875rem; 0.75rem for metadata): rows, forms, navigation, timestamps.
 - **Label** (700 to 800, 0.625rem to 0.6875rem, uppercase, 0.05em tracking): column headings, section labels, status tags.
 
+**The Rem Rule.** Type is set in rem, never px, so it follows the reader's font-size setting. The label step has a theme token, `text-2xs` (0.6875rem, no line height); use it instead of `text-[11px]`. Any other off-scale size is a rem arbitrary value (`text-[0.8125rem]`). Find stragglers with a grep for `text-\[[0-9.]+px\]`: it should return nothing.
+
 ### Named Rules
-**The Label Rule.** Uppercase is reserved for labels of 11px or less with wide tracking. Sentences, headings and buttons are never uppercased, with one incumbent exception: the category name in its blue bar.
+**The Label Rule.** Uppercase is reserved for labels of 0.6875rem (11px) or less with wide tracking. Sentences, headings and buttons are never uppercased, with one incumbent exception: the category name in its blue bar.
 
 ## Layout
 

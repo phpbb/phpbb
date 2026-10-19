@@ -162,21 +162,21 @@
 		{#- Fields on c-input; each explanation is tied to its field with aria-describedby. -#}
 		<div class="space-y-4 max-w-md">
 			<div>
-				<label for="poll_title" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_QUESTION') ~ lang('COLON') }}</label>
+				<label for="poll_title" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_QUESTION') ~ lang('COLON') }}</label>
 				<input type="text" name="poll_title" id="poll_title" maxlength="100" value="{{ POLL_TITLE }}" class="c-input w-full" />
 			</div>
 			<div>
-				<label for="poll_option_text" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS') ~ lang('COLON') }}</label>
+				<label for="poll_option_text" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS') ~ lang('COLON') }}</label>
 				<p id="poll_option_text_explain" class="text-xs text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS_EXPLAIN') }}</p>
 				<textarea name="poll_option_text" id="poll_option_text" rows="5" cols="35" aria-describedby="poll_option_text_explain" class="c-input h-auto w-full resize-y py-2.5 leading-relaxed">{{ POLL_OPTIONS }}</textarea>
 			</div>
 			<div>
-				<label for="poll_max_options" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_MAX_OPTIONS') ~ lang('COLON') }}</label>
+				<label for="poll_max_options" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_MAX_OPTIONS') ~ lang('COLON') }}</label>
 				<input type="number" min="0" max="999" name="poll_max_options" id="poll_max_options" value="{{ POLL_MAX_OPTIONS }}" aria-describedby="poll_max_options_explain" class="c-input w-24" />
 				<p id="poll_max_options_explain" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ lang('POLL_MAX_OPTIONS_EXPLAIN') }}</p>
 			</div>
 			<div>
-				<label for="poll_length" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_FOR') ~ lang('COLON') }}</label>
+				<label for="poll_length" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_FOR') ~ lang('COLON') }}</label>
 				<div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
 					<input type="number" min="0" max="999" name="poll_length" id="poll_length" value="{{ POLL_LENGTH }}" aria-describedby="poll_length_days poll_length_explain" class="c-input w-24" />
 					<span id="poll_length_days">{{ lang('DAYS') }}</span>

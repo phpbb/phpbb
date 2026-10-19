@@ -43,7 +43,7 @@
 {#- A fieldset with a legend: the radios are one group, and "No topic icon" keeps the only
     <label for="icon">. -#}
 <fieldset class="min-w-0">
-	<legend class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('ICON') ~ lang('COLON') }}</legend>
+	<legend class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('ICON') ~ lang('COLON') }}</legend>
 	{% EVENT posting_editor_topic_icons_prepend %}
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 		<label for="icon" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
@@ -64,7 +64,7 @@
 
 {% if not S_PRIVMSGS and S_DISPLAY_USERNAME %}
 <div>
-	<label for="username" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+	<label for="username" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('USERNAME') ~ lang('COLON') }}</label>
 	<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" class="c-input w-full max-w-sm" />
 </div>
 {% endif %}
@@ -77,7 +77,7 @@
 {% endif %}
 {% if S_POST_ACTION or S_PRIVMSGS or S_EDIT_DRAFT %}
 <div>
-	<label for="subject" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
+	<label for="subject" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
 	{% EVENT posting_editor_subject_prepend %}
 	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="c-input w-full" />
 	{% EVENT posting_editor_subject_append %}
@@ -87,7 +87,7 @@
 	{% set captcha_row = 'space-y-2' %}
 	{% set captcha_label_cell = '' %}
 	{% set captcha_field_cell = 'space-y-2' %}
-	{% set captcha_label = 'block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+	{% set captcha_label = 'block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
 	{% set captcha_question_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
 	{% include CAPTCHA_TEMPLATE %}
 {% endif %}
@@ -128,15 +128,15 @@
 	    its own size. Values and the MAX_FONT_SIZE limit are core's, as in prosilver. Below sm
 	    the panel anchors to the toolbar, like the colour panel. -#}
 	{% set font_sizes = [
-		{ value: 50, name: 'FONT_TINY', text: 'text-[11px]' },
-		{ value: 85, name: 'FONT_SMALL', text: 'text-[13px]' },
-		{ value: 100, name: 'FONT_NORMAL', text: 'text-[15px]' },
-		{ value: 150, name: 'FONT_LARGE', text: 'text-[19px]' },
+		{ value: 50, name: 'FONT_TINY', text: 'text-2xs' },
+		{ value: 85, name: 'FONT_SMALL', text: 'text-[0.8125rem]' },
+		{ value: 100, name: 'FONT_NORMAL', text: 'text-[0.9375rem]' },
+		{ value: 150, name: 'FONT_LARGE', text: 'text-[1.1875rem]' },
 		{ value: 200, name: 'FONT_HUGE', text: 'text-2xl' },
 	] %}
 	<div class="sm:relative" data-dropdown>
 		<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-size-panel" title="{{ lang('BBCODE_F_HELP') }}" aria-label="{{ lang('FONT_SIZE') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
-			<span class="font-bold leading-none" aria-hidden="true"><span class="text-[10px]">A</span><span class="text-[15px]">A</span></span>
+			<span class="font-bold leading-none" aria-hidden="true"><span class="text-[0.625rem]">A</span><span class="text-[0.9375rem]">A</span></span>
 		</button>
 		<div id="font-size-panel" data-dropdown-menu class="hidden absolute start-0 top-full mt-2 w-max min-w-[8.5rem] rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
 			{% for size in font_sizes %}
@@ -235,7 +235,7 @@
 		<div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
 			{% EVENT posting_editor_smilies_before %}
 			{% if S_SMILIES_ALLOWED and loops.smiley %}
-				<h3 class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
+				<h3 class="text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
 				<div class="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
 					{% for smiley in loops.smiley %}
 					<button type="button" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition motion-safe:hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title="{{ smiley.SMILEY_DESC }}">

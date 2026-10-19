@@ -24,7 +24,7 @@
 
 	{% if S_TYPE_TOGGLE %}
 	<fieldset class="mb-4 min-w-0 border-0 p-0 m-0">
-		<legend class="block p-0 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{% if S_EDIT_POST %}{{ lang('CHANGE_TOPIC_TO') }}{% else %}{{ lang('POST_TOPIC_AS') }}{% endif %}{{ lang('COLON') }}</legend>
+		<legend class="block p-0 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{% if S_EDIT_POST %}{{ lang('CHANGE_TOPIC_TO') }}{% else %}{{ lang('POST_TOPIC_AS') }}{% endif %}{{ lang('COLON') }}</legend>
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 			{% for topic_type in loops.topic_type %}
 			<label for="topic_type-{{ topic_type.VALUE }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><input type="radio" name="topic_type" id="topic_type-{{ topic_type.VALUE }}" value="{{ topic_type.VALUE }}"{{ topic_type.S_CHECKED }} class="c-choice" /> {{ topic_type.L_TOPIC_TYPE }}</label>
@@ -35,7 +35,7 @@
 
 	{% if S_TOPIC_TYPE_ANNOUNCE or S_TOPIC_TYPE_STICKY %}
 	<div class="flex flex-col sm:flex-row sm:items-center gap-2 max-w-md text-sm">
-		<label for="topic_time_limit" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR') ~ lang('COLON') }}</label>
+		<label for="topic_time_limit" class="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ lang('STICK_TOPIC_FOR') ~ lang('COLON') }}</label>
 		{#- One label for the field; "Days" is its unit, tied on with aria-describedby -#}
 		<span class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
 			<input type="number" min="0" max="999" name="topic_time_limit" id="topic_time_limit" value="{{ TOPIC_TIME_LIMIT }}" aria-describedby="topic_time_limit_unit topic_time_limit_explain" class="inputbox c-input w-28" /> <span id="topic_time_limit_unit">{{ lang('DAYS') }}</span>
@@ -47,7 +47,7 @@
 	{% if S_SOFTDELETE_ALLOWED or S_DELETE_ALLOWED %}
 	<hr class="my-4 border-slate-100 dark:border-slate-800" />
 	<div class="text-sm text-slate-600 dark:text-slate-300">
-		<span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('DELETE_POST') ~ lang('COLON') }}</span>
+		<span class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('DELETE_POST') ~ lang('COLON') }}</span>
 		{% if S_SOFTDELETE_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="delete" id="delete" {{ S_SOFTDELETE_CHECKED }} class="c-check" /> {{ lang('DELETE_POST_WARN') }}</label>{% endif %}
 		{% if S_DELETE_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="delete_permanent" id="delete_permanent" class="c-check" /> {{ lang('DELETE_POST_PERMANENTLY') }}</label>{% endif %}
 	</div>
@@ -55,7 +55,7 @@
 
 	{% if S_EDIT_REASON %}
 	<div class="mt-4 max-w-md">
-		<label for="edit_reason" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('EDIT_REASON') ~ lang('COLON') }}</label>
+		<label for="edit_reason" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('EDIT_REASON') ~ lang('COLON') }}</label>
 		<input type="text" name="edit_reason" id="edit_reason" value="{{ EDIT_REASON }}" class="inputbox c-input w-full max-w-md" />
 	</div>
 	{% endif %}
