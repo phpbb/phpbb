@@ -1555,7 +1555,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	//    option[selected] is the markup's selection, not a value the browser restored;
 	// 2. the URL (header links and pagination carry sk/sd);
 	// 3. the page's default on the table's data-sort-default="key dir".
-	// The header link gets data-sort-current (main.css draws the cue) and its <th> aria-sort.
+	// The header link gets data-sort-current and a .c-sort-chevron span (main.css draws the cue)
+	// and its <th> aria-sort.
 	// An unknown sk (core falls back to its default) marks nothing.
 	document.querySelectorAll('table[data-sort-default]').forEach((table) => {
 		const [defaultKey, defaultDir] = table.dataset.sortDefault.split(' ');
@@ -1571,6 +1572,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		table.querySelectorAll('thead a[href]').forEach((link) => {
 			if (new URL(link.href, window.location.href).searchParams.get('sk') === key) {
 				link.dataset.sortCurrent = dir;
+				// The chevron is a span, not ::after: a link with c-hit uses ::after for its touch area
+				const chevron = document.createElement('span');
+				chevron.className = 'c-sort-chevron';
+				chevron.setAttribute('aria-hidden', 'true');
+				link.append(chevron);
 				// aria-sort names the whole column, so it is set only for the column's own (last)
 				// link. A secondary link sharing the cell (the member list's Rank, beside Username)
 				// is marked aria-current instead; aria-sort there said the names were sorted.
