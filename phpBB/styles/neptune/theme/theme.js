@@ -192,6 +192,20 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
+ * A server-rendered error box (data-focus-on-load, tabindex="-1", role="alert"): a failed post or
+ * PM submit reloads the page with the box already in it, and role="alert" on content present at
+ * load is not reliably announced. The box is focused once, so a screen reader reads it and a
+ * keyboard user starts there, and the browser scrolls it into view. Only when nothing else has
+ * focus: a field with autofocus (the login form) keeps it.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+	const box = document.querySelector('[data-focus-on-load]');
+	if (box && (!document.activeElement || document.activeElement === document.body)) {
+		box.focus();
+	}
+});
+
+/**
  * Keep keyboard focus when a script outside Neptune (core's webpush.js) disables or hides the
  * control that has it: focus would fall to <body>. Focus moves to the first available fallback
  * and returns to the control once it is usable again, if the user hasn't moved on. A fallback
