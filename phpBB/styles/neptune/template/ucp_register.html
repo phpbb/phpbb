@@ -15,8 +15,8 @@
 
 		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }}{% if LANG_OPTIONS %} data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}"{% endif %} class="space-y-6">
 			{#- The form's first submit button is what Enter clicks without JavaScript. The language Go
-			    button now comes before Submit, so a hidden copy of Submit goes first (theme.js swallows
-			    plain Enter here anyway, see "Posting keys"). -#}
+			    button now comes before Submit, so a hidden copy of Submit goes first. Submit has no
+			    .default-submit-action: that class makes theme.js swallow plain Enter, for posting forms. -#}
 			{% if LANG_OPTIONS %}<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="sr-only" tabindex="-1" aria-hidden="true" />{% endif %}
 
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
@@ -108,7 +108,7 @@
 									<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ profile_fields.LANG_EXPLAIN }}</span>
 								{% endif %}
 								{% if profile_fields.ERROR %}
-									<span class="error block text-xs text-red-600 dark:text-red-400 mt-0.5" role="alert">{{ profile_fields.ERROR }}</span>
+									<div class="error c-error-box mt-1" role="alert">{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ profile_fields.ERROR }}</span></div>
 								{% endif %}
 							</div>
 							<div class="sm:col-span-2 space-y-2">
@@ -138,7 +138,7 @@
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
 				<div class="flex flex-wrap items-center justify-end gap-2">
 					{{ S_HIDDEN_FIELDS }}
-					<input type="submit" name="submit" id="submit" value="{{ lang('SUBMIT') }}" class="button1 button default-submit-action c-button-primary" />
+					<input type="submit" name="submit" id="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
 					{{ S_FORM_TOKEN }}
 				</div>
 			</div>

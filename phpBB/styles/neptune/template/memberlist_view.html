@@ -191,7 +191,7 @@
 							{% if U_WARN %}<a href="{{ U_WARN }}" class="{{ mod_btn }}">{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5') }}{{ lang('WARN_USER') }}</a>{% endif %}
 						{% endif %}
 						{% if POSTS_IN_QUEUE and U_MCP_QUEUE %}
-							<a href="{{ U_MCP_QUEUE }}" class="{{ mod_btn }}">{{ Icon('font', 'circle-question', '', true, 'w-3.5 text-amber-600 dark:text-amber-400') }}{{ L_POSTS_IN_QUEUE }}</a>
+							<a href="{{ U_MCP_QUEUE }}" class="{{ mod_btn }}">{{ Icon('font', 'circle-question', '', true, 'w-3.5 text-amber-700 dark:text-amber-400') }}{{ L_POSTS_IN_QUEUE }}</a>
 						{% endif %}
 						{% if U_USER_ADMIN %}<a href="{{ U_USER_ADMIN }}" class="{{ mod_btn }}">{{ Icon('font', 'user-gear', '', true, 'w-3.5') }}{{ lang('USER_ADMIN') }}</a>{% endif %}
 						{% if U_USER_BAN %}<a href="{{ U_USER_BAN }}" class="{{ mod_btn }}">{{ Icon('font', 'ban', '', true, 'w-3.5') }}{{ lang('USER_BAN') }}</a>{% endif %}

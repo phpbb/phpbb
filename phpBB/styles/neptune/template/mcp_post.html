@@ -207,8 +207,8 @@
 								</div>
 							{% endif %}
 							<div class="flex flex-wrap items-center gap-2">
-								<input type="text" name="username" id="chgposter_username" value="" class="inputbox c-input min-w-0 flex-1 basis-40 max-w-xs" />
-								<button type="submit" name="action[chgposter]" value="{{ lang('CONFIRM') }}" class="c-button-secondary shrink-0">{{ lang('CONFIRM') }}</button>
+								<input type="text" name="username" id="chgposter_username" value="" data-enter-click="#chgposter_confirm" class="inputbox c-input min-w-0 flex-1 basis-40 max-w-xs" />
+								<button type="submit" id="chgposter_confirm" name="action[chgposter]" value="{{ lang('CONFIRM') }}" class="c-button-secondary shrink-0">{{ lang('CONFIRM') }}</button>
 							</div>
 							<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold {{ link }}">{{ Icon('font', 'user', '', true, 'w-3') }}{{ lang('FIND_USERNAME') }}</a>
 						</div>

@@ -150,8 +150,8 @@
 										{{ custom_fields.PROFILE_FIELD_NAME }}
 									{% endfor %}
 								</th>
-								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
-								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
 								{% EVENT memberlist_body_memberlist_after %}
 							</tr>
 							</thead>
@@ -186,8 +186,8 @@
 								</th>
 								<th scope="col" class="posts px-4 py-3 text-center sm:text-start"><a href="{{ U_SORT_POSTS }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('POSTS') }}</a></th>
 								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
-								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
-								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
 								{% EVENT memberlist_body_leaders_set_after %}
 							{% else %}
 								<th scope="col" class="name px-4 py-3">{{ lang('GROUP_MEMBERS') }}</th>
@@ -313,15 +313,15 @@
 				{% if S_IN_SEARCH_POPUP and not S_SEARCH_USER %}
 					<!-- Popup Display & Sorting Options -->
 					<fieldset class="display-options flex flex-wrap items-center justify-end gap-x-3 gap-y-2 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
-						<label for="sk" class="text-slate-600 dark:text-slate-400 font-medium">
+						<label for="sort_sk" class="text-slate-600 dark:text-slate-400 font-medium">
 							{{ lang('SELECT_SORT_METHOD') ~ lang('COLON') }}
-							<select name="sk" id="sk" class="c-select ms-1">
+							<select name="sk" id="sort_sk" class="c-select ms-1">
 								{{ S_MODE_SELECT }}
 							</select>
 						</label>
-						<label for="sd" class="text-slate-600 dark:text-slate-400 font-medium">
+						<label for="sort_sd" class="text-slate-600 dark:text-slate-400 font-medium">
 							{{ lang('ORDER') }}
-							<select name="sd" id="sd" class="c-select ms-1">
+							<select name="sd" id="sort_sd" class="c-select ms-1">
 								{{ S_ORDER_SELECT }}
 							</select>
 						</label>

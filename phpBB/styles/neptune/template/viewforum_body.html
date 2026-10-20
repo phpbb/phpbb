@@ -261,13 +261,13 @@
 					{% if topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL %}
 						{% set tile_read = 'bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400' %}
 					{% elseif topicrow.S_POST_STICKY %}
-						{% set tile_read = 'bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' %}
+						{% set tile_read = 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400' %}
 					{% elseif topicrow.S_TOPIC_MOVED %}
-						{% set tile_read = 'border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500' %}
+						{% set tile_read = 'border-2 border-dashed border-slate-400 dark:border-slate-600 text-slate-500 dark:text-slate-500' %}
 					{% elseif topicrow.S_TOPIC_HOT and not topicrow.S_TOPIC_LOCKED %}
-						{% set tile_read = 'bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400' %}
+						{% set tile_read = 'bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400' %}
 					{% else %}
-						{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' %}
+						{% set tile_read = 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-500' %}
 					{% endif %}
 					{#- Announcements, stickies and moved topics keep their own colour; the dot alone marks them unread -#}
 					{% set tile_unread = (topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL or topicrow.S_POST_STICKY or topicrow.S_TOPIC_MOVED) ? tile_read : 'bg-brand-500/15 text-brand-600 dark:text-brand-400 shadow-sm' %}
@@ -426,9 +426,9 @@
 					</div>
 
 					<!-- Last Post Box -->
-					<div class="w-48 text-end flex flex-col items-end gap-0.5 select-none text-xs {{ muted }}">
+					<div class="min-w-0 flex-1 md:w-48 md:flex-none text-end flex flex-col items-end gap-0.5 select-none text-xs {{ muted }}">
 						<div class="flex items-center gap-1.5 [@media(pointer:coarse)]:gap-5 text-slate-600 dark:text-slate-300 font-semibold">
-							<span>{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
+							<span class="min-w-0 break-words">{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
 							{% if topicrow.U_LAST_POST and not S_IS_BOT %}
 								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-[15px] text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
 									{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>

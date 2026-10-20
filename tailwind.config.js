@@ -4,13 +4,6 @@ export default {
 	content: [ './phpBB/styles/neptune/**/*.{html,js,html.twig}' ],
 	prefix: '',
 	theme: {
-		container: {
-			center: true,
-			padding: '2rem',
-			screens: {
-				'2xl': '1400px',
-			},
-		},
 		extend: {
 			/*
 			 * Open Sans, bundled with the style (theme/fonts/open-sans, loaded by the @font-face

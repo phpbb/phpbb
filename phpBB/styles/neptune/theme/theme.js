@@ -201,7 +201,9 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 document.addEventListener('DOMContentLoaded', () => {
 	const box = document.querySelector('.c-error-box[role="alert"]:not([data-no-focus])');
-	if (box && (!document.activeElement || document.activeElement === document.body)) {
+	// autofocus is applied after DOMContentLoaded, so a field that has it still reads as "nothing
+	// focused" here: test for the attribute, or the box would take the focus away from the field
+	if (box && !document.querySelector('[autofocus]') && (!document.activeElement || document.activeElement === document.body)) {
 		box.tabIndex = -1;
 		box.focus();
 	}
@@ -1780,6 +1782,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		event.preventDefault();
+
+		// A request is already running (its scrim is up): a second Enter on the focused link must not repeat it
+		if (document.getElementById('loading_indicator')) {
+			return;
+		}
+
 		const indicator = phpbb.loadingIndicator();
 
 		ajaxJson(link.href, {
@@ -1853,6 +1861,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 
 		event.preventDefault();
+
+		// A request is already running (its scrim is up): a second Enter on the focused link must not repeat it
+		if (document.getElementById('loading_indicator')) {
+			return;
+		}
+
 		const indicator = phpbb.loadingIndicator();
 
 		ajaxJson(link.href, {
@@ -1918,6 +1932,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		const form = event.target.closest('form[data-ajax="vote_poll"]');
 
 		if (!form || event.defaultPrevented) {
+			return;
+		}
+
+		if (document.getElementById('loading_indicator')) {
+			// A request is already running (its scrim is up): a second Enter or Space on the focused
+			// control must not send it again. The scrim blocks the pointer, not the keyboard.
+			event.preventDefault();
 			return;
 		}
 
@@ -2342,13 +2363,17 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 
 	// Replace the selection with text, keeping the edit undoable
-	const replaceSelection = (textarea, text) => {
-		textarea.focus({ preventScroll: true });
+	const replaceSelection = (textarea, text, keepKeyboardDown = false) => {
 		let done = false;
-		try {
-			done = textarea.ownerDocument.execCommand('insertText', false, text);
-		} catch {
-			done = false;
+		// Focusing the textarea raises the on-screen keyboard, which covers the smilies dialog the
+		// text came from; on touch an unfocused textarea takes the text without it (no undo step)
+		if (!(keepKeyboardDown && textarea.ownerDocument.activeElement !== textarea && window.matchMedia('(pointer: coarse)').matches)) {
+			textarea.focus({ preventScroll: true });
+			try {
+				done = textarea.ownerDocument.execCommand('insertText', false, text);
+			} catch {
+				done = false;
+			}
 		}
 		if (!done) {
 			textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, 'end');
@@ -2369,7 +2394,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		const insert = spaces ? ` ${text} ` : text;
 		const { selectionStart: start, selectionEnd: end } = textarea;
 		textarea.setSelectionRange(start, start);
-		replaceSelection(textarea, insert);
+		replaceSelection(textarea, insert, true);
 		textarea.setSelectionRange(start + insert.length, end + insert.length);
 		if (popup) {
 			textarea.blur();

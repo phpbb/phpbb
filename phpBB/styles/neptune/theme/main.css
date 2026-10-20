@@ -233,6 +233,14 @@
 	}
 
 	/*
+	 * The header is sticky (4rem): a control focused with Tab or Shift+Tab, or an anchor jumped
+	 * to, scrolls to the top edge of the viewport and would sit under it (WCAG 2.4.11).
+	 */
+	html {
+		scroll-padding-top: 5rem;
+	}
+
+	/*
 	 * Default border colour: the hairline (DESIGN.md), so a bare `border` needs no colour
 	 * class. :where() keeps the dark rule at zero specificity, like `*`, so any other rule
 	 * (a utility, a component, an extension's stylesheet) still overrides it.
@@ -679,6 +687,12 @@
 		.c-status-dot {
 			forced-color-adjust: none;
 			background-color: Highlight;
+		}
+
+		/* Poll result bars are a pale fill, gone in forced colours: their right edge becomes a
+		   Highlight line, so the share still shows (the percentage stays as text). */
+		.poll-fill {
+			border-inline-end: 4px solid Highlight;
 		}
 
 		/* The active @mention suggestion (mentions.js) and the current emoji category were
@@ -1574,6 +1588,13 @@
 
 	html.dark {
 		color-scheme: light;
+	}
+
+	/* The brand bars (category and topic-list headings) are white on a gradient: browsers drop the
+	   background by default and the title would print white on white */
+	[class*="from-brand-"] {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
 	}
 
 	html.dark body,

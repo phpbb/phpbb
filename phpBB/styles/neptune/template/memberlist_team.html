@@ -84,9 +84,9 @@
 												<td class="info px-5 py-3.5 hidden md:table-cell text-sm">
 													{% if forums|length > 1 %}
 														<details class="group/forums">
-															<summary class="cursor-pointer list-none inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 [&::-webkit-details-marker]:hidden">
+															<summary class="cursor-pointer list-none inline-flex items-center gap-1 font-semibold [@media(pointer:coarse)]:min-h-11 text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 [&::-webkit-details-marker]:hidden">
 																{{ lang('FORUMS') }} ({{ forums|length }})
-																{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 transition-transform group-open/forums:rotate-180') }}
+																{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 transition-transform motion-reduce:transition-none group-open/forums:rotate-180') }}
 															</summary>
 															<ul class="mt-1.5 space-y-0.5 text-xs text-slate-600 dark:text-slate-300">
 																{% for forum in forums %}<li>{{ forum }}</li>{% endfor %}

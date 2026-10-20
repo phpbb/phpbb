@@ -20,9 +20,9 @@
 			<form method="post" action="{{ S_UCP_ACTION }}" id="agreement" class="space-y-6">
 
 				<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-					<h2 class="sitename-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('REGISTRATION') }}</h2>
+					<h2 id="agreement-title" class="sitename-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('REGISTRATION') }}</h2>
 					{% EVENT ucp_agreement_terms_before %}
-					<div class="agreement text-sm text-slate-600 dark:text-slate-400 leading-relaxed [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:underline [&_a:hover]:no-underline space-y-3 max-h-[28rem] overflow-y-auto">{% if S_SHOW_COPPA %}<p class="agreement-text">{{ lang('COPPA_BIRTHDAY') }}</p>{% else %}{{ lang('TERMS_OF_USE') }}{% endif %}</div>
+					<div tabindex="0" data-scroll-focus role="region" aria-labelledby="agreement-title" class="agreement focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm text-sm text-slate-600 dark:text-slate-400 leading-relaxed [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:underline [&_a:hover]:no-underline space-y-3 max-h-[28rem] overflow-y-auto">{% if S_SHOW_COPPA %}<p class="agreement-text">{{ lang('COPPA_BIRTHDAY') }}</p>{% else %}{{ lang('TERMS_OF_USE') }}{% endif %}</div>
 					{% EVENT ucp_agreement_terms_after %}
 				</div>
 
@@ -48,8 +48,8 @@
 		{% elseif S_AGREEMENT %}
 
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-				<h2 class="sitename-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ AGREEMENT_TITLE }}</h2>
-				<div class="agreement text-sm text-slate-600 dark:text-slate-400 leading-relaxed [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:underline [&_a:hover]:no-underline space-y-3">{{ AGREEMENT_TEXT }}</div>
+				<h2 id="agreement-title" class="sitename-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ AGREEMENT_TITLE }}</h2>
+				<div tabindex="0" data-scroll-focus role="region" aria-labelledby="agreement-title" class="agreement focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm text-sm text-slate-600 dark:text-slate-400 leading-relaxed [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:underline [&_a:hover]:no-underline space-y-3">{{ AGREEMENT_TEXT }}</div>
 			</div>
 
 		{% endif %}

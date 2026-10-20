@@ -366,11 +366,43 @@
 
 	// One request at a time: each one sends the list the server continues from
 	let queue = Promise.resolve();
+	let running = 0;
 	const enqueue = (task) => {
+		running++;
 		const run = queue.then(task, task);
 		queue = run.catch(() => {});
+		queue.then(() => {
+			running--;
+		});
 		return run;
 	};
+
+	// Post, Preview and Save draft navigate away: while an upload or a delete is still running that
+	// aborts the request, so the message would lose the file (or keep its [attachment] tag for a
+	// file that never arrived). The submit waits for the queue and is then sent again with the same
+	// button. The rows keep showing their progress meanwhile.
+	let held = false;
+	form.addEventListener('submit', (event) => {
+		if (!running || event.defaultPrevented) {
+			return;
+		}
+
+		event.preventDefault();
+		if (held) {
+			return;
+		}
+
+		held = true;
+		const submitter = event.submitter;
+		queue.then(() => {
+			held = false;
+			if (typeof form.requestSubmit === 'function') {
+				form.requestSubmit(submitter || undefined);
+			} else {
+				form.submit();
+			}
+		});
+	});
 
 	// JPEG and PNG larger than img_max_width x img_max_height are scaled down, as plupload does
 	const maybeResize = async (file) => {

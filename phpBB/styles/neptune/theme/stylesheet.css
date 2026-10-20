@@ -572,6 +572,14 @@ video {
 	}
 
 	/*
+	 * The header is sticky (4rem): a control focused with Tab or Shift+Tab, or an anchor jumped
+	 * to, scrolls to the top edge of the viewport and would sit under it (WCAG 2.4.11).
+	 */
+	html {
+		scroll-padding-top: 5rem;
+	}
+
+	/*
 	 * Default border colour: the hairline (DESIGN.md), so a bare `border` needs no colour
 	 * class. :where() keeps the dark rule at zero specificity, like `*`, so any other rule
 	 * (a utility, a component, an extension's stylesheet) still overrides it.
@@ -679,15 +687,35 @@ video {
 }
 .container {
   width: 100%;
-  margin-right: auto;
-  margin-left: auto;
-  padding-right: 2rem;
-  padding-left: 2rem;
 }
-@media (min-width: 1400px) {
+@media (min-width: 640px) {
 
   .container {
-    max-width: 1400px;
+    max-width: 640px;
+  }
+}
+@media (min-width: 768px) {
+
+  .container {
+    max-width: 768px;
+  }
+}
+@media (min-width: 1024px) {
+
+  .container {
+    max-width: 1024px;
+  }
+}
+@media (min-width: 1280px) {
+
+  .container {
+    max-width: 1280px;
+  }
+}
+@media (min-width: 1536px) {
+
+  .container {
+    max-width: 1536px;
   }
 }
 /**
@@ -1355,6 +1383,12 @@ video {
 		.c-status-dot {
 			forced-color-adjust: none;
 			background-color: Highlight;
+		}
+
+		/* Poll result bars are a pale fill, gone in forced colours: their right edge becomes a
+		   Highlight line, so the share still shows (the percentage stays as text). */
+		.poll-fill {
+			border-inline-end: 4px solid Highlight;
 		}
 
 		/* The active @mention suggestion (mentions.js) and the current emoji category were
@@ -4129,8 +4163,8 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .border-b-2 {
   border-bottom-width: 2px;
 }
-.border-s {
-  border-inline-start-width: 1px;
+.border-l {
+  border-left-width: 1px;
 }
 .border-t {
   border-top-width: 1px;
@@ -4211,6 +4245,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .border-slate-300 {
   --tw-border-opacity: 1;
   border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+}
+.border-slate-400 {
+  --tw-border-opacity: 1;
+  border-color: rgb(148 163 184 / var(--tw-border-opacity, 1));
 }
 .border-transparent {
   border-color: transparent;
@@ -4785,9 +4823,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   --tw-text-opacity: 1;
   color: rgb(4 120 87 / var(--tw-text-opacity, 1));
 }
-.text-orange-600 {
+.text-orange-700 {
   --tw-text-opacity: 1;
-  color: rgb(234 88 12 / var(--tw-text-opacity, 1));
+  color: rgb(194 65 12 / var(--tw-text-opacity, 1));
 }
 .text-purple-600 {
   --tw-text-opacity: 1;
@@ -5459,6 +5497,14 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 		color-scheme: light;
 	}
 
+	/* The brand bars (category and topic-list headings) are white on a gradient: browsers drop the
+	   background by default and the title would print white on white */
+	[class*="from-brand-"] {
+		-webkit-print-color-adjust: exact;
+		color-adjust: exact;
+		     print-color-adjust: exact;
+	}
+
 	html.dark body,
 	html.dark body * {
 		color: #0f172a !important;
@@ -6101,10 +6147,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .dark\:border-red-500\/30:is(.dark *) {
   border-color: rgb(239 68 68 / 0.3);
-}
-.dark\:border-red-900:is(.dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(127 29 29 / var(--tw-border-opacity, 1));
 }
 .dark\:border-red-900\/50:is(.dark *) {
   border-color: rgb(127 29 29 / 0.5);
@@ -6978,6 +7020,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     width: 11rem;
   }
 
+  .md\:w-48 {
+    width: 12rem;
+  }
+
   .md\:w-56 {
     width: 14rem;
   }
@@ -7004,6 +7050,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 
   .md\:min-w-\[260px\] {
     min-width: 260px;
+  }
+
+  .md\:flex-none {
+    flex: none;
   }
 
   .md\:flex-shrink-0 {

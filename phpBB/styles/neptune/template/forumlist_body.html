@@ -87,7 +87,7 @@
 				{% EVENT forumlist_body_forum_row_prepend %}
 				<div class="flex items-start gap-3.5 flex-1 min-w-0">
 					<!-- Speech / Status Icon with unread dot -->
-					<a href="{{ forumrow.U_VIEWFORUM }}" title="{{ forumrow.FORUM_FOLDER_IMG_ALT }}"
+					<a href="{{ forumrow.U_VIEWFORUM }}" title="{{ forumrow.FORUM_FOLDER_IMG_ALT }}" tabindex="-1"
 						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
 						{% if forumrow.S_LOCKED_FORUM %}
 							<!-- Locked Icon -->

@@ -246,7 +246,7 @@
 							{% EVENT viewtopic_body_avatar_after %}
 
 							{% if postrow.S_ONLINE and not postrow.S_POST_HIDDEN %}
-								<span class="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-emerald-700 dark:bg-emerald-500 border border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}">
+								<span class="absolute -bottom-1 -end-1 w-4 h-4 c-status-dot rounded-full bg-emerald-700 dark:bg-emerald-500 border border-white dark:border-slate-900 shadow" title="{{ lang('ONLINE') }}">
 									<span class="sr-only">{{ lang('ONLINE') }}</span>
 								</span>
 							{% endif %}
@@ -560,7 +560,7 @@
 			<div class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
-				<input type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="c-text-action me-auto bg-transparent p-0 text-xs" />
+				<button type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="c-text-action me-auto bg-transparent p-0 text-xs">{{ lang('FULL_EDITOR') }}</button>
 				<input type="submit" accesskey="s" name="post" value="{{ lang('SUBMIT') }}" aria-keyshortcuts="Control+Enter Meta+Enter" class="default-submit-action c-button-primary" />
 			</div>
 		</div>

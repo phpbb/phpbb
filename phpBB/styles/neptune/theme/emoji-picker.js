@@ -327,12 +327,16 @@
 			return;
 		}
 
-		ta.focus({ preventScroll: true });
 		let done = false;
-		try {
-			done = document.execCommand('insertText', false, text);
-		} catch (e) {
-			done = false;
+		// The picker stays open on a tablet: focusing the textarea would raise the on-screen
+		// keyboard for a moment on every pick, so on touch the text goes in without focus
+		if (!(coarse.matches && document.activeElement !== ta)) {
+			ta.focus({ preventScroll: true });
+			try {
+				done = document.execCommand('insertText', false, text);
+			} catch (e) {
+				done = false;
+			}
 		}
 		if (!done) {
 			ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');

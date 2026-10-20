@@ -76,6 +76,7 @@ hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.25rem 0; }
 .post .content img { max-width: 100%; height: auto; }
 
 /* BBCode output */
+[dir="rtl"] pre, [dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
 .content ul, .content ol { margin: .5rem 0; padding-inline-start: 1.5rem; }
 .content blockquote { margin: .75rem 0; padding: .5rem .75rem; border: 1px solid #e2e8f0; border-inline-start: 3px solid #94a3b8; background: #f8fafc; }
 .content blockquote blockquote { background: #fff; }

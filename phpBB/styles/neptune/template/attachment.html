@@ -34,11 +34,11 @@
 		{% if file.S_AUDIO_FILE or file.S_VIDEO_FILE %}
 			<div class="col-span-full order-last my-2 [.c-attachbox_&]:my-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
 				{% if file.S_VIDEO_FILE %}
-					<video class="block w-full max-h-[28rem] bg-black" controls preload="metadata">
+					<video class="block w-full max-h-[28rem] bg-black" aria-label="{{ file.DOWNLOAD_NAME }}" controls preload="metadata">
 						<source src="{{ file.U_DOWNLOAD_LINK }}" type="{{ file.MIMETYPE }}">
 					</video>
 				{% else %}
-					<audio class="block w-full p-3" controls preload="metadata">
+					<audio class="block w-full p-3" aria-label="{{ file.DOWNLOAD_NAME }}" controls preload="metadata">
 						<source src="{{ file.U_DOWNLOAD_LINK }}" type="{{ file.MIMETYPE }}">
 					</audio>
 				{% endif %}
