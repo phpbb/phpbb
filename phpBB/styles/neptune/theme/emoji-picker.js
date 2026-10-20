@@ -278,6 +278,11 @@
 	};
 
 	const markCategory = () => {
+		// Not laid out (render() runs from beforetoggle, while the popover is still display:none):
+		// every offsetTop is 0, which would make the last section current. The toggle handler marks it.
+		if (!scroller.clientHeight) {
+			return;
+		}
 		const sections = scroller.querySelectorAll('.c-emoji-section[data-group]');
 		const top = scroller.scrollTop + 8;
 		let current = sections[0]?.dataset.group;
@@ -447,6 +452,7 @@
 
 		if (open) {
 			position();
+			markCategory();
 			window.addEventListener('resize', reposition);
 			window.addEventListener('scroll', reposition, true);
 			// On touch screens focusing the search would open the keyboard over the sheet.

@@ -2472,6 +2472,14 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 		}
 	}
 /*
+	 * The floating back-to-top button (back_to_top.html) sits 24px from the bottom edge and is 44px
+	 * tall. On a page that has it, the footer ends 5rem short of the edge so that its last line
+	 * (copyright, debug row) scrolls clear of the button instead of ending underneath it.
+	 */
+body:has([data-back-to-top]) #page-footer {
+		padding-bottom: 5rem;
+	}
+/*
 	 * The same hit area for every link inside a wrapper whose links core writes as HTML and no
 	 * template can class: message pages (MESSAGE_TEXT), the MCP return-link line, log details.
 	 * The quote header's "view quoted post" arrow comes from bbcode.html, compiled into core's
