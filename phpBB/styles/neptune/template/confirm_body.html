@@ -30,9 +30,9 @@
 						<div class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 break-words">{{ MESSAGE_TEXT }}</div>
 
 						{% if ADDITIONAL_MSG %}
-							<p class="error mt-4 flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300">
-								{{ Icon('font', 'circle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ ADDITIONAL_MSG }}</span>
-							</p>
+							<div role="alert" class="error c-error-box mt-4">
+								{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ ADDITIONAL_MSG }}</span>
+							</div>
 						{% endif %}
 
 						{% block confirm_fields %}{% endblock %}
