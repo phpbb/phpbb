@@ -67,11 +67,17 @@ hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.25rem 0; }
 #page-header h2 { font-size: 1.125rem; margin: 0; font-weight: 700; }
 #page-header h2 + p { margin: .125rem 0 0; }
 
+/* A URL is left-to-right text, but inside a right-to-left page its trailing "/" and any path in another
+   script jump to the wrong end ("/http://host"). plaintext takes each link's direction from its own first
+   letter, so a URL reads left to right and an Arabic link text stays right to left. */
+#page-header a,
+.content a.postlink { unicode-bidi: plaintext; }
+
 .page-number { font-size: .75rem; color: #64748b; margin: .5rem 0; }
 
 .post h3 { font-size: 1rem; margin: 0 0 .25rem; font-weight: 700; }
 .post .date,
-.post .author { font-size: .8125rem; color: #475569; margin: 0; }
+.post .author { font-size: .8125rem; color: #475569; margin: 0; overflow-wrap: anywhere; } /* a long recipient list must wrap, never run off the page */
 .post .content { margin-top: .75rem; overflow-wrap: break-word; }
 .post .content img { max-width: 100%; height: auto; }
 
@@ -83,7 +89,7 @@ hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.25rem 0; }
 .content blockquote cite { display: block; margin-bottom: .25rem; font-size: .75rem; font-style: normal; font-weight: 700; }
 .content blockquote cite a, .content blockquote cite .responsive-hide { font-weight: 400; }
 .content .codebox { margin: .75rem 0; border: 1px solid #e2e8f0; background: #f8fafc; }
-.content .codebox > p { margin: 0; padding: .25rem .75rem; border-bottom: 1px solid #e2e8f0; font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.content .codebox > p { margin: 0; padding: .25rem .75rem; border-bottom: 1px solid #e2e8f0; font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #475569; }
 .content .codebox > p button, .content .codebox > p a { display: none; }
 .content .codebox pre { margin: 0; padding: .5rem .75rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8125rem; }
 .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -98,7 +104,11 @@ hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.25rem 0; }
 	a { color: #000; text-decoration: none; }
 	/* Links in posts would vanish on paper: keep the underline and print the address */
 	.content a.postlink { text-decoration: underline; }
-	.content a.postlink[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; overflow-wrap: anywhere; }
+	/* [color] text (bbcode.html: <span style="color: …">) keeps whatever the author picked, and a pale one
+	   (yellow, light grey) vanishes on white paper; a black-and-white printer turns any colour grey anyway.
+	   Ink is black on paper. Names are plain text in these pages, so only post and message bodies need it. */
+	.content span[style^="color"] { color: #000 !important; }
+	.content a.postlink[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
 	.post { break-inside: avoid-page; }
 	.post h3 { break-after: avoid; }
 	.content .codebox pre { font-size: 9pt; }
