@@ -34,9 +34,9 @@
 
 {% if ERROR %}
 	{#- A failed submit reloads the page, so the box is there from the start and role="alert" alone is not reliably
-	    announced: data-focus-on-load has theme.js focus it (tabindex="-1"), which also scrolls it into view below the
-	    sticky header (scroll-mt-24). The ring is off: nothing here is operable -#}
-	<div data-focus-on-load tabindex="-1" role="alert" class="scroll-mt-24 flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300 focus:outline-none">
+	    announced: c-error-box has theme.js focus the first such box once (it sets tabindex="-1"), which also scrolls
+	    it into view below the sticky header. Nothing in it is operable, so the class draws no ring -#}
+	<div role="alert" class="c-error-box">
 		{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
 		<span>{{ ERROR }}</span>
 	</div>

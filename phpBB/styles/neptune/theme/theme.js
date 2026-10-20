@@ -192,15 +192,17 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * A server-rendered error box (data-focus-on-load, tabindex="-1", role="alert"): a failed post or
- * PM submit reloads the page with the box already in it, and role="alert" on content present at
- * load is not reliably announced. The box is focused once, so a screen reader reads it and a
+ * A server-rendered error box (.c-error-box, role="alert"): a failed submit reloads the page with
+ * the box already in it, and role="alert" on content present at load is not reliably announced.
+ * The first one is focused once (tabindex="-1" is set here), so a screen reader reads it and a
  * keyboard user starts there, and the browser scrolls it into view. Only when nothing else has
- * focus: a field with autofocus (the login form) keeps it.
+ * focus: a field with autofocus (the login form) keeps it and points at the box with
+ * aria-describedby instead. A box marked data-no-focus (a notice shown on every visit) is skipped.
  */
 document.addEventListener('DOMContentLoaded', () => {
-	const box = document.querySelector('[data-focus-on-load]');
+	const box = document.querySelector('.c-error-box[role="alert"]:not([data-no-focus])');
 	if (box && (!document.activeElement || document.activeElement === document.body)) {
+		box.tabIndex = -1;
 		box.focus();
 	}
 });

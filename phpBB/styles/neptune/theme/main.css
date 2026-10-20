@@ -336,6 +336,19 @@
 
 @layer components {
 	/**
+	* Error box
+	*
+	* The server-rendered error box (role="alert"): a failed submit reloads the page with it
+	* already in the markup, which a screen reader does not reliably announce, so theme.js
+	* focuses the first one on load (tabindex="-1" is set there) and scroll-mt-24 clears the
+	* sticky header. Nothing inside is operable, hence no focus ring. A notice that is on the
+	* page every visit takes data-no-focus.
+	 */
+	.c-error-box {
+		@apply flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300 scroll-mt-24 focus:outline-none;
+	}
+
+	/**
 	* Viewforum
 	 */
 	.forum-watch-link {

@@ -691,6 +691,43 @@ video {
   }
 }
 /**
+	* Error box
+	*
+	* The server-rendered error box (role="alert"): a failed submit reloads the page with it
+	* already in the markup, which a screen reader does not reliably announce, so theme.js
+	* focuses the first one on load (tabindex="-1" is set there) and scroll-mt-24 clears the
+	* sticky header. Nothing inside is operable, hence no focus ring. A notice that is on the
+	* page every visit takes data-no-focus.
+	 */
+.c-error-box {
+  display: flex;
+  scroll-margin-top: 6rem;
+  align-items: flex-start;
+  gap: 0.625rem;
+  border-radius: var(--radius);
+  border-width: 1px;
+  --tw-border-opacity: 1;
+  border-color: rgb(254 202 202 / var(--tw-border-opacity, 1));
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
+.c-error-box:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.c-error-box:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(127 29 29 / var(--tw-border-opacity, 1));
+  background-color: rgb(69 10 10 / 0.4);
+  --tw-text-opacity: 1;
+  color: rgb(252 165 165 / var(--tw-text-opacity, 1));
+}
+/**
 	* Viewforum
 	 */
 .forum-watch-link {
@@ -3205,11 +3242,11 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .clear-both {
   clear: both;
 }
-.m-0 {
-  margin: 0px;
-}
 .-m-1 {
   margin: -0.25rem;
+}
+.m-0 {
+  margin: 0px;
 }
 .\!my-2 {
   margin-top: 0.5rem !important;
@@ -3262,10 +3299,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .my-4 {
   margin-top: 1rem;
   margin-bottom: 1rem;
-}
-.-mx-1 {
-  margin-left: -0.25rem;
-  margin-right: -0.25rem;
 }
 .-mb-px {
   margin-bottom: -1px;
@@ -4154,9 +4187,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .border-red-200\/70 {
   border-color: rgb(254 202 202 / 0.7);
-}
-.border-red-200\/80 {
-  border-color: rgb(254 202 202 / 0.8);
 }
 .border-slate-100 {
   --tw-border-opacity: 1;
@@ -5526,23 +5556,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   left: -0.625rem;
   right: -0.625rem;
 }
-.after\:-inset-x-3::after {
-  content: var(--tw-content);
-  left: -0.75rem;
-  right: -0.75rem;
-}
 .after\:-inset-y-2\.5::after {
   content: var(--tw-content);
   top: -0.625rem;
   bottom: -0.625rem;
-}
-.after\:-top-2\.5::after {
-  content: var(--tw-content);
-  top: -0.625rem;
-}
-.after\:bottom-0::after {
-  content: var(--tw-content);
-  bottom: 0px;
 }
 .after\:-end-2::after {
   content: var(--tw-content);
@@ -5551,6 +5568,14 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .after\:-start-3::after {
   content: var(--tw-content);
   inset-inline-start: -0.75rem;
+}
+.after\:-top-2\.5::after {
+  content: var(--tw-content);
+  top: -0.625rem;
+}
+.after\:bottom-0::after {
+  content: var(--tw-content);
+  bottom: 0px;
 }
 .last\:border-0:last-child {
   border-width: 0px;
@@ -6076,9 +6101,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .dark\:border-red-500\/30:is(.dark *) {
   border-color: rgb(239 68 68 / 0.3);
-}
-.dark\:border-red-800\/60:is(.dark *) {
-  border-color: rgb(153 27 27 / 0.6);
 }
 .dark\:border-red-900:is(.dark *) {
   --tw-border-opacity: 1;
@@ -6916,12 +6938,12 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     grid-row-start: 2;
   }
 
-  .md\:mt-0\.5 {
-    margin-top: 0.125rem;
-  }
-
   .md\:ms-1 {
     margin-inline-start: 0.25rem;
+  }
+
+  .md\:mt-0\.5 {
+    margin-top: 0.125rem;
   }
 
   .md\:block {
@@ -6972,16 +6994,16 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     width: auto;
   }
 
+  .md\:min-w-0 {
+    min-width: 0px;
+  }
+
   .md\:min-w-\[240px\] {
     min-width: 240px;
   }
 
   .md\:min-w-\[260px\] {
     min-width: 260px;
-  }
-
-  .md\:min-w-0 {
-    min-width: 0px;
   }
 
   .md\:flex-shrink-0 {

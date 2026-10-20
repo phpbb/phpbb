@@ -11,7 +11,7 @@
 			</div>
 
 			{% if LOGIN_LINK_ERROR %}
-				<div class="error flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+				<div class="error c-error-box" role="alert">
 					{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
 					<span>{{ LOGIN_LINK_ERROR }}</span>
 				</div>
@@ -35,7 +35,7 @@
 				<form action="{{ LOGIN_ACTION }}" method="post" id="login">
 					<fieldset class="fields1">
 						{% if LOGIN_ERROR %}
-							<div class="error flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+							<div class="error c-error-box" role="alert">
 								{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
 								<span>{{ LOGIN_ERROR }}</span>
 							</div>

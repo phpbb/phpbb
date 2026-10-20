@@ -12,7 +12,7 @@
 				<fieldset class="{% if not S_CONFIRM_CODE %}fields1{% else %}fields2{% endif %}">
 
 					{% if LOGIN_ERROR %}
-						<div class="error flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+						<div id="login-error" class="error c-error-box" role="alert">
 							{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
 							<span>{{ LOGIN_ERROR }}</span>
 						</div>
@@ -23,7 +23,7 @@
 							<label for="{{ USERNAME_CREDENTIAL }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2">
-							<input type="text" name="{{ USERNAME_CREDENTIAL }}" id="{{ USERNAME_CREDENTIAL }}" size="25" value="{{ USERNAME }}" autocomplete="username"{% if not S_ADMIN_AUTH %} autofocus{% endif %} class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="text" name="{{ USERNAME_CREDENTIAL }}" id="{{ USERNAME_CREDENTIAL }}" size="25" value="{{ USERNAME }}" autocomplete="username"{% if LOGIN_ERROR %} aria-invalid="true" aria-describedby="login-error"{% endif %}{% if not S_ADMIN_AUTH %} autofocus{% endif %} class="inputbox autowidth c-input w-full max-w-md" />
 						</div>
 					</div>
 
@@ -32,7 +32,7 @@
 							<label for="{{ PASSWORD_CREDENTIAL }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
 						</div>
 						<div class="sm:col-span-2 space-y-2 [@media(pointer:coarse)]:space-y-3.5">
-							<input type="password" id="{{ PASSWORD_CREDENTIAL }}" name="{{ PASSWORD_CREDENTIAL }}" size="25" autocomplete="current-password"{% if S_ADMIN_AUTH %} autofocus{% endif %} class="inputbox autowidth c-input w-full max-w-md" />
+							<input type="password" id="{{ PASSWORD_CREDENTIAL }}" name="{{ PASSWORD_CREDENTIAL }}" size="25" autocomplete="current-password"{% if LOGIN_ERROR %} aria-invalid="true" aria-describedby="login-error"{% endif %}{% if S_ADMIN_AUTH %} autofocus{% endif %} class="inputbox autowidth c-input w-full max-w-md" />
 
 							{% if S_DISPLAY_FULL_LOGIN and (U_SEND_PASSWORD or U_RESEND_ACTIVATION) %}
 								<div class="flex flex-wrap items-center gap-x-4 gap-y-1 [@media(pointer:coarse)]:gap-y-7 text-xs">

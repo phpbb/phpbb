@@ -28,7 +28,7 @@
 				</div>
 
 				{% if LOGIN_ERROR %}
-					<div class="error flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+					<div id="login-error" class="error c-error-box" role="alert">
 						{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
 						<span>{{ LOGIN_ERROR }}</span>
 					</div>
@@ -36,7 +36,7 @@
 
 				<div class="space-y-1.5">
 					<label for="password" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
-					<input type="password" id="password" name="password" size="25" autocomplete="off" autofocus class="inputbox narrow c-input w-full" />
+					<input type="password" id="password" name="password" size="25" autocomplete="off" autofocus{% if LOGIN_ERROR %} aria-invalid="true" aria-describedby="login-error"{% endif %} class="inputbox narrow c-input w-full" />
 				</div>
 			</div>
 

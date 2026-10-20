@@ -10,7 +10,7 @@
 		<div class="space-y-6">
 			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('PROFILE_AUTOLOGIN_KEYS') }}</p>
 			{% if ERROR %}
-				<div class="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300" role="alert">
+				<div class="c-error-box" role="alert">
 					{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
 					<span>{{ ERROR }}</span>
 				</div>

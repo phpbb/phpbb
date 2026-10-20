@@ -88,6 +88,13 @@
 
 		errorText.innerHTML = html || '';
 		errorBox.hidden = !html;
+
+		// The box sits at the end of the dialog's scrolling body, below the stage, preview and
+		// tools: on a phone it starts below the fold, so a rejected upload would look like Save
+		// did nothing. 'nearest' scrolls only as far as needed (and not at all when it is in view).
+		if (html) {
+			errorBox.scrollIntoView({ block: 'nearest' });
+		}
 	}
 
 	/**
