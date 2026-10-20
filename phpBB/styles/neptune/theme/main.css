@@ -689,6 +689,42 @@
 			background-color: Highlight;
 		}
 
+		/* The hero logo is white by design (it sits on a brand gradient, which forced colours remove).
+		   Forced colours keep an SVG's own colour, so on a light palette it was white on white and
+		   gone. It sits in a link beside the site name, so it takes the link colour like the name. */
+		.c-site-hero .c-logo {
+			forced-color-adjust: none;
+			color: LinkText;
+		}
+
+		/* Emoji are pictures set as text: forced colours repaint them in the text colour, and most of
+		   the grid turned to white line art. Keep the glyphs as drawn; the picker's own outline,
+		   current-category fill and focus ring stay system colours. */
+		.c-emoji,
+		.c-emoji-foot-glyph,
+		.c-emoji-tone {
+			forced-color-adjust: none;
+			/* Forced colours also set font-variant-emoji: text on the page, which only buttons shed (their
+			   UA font reset), so the footer's glyph, a span, drew as flat text. */
+			font-variant-emoji: emoji;
+		}
+
+		/* With its colours kept, the cell's own transparent outline no longer shows; the brand ring is
+		   a fixed colour. A system-coloured outline keeps keyboard focus visible on any theme. */
+		.c-emoji:focus-visible,
+		.c-emoji-tone:focus-visible {
+			outline: 2px solid Highlight !important; /* beats focus:outline-none's transparent outline */
+			outline-offset: -2px;
+		}
+
+		/* Filled buttons (primary, danger) are a background and no border, so the fill goes to
+		   Canvas and the button reads as a bare link. The border colour is forced to ButtonText on its
+		   own; the width has to come from here. Secondary and danger-outline already have one. */
+		.c-button-primary,
+		.c-button-danger {
+			border: 1px solid ButtonText;
+		}
+
 		/* Progress meters (PM folder usage, attachment upload): a slate track with a brand fill, both
 		   backgrounds, so the whole bar disappeared. The track gets a CanvasText outline, the fill
 		   Highlight; the width still carries the value. */
@@ -698,13 +734,19 @@
 
 		.c-meter-fill {
 			forced-color-adjust: none;
-			background-color: Highlight;
+			background-color: Highlight !important; /* beats bg-brand-* and its dark: twin */
 		}
 
-		/* Poll result bars are a pale fill, gone in forced colours: their right edge becomes a
-		   Highlight line, so the share still shows (the percentage stays as text). */
+		/* Poll result bars are a pale fill behind the row text, gone in forced colours. The share shows
+		   as a 4px Highlight line along the row's bottom edge instead, as wide as the fill (the
+		   percentage stays as text). It was a 4px border on the fill's end edge, but the fill is
+		   border-box, so a 0% option still drew a 4px mark; a zero-width line draws nothing. */
 		.poll-fill {
-			border-inline-end: 4px solid Highlight;
+			top: auto !important; /* beats inset-y-0 */
+			bottom: 0 !important;
+			height: 4px !important;
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats the bg-slate / bg-brand fills and their dark: twins */
 		}
 
 		/* The active @mention suggestion (mentions.js) and the current emoji category were
