@@ -689,6 +689,18 @@
 			background-color: Highlight;
 		}
 
+		/* Progress meters (PM folder usage, attachment upload): a slate track with a brand fill, both
+		   backgrounds, so the whole bar disappeared. The track gets a CanvasText outline, the fill
+		   Highlight; the width still carries the value. */
+		.c-meter {
+			border: 1px solid CanvasText;
+		}
+
+		.c-meter-fill {
+			forced-color-adjust: none;
+			background-color: Highlight;
+		}
+
 		/* Poll result bars are a pale fill, gone in forced colours: their right edge becomes a
 		   Highlight line, so the share still shows (the percentage stays as text). */
 		.poll-fill {

@@ -85,8 +85,8 @@
 								{% if S_PRIVMSGS and FOLDER_STATUS and FOLDER_PERCENT is defined %}
 									<div class="ps-11 pe-3 pb-3 space-y-1.5">
 										<p class="text-xs text-slate-500 dark:text-slate-400">{{ FOLDER_STATUS }}</p>
-										<div class="w-full h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
-											<div class="h-1.5 rounded-full bg-brand-600" style="width: {{ FOLDER_PERCENT }}%"></div>
+										<div class="c-meter w-full h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+											<div class="c-meter-fill h-1.5 rounded-full bg-brand-600" style="width: {{ FOLDER_PERCENT }}%"></div>
 										</div>
 									</div>
 								{% endif %}
