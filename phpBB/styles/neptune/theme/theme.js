@@ -955,13 +955,19 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 
-		// A modeless dialog gets no cancel event from Escape
+		// A modeless dialog gets no cancel event from Escape, and none at all once focus has moved
+		// to the page behind it (it is not trapped), so a document listener covers that case. It
+		// leaves an Escape that is closing something else alone: an open popover or disclosure.
 		if (dialog.hasAttribute('data-modeless')) {
-			dialog.addEventListener('keydown', (event) => {
-				if (event.key === 'Escape' && !event.defaultPrevented) {
-					event.preventDefault();
-					dialog.close();
+			document.addEventListener('keydown', (event) => {
+				if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !dialog.open) {
+					return;
 				}
+				if (!dialog.contains(event.target) && (document.querySelector(':popover-open') || event.target.closest?.('[aria-expanded="true"], [role="listbox"], [role="menu"]'))) {
+					return;
+				}
+				event.preventDefault();
+				dialog.close();
 			});
 		}
 
