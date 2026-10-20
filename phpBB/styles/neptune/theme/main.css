@@ -1380,6 +1380,7 @@
 		@apply grid grid-cols-8;
 	}
 
+	/* The Emoji Font of DESIGN.md: the system's colour emoji font, never Open Sans */
 	.c-emoji,
 	.c-emoji-foot-glyph,
 	.c-emoji-tone {

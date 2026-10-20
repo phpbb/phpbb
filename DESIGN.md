@@ -57,6 +57,10 @@ typography:
     fontSize: "0.6875rem"
     fontWeight: 700
     letterSpacing: "0.05em"
+  emoji:
+    fontFamily: "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', sans-serif"
+    fontSize: "1.5rem"
+    lineHeight: 1
 rounded:
   sm: "4px"
   md: "6px"
@@ -201,6 +205,7 @@ A new core fragment with inline colours gets wrapped in `core-coloured`.
 
 **Body and Display Font:** Open Sans, bundled with the style, with the system UI font as fallback.
 **Code Font:** the system monospace stack.
+**Emoji Font:** the platform's colour emoji font (Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, Twemoji Mozilla). It is named only on the emoji picker's glyphs (`.c-emoji`, `.c-emoji-foot-glyph`, `.c-emoji-tone` in `main.css`) so a glyph never falls back to Open Sans or a text font, and is also listed after the sans stack in `tailwind.config.js` for emoji typed in posts. No emoji font ships with the style; the reader's system supplies it, as with Arabic.
 
 **Character:** One humanist sans for everything, at heavy weights for headings and regular for reading. Hierarchy comes from weight and case, not from a second typeface.
 

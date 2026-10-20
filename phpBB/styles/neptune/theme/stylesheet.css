@@ -2942,6 +2942,7 @@ body:has([data-back-to-top]) #page-footer {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
 }
+/* The Emoji Font of DESIGN.md: the system's colour emoji font, never Open Sans */
 .c-emoji,
 	.c-emoji-foot-glyph,
 	.c-emoji-tone {
