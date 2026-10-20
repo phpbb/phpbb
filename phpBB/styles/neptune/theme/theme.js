@@ -1396,6 +1396,29 @@ const ajaxTimedOut = (indicator) => {
 	showAjaxTimeout();
 };
 
+/** Respect the reader's motion setting in the page scripts below */
+const reducedMotionPref = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/**
+ * Open dropdowns, one entry ({ button, menu, parent, close? }) per trigger. The generic controller
+ * and the phone menu register here, so opening one closes the others.
+ */
+const dropdowns = [];
+
+function closeDropdown(entry, refocus = false) {
+	// An entry with its own close (the phone menu, which also swaps its button icon)
+	if (entry.close) {
+		entry.close(refocus);
+		return;
+	}
+	entry.button.setAttribute('aria-expanded', 'false');
+	entry.menu.classList.add('hidden');
+
+	if (refocus) {
+		entry.button.focus();
+	}
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 
 	// 1. Colour scheme switch, cycling light -> dark -> auto
@@ -1460,6 +1483,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			setScheme(next);
 		});
 	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 2. Generic dropdown controller
 	// Registers a trigger/panel pair: toggling, click-outside dismissal, Escape to
@@ -1469,22 +1495,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	// trigger carries aria-expanded and aria-controls, the panel is a plain list of links or
 	// buttons in normal Tab order. No role="menu"/"menuitem" and no aria-haspopup, which would
 	// promise arrow-key navigation these panels don't have.
-	const dropdowns = [];
-
-	function closeDropdown(entry, refocus = false) {
-		// An entry with its own close (the phone menu, which also swaps its button icon)
-		if (entry.close) {
-			entry.close(refocus);
-			return;
-		}
-		entry.button.setAttribute('aria-expanded', 'false');
-		entry.menu.classList.add('hidden');
-
-		if (refocus) {
-			entry.button.focus();
-		}
-	}
-
 	function bindDropdown(button, menu, parent) {
 		const entry = { button, menu, parent };
 		dropdowns.push(entry);
@@ -1557,6 +1567,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// Sort menu trigger (display_options.html): with a "Display topics from previous" filter
 	// set, the dot on the button is the only sign of it. Add the chosen period to the name,
@@ -1570,6 +1583,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			trigger.setAttribute('aria-label', `${trigger.getAttribute('aria-label')}${separator}${period}`);
 		}
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// Current sort column of a sortable table (memberlist_body.html, ucp_attachments.html).
 	// Core flips sd only on the current column's link, so the template can't tell which column
@@ -1614,6 +1630,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 4. Mobile Hamburger Menu Toggler
 	const mobileMenuBtn = document.getElementById('mobile-menu-button');
@@ -1673,6 +1692,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 5. Web push subscribe bar in the notifications dropdown
 	// webpush.js only toggles the `hidden` class on the subscribe/unsubscribe buttons.
@@ -1749,6 +1771,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		keepFocus(testButton, [ucpWebpush]);
 		keepFocus(document.getElementById('resubscribe_webpush'), [testButton, ucpWebpush]);
 	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 7. Site hero band -> utility bar hand-off
 	// The band carries the board identity; the bar repeats it only once the band has
@@ -1772,6 +1797,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			showBarBrand(!entries[0].isIntersecting);
 		}, { threshold: 0 }).observe(siteHero);
 	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 8. Mark forums read without leaving the page
 	// prosilver does this through jQuery and ajax.js (data-ajax="mark_forums_read"). This
@@ -1853,6 +1881,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				window.location.href = link.href;
 			});
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 9. Mark topics read without leaving the page (viewforum)
 	// prosilver does this through jQuery and ajax.js (data-ajax="mark_topics_read"). The topic
@@ -1925,6 +1956,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				window.location.href = link.href;
 			});
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 10. Poll voting without leaving the page (viewtopic)
 	// prosilver does this through jQuery and ajax.js (data-ajax="vote_poll"). The poll markup
@@ -1932,8 +1966,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	// on each option row, see viewtopic_body.html), so the styling stays in the template and
 	// only the attributes, widths and numbers are updated here. Without JavaScript, or on any
 	// unexpected response, the form is submitted normally.
-	const reducedMotionPref = window.matchMedia('(prefers-reduced-motion: reduce)');
-
 	document.addEventListener('submit', (event) => {
 		const form = event.target.closest('form[data-ajax="vote_poll"]');
 
@@ -2060,6 +2092,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			})
 			.catch(error => (isAjaxTimeout(error) ? ajaxTimedOut(indicator) : fallback()));
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 11. Reveal a hidden post (ignored foe or soft-deleted) in place
 	// Without JavaScript the link loads the post with view=show instead.
@@ -2091,6 +2126,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		// A timer rather than requestAnimationFrame, which doesn't run in a hidden tab
 		setTimeout(() => strip?.remove(), 50);
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 12. "View first unread post" arrived via view=unread: show the post's own URL instead,
 	// as prosilver's core.js does, so reloading or sharing keeps pointing at that post.
@@ -2098,6 +2136,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (unreadAnchor && window.history.replaceState) {
 		window.history.replaceState(null, document.title, unreadAnchor.dataset.url.replace(/&amp;/g, '&'));
 	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 13. Floating back-to-top button (back_to_top.html: viewtopic, PM view, posting and PM compose, search results, help pages)
 	// Shown once the reader has scrolled half a screen, at most 400px: about when the header and
@@ -2139,6 +2180,9 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 	}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 11. Settings switched by a <select data-togglable-settings> (UCP avatar type)
 	// prosilver does this in core.js (phpbb.toggleSelectSettings). Each <option> names the block
@@ -2162,6 +2206,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		select.addEventListener('change', sync);
 		sync();
 	});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
 
 	// 14. Group colours on dark surfaces
 	// Usernames and group names carry the admin's group colour inline (core writes
