@@ -4157,6 +4157,9 @@ body:has([data-back-to-top]) #page-footer {
 .whitespace-pre-wrap {
   white-space: pre-wrap;
 }
+.text-balance {
+  text-wrap: balance;
+}
 .break-words {
   overflow-wrap: break-word;
 }
@@ -6872,6 +6875,10 @@ body:has([data-back-to-top]) #page-footer {
 
   .sm\:gap-5 {
     gap: 1.25rem;
+  }
+
+  .sm\:gap-6 {
+    gap: 1.5rem;
   }
 
   .sm\:gap-x-6 {

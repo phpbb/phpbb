@@ -404,7 +404,7 @@
 				</div>
 
 				<!-- Numerical Metrics (Replies, Views) & Last Post Box -->
-				<div class="flex items-center gap-6 justify-between md:justify-end border-t border-slate-100 dark:border-slate-800/40 pt-3 md:border-none md:pt-0">
+				<div class="flex items-center gap-4 sm:gap-6 justify-between md:justify-end border-t border-slate-100 dark:border-slate-800/40 pt-3 md:border-none md:pt-0">
 					<!-- Counters -->
 					<div class="flex items-center gap-4 text-center">
 						<div class="w-16">
@@ -435,7 +435,7 @@
 								</a>
 							{% endif %}
 						</div>
-						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-xs {{ muted }} block">{{ topicrow.LAST_POST_TIME }}</time>
+						<time datetime="{{ topicrow.LAST_POST_TIME_RFC3339 }}" class="text-xs {{ muted }} block text-balance">{{ topicrow.LAST_POST_TIME }}</time>
 					</div>
 				</div>
 

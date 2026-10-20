@@ -20,7 +20,7 @@
 								<div class="flex items-start justify-between gap-4">
 									<div class="min-w-0">
 										<div class="flex items-center gap-2">
-											<a href="{{ topicrow.U_NEWEST_POST }}" title="{{ lang(topicrow.S_UNREAD ? 'UNREAD_POSTS' : 'NO_UNREAD_POSTS') }}" class="relative flex-shrink-0 after:absolute after:-inset-y-2.5 after:-start-3 after:-end-2">
+											<a href="{{ topicrow.U_NEWEST_POST }}" title="{{ lang(topicrow.S_UNREAD ? 'UNREAD_POSTS' : 'NO_UNREAD_POSTS') }}" tabindex="-1" class="relative flex-shrink-0 after:absolute after:-inset-y-2.5 after:-start-3 after:-end-2">
 												{#- Every row here is an announcement (core lists only those); core sends no S_POST_* or
 												    S_TOPIC_LOCKED for this list, only TOPIC_IMG_STYLE, which ends in _locked. Brand when unread -#}
 												{{ Icon('font', '_locked' in topicrow.TOPIC_IMG_STYLE ? 'lock' : 'bullhorn', '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400')) }}
