@@ -12,14 +12,15 @@
 
 {% if CONFIRM_TYPE_REGISTRATION == 1 %}
 <div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
-	<h3 class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
-	<fieldset>
+	<h3 id="captcha-title" class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
+	{#- The heading names the group; elsewhere the visible "Confirmation:" is a loose <span>, so the field cell is a named group instead -#}
+	<fieldset aria-labelledby="captcha-title">
 {% else %}
 	<div class="{{ captcha_row }}">
 		<div class="{{ captcha_label_cell }}">
-			<span class="{{ captcha_label }}">{{ lang('CONFIRMATION') ~ lang('COLON') }}</span>
+			<span id="captcha-label" class="{{ captcha_label }}">{{ lang('CONFIRMATION') ~ lang('COLON') }}</span>
 		</div>
-		<div class="{{ captcha_field_cell }}">
+		<div class="{{ captcha_field_cell }}" role="group" aria-labelledby="captcha-label">
 {% endif %}
 
 {% if S_TURNSTILE_AVAILABLE %}

@@ -34,8 +34,12 @@
 	const cachedNames = {};
 	const cachedAll = {};
 	const DEBOUNCE_MS = 200;
+	/** A lookup that has had no answer after this long counts as failed, instead of leaving the list empty */
+	const FETCH_TIMEOUT_MS = 10000;
 	let debounceTimer = 0;
 	let pending = null;
+	/** Why the last lookup produced nothing: 'error', 'timeout', or null (it answered, so "no match" is true) */
+	let failure = null;
 
 	/** Decode the HTML entities the server sends in names ("&amp;" → "&"), as text, never as markup */
 	const decoder = document.createElement('textarea');
@@ -47,40 +51,46 @@
 	const template = (id) => document.querySelector(`template[data-id="${id}"]`);
 	const cloneTemplate = (id) => template(id)?.content.firstElementChild?.cloneNode(true) ?? null;
 
-	/** Avatar markup: the user's avatar, or the default person / group icon */
-	const avatarHtml = (avatar, type) => {
-		if (!avatar || (!avatar.html && !avatar.src)) {
-			return template(type === 'g' ? 'mention-default-avatar-group' : 'mention-default-avatar')?.innerHTML ?? '';
+	/**
+	 * The avatar element: an <img> built from the avatar's own fields (src, title, width, height), or
+	 * the default person / group icon. The avatar's ready-made `html` is deliberately not used: it is
+	 * markup from the server (or an avatar extension), and nothing here needs to parse it.
+	 */
+	const avatarNode = (avatar, type) => {
+		if (!avatar?.src) {
+			return cloneTemplate(type === 'g' ? 'mention-default-avatar-group' : 'mention-default-avatar');
 		}
 
-		if (!avatar.html) {
-			const img = document.createElement('img');
-			img.className = 'avatar mention-media-avatar';
-			img.src = avatar.src;
-			img.alt = avatar.title || '';
-			if (avatar.width) {
-				img.width = avatar.width;
-			}
-			if (avatar.height) {
-				img.height = avatar.height;
-			}
-			return img.outerHTML;
+		const img = document.createElement('img');
+		img.className = 'avatar mention-media-avatar';
+		img.src = avatar.src;
+		img.alt = avatar.title || '';
+		const width = Number.parseInt(avatar.width, 10);
+		const height = Number.parseInt(avatar.height, 10);
+		if (width > 0) {
+			img.width = width;
+		}
+		if (height > 0) {
+			img.height = height;
 		}
 
-		const holder = document.createElement('div');
-		holder.innerHTML = avatar.html;
-		holder.firstElementChild?.classList.add('mention-media-avatar');
-		return holder.innerHTML;
+		return img;
 	};
 
 	/** One list item: avatar, name and rank, from the mention-item template */
 	const menuItemTemplate = (item) => {
 		const node = cloneTemplate('mention-item');
 		if (!node) {
-			return item.name;
+			// No template to fill (a child style or extension that dropped it). Tribute sets the returned
+			// string as innerHTML, and the name was decoded from the server's escaped form, so it can hold
+			// markup: return it escaped, as text.
+			const text = document.createElement('span');
+			text.textContent = item.name;
+			return text.innerHTML;
 		}
 
-		node.querySelector('[data-mention-media]').innerHTML = avatarHtml(item.avatar, item.type);
+		const avatar = avatarNode(item.avatar, item.type);
+		node.querySelector('[data-mention-media]').replaceChildren(...(avatar ? [ avatar ] : []));
 		node.querySelector('[data-mention-name]').textContent = item.name;
 		const rank = node.querySelector('[data-mention-rank]');
 		if (item.rank) {
@@ -162,6 +172,7 @@
 		clearTimeout(debounceTimer);
 		pending?.abort();
 		pending = null;
+		failure = null;
 
 		const keyword = cachedKeyword(query);
 		const cached = keyword === null ? null : cachedNames[keyword];
@@ -176,6 +187,12 @@
 	const fetchNames = (query, callback) => {
 		const controller = new AbortController();
 		pending = controller;
+		// A newer query aborts this request too; only the timer sets timedOut, which tells the two apart
+		let timedOut = false;
+		const timer = setTimeout(() => {
+			timedOut = true;
+			controller.abort();
+		}, FETCH_TIMEOUT_MS);
 
 		const body = new URLSearchParams({
 			keyword: query,
@@ -212,18 +229,22 @@
 				cachedNames[query] = (data.names || []).map((item) => ({ ...item, name: decode(item.name), rank: item.rank ? decode(item.rank) : item.rank }));
 				cachedAll[query] = Boolean(data.all);
 				if (!controller.signal.aborted) {
+					failure = null;
 					callback(cachedNames[query]);
 				}
 			})
 			.catch((error) => {
 				// A newer query took over; its own request answers Tribute
-				if (controller.signal.aborted) {
+				if (controller.signal.aborted && !timedOut) {
 					return;
 				}
 				console.error(error);
+				// Say so: an empty list for a failed request would read as "no one has that name"
+				failure = timedOut ? 'timeout' : 'error';
 				callback([]);
 			})
 			.finally(() => {
+				clearTimeout(timer);
 				if (pending === controller) {
 					pending = null;
 				}
@@ -238,7 +259,7 @@
 		itemClass: 'mention-item',
 		menuItemLimit: namesLimit,
 		menuItemTemplate,
-		noMatchTemplate: () => template('mention-no-match')?.innerHTML ?? '',
+		noMatchTemplate: () => (failure && template(`mention-${failure}`)?.innerHTML) || template('mention-no-match')?.innerHTML || '',
 		selectTemplate: (item) => `[mention ${item.type === 'g' ? 'group_id' : 'user_id'}=${item.id}]${item.name}[/mention]`,
 		values: (text, callback) => remoteFilter(text, callback),
 		lookup: (item) => (Object.hasOwn(item, 'name') ? item.name : ''),

@@ -1290,6 +1290,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		 * Close the current alert after a delay, like prosilver's phpbb.closeDarkenWrapper().
 		 * A bar along the bottom of the box runs down over the delay.
 		 *
+		 * The time limit can be stopped (WCAG 2.2.1): while the pointer is over the box the clock waits,
+		 * and starts again from the full delay when the pointer leaves; and once the reader engages with
+		 * the alert (a tap or click in it, a key press, focus moving to its close button or a link) it
+		 * stays open until they close it. The box's own focus from opening doesn't count: it was set
+		 * before this runs, and the listeners below only hear what happens afterwards.
+		 *
 		 * @param {number} delay Delay in milliseconds
 		 */
 		phpbb.closeDarkenWrapper = (delay) => {
@@ -1300,13 +1306,49 @@ document.addEventListener('DOMContentLoaded', () => {
 				return;
 			}
 
+			const box = overlay.querySelector('.alert_box');
 			const countdown = overlay.querySelector('.alert_countdown');
-			if (countdown && !reducedMotion.matches) {
-				countdown.hidden = false;
-				countdown.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delay, easing: 'linear', fill: 'forwards' });
+			let bar = null;
+
+			const stopClock = () => {
+				clearTimeout(alertTimer);
+				bar?.cancel();
+				bar = null;
+				if (countdown) {
+					countdown.hidden = true;
+				}
+			};
+
+			const startClock = () => {
+				stopClock();
+				if (countdown && !reducedMotion.matches) {
+					countdown.hidden = false;
+					bar = countdown.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: delay, easing: 'linear', fill: 'forwards' });
+				}
+				alertTimer = setTimeout(() => overlay.click(), delay);
+			};
+
+			if (box) {
+				// Hover: wait while the pointer is on the box, then give the full delay again. (A touch tap
+				// fires pointerenter too, but pointerdown below follows at once and cancels for good.)
+				box.addEventListener('pointerenter', stopClock);
+				box.addEventListener('pointerleave', startClock);
+
+				// Engagement: the reader is using the alert, so it stays until they close it
+				const keepOpen = () => {
+					stopClock();
+					box.removeEventListener('pointerenter', stopClock);
+					box.removeEventListener('pointerleave', startClock);
+					box.removeEventListener('pointerdown', keepOpen);
+					box.removeEventListener('keydown', keepOpen);
+					box.removeEventListener('focusin', keepOpen);
+				};
+				box.addEventListener('pointerdown', keepOpen);
+				box.addEventListener('keydown', keepOpen);
+				box.addEventListener('focusin', keepOpen);
 			}
 
-			alertTimer = setTimeout(() => overlay.click(), delay);
+			startClock();
 		};
 	}
 
@@ -3053,14 +3095,65 @@ const framedPage = (() => {
  * moves focus into the field.
  */
 (() => {
+	/** The message element under the field (pagination.html), or null in a child style without it */
+	const errorFor = (box) => box.parentElement.querySelector('[data-page-jump-error]');
+
+	const clearError = (box) => {
+		const input = box.querySelector('input');
+		const error = errorFor(box);
+		input.removeAttribute('aria-invalid');
+		input.removeAttribute('aria-describedby');
+		if (error) {
+			error.hidden = true;
+			error.textContent = '';
+		}
+	};
+
+	/**
+	 * An empty or out-of-range number used to just refocus the field and say nothing. Now it says what
+	 * is wanted, with the valid range, in the board's language (core's JUMP_PAGE instruction, from
+	 * data-l-hint), and marks the field invalid.
+	 */
+	const showError = (box, total) => {
+		const input = box.querySelector('input');
+		const error = errorFor(box);
+		const hint = box.dataset.lHint;
+		const inputHadFocus = document.activeElement === input;
+
+		if (error && hint) {
+			const range = Number.isFinite(total) ? `(1–${total})` : '';
+			const message = range ? `${hint} ${range}` : hint;
+			// The range is its own left-to-right, no-wrap unit: a line may break after the en dash otherwise
+			// ("(1–" / "7)"), and in a right-to-left page the order needs fixing as well
+			error.replaceChildren(document.createTextNode(range ? `${hint} ` : hint));
+			if (range) {
+				const rangeEl = document.createElement('span');
+				rangeEl.dir = 'ltr';
+				rangeEl.className = 'whitespace-nowrap';
+				rangeEl.textContent = range;
+				error.append(rangeEl);
+			}
+			error.hidden = false;
+			input.setAttribute('aria-invalid', 'true');
+			input.setAttribute('aria-describedby', error.id);
+			// Focus coming back from the Go button makes a screen reader read the description; with focus
+			// already in the field (Enter) nothing re-reads it, so say it
+			if (inputHadFocus) {
+				announce(message);
+			}
+		}
+
+		input.focus();
+		input.select();
+	};
+
 	const jump = (box) => {
 		const input = box.querySelector('input');
 		const page = Number(input.value);
 		const total = Number(box.dataset.totalPages) || Infinity;
 
-		if (!Number.isInteger(page) || page < 1 || page > total) {
-			input.focus();
-			input.select();
+		if (input.value.trim() === '' || !Number.isInteger(page) || page < 1 || page > total) {
+			showError(box, total);
 			return;
 		}
 
@@ -3073,6 +3166,14 @@ const framedPage = (() => {
 		const go = event.target.closest?.('[data-page-jump-go]');
 		if (go) {
 			jump(go.closest('[data-page-jump]'));
+		}
+	});
+
+	// Typing a new number withdraws the message about the old one
+	document.addEventListener('input', (event) => {
+		const box = event.target.closest?.('[data-page-jump]');
+		if (box) {
+			clearError(box);
 		}
 	});
 

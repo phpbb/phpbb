@@ -12,12 +12,14 @@
 {% set rcpt_label = 'block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2' %}
 {% set rcpt_find = 'text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors' %}
 
-{% macro recipient_list(recipients, label, S_EDIT_POST) %}
+{#- list_id names the list for assistive technology: the visible label is a sibling span, which a <ul> doesn't pick up on its own.
+    The pill has a minimum height, not a fixed one, so a long group name wraps inside it instead of overflowing. -#}
+{% macro recipient_list(recipients, label, S_EDIT_POST, list_id) %}
 	<div>
-		<span class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ label }}</span>
-		<ul class="recipients flex flex-wrap gap-2 [@media(pointer:coarse)]:gap-3">
+		<span id="{{ list_id }}" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ label }}</span>
+		<ul class="recipients flex flex-wrap gap-2 [@media(pointer:coarse)]:gap-3" aria-labelledby="{{ list_id }}">
 			{% for recipient in recipients %}
-				<li class="inline-flex items-center gap-1 [@media(pointer:coarse)]:gap-2.5 h-8 ps-3 {{ S_EDIT_POST ? 'pe-3' : 'pe-1' }} rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200">
+				<li class="inline-flex items-center gap-1 [@media(pointer:coarse)]:gap-2.5 min-h-8 py-0.5 ps-3 {{ S_EDIT_POST ? 'pe-3' : 'pe-1' }} rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200">
 					{% if recipient.IS_GROUP %}
 						{{ Icon('font', 'users', '', true, 'w-4 text-slate-500 dark:text-slate-400') }}
 						<a href="{{ recipient.U_VIEW }}"{% if recipient.COLOUR %} style="color: {{ recipient.COLOUR }}"{% endif %} class="group-coloured hover:underline underline-offset-2">{{ recipient.NAME }}</a>
@@ -68,9 +70,10 @@
 		{% endif %}
 
 		{% if loops.to_recipient or loops.bcc_recipient %}
-			<div class="grid gap-5 sm:grid-cols-2">
-				{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST) }}{% endif %}
-				{% if loops.bcc_recipient %}{{ recipient_list(loops.bcc_recipient, lang('BCC') ~ lang('COLON'), S_EDIT_POST) }}{% endif %}
+			{#- Two columns only when both lists exist; a lone To list takes the full width instead of wrapping at half of it -#}
+			<div class="grid gap-5{% if loops.to_recipient and loops.bcc_recipient %} sm:grid-cols-2{% endif %}">
+				{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST, 'recipients-to') }}{% endif %}
+				{% if loops.bcc_recipient %}{{ recipient_list(loops.bcc_recipient, lang('BCC') ~ lang('COLON'), S_EDIT_POST, 'recipients-bcc') }}{% endif %}
 			</div>
 		{% endif %}
 	{% else %}
@@ -87,7 +90,7 @@
 				{% if show_groups %}{{ group_select }}{% endif %}
 			</div>
 		{% endif %}
-		{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST) }}{% endif %}
+		{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST, 'recipients-to') }}{% endif %}
 	{% endif %}
 </fieldset>
 {% endif %}

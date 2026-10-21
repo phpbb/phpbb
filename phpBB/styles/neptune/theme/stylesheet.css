@@ -3852,6 +3852,9 @@ body:has([data-back-to-top]) #page-footer {
 .max-w-xs {
   max-width: 20rem;
 }
+.max-w-\[16rem\] {
+  max-width: 16rem;
+}
 .flex-1 {
   flex: 1 1 0%;
 }

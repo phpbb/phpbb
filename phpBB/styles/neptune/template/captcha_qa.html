@@ -19,8 +19,9 @@
 
 {% if S_TYPE == 1 %}
 <div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
-	<h3 class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
-	<fieldset>
+	<h3 id="captcha-title" class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
+	{#- The heading names the group: a <fieldset> with controls is announced as a group, and without a name it is just "group" -#}
+	<fieldset aria-labelledby="captcha-title">
 {% endif %}
 
 	<div class="{{ captcha_row }}">
