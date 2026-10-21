@@ -136,14 +136,14 @@
 			{% if S_CHANGE_DEFAULT or SHOW_BUTTONS == 1 %}
 				<fieldset class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
 					{% if S_CHANGE_DEFAULT %}
-						<div class="left-box">
+						<div>
 							<input class="button1 button c-button-secondary" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
 							{{ S_FORM_TOKEN }}
 						</div>
 					{% endif %}
 
 					{% if SHOW_BUTTONS == 1 %}
-						<div class="right-box flex flex-wrap items-center gap-2 sm:ms-auto">
+						<div class="flex flex-wrap items-center gap-2 sm:ms-auto">
 							<label for="action" class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('SELECT') ~ lang('COLON') }}</label>
 							{#- The select and its button wrap as one unit, never the button alone -#}
 							<span class="flex min-w-0 items-center gap-2">

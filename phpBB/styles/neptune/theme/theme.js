@@ -197,13 +197,22 @@ document.addEventListener('DOMContentLoaded', () => {
  * The first one is focused once (tabindex="-1" is set here), so a screen reader reads it and a
  * keyboard user starts there, and the browser scrolls it into view. Only when nothing else has
  * focus: a field with autofocus (the login form) keeps it and points at the box with
- * aria-describedby instead. A box marked data-no-focus (a notice shown on every visit) is skipped.
+ * aria-describedby instead. A box marked data-no-focus (a notice shown on every visit) is skipped,
+ * and so is one that isn't rendered (a closed panel: focus() would do nothing) or a page opened
+ * on a #fragment that exists (a deep link such as #p123: focusing the box would scroll away from
+ * the post the link points at).
  */
 document.addEventListener('DOMContentLoaded', () => {
 	const box = document.querySelector('.c-error-box[role="alert"]:not([data-no-focus])');
+	let deepLinked = false;
+	try {
+		deepLinked = location.hash.length > 1 && !!document.getElementById(decodeURIComponent(location.hash.slice(1)));
+	} catch {
+		// a malformed %-escape in the fragment: no target
+	}
 	// autofocus is applied after DOMContentLoaded, so a field that has it still reads as "nothing
 	// focused" here: test for the attribute, or the box would take the focus away from the field
-	if (box && !document.querySelector('[autofocus]') && (!document.activeElement || document.activeElement === document.body)) {
+	if (box && !deepLinked && (box.checkVisibility?.() ?? true) && !document.querySelector('[autofocus]') && (!document.activeElement || document.activeElement === document.body)) {
 		box.tabIndex = -1;
 		box.focus();
 	}
@@ -2882,9 +2891,10 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 
 /**
  * Expand / collapse for height-limited post bodies (mcp_post.html #post_details,
- * posting_topic_review.html #topicreview): <button data-expand-target="id"
- * data-expand-label="…" data-collapse-label="…" class="hidden">. The button shows only while
- * the box overflows, re-checked as images load and the box or its contents change size.
+ * posting_topic_review.html #topicreview): <button data-expand-target="id" class="hidden">. The
+ * button shows only while the box overflows, re-checked as images load and the box or its
+ * contents change size. Its name stays "Expand view": aria-expanded says which state it is in,
+ * and a name that also flipped to "Collapse view" read as "Collapse view, expanded".
  */
 (() => {
 	document.querySelectorAll('[data-expand-target]').forEach((button) => {
@@ -2909,13 +2919,7 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 
 		button.addEventListener('click', () => {
 			const open = box.classList.toggle('!max-h-none');
-			const label = open ? button.dataset.collapseLabel : button.dataset.expandLabel;
 			button.setAttribute('aria-expanded', open ? 'true' : 'false');
-			button.title = label;
-			const sr = button.querySelector('.sr-only');
-			if (sr) {
-				sr.textContent = label;
-			}
 		});
 	});
 })();
@@ -2950,6 +2954,7 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 			reason: document.getElementById('unbanreason'),
 			giveReason: document.getElementById('unbangivereason'),
 		};
+		const details = document.getElementById('unban-details');
 		unban.addEventListener('change', () => {
 			const option = unban.selectedIndex > -1 ? unban.options[unban.selectedIndex] : null;
 			Object.keys(fields).forEach((key) => {
@@ -2957,6 +2962,14 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 					fields[key].textContent = (option && option.dataset[key]) || '–';
 				}
 			});
+			// One announcement for the three values together: a live region on the list itself
+			// reads each <dd> as it changes, without its label. Separators come from the board's
+			// language (data-l-colon, data-l-separator).
+			if (details) {
+				const colon = details.dataset.lColon || ':';
+				const separator = details.dataset.lSeparator || ',';
+				announce([ ...details.querySelectorAll('dt') ].map((dt) => dt.textContent + colon + ' ' + dt.nextElementSibling.textContent).join(separator.trim() + ' '));
+			}
 		});
 	}
 })();

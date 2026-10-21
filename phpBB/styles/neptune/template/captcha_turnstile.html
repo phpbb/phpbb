@@ -5,10 +5,11 @@
 	CONFIRM_TYPE_REGISTRATION holds the captcha type (1 = registration … 4), not a flag, so it
 	is compared with 1 (prosilver tests it as a boolean and shows the card everywhere).
 #}
-{% set captcha_row = captcha_row|default('grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0') %}
-{% set captcha_label_cell = captcha_label_cell|default('sm:col-span-1 sm:pt-2.5') %}
-{% set captcha_field_cell = captcha_field_cell|default('sm:col-span-2 space-y-2') %}
-{% set captcha_label = captcha_label|default('block text-sm font-semibold text-slate-800 dark:text-slate-200') %}
+{#- "is defined", not |default: |default also replaces an empty string, so the posting editor's captcha_label_cell = '' (no classes) came out as the default cell classes -#}
+{% set captcha_row = captcha_row is defined ? captcha_row : 'grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0' %}
+{% set captcha_label_cell = captcha_label_cell is defined ? captcha_label_cell : 'sm:col-span-1 sm:pt-2.5' %}
+{% set captcha_field_cell = captcha_field_cell is defined ? captcha_field_cell : 'sm:col-span-2 space-y-2' %}
+{% set captcha_label = captcha_label is defined ? captcha_label : 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
 
 {% if CONFIRM_TYPE_REGISTRATION == 1 %}
 <div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
@@ -18,7 +19,7 @@
 {% else %}
 	<div class="{{ captcha_row }}">
 		<div class="{{ captcha_label_cell }}">
-			<span id="captcha-label" class="{{ captcha_label }}">{{ lang('CONFIRMATION') ~ lang('COLON') }}</span>
+			<span id="captcha-label" class="{{ captcha_label }}">{{ lang('CONFIRM_CODE') ~ lang('COLON') }}</span>
 		</div>
 		<div class="{{ captcha_field_cell }}" role="group" aria-labelledby="captcha-label">
 {% endif %}

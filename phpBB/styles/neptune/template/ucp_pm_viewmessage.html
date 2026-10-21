@@ -9,14 +9,14 @@
 </div>
 
 {% if S_DISPLAY_HISTORY and (U_VIEW_PREVIOUS_HISTORY or U_VIEW_NEXT_HISTORY) %}
-	<fieldset class="display-options clearfix flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+	<fieldset class="display-options flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
 		{% if U_VIEW_PREVIOUS_HISTORY %}
-			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="c-hit left-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_VIEW_PREVIOUS_HISTORY }}" class="c-hit [@media(pointer:coarse)]:min-w-11 justify-center inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_VIEW_NEXT_HISTORY %}
-			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="c-hit right-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 ms-auto text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_VIEW_NEXT_HISTORY }}" class="c-hit [@media(pointer:coarse)]:min-w-11 justify-center inline-flex items-center gap-1.5 ms-auto text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_HISTORY'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
@@ -239,12 +239,12 @@
 		{% endif %}
 
 		{% if U_PREVIOUS_PM %}
-			<a href="{{ U_PREVIOUS_PM }}" class="c-hit left-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_BEGIN }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_PREVIOUS_PM }}" class="c-hit [@media(pointer:coarse)]:min-w-11 justify-center inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, lang('VIEW_PREVIOUS_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}
 		{% if U_NEXT_PM %}
-			<a href="{{ U_NEXT_PM }}" class="c-hit right-box [@media(pointer:coarse)]:min-w-11 justify-center arrow-{{ S_CONTENT_FLOW_END }} inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
+			<a href="{{ U_NEXT_PM }}" class="c-hit [@media(pointer:coarse)]:min-w-11 justify-center inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">
 				{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_END, lang('VIEW_NEXT_PM'), false, 'w-3.5 h-3.5') }}
 			</a>
 		{% endif %}

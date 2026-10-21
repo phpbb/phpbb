@@ -4,7 +4,8 @@
  * A toolbar button opens a native popover (popover="auto": top layer, light dismiss and
  * Escape come from the browser). From sm up it sits under the button; below that, CSS turns
  * it into a bottom sheet. The emoji list is loaded on first use from theme/emoji/<lang>.json,
- * falling back to en.json, so pages that never open the picker pay nothing.
+ * falling back to en.json, so pages that never open the picker pay nothing. The picker's
+ * data-langs lists the files that ship (add a language there with its file).
  *
  * Data file rows: [emoji, label, keywords "a|b|c", group index, skins?]
  * skins is 1 when each tone is the emoji (without U+FE0F) followed by the modifier,
@@ -84,7 +85,10 @@
 		const base = picker.dataset.src;
 		const version = picker.dataset.version ? '?assets_version=' + encodeURIComponent(picker.dataset.version) : '';
 		const lang = (picker.dataset.lang || 'en').toLowerCase().split(/[-_]/)[0];
-		const files = lang === 'en' ? ['en'] : [lang, 'en'];
+		// data-langs lists the files that exist (a missing one is a 404 on every first open); without
+		// it every language is tried
+		const shipped = picker.dataset.langs ? picker.dataset.langs.split(/\s+/) : null;
+		const files = lang === 'en' || (shipped && !shipped.includes(lang)) ? ['en'] : [lang, 'en'];
 
 		// Aborted after 60s like every other request in the style (theme.js AJAX_TIMEOUT), so a
 		// hanging request ends in the error message instead of an endless empty picker
@@ -265,6 +269,9 @@
 			status.textContent = '';
 			return;
 		}
+		// Emptied first: a count that stays the same ("Search results: 12" for "ha", then for "hat")
+		// would otherwise not change the region and nothing would be read
+		status.textContent = '';
 		statusTimer = setTimeout(() => {
 			// "Search results: 12", with the board language's colon (no hard-coded brackets)
 			status.textContent = count ? picker.dataset.lResults + (picker.dataset.lColon || ':') + ' ' + count : picker.dataset.lNoResults;
@@ -366,9 +373,13 @@
 			return;
 		}
 
+		// The first pick builds the Recent row at the top and re-renders everything, so the button
+		// is gone: focus goes back to the same emoji in the section it was picked from, not to its
+		// new copy in Recent (that would also move the keyboard user to the top of the grid)
+		const fromRecent = !!btn.closest('.c-emoji-section[data-group="recent"]');
 		renderRecent();
 		catButtons.find(b => b.dataset.group === 'recent').hidden = !recent.length;
-		const again = scroller.querySelector('.c-emoji[data-ch="' + CSS.escape(e.ch) + '"]');
+		const again = scroller.querySelector((fromRecent ? '' : '.c-emoji-section:not([data-group="recent"]) ') + '.c-emoji[data-ch="' + CSS.escape(e.ch) + '"]');
 		(btn.isConnected ? btn : again || search).focus({ preventScroll: true });
 	};
 

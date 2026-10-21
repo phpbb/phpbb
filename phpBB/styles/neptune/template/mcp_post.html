@@ -118,7 +118,7 @@
 					{% endif %}
 				</div>
 				<div class="post-buttons flex items-center gap-1 [@media(pointer:coarse)]:gap-3 flex-shrink-0">
-					<button type="button" class="{{ icon_btn }} hidden" data-expand-target="post_details" data-expand-label="{{ lang('EXPAND_VIEW')|e('html_attr') }}" data-collapse-label="{{ lang('COLLAPSE_VIEW')|e('html_attr') }}" title="{{ lang('EXPAND_VIEW') }}" aria-expanded="false" aria-controls="post_details">
+					<button type="button" class="{{ icon_btn }} hidden" data-expand-target="post_details" title="{{ lang('EXPAND_VIEW') }}" aria-expanded="false" aria-controls="post_details">
 						{{ Icon('font', 'up-right-and-down-left-from-center', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('EXPAND_VIEW') }}</span>
 					</button>
 					{% if U_EDIT %}
@@ -315,7 +315,7 @@
 					<div class="grid gap-4 xl:grid-cols-2 items-start">
 						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
 							<div class="overflow-x-auto rounded-xl">
-								<table class="table1 w-full text-start text-xs">
+								<table aria-label="{{ lang('OTHER_USERS') }}" class="table1 w-full text-start text-xs">
 									<thead class="{{ table_head }}">
 										<tr>
 											<th scope="col" class="name p-3 ps-4 text-start">{{ lang('OTHER_USERS') }}</th>
@@ -343,7 +343,7 @@
 
 						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
 							<div class="overflow-x-auto rounded-xl">
-								<table class="table1 w-full text-start text-xs">
+								<table aria-label="{{ lang('IPS_POSTED_FROM') }}" class="table1 w-full text-start text-xs">
 									<thead class="{{ table_head }}">
 										<tr>
 											<th scope="col" class="name p-3 ps-4 text-start">{{ lang('IPS_POSTED_FROM') }}</th>

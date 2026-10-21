@@ -12,10 +12,11 @@
 	On registration (S_TYPE 1) the row sits in its own "Confirmation" card, as in prosilver.
 	Positive tabindex values (CAPTCHA_TAB_INDEX) are not used.
 #}
-{% set captcha_row = captcha_row|default('grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0') %}
-{% set captcha_label_cell = captcha_label_cell|default('sm:col-span-1 sm:pt-2.5') %}
-{% set captcha_field_cell = captcha_field_cell|default('sm:col-span-2 space-y-2') %}
-{% set captcha_label = captcha_label|default('block text-sm font-semibold text-slate-800 dark:text-slate-200') %}
+{#- "is defined", not |default: |default also replaces an empty string, so the posting editor's captcha_label_cell = '' (no classes) came out as the default cell classes -#}
+{% set captcha_row = captcha_row is defined ? captcha_row : 'grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0' %}
+{% set captcha_label_cell = captcha_label_cell is defined ? captcha_label_cell : 'sm:col-span-1 sm:pt-2.5' %}
+{% set captcha_field_cell = captcha_field_cell is defined ? captcha_field_cell : 'sm:col-span-2 space-y-2' %}
+{% set captcha_label = captcha_label is defined ? captcha_label : 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
 
 {% if S_TYPE == 1 %}
 <div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">

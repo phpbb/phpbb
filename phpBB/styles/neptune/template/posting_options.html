@@ -15,7 +15,7 @@
 		{% if S_SIG_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="attach_sig" id="attach_sig"{{ S_SIGNATURE_CHECKED }} class="c-check" /> {{ lang('ATTACH_SIG') }}</label>{% endif %}
 		{% if S_NOTIFY_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="notify" id="notify"{{ S_NOTIFY_CHECKED }} class="c-check" /> {{ lang('NOTIFY_REPLY') }}</label>{% endif %}
 		{% if S_LOCK_TOPIC_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="lock_topic" id="lock_topic"{{ S_LOCK_TOPIC_CHECKED }} class="c-check" /> {{ lang('LOCK_TOPIC') }}</label>{% endif %}
-		{% if S_LOCK_POST_ALLOWED %}<label class="flex items-center gap-2.5"><input type="checkbox" name="lock_post" id="lock_post"{{ S_LOCK_POST_CHECKED }} class="c-check" /> {{ lang('LOCK_POST') }} [{{ lang('LOCK_POST_EXPLAIN') }}]</label>{% endif %}
+		{% if S_LOCK_POST_ALLOWED %}<label class="flex items-start gap-2.5"><input type="checkbox" name="lock_post" id="lock_post"{{ S_LOCK_POST_CHECKED }} class="c-check mt-0.5" /> <span>{{ lang('LOCK_POST') }}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('LOCK_POST_EXPLAIN') }}</span></span></label>{% endif %}
 	</div>
 
 	{% if S_TYPE_TOGGLE or S_TOPIC_TYPE_ANNOUNCE or S_TOPIC_TYPE_STICKY %}

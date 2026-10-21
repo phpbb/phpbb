@@ -32,7 +32,7 @@
 					<span class="min-w-0 break-words">
 						<strong class="font-semibold text-slate-800 dark:text-white">{{ lang('IF') }}</strong> {{ rule.CHECK }} <em>{{ rule.RULE }}</em> {% if rule.STRING %}<strong class="font-semibold text-slate-800 dark:text-white">{{ rule.STRING }}</strong> | {% endif %}{{ rule.ACTION }}{% if rule.FOLDER %}{{ lang('COLON') }} {{ rule.FOLDER }}{% endif %}
 					</span>
-					<span class="right-box flex-shrink-0">
+					<span class="flex-shrink-0">
 						<input type="submit" name="delete_rule[{{ rule.RULE_ID }}]" value="{{ lang('DELETE_RULE') }}" class="button1 button c-button-danger c-button-sm" />
 					</span>
 				</li>

@@ -13,7 +13,7 @@
 	{% set file_alt = file.COMMENT ? file.COMMENT|striptags : file.DOWNLOAD_NAME %}
 
 	{% if file.S_DENIED %}
-		<p class="col-span-full order-last my-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300">[{{ file.DENIED_MESSAGE }}]</p>
+		<p class="col-span-full order-last my-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300">{{ file.DENIED_MESSAGE }}</p>
 	{% else %}
 		{% EVENT attachment_file_prepend %}
 

@@ -48,7 +48,7 @@
 
 					<form id="mcp_queue" method="post" action="{{ S_MCP_QUEUE_ACTION }}" class="rounded-xl border border-slate-200 dark:border-slate-800">
 						<div class="overflow-x-auto rounded-t-xl">
-							<table class="topiclist cplist w-full text-start text-xs">
+							<table aria-label="{{ lang('LATEST_UNAPPROVED') }}" class="topiclist cplist w-full text-start text-xs">
 								<thead class="{{ list_head }}">
 									<tr>
 										<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('VIEW_DETAILS') }}</th>
@@ -123,7 +123,7 @@
 					<p class="{{ section_desc }}">{{ L_REPORTS_TOTAL }}</p>
 
 					<div class="{{ list_box }}">
-						<table class="topiclist cplist w-full text-start text-xs">
+						<table aria-label="{{ lang('LATEST_REPORTED') }}" class="topiclist cplist w-full text-start text-xs">
 							<thead class="{{ list_head }}">
 								<tr>
 									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('VIEW_DETAILS') }}</th>
@@ -169,7 +169,7 @@
 					<p class="{{ section_desc }}">{{ L_PM_REPORTS_TOTAL }}</p>
 
 					<div class="{{ list_box }}">
-						<table class="topiclist cplist w-full text-start text-xs">
+						<table aria-label="{{ lang('LATEST_REPORTED_PMS') }}" class="topiclist cplist w-full text-start text-xs">
 							<thead class="{{ list_head }}">
 								<tr>
 									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('VIEW_DETAILS') }}</th>
@@ -210,7 +210,7 @@
 
 				{% if loops.log %}
 					<div class="{{ list_box }}">
-						<table class="table1 w-full text-start text-xs">
+						<table aria-label="{{ lang('LATEST_LOGS') }}" class="table1 w-full text-start text-xs">
 							<thead class="{{ list_head }}">
 								<tr>
 									<th scope="col" class="name p-3.5 ps-4 text-start">{{ lang('ACTION') }}</th>

@@ -14,7 +14,7 @@
 			{% if loops.forumrow %}
 				<section class="space-y-3">
 					<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-						<table class="topiclist cplist w-full text-start text-xs">
+						<table aria-label="{{ lang('WATCHED_FORUMS') }}" class="topiclist cplist w-full text-start text-xs">
 							<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
 								<tr>
 									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('WATCHED_FORUMS') }}</th>
@@ -79,7 +79,7 @@
 			{% if loops.topicrow %}
 				<section class="space-y-3">
 					<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-						<table class="topiclist cplist w-full text-start text-xs">
+						<table aria-label="{{ lang('WATCHED_TOPICS') }}" class="topiclist cplist w-full text-start text-xs">
 							<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
 								<tr>
 									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('WATCHED_TOPICS') }}</th>
