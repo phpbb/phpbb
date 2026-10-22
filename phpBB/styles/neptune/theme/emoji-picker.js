@@ -53,7 +53,7 @@
 	const stored = (() => {
 		try {
 			return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
-		} catch (e) {
+		} catch {
 			return {};
 		}
 	})();
@@ -63,7 +63,7 @@
 	const save = () => {
 		try {
 			localStorage.setItem(STORE_KEY, JSON.stringify({ tone, recent }));
-		} catch (e) {
+		} catch {
 			// Private mode or storage disabled: the picker still works, it just forgets.
 		}
 	};
@@ -346,7 +346,7 @@
 			ta.focus({ preventScroll: true });
 			try {
 				done = document.execCommand('insertText', false, text);
-			} catch (e) {
+			} catch {
 				done = false;
 			}
 		}
@@ -418,7 +418,7 @@
 			}
 		}
 
-		let top = placeAbove ? r.top - gap - h : r.bottom + gap;
+		const top = placeAbove ? r.top - gap - h : r.bottom + gap;
 		let left = rtl ? r.left : r.right - w;
 		left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
 

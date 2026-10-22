@@ -1200,7 +1200,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			const animateBackdrop = (keyframes, options) => {
 				try {
 					return overlay.animate(keyframes, { ...options, pseudoElement: '::backdrop' });
-				} catch (e) {
+				} catch {
 					return null;
 				}
 			};

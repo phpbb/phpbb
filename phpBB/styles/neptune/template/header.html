@@ -216,7 +216,7 @@
 							<span class="sr-only">{{ lang('USER_MENU') }}</span>
 							{#- Below md the envelope is hidden and only a dot marks unread PMs, so the
 							    button's name carries the count there: "User menu, Private messages 3". -#}
-							{% if PRIVATE_MESSAGE_COUNT %}<span class="sr-only md:hidden">, {{ lang('PRIVATE_MESSAGES') }} {{ PRIVATE_MESSAGE_COUNT }}</span>{% endif %}
+							{% if PRIVATE_MESSAGE_COUNT %}<span class="sr-only md:hidden">{{ lang('COMMA_SEPARATOR') }}{{ lang('PRIVATE_MESSAGES') }} {{ PRIVATE_MESSAGE_COUNT }}</span>{% endif %}
 							{% set user_tile = not CURRENT_USER_AVATAR.src and CURRENT_USER_AVATAR.id %}
 							<div class="relative w-8 h-8 rounded-full{% if not user_tile %} bg-brand-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-sm text-brand-700 dark:text-brand-300{% endif %}">
 								<!-- User avatar, or the initial tile tinted by id (avatar.html), as on every page -->
