@@ -7,5 +7,5 @@ const input = 'phpBB/styles/neptune/theme/stylesheet.css';
 const output = 'phpBB/styles/neptune/theme/stylesheet.min.css';
 
 const env = { ...process.env, MINIFY: '1' };
-const res = spawnSync('postcss', [ input, '-o', output, '--map' ], { stdio: 'inherit', shell: true, env });
+const res = spawnSync('postcss', [input, '-o', output, '--map'], { stdio: 'inherit', shell: true, env });
 process.exit(res.status === null ? 1 : res.status);

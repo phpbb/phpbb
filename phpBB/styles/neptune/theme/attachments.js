@@ -129,7 +129,7 @@
 	const pending = new Map();
 
 	const formatSize = (bytes) => {
-		const units = [ t('BYTES_SHORT'), t('KIB'), t('MIB'), t('GIB') ];
+		const units = [t('BYTES_SHORT'), t('KIB'), t('MIB'), t('GIB')];
 		let size = Number(bytes) || 0;
 		let unit = 0;
 		while (size >= 1024 && unit < units.length - 1) {
@@ -267,7 +267,7 @@
 			Object.entries(entry).forEach(([key, value]) => fields.append(`attachment_data[${i}][${key}]`, value ?? ''));
 			fields.append(`comment_list[${i}]`, entry.attach_comment ?? '');
 		});
-		[ 'creation_time', 'form_token' ].forEach((name) => {
+		['creation_time', 'form_token'].forEach((name) => {
 			const field = form.elements[name];
 			if (field && 'value' in field) {
 				fields.append(name, field.value);
@@ -409,8 +409,8 @@
 	});
 
 	// JPEG and PNG larger than img_max_width x img_max_height are scaled down, as plupload does
-	const maybeResize = async (file) => {
-		if (!resize || ![ 'image/jpeg', 'image/png' ].includes(file.type) || typeof createImageBitmap !== 'function') {
+	const maybeResize = async(file) => {
+		if (!resize || !['image/jpeg', 'image/png'].includes(file.type) || typeof createImageBitmap !== 'function') {
 			return file;
 		}
 
@@ -436,7 +436,7 @@
 		bitmap.close();
 
 		const blob = await new Promise((done) => canvas.toBlob(done, file.type, resize.quality / 100));
-		return blob && blob.size ? new File([ blob ], file.name, { type: file.type, lastModified: file.lastModified }) : file;
+		return blob && blob.size ? new File([blob], file.name, { type: file.type, lastModified: file.lastModified }) : file;
 	};
 
 	const extensionOf = (name) => {
@@ -531,7 +531,7 @@
 	// Progress of the current batch, for the screen reader announcement
 	let batch = { total: 0, done: 0 };
 
-	const upload = async (file, row, controller) => {
+	const upload = async(file, row, controller) => {
 		try {
 			const blob = await maybeResize(file);
 
@@ -648,7 +648,7 @@
 		const keepsFocus = () => hadFocus && (row.contains(document.activeElement)
 			|| !document.activeElement || document.activeElement === document.body);
 		setBusy(row, true);
-		enqueue(async () => {
+		enqueue(async() => {
 			const index = indexOf(row.dataset.attachId);
 			if (index < 0) {
 				removeRow(row, keepsFocus());
@@ -669,7 +669,7 @@
 				if (refocus) {
 					$('[data-attach-delete]', row)?.focus();
 				}
-				alertError([ error instanceof UploadError ? error.message : lang.GENERIC_ERROR ]);
+				alertError([error instanceof UploadError ? error.message : lang.GENERIC_ERROR]);
 			}
 		});
 	};
@@ -693,13 +693,13 @@
 	browse.addEventListener('click', () => {
 		if (limitReached()) {
 			// The alert dialog is announced on its own; the live region would say it twice
-			alertError([ lang.TOO_MANY ]);
+			alertError([lang.TOO_MANY]);
 			return;
 		}
 		input.click();
 	});
 	input.addEventListener('change', () => {
-		addFiles([ ...input.files ]);
+		addFiles([...input.files]);
 		input.value = '';
 	});
 
@@ -717,17 +717,17 @@
 
 	// Drag and drop onto the drop zone and onto the message box. Text dragged into the message
 	// box is left alone: only drags that carry files are taken.
-	const carriesFiles = (event) => [ ...(event.dataTransfer?.types || []) ].includes('Files');
+	const carriesFiles = (event) => [...(event.dataTransfer?.types || [])].includes('Files');
 	const highlight = (target, on) => {
 		if (target === message) {
 			// A solid 2px ring (3.7:1); the 40% halo it replaces was about 1.6:1 (3:1 State Rule)
-			[ 'ring-2', 'ring-brand-500' ].forEach((name) => message.classList.toggle(name, on));
+			['ring-2', 'ring-brand-500'].forEach((name) => message.classList.toggle(name, on));
 		} else {
 			target.toggleAttribute('data-drag-over', on);
 		}
 	};
 
-	[ dropzone, message ].filter(Boolean).forEach((target) => {
+	[dropzone, message].filter(Boolean).forEach((target) => {
 		const over = (event) => {
 			if (!carriesFiles(event)) {
 				return;
@@ -750,16 +750,16 @@
 			event.preventDefault();
 			highlight(target, false);
 			if (limitReached()) {
-				alertError([ lang.TOO_MANY ]);
+				alertError([lang.TOO_MANY]);
 				return;
 			}
-			addFiles([ ...event.dataTransfer.files ]);
+			addFiles([...event.dataTransfer.files]);
 		});
 	});
 
 	// A file dropped just outside the drop zone would make the browser open it and leave the
 	// post behind. Anywhere else on the page a file drag shows "no drop" and the drop is ignored.
-	const inZone = target => [ dropzone, message ].some(zone => zone && zone.contains(target));
+	const inZone = target => [dropzone, message].some(zone => zone && zone.contains(target));
 	document.addEventListener('dragover', (event) => {
 		if (carriesFiles(event) && !inZone(event.target)) {
 			event.preventDefault();

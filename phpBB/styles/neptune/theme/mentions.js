@@ -90,7 +90,7 @@
 		}
 
 		const avatar = avatarNode(item.avatar, item.type);
-		node.querySelector('[data-mention-media]').replaceChildren(...(avatar ? [ avatar ] : []));
+		node.querySelector('[data-mention-media]').replaceChildren(...(avatar ? [avatar] : []));
 		node.querySelector('[data-mention-name]').textContent = item.name;
 		const rank = node.querySelector('[data-mention-rank]');
 		if (item.rank) {
@@ -150,14 +150,14 @@
 		});
 
 		const results = [];
-		[ 'u', 'g' ].forEach((type) => {
+		['u', 'g'].forEach((type) => {
 			Object.values(unsorted[type]).forEach((item) => {
 				results.push({ ...item, priority: item.priority / highest[type] });
 			});
 		});
 		results.sort((a, b) => b.priority - a.priority);
 
-		return [ ...exact, ...results ];
+		return [...exact, ...results];
 	};
 
 	const formField = (name) => form.querySelector(`input[name="${name}"]`);
@@ -336,7 +336,7 @@
 	const CLOSE_DELAY = 60;
 	textarea.addEventListener('keydown', (event) => {
 		// Enter while an IME is composing commits the composition (CJK input), not a mention
-		if (event.isComposing || event.keyCode === 229 || !tribute.isActive || ![ 'Escape', 'Enter', 'Tab' ].includes(event.key)) {
+		if (event.isComposing || event.keyCode === 229 || !tribute.isActive || !['Escape', 'Enter', 'Tab'].includes(event.key)) {
 			return;
 		}
 		const choose = event.key !== 'Escape';
@@ -365,7 +365,7 @@
 		if (!observer && tribute.menu) {
 			// Only class changes and new rows: the attributes set in syncList don't re-trigger it
 			observer = new MutationObserver(syncList);
-			observer.observe(tribute.menu, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'class' ] });
+			observer.observe(tribute.menu, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 		}
 		syncList();
 		/*

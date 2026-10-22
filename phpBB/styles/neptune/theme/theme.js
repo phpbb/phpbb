@@ -683,7 +683,7 @@ document.addEventListener('keydown', (event) => {
 		return;
 	}
 
-	if (isTextarea || [ 'submit', 'button', 'reset', 'image', 'checkbox', 'radio', 'file' ].includes(field.type)) {
+	if (isTextarea || ['submit', 'button', 'reset', 'image', 'checkbox', 'radio', 'file'].includes(field.type)) {
 		return;
 	}
 
@@ -804,7 +804,7 @@ document.addEventListener('keydown', (event) => {
 		return;
 	}
 
-	const startTags = [ '[code]', '[code=' ];
+	const startTags = ['[code]', '[code='];
 	const endTag = '[/code]';
 
 	// Is the caret after an opening [code] that has not been closed yet?
@@ -1008,7 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			setCursor();
 			// Back to the stylesheet's placement when the drag no longer applies (window narrowed)
 			if (!canDrag.matches) {
-				[ 'left', 'top', 'right', 'bottom', 'margin' ].forEach((prop) => dialog.style.removeProperty(prop));
+				['left', 'top', 'right', 'bottom', 'margin'].forEach((prop) => dialog.style.removeProperty(prop));
 			}
 		});
 
@@ -1584,7 +1584,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
 	if (themeSwitch) {
-		const schemeCycle = [ 'light', 'dark', 'auto' ];
+		const schemeCycle = ['light', 'dark', 'auto'];
 
 		themeSwitch.addEventListener('click', () => {
 			const next = schemeCycle[(schemeCycle.indexOf(currentScheme) + 1) % schemeCycle.length];
@@ -1935,8 +1935,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	// prosilver does this through jQuery and ajax.js (data-ajax="mark_forums_read"). This
 	// style is library free, so the request and the read-state update are done natively.
 	// Without JavaScript the link still works as a plain link to index.php.
-	const forumReadClasses = [ 'bg-slate-100', 'dark:bg-slate-800', 'text-slate-400', 'dark:text-slate-500' ];
-	const forumUnreadClasses = [ 'bg-sky-100', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'font-bold' ];
+	const forumReadClasses = ['bg-slate-100', 'dark:bg-slate-800', 'text-slate-400', 'dark:text-slate-500'];
+	const forumUnreadClasses = ['bg-sky-100', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'font-bold'];
 
 	document.addEventListener('click', (event) => {
 		const link = event.target.closest('a[data-ajax="mark_forums_read"]');
@@ -2362,7 +2362,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const groupColourSelector = '.username-coloured, .group-coloured, :is(.forum-mods, .core-coloured) [style*="color"], '
 		+ '#group_list option[style*="color"], :is(.content, .signature, .forum-rules, .forum-desc) span[style^="color"]';
 	const groupColourTarget = 4.5;
-	const darkSurface = [ 30, 41, 59 ];
+	const darkSurface = [30, 41, 59];
 	const toLinear = (v) => {
 		const c = v / 255;
 		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -2372,15 +2372,15 @@ document.addEventListener('DOMContentLoaded', () => {
 		return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : (1.055 * (c ** (1 / 2.4))) - 0.055));
 	};
 	const luminance = (rgb) => {
-		const [ r, g, b ] = rgb.map(toLinear);
+		const [r, g, b] = rgb.map(toLinear);
 		return (0.2126 * r) + (0.7152 * g) + (0.0722 * b);
 	};
 	const contrastRatio = (a, b) => {
-		const [ lighter, darker ] = [ luminance(a), luminance(b) ].sort((x, y) => y - x);
+		const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 		return (lighter + 0.05) / (darker + 0.05);
 	};
 	const toOklab = (rgb) => {
-		const [ r, g, b ] = rgb.map(toLinear);
+		const [r, g, b] = rgb.map(toLinear);
 		const l = Math.cbrt((0.4122214708 * r) + (0.5363325363 * g) + (0.0514459929 * b));
 		const m = Math.cbrt((0.2119034982 * r) + (0.6806995451 * g) + (0.1073969566 * b));
 		const s = Math.cbrt((0.0883024619 * r) + (0.2817188376 * g) + (0.6299787005 * b));
@@ -2406,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (contrastRatio(rgb, darkSurface) >= groupColourTarget) {
 			return rgb;
 		}
-		const [ L0, a0, b0 ] = toOklab(rgb);
+		const [L0, a0, b0] = toOklab(rgb);
 		const chroma = Math.hypot(a0, b0);
 		const hue = Math.atan2(b0, a0);
 		for (let L = L0; L <= 1; L += 0.005) {
@@ -2421,7 +2421,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				return out;
 			}
 		}
-		return [ 255, 255, 255 ];
+		return [255, 255, 255];
 	};
 	const parseRgb = (value) => {
 		const match = /rgba?\(([^)]+)\)/.exec(value || '');
@@ -2464,7 +2464,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		root.querySelectorAll?.(groupColourSelector).forEach(el => adjustGroupColour(el, isDark));
 	};
 	adjustGroupColours();
-	new MutationObserver(() => adjustGroupColours()).observe(document.documentElement, { attributes: true, attributeFilter: [ 'class' ] });
+	new MutationObserver(() => adjustGroupColours()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 	new MutationObserver((mutations) => {
 		mutations.forEach(mutation => mutation.addedNodes.forEach((node) => {
 			if (node.nodeType === Node.ELEMENT_NODE) {
@@ -2498,11 +2498,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	window.form_name = textarea.form.id;
 	window.text_name = textarea.name;
 
-	const bbtags = [ '[b]', '[/b]', '[i]', '[/i]', '[u]', '[/u]', '[quote]', '[/quote]', '[code]', '[/code]',
-		'[list]', '[/list]', '[list=]', '[/list]', '[img]', '[/img]', '[url]', '[/url]', '[size=]', '[/size]' ];
+	const bbtags = ['[b]', '[/b]', '[i]', '[/i]', '[u]', '[/u]', '[quote]', '[/quote]', '[code]', '[/code]',
+		'[list]', '[/list]', '[list=]', '[/list]', '[img]', '[/img]', '[url]', '[/url]', '[size=]', '[/size]'];
 	document.querySelectorAll('[data-bbcode][data-bbcode-name]').forEach((button) => {
 		const id = Number(button.dataset.bbcode);
-		const [ open = '', close = '' ] = [ ...button.dataset.bbcodeName.matchAll(/'([^']*)'/g) ].map((match) => match[1]);
+		const [open = '', close = ''] = [...button.dataset.bbcodeName.matchAll(/'([^']*)'/g)].map((match) => match[1]);
 		bbtags[id] = open;
 		bbtags[id + 1] = close;
 	});
@@ -2636,7 +2636,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (author) {
 			quote += `=${formatAttributeValue(author)}`;
 		}
-		Object.entries(rest).forEach(([ name, value ]) => {
+		Object.entries(rest).forEach(([name, value]) => {
 			quote += ` ${name}=${formatAttributeValue(String(value))}`;
 		});
 		quote += ']';
@@ -2748,7 +2748,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		document.body.append(probe);
 		const brand = (step) => {
 			probe.style.color = `hsl(${rootStyle.getPropertyValue(`--brand-${step}`).trim()})`;
-			const rgb = getComputedStyle(probe).color.match(/\d+/g) || [ 0, 0, 0 ];
+			const rgb = getComputedStyle(probe).color.match(/\d+/g) || [0, 0, 0];
 			return '#' + rgb.slice(0, 3).map(v => Number(v).toString(16).padStart(2, '0')).join('');
 		};
 
@@ -2860,7 +2860,7 @@ document.addEventListener('submit', (event) => {
  * The old data-mcp-tabs root still works.
  */
 document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
-	const tabs = [ ...root.querySelectorAll('[data-tab], [data-subpanel]') ];
+	const tabs = [...root.querySelectorAll('[data-tab], [data-subpanel]')];
 	const panelId = (tab) => tab.dataset.tab || tab.dataset.subpanel;
 	const panelOf = (tab) => document.getElementById(panelId(tab));
 	if (!tabs.length) {
@@ -2961,7 +2961,7 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 		if (typeof ResizeObserver === 'function') {
 			const observer = new ResizeObserver(() => update(box));
 			observer.observe(box);
-			[ ...box.children ].forEach((child) => observer.observe(child));
+			[...box.children].forEach((child) => observer.observe(child));
 		}
 		box.addEventListener('load', () => update(box), true);
 	});
@@ -2990,7 +2990,7 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 		if (typeof ResizeObserver === 'function') {
 			const observer = new ResizeObserver(check);
 			observer.observe(box);
-			[ ...box.children ].forEach((child) => observer.observe(child));
+			[...box.children].forEach((child) => observer.observe(child));
 		}
 		box.addEventListener('load', check, true);
 		window.addEventListener('load', check);
@@ -3047,7 +3047,7 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 			if (details) {
 				const colon = details.dataset.lColon || ':';
 				const separator = details.dataset.lSeparator || ',';
-				announce([ ...details.querySelectorAll('dt') ].map((dt) => dt.textContent + colon + ' ' + dt.nextElementSibling.textContent).join(separator.trim() + ' '));
+				announce([...details.querySelectorAll('dt')].map((dt) => dt.textContent + colon + ' ' + dt.nextElementSibling.textContent).join(separator.trim() + ' '));
 			}
 		});
 	}

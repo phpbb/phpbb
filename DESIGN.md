@@ -4,11 +4,15 @@ description: The default style for phpBB 4.0; a tidy, readable forum built on Ta
 colors:
   brand-50: "hsl(210 66.7% 96.5%)"
   brand-100: "hsl(208.7 65.7% 93.1%)"
+  brand-200: "hsl(208.8 68.6% 86.3%)"
   brand-300: "hsl(208.6 71.2% 76.9%)"
   brand-400: "hsl(208.5 70.2% 67.1%)"
   brand-500: "hsl(210.9 58.1% 54.1%)"
   brand-600: "hsl(211.8 56% 45.5%)"
   brand-700: "hsl(212 60% 36%)"
+  brand-800: "hsl(213.2 60.3% 27.6%)"
+  brand-900: "hsl(213 61% 21%)"
+  brand-950: "hsl(214.1 64.9% 11.2%)"
   page: "#f8fafc"
   page-dark: "#020617"
   card: "#ffffff"
@@ -21,6 +25,7 @@ colors:
   ink-dark: "#f1f5f9"
   ink-body: "#334155"
   ink-body-dark: "#e2e8f0"
+  ink-soft: "#475569"
   ink-muted: "#64748b"
   ink-muted-dark: "#94a3b8"
   unread-sky: "#0284c7"
@@ -101,13 +106,13 @@ components:
     backgroundColor: "{colors.card}"
   chip:
     backgroundColor: "{colors.card}"
-    textColor: "{colors.ink-muted}"
+    textColor: "{colors.ink-soft}"
     rounded: "{rounded.full}"
     padding: "0 12px"
     height: "32px"
   chip-checked:
     backgroundColor: "{colors.brand-50}"
-    textColor: "{colors.brand-700}"
+    textColor: "{colors.brand-800}"
   card:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -245,7 +250,7 @@ Flat with hairlines. Depth is conveyed by surface colour (card on page, field on
 - **Resting card** (`box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05)`): cards, panels and primary buttons.
 - **Raised on hover** (`box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`): a post card under the pointer.
 - **Floating** (`box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)`): dropdown menus and the page-jump popup.
-- **Modal** (`box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25)`): the alert box, dialogs and the emoji picker, over a blurred slate backdrop (3px blur).
+- **Modal** (`box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25)`): the alert box, dialogs and the emoji picker. The alert box and dialogs sit over a blurred slate backdrop (3px blur); the emoji picker has no blur: its backdrop is transparent from sm up and a dimmed (not blurred) page below it.
 
 ### Named Rules
 **The Hairline First Rule.** A surface is separated by its border and its fill before it gets a shadow. Only things that float above the page (menus, dialogs) get a shadow larger than the resting one.

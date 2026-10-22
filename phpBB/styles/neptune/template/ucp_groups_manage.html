@@ -43,7 +43,7 @@
 									<strong class="block sm:pt-2.5 text-sm font-bold text-slate-800 dark:text-white{% if GROUP_COLOUR %} group-coloured{% endif %}"{% if GROUP_COLOUR %} style="color: #{{ GROUP_COLOUR }};"{% endif %}>{{ GROUP_NAME }}</strong>
 									<input name="group_name" type="hidden" value="{{ GROUP_INTERNAL_NAME }}" />
 								{% else %}
-									<input name="group_name" type="text" id="group_name" value="{{ GROUP_INTERNAL_NAME }}" class="inputbox c-input w-full max-w-md" />
+									<input name="group_name" type="text" id="group_name" data-enter-click="input[name=update]" value="{{ GROUP_INTERNAL_NAME }}" class="inputbox c-input w-full max-w-md" />
 								{% endif %}
 							</div>
 						</div>
@@ -117,7 +117,7 @@
 							</div>
 							<div class="sm:col-span-2 space-y-2">
 								<div class="flex flex-wrap items-center gap-2">
-									<input name="group_colour" type="text" id="group_colour" aria-describedby="group_colour_explain" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow c-input w-28 uppercase tabular-nums" />
+									<input name="group_colour" type="text" id="group_colour" data-enter-click="input[name=update]" aria-describedby="group_colour_explain" value="{{ GROUP_COLOUR }}" size="6" maxlength="6" class="inputbox narrow c-input w-28 uppercase tabular-nums" />
 									{# Native picker, kept in step with the hex field by theme.js. It has no name, so it is never
 									   submitted, and it ships hidden: without JS it would set nothing. Named "Colour swatch" so
 									   it doesn't share the hex field's "Group colour" name. #}

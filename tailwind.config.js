@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-	darkMode: [ 'class' ],
-	content: [ './phpBB/styles/neptune/**/*.{html,js,html.twig}' ],
+	darkMode: ['class'],
+	content: ['./phpBB/styles/neptune/**/*.{html,js,html.twig}'],
 	prefix: '',
 	theme: {
 		extend: {
@@ -11,7 +11,7 @@ export default {
 			 * Open Sans does not cover.
 			 */
 			fontFamily: {
-				sans: [ '"Open Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"' ],
+				sans: ['"Open Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"'],
 			},
 			/*
 			 * The label step (DESIGN.md `label`, 0.6875rem). A rem value, so it scales with the reader's

@@ -4,7 +4,7 @@
 		<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('GRAVATAR_AVATAR_EMAIL_EXPLAIN') }}</span>
 	</div>
 	<div class="sm:col-span-2 space-y-2">
-		<input type="email" name="avatar_gravatar_email" id="avatar_gravatar_email" value="{{ AVATAR_GRAVATAR_EMAIL }}" autocomplete="email" data-reset-on-edit="#avatar_gravatar_width, #avatar_gravatar_height" class="inputbox c-input w-full max-w-md" />
+		<input type="email" name="avatar_gravatar_email" id="avatar_gravatar_email" data-enter-click="input[name=submit], input[name=update]" value="{{ AVATAR_GRAVATAR_EMAIL }}" autocomplete="email" data-reset-on-edit="#avatar_gravatar_width, #avatar_gravatar_height" class="inputbox c-input w-full max-w-md" />
 	</div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
@@ -17,12 +17,12 @@
 		    first field reads "px" and the second "× px", in the order they're shown (width × height) -#}
 		<div role="group" aria-labelledby="avatar_gravatar_size_label" aria-describedby="avatar_gravatar_size_explain" class="flex flex-wrap items-center gap-2">
 			<label for="avatar_gravatar_width" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-				<input type="number" name="avatar_gravatar_width" id="avatar_gravatar_width" min="{{ AVATAR_MIN_WIDTH }}" max="{{ AVATAR_MAX_WIDTH }}" value="{{ AVATAR_GRAVATAR_WIDTH }}" class="inputbox autowidth c-input w-28" />
+				<input type="number" name="avatar_gravatar_width" id="avatar_gravatar_width" data-enter-click="input[name=submit], input[name=update]" min="{{ AVATAR_MIN_WIDTH }}" max="{{ AVATAR_MAX_WIDTH }}" value="{{ AVATAR_GRAVATAR_WIDTH }}" class="inputbox autowidth c-input w-28" />
 				<span>{{ lang('PIXEL') }}</span>
 			</label>
 			<label for="avatar_gravatar_height" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
 				<span class="text-slate-500 dark:text-slate-400">&times;</span>
-				<input type="number" name="avatar_gravatar_height" id="avatar_gravatar_height" min="{{ AVATAR_MIN_HEIGHT }}" max="{{ AVATAR_MAX_HEIGHT }}" value="{{ AVATAR_GRAVATAR_HEIGHT }}" class="inputbox autowidth c-input w-28" />
+				<input type="number" name="avatar_gravatar_height" id="avatar_gravatar_height" data-enter-click="input[name=submit], input[name=update]" min="{{ AVATAR_MIN_HEIGHT }}" max="{{ AVATAR_MAX_HEIGHT }}" value="{{ AVATAR_GRAVATAR_HEIGHT }}" class="inputbox autowidth c-input w-28" />
 				<span>{{ lang('PIXEL') }}</span>
 			</label>
 		</div>
