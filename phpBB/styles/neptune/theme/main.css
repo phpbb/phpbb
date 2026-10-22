@@ -1695,6 +1695,13 @@
 		border-color: #cbd5e1 !important;
 	}
 
+	/* Back to white on the brand bars, which keep their gradient: the rule above would print
+	   slate-900 on brand-600 to 700 (2.46:1) */
+	html.dark [class*="from-brand-"],
+	html.dark [class*="from-brand-"] * {
+		color: #fff !important;
+	}
+
 	* {
 		box-shadow: none !important;
 		text-shadow: none !important;
