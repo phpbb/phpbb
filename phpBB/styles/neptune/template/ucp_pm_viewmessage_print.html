@@ -27,13 +27,13 @@
 		<div class="page-number">{{ PAGE_NUMBER }}</div>
 			<div class="post">
 				<h3>{{ SUBJECT }}</h3>
-				<div class="date">{{ lang('SENT_AT') }} <strong>{{ SENT_DATE }}</strong></div>
-				<div class="author">{{ lang('PM_FROM') }} <strong>{{ MESSAGE_AUTHOR }}</strong></div>
+				<div class="date">{{ lang('SENT_AT') ~ lang('COLON') }} <strong>{{ SENT_DATE }}</strong></div>
+				<div class="author">{{ lang('PM_FROM') ~ lang('COLON') }} <strong>{{ MESSAGE_AUTHOR }}</strong></div>
 				{% if S_TO_RECIPIENT %}
-					<div class="author">{{ lang('TO') }} <strong>{% for to_recipient in loops.to_recipient %}{{ to_recipient.NAME }}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}</strong></div>
+					<div class="author">{{ lang('TO') ~ lang('COLON') }} <strong>{% for to_recipient in loops.to_recipient %}{{ to_recipient.NAME }}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}</strong></div>
 				{% endif %}
 				{% if S_BCC_RECIPIENT %}
-					<div class="author">{{ lang('BCC') }} <strong>{% for bcc_recipient in loops.bcc_recipient %}{{ bcc_recipient.NAME }}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}</strong></div>
+					<div class="author">{{ lang('BCC') ~ lang('COLON') }} <strong>{% for bcc_recipient in loops.bcc_recipient %}{{ bcc_recipient.NAME }}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}</strong></div>
 				{% endif %}
 				<hr />
 				<div class="content">{{ MESSAGE }}</div>

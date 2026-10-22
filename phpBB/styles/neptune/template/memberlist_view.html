@@ -149,8 +149,8 @@
 						<dt class="{{ dt_cls }}">{{ lang('TOTAL_POSTS') }}</dt>
 						<dd class="{{ dd_cls }}">
 							<strong class="font-bold">{{ POSTS }}</strong>
-							{% if S_DISPLAY_SEARCH and U_SEARCH_USER %} &bull; <a href="{{ U_SEARCH_USER }}" class="{{ text_link }}">{{ lang('SEARCH_USER_POSTS') }}</a>{% endif %}
-							{% if POSTS_PCT %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ POSTS_PCT }} &bull; {{ POSTS_DAY }}</span>{% endif %}
+							{% if S_DISPLAY_SEARCH and U_SEARCH_USER %} <span aria-hidden="true">&bull;</span> <a href="{{ U_SEARCH_USER }}" class="{{ text_link }}">{{ lang('SEARCH_USER_POSTS') }}</a>{% endif %}
+							{% if POSTS_PCT %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ POSTS_PCT }} <span aria-hidden="true">&bull;</span> {{ POSTS_DAY }}</span>{% endif %}
 							{#- With m_approve the count is a link in Moderate; without it (an admin, say) it's text here, as prosilver -#}
 							{% if POSTS_IN_QUEUE and not U_MCP_QUEUE %}<span class="block text-xs text-amber-700 dark:text-amber-400 mt-0.5">{{ L_POSTS_IN_QUEUE }}</span>{% endif %}
 						</dd>
@@ -158,9 +158,9 @@
 						<dt class="{{ dt_cls }}">{{ lang('LAST_ACTIVE') }}</dt><dd class="{{ dd_cls }}">{{ LAST_ACTIVE }}</dd>
 						{% if S_SHOW_ACTIVITY and POSTS %}
 							<dt class="{{ dt_cls }}">{{ lang('ACTIVE_IN_FORUM') }}</dt>
-							<dd class="{{ dd_cls }}">{% if ACTIVE_FORUM != '' %}<a href="{{ U_ACTIVE_FORUM }}" class="{{ text_link }}">{{ ACTIVE_FORUM }}</a><span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ACTIVE_FORUM_POSTS }} &bull; {{ ACTIVE_FORUM_PCT }}</span>{% else %}&ndash;{% endif %}</dd>
+							<dd class="{{ dd_cls }}">{% if ACTIVE_FORUM != '' %}<a href="{{ U_ACTIVE_FORUM }}" class="{{ text_link }}">{{ ACTIVE_FORUM }}</a><span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ACTIVE_FORUM_POSTS }} <span aria-hidden="true">&bull;</span> {{ ACTIVE_FORUM_PCT }}</span>{% else %}&ndash;{% endif %}</dd>
 							<dt class="{{ dt_cls }}">{{ lang('ACTIVE_IN_TOPIC') }}</dt>
-							<dd class="{{ dd_cls }}">{% if ACTIVE_TOPIC != '' %}<a href="{{ U_ACTIVE_TOPIC }}" class="{{ text_link }}">{{ ACTIVE_TOPIC }}</a><span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ACTIVE_TOPIC_POSTS }} &bull; {{ ACTIVE_TOPIC_PCT }}</span>{% else %}&ndash;{% endif %}</dd>
+							<dd class="{{ dd_cls }}">{% if ACTIVE_TOPIC != '' %}<a href="{{ U_ACTIVE_TOPIC }}" class="{{ text_link }}">{{ ACTIVE_TOPIC }}</a><span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ ACTIVE_TOPIC_POSTS }} <span aria-hidden="true">&bull;</span> {{ ACTIVE_TOPIC_PCT }}</span>{% else %}&ndash;{% endif %}</dd>
 						{% endif %}
 						{% EVENT memberlist_view_user_statistics_after %}
 					</dl>

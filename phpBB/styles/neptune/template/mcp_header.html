@@ -32,7 +32,7 @@
 				<span class="flex-1 min-w-0 truncate">
 					{% if mcp_sel_module %}<span class="text-slate-500 dark:text-slate-400">{{ mcp_sel_module.L_TITLE }} /</span> {% endif %}<strong class="font-semibold text-slate-800 dark:text-white">{{ mcp_page_title }}</strong>
 				</span>
-				{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 flex-shrink-0 text-slate-400 transition-transform group-open:rotate-180') }}
+				{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 flex-shrink-0 text-slate-400 transition-transform motion-reduce:transition-none group-open:rotate-180') }}
 			</summary>
 
 			<nav id="navigation" class="navigation p-2 md:p-0 border-t border-slate-200 dark:border-slate-800 md:border-0" aria-label="{{ lang('MCP') }}">

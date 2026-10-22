@@ -18,7 +18,7 @@
 						{% if loops.pagination %}
 							{% include 'pagination.html' %}
 						{% else %}
-							&bull; {{ PAGE_NUMBER }}
+							<span aria-hidden="true">&bull;</span> {{ PAGE_NUMBER }}
 						{% endif %}
 					</div>
 				</div>
@@ -45,7 +45,7 @@
 												{% if attachrow.S_IN_MESSAGE %}{{ lang('PM') ~ lang('COLON') }} {% else %}{{ lang('TOPIC') ~ lang('COLON') }} {% endif %}<a href="{{ attachrow.U_VIEW_TOPIC }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ attachrow.TOPIC_TITLE }}</a>
 											</span>
 											<div class="md:hidden mt-1 text-2xs text-slate-500 dark:text-slate-400">
-												{{ lang('DOWNLOADS') ~ lang('COLON') }} {{ attachrow.DOWNLOAD_COUNT }} &bull; {{ attachrow.POST_TIME }}
+												{{ lang('DOWNLOADS') ~ lang('COLON') }} {{ attachrow.DOWNLOAD_COUNT }} <span aria-hidden="true">&bull;</span> {{ attachrow.POST_TIME }}
 											</div>
 										</div>
 									</td>
@@ -71,7 +71,7 @@
 						{% if loops.pagination %}
 							{% include 'pagination.html' with {pagination_landmark: false} %}
 						{% else %}
-							&bull; {{ PAGE_NUMBER }}
+							<span aria-hidden="true">&bull;</span> {{ PAGE_NUMBER }}
 						{% endif %}
 					</div>
 				</div>

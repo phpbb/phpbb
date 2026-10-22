@@ -123,7 +123,7 @@
 							{% if loops.pagination %}
 								{% include 'pagination.html' %}
 							{% else %}
-								<span>&bull; {{ PAGE_NUMBER }}</span>
+								<span aria-hidden="true">&bull;</span> <span>{{ PAGE_NUMBER }}</span>
 							{% endif %}
 						</div>
 					</div>
@@ -145,6 +145,7 @@
 								</th>
 								<th scope="col" class="posts px-4 py-3 text-center sm:text-start"><a href="{{ U_SORT_POSTS }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('POSTS') }}</a></th>
 								<th scope="col" class="info px-4 py-3 hidden md:table-cell">
+									{% if not loops.custom_fields %}<span class="sr-only">{{ lang('INFORMATION') }}</span>{% endif %}
 									{% for custom_fields in loops.custom_fields %}
 										{% if not custom_fields.S_FIRST_ROW %}{{ lang('COMMA_SEPARATOR') }} {% endif %}
 										{{ custom_fields.PROFILE_FIELD_NAME }}
@@ -185,14 +186,14 @@
 									<a href="{{ U_SORT_USERNAME }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('GROUP_MEMBERS') }}</a>
 								</th>
 								<th scope="col" class="posts px-4 py-3 text-center sm:text-start"><a href="{{ U_SORT_POSTS }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('POSTS') }}</a></th>
-								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% if not loops.custom_fields %}<span class="sr-only">{{ lang('INFORMATION') }}</span>{% endif %}{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
 								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
 								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
 								{% EVENT memberlist_body_leaders_set_after %}
 							{% else %}
 								<th scope="col" class="name px-4 py-3">{{ lang('GROUP_MEMBERS') }}</th>
 								<th scope="col" class="posts px-4 py-3 text-center sm:text-start">{{ lang('POSTS') }}</th>
-								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% if not loops.custom_fields %}<span class="sr-only">{{ lang('INFORMATION') }}</span>{% endif %}{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
 								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell">{{ lang('JOINED') }}</th>
 								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell">{{ lang('LAST_ACTIVE') }}</th>{% endif %}
 								{% EVENT memberlist_body_show_group_after %}
@@ -340,7 +341,7 @@
 					{% if loops.pagination %}
 						{% include 'pagination.html' with {pagination_landmark: false} %}
 					{% else %}
-						<span>&bull; {{ PAGE_NUMBER }}</span>
+						<span aria-hidden="true">&bull;</span> <span>{{ PAGE_NUMBER }}</span>
 					{% endif %}
 				</div>
 			</div>

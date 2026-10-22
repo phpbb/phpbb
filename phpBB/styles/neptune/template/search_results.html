@@ -222,7 +222,7 @@
 
 									<p class="text-xs {{ muted }} mt-1">
 										{% EVENT topiclist_row_topic_by_author_before %}
-										{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_topic_author_username_prepend %}{{ searchresults.TOPIC_AUTHOR_FULL }}{% EVENT search_results_topic_author_username_append %} &bull; <time datetime="{{ searchresults.FIRST_POST_TIME_RFC3339 }}">{{ searchresults.FIRST_POST_TIME }}</time> &bull; {{ lang('IN') }} <a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }}">{{ searchresults.FORUM_TITLE }}</a>
+										{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_topic_author_username_prepend %}{{ searchresults.TOPIC_AUTHOR_FULL }}{% EVENT search_results_topic_author_username_append %} <span aria-hidden="true">&bull;</span> <time datetime="{{ searchresults.FIRST_POST_TIME_RFC3339 }}">{{ searchresults.FIRST_POST_TIME }}</time> <span aria-hidden="true">&bull;</span> {{ lang('IN') }} <a href="{{ searchresults.U_VIEW_FORUM }}" class="{{ meta_link }}">{{ searchresults.FORUM_TITLE }}</a>
 										{% EVENT topiclist_row_topic_by_author_after %}
 									</p>
 
@@ -302,7 +302,7 @@
 							{% endif %}
 							{% EVENT search_results_postprofile_before %}
 							<p class="mt-1 text-xs {{ muted }}">
-								{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_post_author_username_prepend %}{{ searchresults.POST_AUTHOR_FULL }}{% EVENT search_results_post_author_username_append %} &bull; {{ searchresults.POST_DATE }}
+								{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_post_author_username_prepend %}{{ searchresults.POST_AUTHOR_FULL }}{% EVENT search_results_post_author_username_append %} <span aria-hidden="true">&bull;</span> {{ searchresults.POST_DATE }}
 							</p>
 
 							<div class="content mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 break-words">{{ searchresults.MESSAGE }}</div>

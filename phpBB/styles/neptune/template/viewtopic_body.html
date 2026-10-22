@@ -127,7 +127,7 @@
 		</h2>
 		{% if L_POLL_LENGTH or S_CAN_VOTE %}
 			<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-				{{ L_POLL_LENGTH }}{% if S_CAN_VOTE and L_POLL_LENGTH %} · {% endif %}{% if S_CAN_VOTE %}<span class="poll_max_votes">{{ L_MAX_VOTES }}</span>{% endif %}
+				{{ L_POLL_LENGTH }}{% if S_CAN_VOTE and L_POLL_LENGTH %} <span aria-hidden="true">·</span> {% endif %}{% if S_CAN_VOTE %}<span class="poll_max_votes">{{ L_MAX_VOTES }}</span>{% endif %}
 			</p>
 		{% endif %}
 
@@ -155,7 +155,7 @@
 						<span class="min-w-0 flex-1 text-sm text-slate-800 dark:text-slate-100 break-words group-data-[voted=true]:font-bold group-data-[most=true]:font-bold">{{ poll_option.POLL_OPTION_CAPTION }}</span>
 						<span class="shrink-0 text-xs font-bold tabular-nums text-slate-600 dark:text-slate-300 group-data-[results=false]/poll:hidden">
 							<span class="poll_option_percent">{% if poll_option.POLL_OPTION_RESULT == 0 %}{{ lang('NO_VOTES') }}{% else %}{{ poll_option.POLL_OPTION_PERCENT }}{% endif %}</span>
-							· <span class="poll_option_result">{{ poll_option.POLL_OPTION_RESULT }}</span>
+							<span aria-hidden="true">·</span> <span class="poll_option_result">{{ poll_option.POLL_OPTION_RESULT }}</span>
 						</span>
 					</span>
 				</{{ row_tag }}>

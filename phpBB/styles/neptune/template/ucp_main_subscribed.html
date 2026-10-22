@@ -172,7 +172,7 @@
 							{% if loops.pagination %}
 								{% include 'pagination.html' %}
 							{% else %}
-								&bull; {{ PAGE_NUMBER }}
+								<span aria-hidden="true">&bull;</span> {{ PAGE_NUMBER }}
 							{% endif %}
 						</div>
 					</div>

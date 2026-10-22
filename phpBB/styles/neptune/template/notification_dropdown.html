@@ -69,7 +69,7 @@
 					<!-- Circular Avatar with User Initial or Avatar Image -->
 					<div class="flex-shrink-0 mt-0.5">
 						{% if notification.AVATAR.src %}
-							<img src="{{ notification.AVATAR.src }}" width="{{ notification.AVATAR.width }}" height="{{ notification.AVATAR.height }}" alt="{{ notification.AVATAR.title }}" loading="lazy" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover">
+							<img src="{{ notification.AVATAR.src }}" width="{{ notification.AVATAR.width }}" height="{{ notification.AVATAR.height }}" alt="" loading="lazy" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover">
 						{% elseif notification.AVATAR.id %}
 							{#- Initial tile tinted by id (avatar.html), as on every page -#}
 							{% include 'avatar.html' with {'avatar_data': notification.AVATAR, 'avatar_size': 'w-9 h-9 sm:w-10 sm:h-10 text-sm', 'avatar_round': true, 'avatar_decorative': true} only %}

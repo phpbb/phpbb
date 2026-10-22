@@ -60,13 +60,13 @@
 													{% if postrow.S_HAS_ATTACHMENTS %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ postrow.POST_AUTHOR_FULL }} &raquo; {{ postrow.POST_TIME }}</div>
 													<div class="md:hidden {{ row_meta }}">
-														{% if not S_TOPICS %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ postrow.U_TOPIC }}" class="{{ inline_link }}">{{ postrow.TOPIC_TITLE }}</a> &bull; {% endif %}
+														{% if not S_TOPICS %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ postrow.U_TOPIC }}" class="{{ inline_link }}">{{ postrow.TOPIC_TITLE }}</a> <span aria-hidden="true">&bull;</span> {% endif %}
 														{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>
 													</div>
 												</div>
 											</td>
 											<td class="moderation p-3.5 hidden md:table-cell align-top">
-												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-2xs">
+												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
 													{% if not S_TOPICS %}
 														<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('TOPIC') ~ lang('COLON') }}</dt>
 														<dd class="min-w-0"><a href="{{ postrow.U_TOPIC }}" class="{{ inline_link }}">{{ postrow.TOPIC_TITLE }}</a></dd>

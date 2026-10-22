@@ -379,7 +379,7 @@
 						<!-- Author & Creation Info -->
 						<p class="text-xs {{ muted }} mt-1">
 							{% EVENT topiclist_row_topic_by_author_before %}
-							{{ lang('POST_BY_AUTHOR') }} {% EVENT viewforum_body_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT viewforum_body_topic_author_username_append %} &bull; <time datetime="{{ topicrow.FIRST_POST_TIME_RFC3339 }}">{{ topicrow.FIRST_POST_TIME }}</time>
+							{{ lang('POST_BY_AUTHOR') }} {% EVENT viewforum_body_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT viewforum_body_topic_author_username_append %} <span aria-hidden="true">&bull;</span> <time datetime="{{ topicrow.FIRST_POST_TIME_RFC3339 }}">{{ topicrow.FIRST_POST_TIME }}</time>
 							{% EVENT topiclist_row_topic_by_author_after %}
 						</p>
 
@@ -506,7 +506,7 @@
 	<div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-end text-xs">
 		<div class="md:text-end space-y-1">
 			<h2 class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-2xs">{{ lang('FORUM_PERMISSIONS') }}</h2>
-			<p class="text-2xs leading-relaxed text-slate-500 dark:text-slate-400">
+			<p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
 				{% for rule in loops.rules %}
 					{{ rule.RULE }}<br />
 				{% endfor %}

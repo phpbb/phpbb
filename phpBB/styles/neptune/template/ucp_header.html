@@ -66,12 +66,12 @@
 											{% if not t_block2.S_LAST_ROW %}{{ sub_item(t_block2.U_TITLE, t_block2.L_TITLE, t_block2.S_SELECTED, sub_link, sub_active, sub_idle) }}{% endif %}
 										{% endfor %}
 										{% if loops.folder %}
-											<li class="ms-11 me-3 !my-2 border-t border-slate-200 dark:border-slate-800" role="presentation"></li>
+											<li class="ms-11 me-3 !my-2 border-t border-slate-200 dark:border-slate-800" role="presentation" aria-hidden="true"></li>
 											{% for folder in loops.folder %}
 												{{ sub_item(folder.U_FOLDER, folder.FOLDER_NAME, folder.S_CUR_FOLDER and not ucp_sel_page, sub_link, sub_active, sub_idle, folder.UNREAD_MESSAGES > 0 ? folder.UNREAD_MESSAGES : '') }}
 											{% endfor %}
 										{% endif %}
-										<li class="ms-11 me-3 !my-2 border-t border-slate-200 dark:border-slate-800" role="presentation"></li>
+										<li class="ms-11 me-3 !my-2 border-t border-slate-200 dark:border-slate-800" role="presentation" aria-hidden="true"></li>
 										{% for t_block2 in loops.t_block2 %}
 											{% if t_block2.S_LAST_ROW %}{{ sub_item(t_block2.U_TITLE, t_block2.L_TITLE, t_block2.S_SELECTED, sub_link, sub_active, sub_idle) }}{% endif %}
 										{% endfor %}

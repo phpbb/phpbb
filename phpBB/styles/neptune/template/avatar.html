@@ -8,8 +8,10 @@
 	  username     optional name for the initial, defaults to avatar_data.username
 	  avatar_size  optional size and text classes for the initial tile, default 'size-16 text-xl'
 	  avatar_round optional, true for a round tile (header, notification dropdown)
-	  avatar_decorative optional, true where the name is already beside it: the tile is
-	               aria-hidden instead of an image labelled "User avatar"
+	  avatar_decorative optional, true where the name is already beside it: an image gets
+	               alt="" and an initial tile is aria-hidden, instead of being labelled
+	               "User avatar". Do not combine it with avatar_link unless the link has other
+	               text: an image then has no name, and only a tile keeps its label in a link.
 
 	The image keeps its own width/height and is only capped by its container. The class
 	names .avatar and .avatar-placeholder are hooks for theme/avatars.js, not styling.
@@ -20,7 +22,7 @@
 #}
 {% set avatar_tag = avatar_link ? 'a' : 'span' %}
 {% if avatar_data.src %}
-	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar(avatar_data, lang('USER_AVATAR')) }}</{{ avatar_tag }}>
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar(avatar_data, avatar_decorative ? '' : lang('USER_AVATAR')) }}</{{ avatar_tag }}>
 {% elseif avatar_data.id %}
 	{% set username = username ?: avatar_data.username %}
 	{% set initial = username|striptags|trim(' -+_[]', 'left')|slice(0, 1)|upper %}

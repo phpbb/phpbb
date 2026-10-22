@@ -175,7 +175,7 @@
 											<td class="name p-3.5 ps-4 font-semibold text-slate-800 dark:text-white">
 												{{ leader.USERNAME_FULL }}
 												<div class="sm:hidden text-2xs text-slate-500 dark:text-slate-400 mt-1">
-													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if leader.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} &bull; {{ leader.USER_POSTS }} &bull; {{ leader.JOINED }}
+													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if leader.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} <span aria-hidden="true">&bull;</span> {{ leader.USER_POSTS }} <span aria-hidden="true">&bull;</span> {{ leader.JOINED }}
 												</div>
 											</td>
 											<td class="p-3.5 hidden sm:table-cell">{% if leader.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>
@@ -214,7 +214,7 @@
 											<td class="name p-3.5 ps-4 font-semibold text-slate-800 dark:text-white">
 												{{ member.USERNAME_FULL }}
 												<div class="sm:hidden text-2xs text-slate-500 dark:text-slate-400 mt-1">
-													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if member.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} &bull; {{ member.USER_POSTS }} &bull; {{ member.JOINED }}
+													{{ lang('GROUP_DEFAULT') ~ lang('COLON') }} {% if member.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %} <span aria-hidden="true">&bull;</span> {{ member.USER_POSTS }} <span aria-hidden="true">&bull;</span> {{ member.JOINED }}
 												</div>
 											</td>
 											<td class="p-3.5 hidden sm:table-cell">{% if member.S_GROUP_DEFAULT %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>

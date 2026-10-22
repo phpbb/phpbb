@@ -67,13 +67,13 @@
 												<div class="md:hidden {{ row_meta }}">
 													{{ lang('REPORTER') ~ lang('COLON') }} {{ postrow.REPORTER_FULL }} &laquo; {{ postrow.REPORT_TIME }}
 													{% if not S_PM %}
-														&bull; {{ lang('FORUM') ~ lang('COLON') }} {% if postrow.U_VIEWFORUM %}<a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>{% else %}{{ postrow.FORUM_NAME }}{% endif %}
+														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if postrow.U_VIEWFORUM %}<a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>{% else %}{{ postrow.FORUM_NAME }}{% endif %}
 													{% endif %}
 												</div>
 											</div>
 										</td>
 										<td class="moderation p-3.5 hidden md:table-cell align-top">
-											<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-2xs">
+											<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
 												<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('REPORTER') ~ lang('COLON') }}</dt>
 												<dd class="min-w-0">{{ postrow.REPORTER_FULL }} <span class="text-slate-500 dark:text-slate-400">&laquo; {{ postrow.REPORT_TIME }}</span></dd>
 												{% if not S_PM %}

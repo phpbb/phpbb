@@ -39,7 +39,7 @@
 										{% if log.DATA %}
 											<div class="c-hit-links mt-1 flex flex-wrap gap-x-3 gap-y-0.5 [@media(pointer:coarse)]:gap-y-7 text-2xs [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">{{ log.DATA }}</div>
 										{% endif %}
-										<div class="md:hidden mt-1 [@media(pointer:coarse)]:mt-3.5 text-2xs text-slate-500 dark:text-slate-400"><span class="sm:hidden">{{ log.USERNAME }} &bull; </span>{{ log.DATE }}</div>
+										<div class="md:hidden mt-1 [@media(pointer:coarse)]:mt-3.5 text-2xs text-slate-500 dark:text-slate-400"><span class="sm:hidden">{{ log.USERNAME }} <span aria-hidden="true">&bull;</span> </span>{{ log.DATE }}</div>
 									</td>
 									<td class="p-3.5 hidden sm:table-cell align-top whitespace-nowrap">{{ log.USERNAME }}</td>
 									<td class="p-3.5 hidden lg:table-cell align-top whitespace-nowrap font-mono text-2xs text-slate-500 dark:text-slate-400">{{ log.IP }}</td>

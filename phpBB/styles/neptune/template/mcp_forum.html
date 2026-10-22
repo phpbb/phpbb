@@ -125,7 +125,7 @@
 												</div>
 												<div class="md:hidden mt-1 text-2xs {{ muted }}">
 													{{ lang('REPLIES') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-300">{{ topicrow.REPLIES }}</strong>
-													&bull; {{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo; {{ topicrow.LAST_POST_TIME }}
+													<span aria-hidden="true">&bull;</span> {{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo; {{ topicrow.LAST_POST_TIME }}
 												</div>
 												{% EVENT topiclist_row_append %}
 											</div>

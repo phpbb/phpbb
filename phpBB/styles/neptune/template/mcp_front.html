@@ -66,12 +66,12 @@
 													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ unapproved.AUTHOR_FULL }} &raquo; {{ unapproved.POST_TIME }}</div>
 													<div class="md:hidden {{ row_meta }}">
 														{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ unapproved.U_TOPIC }}" class="{{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
-														&bull; {{ lang('FORUM') ~ lang('COLON') }} {% if unapproved.U_FORUM %}<a href="{{ unapproved.U_FORUM }}" class="{{ inline_link }}">{{ unapproved.FORUM_NAME }}</a>{% else %}{{ unapproved.FORUM_NAME }}{% endif %}
+														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if unapproved.U_FORUM %}<a href="{{ unapproved.U_FORUM }}" class="{{ inline_link }}">{{ unapproved.FORUM_NAME }}</a>{% else %}{{ unapproved.FORUM_NAME }}{% endif %}
 													</div>
 												</div>
 											</td>
 											<td class="moderation p-3.5 hidden md:table-cell align-top">
-												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-3 [@media(pointer:coarse)]:items-center text-2xs">
+												<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 [@media(pointer:coarse)]:gap-y-3 [@media(pointer:coarse)]:items-center text-xs">
 													<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('TOPIC') ~ lang('COLON') }}</dt>
 													<dd class="min-w-0 flex items-center">
 														<a href="{{ unapproved.U_TOPIC }}" class="min-w-0 {{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
@@ -140,7 +140,7 @@
 												<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.AUTHOR_FULL }} &raquo; {{ report.POST_TIME }}</div>
 												<div class="md:hidden {{ row_meta }}">
 													{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ report.REPORT_TIME }}
-													&bull; <a href="{{ report.U_FORUM }}" class="{{ inline_link }}">{{ report.FORUM_NAME }}</a>
+													<span aria-hidden="true">&bull;</span> <a href="{{ report.U_FORUM }}" class="{{ inline_link }}">{{ report.FORUM_NAME }}</a>
 												</div>
 											</div>
 										</td>
@@ -226,7 +226,7 @@
 										<td class="p-3.5 ps-4 align-top">
 											<div class="text-sm text-slate-800 dark:text-slate-200 [overflow-wrap:anywhere]">{{ log.ACTION }}</div>
 											<div class="md:hidden {{ row_meta }}">
-												<span class="sm:hidden">{{ log.USERNAME }} &bull; </span>{{ log.TIME }}
+												<span class="sm:hidden">{{ log.USERNAME }} <span aria-hidden="true">&bull;</span> </span>{{ log.TIME }}
 											</div>
 										</td>
 										<td class="p-3.5 hidden sm:table-cell align-top whitespace-nowrap">{{ log.USERNAME }}</td>

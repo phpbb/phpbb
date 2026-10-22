@@ -78,7 +78,7 @@
 											</a>
 										</li>
 									{% endif %}
-									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+									<li class="my-1 border-t border-slate-100 dark:border-slate-800" aria-hidden="true"></li>
 									<li>
 										<a href="{{ U_SEARCH }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
 											{{ Icon('font', 'magnifying-glass', '', true, 'w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0') }}
@@ -88,7 +88,7 @@
 								{% endif %}
 
 								{% if not S_IS_BOT and (S_DISPLAY_MEMBERLIST or U_TEAM) %}
-									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+									<li class="my-1 border-t border-slate-100 dark:border-slate-800" aria-hidden="true"></li>
 									{% if S_DISPLAY_MEMBERLIST %}
 										<li>
 											<a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
@@ -107,7 +107,7 @@
 									{% endif %}
 								{% endif %}
 
-								<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+								<li class="my-1 border-t border-slate-100 dark:border-slate-800" aria-hidden="true"></li>
 								{% EVENT overall_header_navigation_prepend %}
 								<li>
 									<a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
@@ -118,7 +118,7 @@
 								{% EVENT overall_header_navigation_append %}
 
 								{% if U_ACP or U_MCP %}
-									<li class="my-1 border-t border-slate-100 dark:border-slate-800"></li>
+									<li class="my-1 border-t border-slate-100 dark:border-slate-800" aria-hidden="true"></li>
 									{% if U_ACP %}
 										<li>
 											<a href="{{ U_ACP }}" title="{{ lang('ACP') }}" class="flex items-center gap-2.5 px-4 py-2.5 [@media(pointer:coarse)]:py-3 text-sm font-semibold text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 transition-colors">
