@@ -49,8 +49,8 @@
 				{{ Icon('font', 'ellipsis', '', true, 'w-4 h-4') }}
 			</button>
 
-			<div id="topic-tools-menu" data-dropdown-menu
-			     class="hidden absolute end-0 mt-2 w-56 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
+			<div id="topic-tools-menu" data-dropdown-menu data-dropdown-clamp
+			     class="hidden absolute end-0 mt-2 w-56 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
 				<ul class="topic-tools-contents">
 					{% EVENT viewtopic_topic_tools_before %}
 

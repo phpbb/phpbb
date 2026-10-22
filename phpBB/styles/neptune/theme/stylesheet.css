@@ -3669,6 +3669,12 @@ body:has([data-back-to-top]) #page-footer {
 .max-h-\[calc\(100vh-4rem\)\] {
   max-height: calc(100vh - 4rem);
 }
+.max-h-\[calc\(100vh-5\.5rem\)\] {
+  max-height: calc(100vh - 5.5rem);
+}
+.max-h-\[calc\(100vh-5rem\)\] {
+  max-height: calc(100vh - 5rem);
+}
 .max-h-none {
   max-height: none;
 }
@@ -3834,6 +3840,9 @@ body:has([data-back-to-top]) #page-footer {
 .max-w-\[60vw\] {
   max-width: 60vw;
 }
+.max-w-\[calc\(100vw-1rem\)\] {
+  max-width: calc(100vw - 1rem);
+}
 .max-w-full {
   max-width: 100%;
 }
@@ -3857,6 +3866,9 @@ body:has([data-back-to-top]) #page-footer {
 }
 .flex-1 {
   flex: 1 1 0%;
+}
+.flex-auto {
+  flex: 1 1 auto;
 }
 .flex-shrink-0 {
   flex-shrink: 0;
@@ -6124,6 +6136,14 @@ body:has([data-back-to-top]) #page-footer {
   .supports-\[height\:100dvh\]\:max-h-\[calc\(100dvh-4rem\)\] {
     max-height: calc(100dvh - 4rem);
   }
+
+  .supports-\[height\:100dvh\]\:max-h-\[calc\(100dvh-5\.5rem\)\] {
+    max-height: calc(100dvh - 5.5rem);
+  }
+
+  .supports-\[height\:100dvh\]\:max-h-\[calc\(100dvh-5rem\)\] {
+    max-height: calc(100dvh - 5rem);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
 
@@ -7424,6 +7444,9 @@ body:has([data-back-to-top]) #page-footer {
 }
 .\[\&_\.footer-copyright_a\]\:underline-offset-2 .footer-copyright a {
   text-underline-offset: 2px;
+}
+.\[\&_\:focus-visible\]\:-outline-offset-2 :focus-visible {
+  outline-offset: -2px;
 }
 .\[\&_a\:hover\]\:underline a:hover {
   text-decoration-line: underline;

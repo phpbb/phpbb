@@ -29,8 +29,8 @@
 		{% endif %}
 	</button>
 
-	<div id="sort-tools-menu" data-dropdown-menu
-	     class="hidden absolute end-0 bottom-full mb-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-3 z-50">
+	<div id="sort-tools-menu" data-dropdown-menu data-dropdown-clamp
+	     class="hidden absolute end-0 bottom-full mb-2 w-64 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-3 z-50">
 		<fieldset class="display-options text-start">
 			<legend class="w-full pb-2 mb-3 border-b border-slate-100 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100">{{ lang('SORT_OPTIONS') }}</legend>
 			<div class="space-y-3">

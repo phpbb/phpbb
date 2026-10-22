@@ -460,12 +460,15 @@
 
 						<!-- Post subject, with the post icon in front -->
 						{% EVENT viewtopic_body_post_subject_before %}
+						{#- A post can have no subject (imports, API posts): no heading then, rather than an empty one with an empty link. The article's aria-label already names it. -#}
+						{% if postrow.POST_SUBJECT or postrow.POST_ICON_IMG %}
 						<h2 class="flex items-center gap-2 mb-4 text-base md:text-lg font-bold text-slate-800 dark:text-white leading-snug break-words">
 							{% if postrow.POST_ICON_IMG %}
 								<img src="{{ T_ICONS_PATH }}{{ postrow.POST_ICON_IMG }}" loading="lazy" width="{{ postrow.POST_ICON_IMG_WIDTH }}" height="{{ postrow.POST_ICON_IMG_HEIGHT }}" alt="{{ postrow.POST_ICON_IMG_ALT }}" title="{{ postrow.POST_ICON_IMG_ALT }}" class="shrink-0" />
 							{% endif %}
-							<a href="{{ postrow.U_MINI_POST }}" class="{% if postrow.S_FIRST_UNREAD %}first-unread {% endif %}hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ postrow.POST_SUBJECT }}</a>
+							{% if postrow.POST_SUBJECT %}<a href="{{ postrow.U_MINI_POST }}" class="{% if postrow.S_FIRST_UNREAD %}first-unread {% endif %}hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ postrow.POST_SUBJECT }}</a>{% endif %}
 						</h2>
+						{% endif %}
 
 						{% EVENT viewtopic_body_postrow_content_before %}
 						<div class="content text-sm md:text-base leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words">

@@ -294,9 +294,12 @@
 					<article class="overflow-hidden {{ card }}{% if searchresults.S_POST_REPORTED %} reported !bg-red-50/60 dark:!bg-red-950/20{% endif %}">
 						<div class="p-5 sm:p-6">
 							{% EVENT search_results_post_subject_before %}
+							{#- No subject: no heading rather than an empty link; the "view post" link in the footer row still leads to the post -#}
+							{% if searchresults.POST_SUBJECT %}
 							<h2 class="text-base font-bold text-slate-800 dark:text-white leading-snug break-words">
 								<a href="{{ searchresults.U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ searchresults.POST_SUBJECT }}</a>
 							</h2>
+							{% endif %}
 							{% EVENT search_results_postprofile_before %}
 							<p class="mt-1 text-xs {{ muted }}">
 								{{ lang('POST_BY_AUTHOR') }} {% EVENT search_results_post_author_username_prepend %}{{ searchresults.POST_AUTHOR_FULL }}{% EVENT search_results_post_author_username_append %} &bull; {{ searchresults.POST_DATE }}

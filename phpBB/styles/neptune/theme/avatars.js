@@ -414,6 +414,11 @@
 				const transfer = new DataTransfer();
 				transfer.items.add(upload);
 				input.files = transfer.files;
+				// A new upload replaces the avatar. With "Delete avatar" still ticked, core's group
+				// handler asks to delete instead and drops the upload, so the tick goes (as below).
+				form.querySelectorAll('input[name="avatar_delete"]').forEach((box) => {
+					box.checked = false;
+				});
 				saved = true;
 				closeDialog();
 				showAsCurrent(dataUrl);

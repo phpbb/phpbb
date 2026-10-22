@@ -3,7 +3,7 @@
 	<!-- Pointer Caret Arrow (Aligned under Bell Trigger) -->
 	<div class="pointer hidden sm:block absolute -top-1.5 end-7 w-3.5 h-3.5 bg-slate-100 dark:bg-slate-800 border-t border-l border-slate-200 dark:border-slate-700 transform rotate-45 z-20"></div>
 
-	<div class="dropdown-contents relative z-10">
+	<div class="dropdown-contents relative z-10 flex flex-col max-h-[calc(100vh-5.5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
 		<!-- Notification Header Bar: NOTIFICATIONS (left) & Settings • Mark all read (right) -->
 		<div class="header flex items-center justify-between px-4 py-2.5 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 select-none">
 			<h2 class="text-2xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
@@ -57,7 +57,7 @@
 		{% endif %}
 
 		<!-- Notification Items List with Avatar, Subject, Forum, and Timestamp -->
-		<ul class="notification-list divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto list-none p-0 m-0">
+		<ul class="notification-list divide-y divide-slate-100 dark:divide-slate-800 max-h-80 min-h-0 flex-auto overflow-y-auto overscroll-contain list-none p-0 m-0">
 			{% if not loops.notifications|length %}
 				<li class="no_notifications p-6 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
 					{{ lang('NO_NOTIFICATIONS') }}

@@ -1456,6 +1456,53 @@ const reducedMotionPref = window.matchMedia('(prefers-reduced-motion: reduce)');
  */
 const dropdowns = [];
 
+/** From lg up the toolbar rows sit at the end edge, so panels keep their template placement */
+const dropdownWide = window.matchMedia('(min-width: 1024px)');
+
+/** Smallest gap, in px, a clamped panel keeps to either side of the viewport */
+const dropdownGutter = 8;
+
+/**
+ * Keep an open panel marked data-dropdown-clamp inside the viewport horizontally.
+ * Below lg the toolbars stack and start-align their buttons, so a panel pinned to its
+ * button's end edge (topic tools, quick-mod, sort options) can run off the start edge of
+ * a phone screen, where nothing can scroll to it. The panel is shifted with an inline
+ * transform, so it stays attached to its button vertically and scrolls with it.
+ * getBoundingClientRect is physical (left/right), so the same arithmetic covers RTL.
+ * Any previous shift is cleared first, so a closed or wide-layout panel sits where the
+ * template puts it.
+ *
+ * @param {HTMLElement} menu Dropdown panel
+ */
+function clampDropdown(menu) {
+	// Unmarked panels (notifications, user menu, the phone menu) are never touched
+	if (!('dropdownClamp' in menu.dataset)) {
+		return;
+	}
+
+	menu.style.transform = '';
+
+	if (menu.classList.contains('hidden') || dropdownWide.matches) {
+		return;
+	}
+
+	const rect = menu.getBoundingClientRect();
+	const viewport = document.documentElement.clientWidth;
+	let shift = 0;
+
+	// Start with the left edge: if the panel is somehow wider than the viewport, its
+	// left edge (and in LTR its first words) stay on screen
+	if (rect.left < dropdownGutter) {
+		shift = dropdownGutter - rect.left;
+	} else if (rect.right > viewport - dropdownGutter) {
+		shift = viewport - dropdownGutter - rect.right;
+	}
+
+	if (shift) {
+		menu.style.transform = `translateX(${Math.round(shift)}px)`;
+	}
+}
+
 function closeDropdown(entry, refocus = false) {
 	// An entry with its own close (the phone menu, which also swaps its button icon)
 	if (entry.close) {
@@ -1464,6 +1511,7 @@ function closeDropdown(entry, refocus = false) {
 	}
 	entry.button.setAttribute('aria-expanded', 'false');
 	entry.menu.classList.add('hidden');
+	clampDropdown(entry.menu);
 
 	if (refocus) {
 		entry.button.focus();
@@ -1565,6 +1613,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 			button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
 			menu.classList.toggle('hidden', !willOpen);
+			clampDropdown(menu);
 		});
 
 		parent.addEventListener('keydown', (e) => {
@@ -1600,7 +1649,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	// Declarative registration, so a template can add a dropdown without editing this file:
 	// mark the wrapper with data-dropdown and its two parts with data-dropdown-button
 	// and data-dropdown-menu. Everything else (click-outside, Escape, one-open-at-a-time)
-	// is shared with the dropdowns registered by id above.
+	// is shared with the dropdowns registered by id above. Adding data-dropdown-clamp to the
+	// panel keeps it on screen below lg (clampDropdown).
 	document.querySelectorAll('[data-dropdown]').forEach((parent) => {
 		const button = parent.querySelector('[data-dropdown-button]');
 		const menu = parent.querySelector('[data-dropdown-menu]');
@@ -1616,6 +1666,16 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (!(entry.contains ? entry.contains(event.target) : entry.parent.contains(event.target))) {
 				closeDropdown(entry);
 			}
+		});
+	});
+
+	// A rotation or a window resized across lg moves the button, so measure again.
+	// clampDropdown ignores closed and unmarked panels and clears the shift from lg up.
+	let clampFrame = 0;
+	window.addEventListener('resize', () => {
+		cancelAnimationFrame(clampFrame);
+		clampFrame = requestAnimationFrame(() => {
+			dropdowns.forEach(entry => entry.menu && clampDropdown(entry.menu));
 		});
 	});
 });

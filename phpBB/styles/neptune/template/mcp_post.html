@@ -100,9 +100,12 @@
 		<section id="post" class="postbody space-y-4">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0 space-y-1">
+					{#- No subject (imports, API posts): no heading, as in prosilver, rather than an empty link. The return links above still lead to the post. -#}
+					{% if POST_SUBJECT %}
 					<h3 class="text-base md:text-lg font-bold text-slate-800 dark:text-white leading-snug break-words">
 						<a href="{{ U_VIEW_POST }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ POST_SUBJECT }}</a>
 					</h3>
+					{% endif %}
 					{% if S_PM %}
 						<dl class="author grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-slate-400">
 							<dt class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('SENT_AT') ~ lang('COLON') }}</dt><dd>{{ POST_DATE }}</dd>
