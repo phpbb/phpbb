@@ -1,5 +1,5 @@
 <!-- Global Board Footer Area -->
-<footer id="page-footer" class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors py-10 mt-auto" role="contentinfo">
+<footer id="page-footer" class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors py-10 mt-auto{% if definition.HAS_BACK_TO_TOP %} c-footer-back-to-top{% endif %}" role="contentinfo">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		{#- prosilver's footer breadcrumb events (navbar_footer.html), which sit around a "Board
 		    index" crumb there. Neptune leaves that crumb out (marc, 2026-10-17: noise next to the

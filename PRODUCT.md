@@ -38,6 +38,7 @@ A clean break from prosilver: a modern forum first. Parity with prosilver is des
 - The board logo is a single overridable file (`imgs/svg/logo.svg`); the hero band below the bar is optional and replaceable by a child style.
 - The page shell keeps what core and extensions depend on: the cron task, canonical and feed links, the web manifest, extension stylesheets and scripts, body classes, and template events under prosilver's event names. These are functional constraints, not parity for its own sake.
 - Group-coloured usernames keep the admin's colour; in the dark theme `theme.js` lifts any below 4.5:1 by lightness only, keeping the hue.
+- Browser support (decided 2026-10-21): current evergreen browsers, with a floor of Safari and iOS 15.4, Chrome and Edge 87, Firefox 78 (`browserslist` in `package.json`; the floor only drives Autoprefixer). Newer features (`:has()`, `inert`, the Popover API, `requestSubmit`, `dvh`) are progressive enhancement: each has a fallback so the page stays usable and readable on the floor, and none may be the only way to do something. No IE 11, Opera Mini or UC Browser.
 - Deferred: ACP pages for choosing the base colour, logo and header image.
 - No jumpbox (the "Jump to" forum dropdown), on any page: decided 2026-09-27. Core still builds its data (`make_jumpbox()`), but neptune ships no `jumpbox.html` and no template includes one. The MCP forum view keeps its own forum switcher.
 

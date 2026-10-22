@@ -819,19 +819,32 @@ video {
 	* With the band on, the bar carries no brand block until the band scrolls away — the
 	* board name is never stated twice at once. theme.js toggles `hero-out` on <body> and
 	* marks the hidden copy inert; everything else is here.
+	*
+	* visibility: hidden backs up inert where it is unsupported (before Chrome 102, Firefox 112,
+	* Safari 15.5) or the script never ran, so the collapsed link is not a Tab stop. It flips
+	* only after the 0.26s collapse when hiding, so the fade-out still plays, and at once
+	* when showing, so the fade-in is not held back.
 	 */
 .c-bar-brand-reveal {
-		max-width: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 0fr);
 		opacity: 0;
+		visibility: hidden;
+		/* -0.625rem cancels the flex gap in front of the collapsed wrapper; the padding gives it back once open */
+		margin-inline-start: -0.625rem;
+		padding-inline-start: 0.625rem;
+		transition: grid-template-columns 0.26s ease, opacity 0.2s ease, visibility 0s linear 0.26s;
+	}
+.c-bar-brand-reveal > .c-bar-brand {
+		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
-		margin-inline-start: -0.625rem;
-		transition: max-width 0.26s ease, opacity 0.2s ease, margin-inline-start 0.26s ease;
 	}
 .hero-out .c-bar-brand-reveal {
-		max-width: 20rem;
+		grid-template-columns: minmax(0, 1fr);
 		opacity: 1;
-		margin-inline-start: 0;
+		visibility: visible;
+		transition: grid-template-columns 0.26s ease, opacity 0.2s ease, visibility 0s;
 	}
 @media (prefers-reduced-motion: reduce) {
 		.c-bar-brand-reveal {
@@ -2529,8 +2542,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	 * The floating back-to-top button (back_to_top.html) sits 24px from the bottom edge and is 44px
 	 * tall. On a page that has it, the footer ends 5rem short of the edge so that its last line
 	 * (copyright, debug row) scrolls clear of the button instead of ending underneath it.
+	 * back_to_top.html DEFINEs HAS_BACK_TO_TOP and footer.html adds the class, rather than
+	 * body:has([data-back-to-top]): :has() is missing before Chrome 105 and Firefox 121.
 	 */
-body:has([data-back-to-top]) #page-footer {
+#page-footer.c-footer-back-to-top {
 		padding-bottom: 5rem;
 	}
 /*
@@ -2790,26 +2805,31 @@ body:has([data-back-to-top]) #page-footer {
 	 */
 /* On a touch tablet (coarse pointer, sm and up) the card widens so the eight columns give
 	   59px cells and the ten category tabs (with their 2px gaps) about 45px; at 22rem they were
-	   41px and 33px, and 29.5rem still left the tabs at 43px. */
+	   41px and 33px, and 29.5rem still left the tabs at 43px.
+	   display: none mirrors what the browser's own popover rule does while it is closed. An
+	   engine without the Popover API has no such rule and would show an empty card (a fixed
+	   bottom sheet on phones); emoji-picker.js keeps the button hidden there, so the picker
+	   simply never appears. */
 .c-emoji-picker {
-  margin: 0px;
-  width: 22rem;
-  max-width: calc(100vw - 1rem);
-  flex-direction: column;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  border-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
-  padding: 0.75rem;
-  --tw-text-opacity: 1;
-  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
-  --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
-  --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-}
+		display: none;
+		margin: 0px;
+		width: 22rem;
+		max-width: calc(100vw - 1rem);
+		flex-direction: column;
+		gap: 0.5rem;
+		border-radius: 0.75rem;
+		border-width: 1px;
+		--tw-border-opacity: 1;
+		border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+		--tw-bg-opacity: 1;
+		background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+		padding: 0.75rem;
+		--tw-text-opacity: 1;
+		color: rgb(30 41 59 / var(--tw-text-opacity, 1));
+		--tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+		--tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+		box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+	}
 @media(pointer:coarse) {
 
   .c-emoji-picker {
@@ -5561,6 +5581,12 @@ body:has([data-back-to-top]) #page-footer {
 	display: inline-flex;
 }
 
+/* The same, from a class theme.js keeps in step, for engines without :has() (before Chrome 105,
+   Firefox 121). A separate rule: one unsupported selector in a list drops the whole rule. */
+.c-webpush.is-subscribed .c-webpush-on {
+	display: inline-flex;
+}
+
 /* Printing a normal page (Ctrl+P). The print view (viewtopic_print.html,
    ucp_pm_viewmessage_print.html with print.css) stays the way to print a topic or PM nicely;
    this only keeps every other page from printing its chrome, and the dark theme from printing
@@ -6090,6 +6116,9 @@ body:has([data-back-to-top]) #page-footer {
 }
 .data-\[visible\=true\]\:pointer-events-auto[data-visible="true"] {
   pointer-events: auto;
+}
+.data-\[visible\=true\]\:visible[data-visible="true"] {
+  visibility: visible;
 }
 .data-\[visible\=true\]\:translate-y-0[data-visible="true"] {
   --tw-translate-y: 0px;

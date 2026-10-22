@@ -396,7 +396,11 @@
 		const submitter = event.submitter;
 		queue.then(() => {
 			held = false;
-			if (typeof form.requestSubmit === 'function') {
+			// theme.js's submitFormWith: Safari before 16 has no requestSubmit, and a bare submit()
+			// drops the pressed button's name, so posting.php would only show the form again
+			if (typeof submitFormWith === 'function') {
+				submitFormWith(form, submitter);
+			} else if (typeof form.requestSubmit === 'function') {
 				form.requestSubmit(submitter || undefined);
 			} else {
 				form.submit();

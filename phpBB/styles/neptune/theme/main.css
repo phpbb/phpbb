@@ -417,20 +417,34 @@
 	* With the band on, the bar carries no brand block until the band scrolls away — the
 	* board name is never stated twice at once. theme.js toggles `hero-out` on <body> and
 	* marks the hidden copy inert; everything else is here.
+	*
+	* visibility: hidden backs up inert where it is unsupported (before Chrome 102, Firefox 112,
+	* Safari 15.5) or the script never ran, so the collapsed link is not a Tab stop. It flips
+	* only after the 0.26s collapse when hiding, so the fade-out still plays, and at once
+	* when showing, so the fade-in is not held back.
 	 */
 	.c-bar-brand-reveal {
-		max-width: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 0fr);
 		opacity: 0;
+		visibility: hidden;
+		/* -0.625rem cancels the flex gap in front of the collapsed wrapper; the padding gives it back once open */
+		margin-inline-start: -0.625rem;
+		padding-inline-start: 0.625rem;
+		transition: grid-template-columns 0.26s ease, opacity 0.2s ease, visibility 0s linear 0.26s;
+	}
+
+	.c-bar-brand-reveal > .c-bar-brand {
+		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
-		margin-inline-start: -0.625rem;
-		transition: max-width 0.26s ease, opacity 0.2s ease, margin-inline-start 0.26s ease;
 	}
 
 	.hero-out .c-bar-brand-reveal {
-		max-width: 20rem;
+		grid-template-columns: minmax(0, 1fr);
 		opacity: 1;
-		margin-inline-start: 0;
+		visibility: visible;
+		transition: grid-template-columns 0.26s ease, opacity 0.2s ease, visibility 0s;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -1172,8 +1186,10 @@
 	 * The floating back-to-top button (back_to_top.html) sits 24px from the bottom edge and is 44px
 	 * tall. On a page that has it, the footer ends 5rem short of the edge so that its last line
 	 * (copyright, debug row) scrolls clear of the button instead of ending underneath it.
+	 * back_to_top.html DEFINEs HAS_BACK_TO_TOP and footer.html adds the class, rather than
+	 * body:has([data-back-to-top]): :has() is missing before Chrome 105 and Firefox 121.
 	 */
-	body:has([data-back-to-top]) #page-footer {
+	#page-footer.c-footer-back-to-top {
 		padding-bottom: 5rem;
 	}
 
@@ -1351,8 +1367,13 @@
 	 */
 	/* On a touch tablet (coarse pointer, sm and up) the card widens so the eight columns give
 	   59px cells and the ten category tabs (with their 2px gaps) about 45px; at 22rem they were
-	   41px and 33px, and 29.5rem still left the tabs at 43px. */
+	   41px and 33px, and 29.5rem still left the tabs at 43px.
+	   display: none mirrors what the browser's own popover rule does while it is closed. An
+	   engine without the Popover API has no such rule and would show an empty card (a fixed
+	   bottom sheet on phones); emoji-picker.js keeps the button hidden there, so the picker
+	   simply never appears. */
 	.c-emoji-picker {
+		display: none;
 		@apply m-0 w-[22rem] [@media(pointer:coarse)]:w-[31rem] max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl;
 		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
 		position: fixed;
@@ -1634,6 +1655,12 @@
 /* Web Push callout: show "Subscribed" while webpush.js shows the unsubscribe button.
    Unlayered so it beats the .hidden utility the chip starts with. */
 .c-webpush:has(#unsubscribe_webpush:not([class~="hidden"])) .c-webpush-on {
+	display: inline-flex;
+}
+
+/* The same, from a class theme.js keeps in step, for engines without :has() (before Chrome 105,
+   Firefox 121). A separate rule: one unsupported selector in a list drops the whole rule. */
+.c-webpush.is-subscribed .c-webpush-on {
 	display: inline-flex;
 }
 

@@ -15,8 +15,8 @@
 		"edge >= 87",
 		"ff >= 78",
 		"chrome >= 87",
-		"safari >= 14.1",
-		"ios >= 14.5"
+		"safari >= 15.4",
+		"ios >= 15.4"
 	],
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1",

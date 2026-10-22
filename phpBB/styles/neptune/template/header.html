@@ -142,13 +142,16 @@
 				</div>
 				{% EVENT navbar_header_quick_links_after %}
 
-				<a href="{{ U_INDEX }}" title="{{ lang('INDEX') }}" class="c-bar-brand{% if S_SITE_HERO %} c-bar-brand-reveal{% endif %} flex items-center gap-2.5 min-w-0 [@media(pointer:coarse)]:min-h-11 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-md p-1">
+				{#- With the hero band the link sits in a wrapper that opens by grid-template-columns (0fr to 1fr), so the reveal animates no width or margin; theme.js toggles inert on the wrapper -#}
+				{% if S_SITE_HERO %}<div class="c-bar-brand-reveal min-w-0">{% endif %}
+				<a href="{{ U_INDEX }}" title="{{ lang('INDEX') }}" class="c-bar-brand flex items-center gap-2.5 min-w-0 [@media(pointer:coarse)]:min-h-11 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-md p-1">
 					<!-- Board logo. Overridden by a child style shipping its own imgs/svg/logo.svg -->
 					{{ Icon('svg', 'logo', '', true, 'c-logo c-logo-compact h-6 sm:h-7 w-auto flex-shrink-0 text-brand-600 dark:text-brand-400 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors', {'aria-hidden': 'true'}) }}
 					<span class="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-white font-sans truncate group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
 						{{ SITENAME }}
 					</span>
 				</a>
+				{% if S_SITE_HERO %}</div>{% endif %}
 			</div>
 
 			<!-- Quick Search (Accessible and hidden on tiny mobile) -->

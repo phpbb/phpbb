@@ -524,11 +524,12 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
  * Submit a form as if `submitter` had been pressed, so the button's name/value reach core.
  *
  * Uses form.requestSubmit(submitter) where the browser has it. Safari only gained it in 16,
- * and the browserslist still covers Safari 14.1 / iOS 14.5, where calling it threw and left
+ * and the browserslist still covers Safari / iOS 15.4, where calling it threw and left
  * the form stuck. There the button's name/value travel in a hidden field and the form goes
  * through HTMLFormElement.prototype.submit (not shadowed by a control named "submit"). That
  * path fires no submit event, so handlers that held the first submit back aren't re-entered.
- * Used by the confirm dialog and the reCAPTCHA handler.
+ * Used by the confirm dialog, the reCAPTCHA handler, the avatar cropper (avatars.js) and the
+ * held upload submit (attachments.js).
  *
  * @param {HTMLFormElement} form
  * @param {HTMLElement|null} submitter The submit button, or null
@@ -632,6 +633,11 @@ function submitFormWith(form, submitter) {
 			}
 			submitter.dataset.confirmed = '1';
 			submitFormWith(form, submitter);
+			// requestSubmit fires the submit event, and so this listener, before it returns, which
+			// has already read and dropped the flag. Without a submit event (the submit() fallback,
+			// a failed validation, a listener that cancelled first) it would survive and let the
+			// next press, or the page restored by Back, skip the question.
+			delete submitter.dataset.confirmed;
 		}, { once: true });
 		box.showModal();
 	});
@@ -955,6 +961,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	const canDrag = window.matchMedia('(pointer: fine) and (min-width: 768px)');
+	// querySelector(':popover-open') throws where the pseudo-class is unknown (before Chrome 114,
+	// Firefox 125, Safari 17). Those engines have no popovers, so "none open" is the right answer.
+	const popoverSelector = CSS.supports('selector(:popover-open)');
 
 	dialogs.forEach((dialog) => {
 		dialog.addEventListener('click', (event) => {
@@ -972,7 +981,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !dialog.open) {
 					return;
 				}
-				if (!dialog.contains(event.target) && (document.querySelector(':popover-open') || event.target.closest?.('[aria-expanded="true"], [role="listbox"], [role="menu"]'))) {
+				if (!dialog.contains(event.target) && ((popoverSelector && document.querySelector(':popover-open')) || event.target.closest?.('[aria-expanded="true"], [role="listbox"], [role="menu"]'))) {
 					return;
 				}
 				event.preventDefault();
@@ -1868,8 +1877,18 @@ document.addEventListener('DOMContentLoaded', () => {
 			pressed = null;
 		};
 
+		// The "Subscribed" chip shows while the Unsubscribe button does. main.css does that with
+		// :has(); this class does the same where :has() is missing (before Chrome 105, Firefox 121).
+		const syncSubscribedChip = () => {
+			ucpWebpush.classList.toggle('is-subscribed', !unsubscribeButton.classList.contains('hidden'));
+		};
+		syncSubscribedChip();
+
 		[subscribeButton, unsubscribeButton].forEach((button) => {
-			new MutationObserver(repairFocus).observe(button, {
+			new MutationObserver(() => {
+				syncSubscribedChip();
+				repairFocus();
+			}).observe(button, {
 				attributes: true,
 				attributeFilter: ['class'],
 			});
