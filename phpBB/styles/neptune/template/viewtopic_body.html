@@ -560,7 +560,7 @@
 				          class="inputbox c-input block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
 			</div>
 			{% EVENT quickreply_editor_message_after %}
-			<div class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
+			<div data-keep-focus class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
 				<button type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="c-text-action me-auto bg-transparent p-0 text-xs">{{ lang('FULL_EDITOR') }}</button>

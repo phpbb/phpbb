@@ -691,6 +691,20 @@ document.addEventListener('keydown', (event) => {
 });
 
 /**
+ * Buttons that must not take focus from a field on a mouse press (data-keep-focus on their
+ * container). The quick-reply button row only shows while the form has focus
+ * (group-focus-within), and Safari doesn't focus a button on press: the textarea blurred, the
+ * row collapsed and "Full editor" vanished before the click landed. Cancelling mousedown keeps
+ * the focus where it is; the click still fires, and keyboard focus is untouched. A touch tap
+ * sends the same mousedown afterwards.
+ */
+document.addEventListener('mousedown', (event) => {
+	if (event.target.closest?.('[data-keep-focus]')) {
+		event.preventDefault();
+	}
+});
+
+/**
  * reCAPTCHA v2 (invisible) and v3 (captcha_recaptcha.html, captcha_recaptcha_v3.html).
  * A port of phpbb.recaptcha in core.js, which this style does not load. The first submit runs
  * the check instead of submitting; once Google answers, the form is submitted again with the
