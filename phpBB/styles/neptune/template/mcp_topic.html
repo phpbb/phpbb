@@ -95,7 +95,7 @@
 						<label for="to_topic_id" class="{{ field_label }}">{{ lang('MERGE_TOPIC_ID') }}</label>
 						<div class="space-y-2">
 							<div class="flex flex-wrap items-center gap-3 [@media(pointer:coarse)]:gap-y-3.5">
-								<input type="number" min="0" max="9999999999" name="to_topic_id" id="to_topic_id" value="{{ TO_TOPIC_ID }}" class="inputbox c-input w-36" />
+								<input type="number" min="0" max="9999999999" name="to_topic_id" id="to_topic_id" value="{{ TO_TOPIC_ID }}" data-enter-none class="inputbox c-input w-36" />
 								<a href="{{ U_SELECT_TOPIC }}" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold {{ inline_link }}">{{ Icon('font', 'list-check', '', true, 'w-3 h-3') }}{{ lang('SELECT_TOPIC') }}</a>
 							</div>
 							{% if TO_TOPIC_INFO %}<p class="text-xs text-slate-600 dark:text-slate-400 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400">{{ TO_TOPIC_INFO }}</p>{% endif %}
@@ -121,7 +121,7 @@
 						<div class="flex items-start justify-between gap-3">
 							<div class="min-w-0 space-y-0.5 [@media(pointer:coarse)]:space-y-3.5">
 								{% EVENT mcp_topic_postrow_post_subject_before %}
-								<h4 class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ postrow.U_POST_DETAILS }}" class="hover:text-brand-600 dark:hover:text-brand-400">{{ postrow.POST_SUBJECT }}</a></h4>
+								<h4 class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ postrow.U_POST_DETAILS }}" id="mcp-post-title-{{ postrow.POST_ID }}" class="hover:text-brand-600 dark:hover:text-brand-400">{{ postrow.POST_SUBJECT }}</a></h4>
 								{% EVENT mcp_topic_postrow_post_subject_after %}
 								{% EVENT mcp_topic_postrow_post_details_before %}
 								<p class="author flex flex-wrap items-center gap-x-1.5 text-2xs text-slate-500 dark:text-slate-400">
@@ -131,7 +131,7 @@
 								{% EVENT mcp_topic_postrow_post_details_after %}
 							</div>
 							<div class="post-buttons flex items-center gap-2 [@media(pointer:coarse)]:gap-4 flex-shrink-0">
-								<a href="{{ postrow.U_POST_DETAILS }}" title="{{ lang('POST_DETAILS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'info', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POST_DETAILS') }}</span></a>
+								<a href="{{ postrow.U_POST_DETAILS }}" id="mcp-post-details-{{ postrow.POST_ID }}" aria-labelledby="mcp-post-details-{{ postrow.POST_ID }} mcp-post-title-{{ postrow.POST_ID }}" title="{{ lang('POST_DETAILS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'info', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POST_DETAILS') }}</span></a>
 								<label for="post_id_list_select_{{ postrow.POST_ID }}" class="inline-flex items-center gap-2 h-7 ps-2 pe-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
 									<span class="hidden sm:inline">{{ lang('SELECT') }}</span>
 									<input type="checkbox" id="post_id_list_select_{{ postrow.POST_ID }}" name="post_id_list[]" value="{{ postrow.POST_ID }}" class="c-check"{% if postrow.S_CHECKED %} checked{% endif %} aria-label="{{ lang('SELECT') ~ lang('COLON') }} {{ postrow.POST_SUBJECT }}" />

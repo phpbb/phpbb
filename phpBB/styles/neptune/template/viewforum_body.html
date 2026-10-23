@@ -338,7 +338,7 @@
 
 							<!-- Topic Title Link -->
 							<h3 class="text-sm sm:text-base font-bold {% if topicrow.S_TOPIC_MOVED %}{{ muted }}{% else %}text-slate-800 dark:text-white{% endif %} leading-snug">
-								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
+								<a href="{{ topicrow.S_UNREAD_TOPIC and topicrow.U_NEWEST_POST and not S_IS_BOT ? topicrow.U_NEWEST_POST : topicrow.U_VIEW_TOPIC }}"{% if topicrow.S_UNREAD_TOPIC %} data-read-href="{{ topicrow.U_VIEW_TOPIC }}"{% endif %} id="topic-title-{{ topicrow.TOPIC_ID }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm" title="{{ topicrow.TOPIC_TITLE }}">
 									{{ topicrow.TOPIC_TITLE }}
 								</a>
 							</h3>
@@ -430,7 +430,7 @@
 						<div class="flex items-center gap-1.5 [@media(pointer:coarse)]:gap-5 text-slate-600 dark:text-slate-300 font-semibold">
 							<span class="min-w-0 break-words">{% EVENT viewforum_body_last_post_author_username_prepend %}{{ topicrow.LAST_POST_AUTHOR_FULL }}{% EVENT viewforum_body_last_post_author_username_append %}</span>
 							{% if topicrow.U_LAST_POST and not S_IS_BOT %}
-								<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-[15px] text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
+								<a href="{{ topicrow.U_LAST_POST }}" id="topic-last-post-{{ topicrow.TOPIC_ID }}" aria-labelledby="topic-last-post-{{ topicrow.TOPIC_ID }} topic-title-{{ topicrow.TOPIC_ID }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-[15px] text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300">
 									{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
 								</a>
 							{% endif %}

@@ -104,12 +104,12 @@
 					{% for profile_fields in loops.profile_fields %}
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
 							<div class="sm:col-span-1 sm:pt-2.5">
-								<label{% if profile_fields.FIELD_ID %} for="{{ profile_fields.FIELD_ID }}"{% endif %} class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ profile_fields.LANG_NAME }}{{ lang('COLON') }}{% if profile_fields.S_REQUIRED %} *{% endif %}</label>
+								<label{% if profile_fields.FIELD_ID %} for="{{ profile_fields.FIELD_ID }}"{% if profile_fields.S_REQUIRED %} data-required{% endif %}{% endif %} class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ profile_fields.LANG_NAME }}{{ lang('COLON') }}{% if profile_fields.S_REQUIRED %} *{% endif %}</label>
 								{% if profile_fields.LANG_EXPLAIN %}
-									<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ profile_fields.LANG_EXPLAIN }}</span>
+									<span{% if profile_fields.FIELD_ID %} id="{{ profile_fields.FIELD_ID }}-explain" data-describes="{{ profile_fields.FIELD_ID }}"{% endif %} class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ profile_fields.LANG_EXPLAIN }}</span>
 								{% endif %}
 								{% if profile_fields.ERROR %}
-									<div class="error c-error-box mt-1" role="alert">{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ profile_fields.ERROR }}</span></div>
+									<div{% if profile_fields.FIELD_ID %} id="{{ profile_fields.FIELD_ID }}-error" data-describes="{{ profile_fields.FIELD_ID }}"{% endif %} class="error c-error-box mt-1" role="alert">{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ profile_fields.ERROR }}</span></div>
 								{% endif %}
 							</div>
 							<div class="sm:col-span-2 space-y-2">

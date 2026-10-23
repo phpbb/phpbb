@@ -29,10 +29,10 @@
 		<div class="{{ captcha_label_cell }}">
 			{#- The question is the label; no colon after one that already ends in a question mark -#}
 			<label for="answer" class="{{ captcha_question_label|default(captcha_label) }}">{{ QA_CONFIRM_QUESTION }}{% if not (QA_CONFIRM_QUESTION ends with '?' or QA_CONFIRM_QUESTION ends with '？' or QA_CONFIRM_QUESTION ends with '؟') %}{{ lang('COLON') }}{% endif %}</label>
-			<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('CONFIRM_QUESTION_EXPLAIN') }}</span>
+			<span id="answer-explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('CONFIRM_QUESTION_EXPLAIN') }}</span>
 		</div>
 		<div class="captcha {{ captcha_field_cell }}">
-			<input type="text" name="qa_answer" id="answer" size="45" autocomplete="off" class="inputbox autowidth c-input w-full max-w-md" />
+			<input type="text" name="qa_answer" id="answer" size="45" autocomplete="off" aria-required="true" aria-describedby="answer-explain" class="inputbox autowidth c-input w-full max-w-md" />
 			<input type="hidden" name="qa_confirm_id" id="qa_confirm_id" value="{{ QA_CONFIRM_ID }}" />
 		</div>
 	</div>

@@ -653,6 +653,9 @@ function submitFormWith(form, submitter) {
  * avatar form uploaded uncropped from the cropper's zoom slider. So:
  *  - a one-line field that names its own button with data-enter-click="selector" (the PM
  *    recipient field: "Add") clicks that one, in any form;
+ *  - a one-line field marked data-enter-none swallows plain Enter, where no button of the form
+ *    belongs to it (the MCP merge topic ID: the form's Submit applies the action chosen in a
+ *    select further down, which may be Delete);
  *  - a form with a .default-submit-action button (the posting forms; prosilver submits with
  *    Ctrl/Cmd+Enter from editor.js, which this style does not load) submits on Ctrl/Cmd+Enter
  *    only, and plain Enter in any of its fields is swallowed;
@@ -679,6 +682,11 @@ document.addEventListener('keydown', (event) => {
 	if (!isTextarea && field.dataset.enterClick && !event.ctrlKey && !event.metaKey) {
 		event.preventDefault();
 		field.form.querySelector(field.dataset.enterClick)?.click();
+		return;
+	}
+
+	if (!isTextarea && 'enterNone' in field.dataset && !event.ctrlKey && !event.metaKey) {
+		event.preventDefault();
 		return;
 	}
 
@@ -3381,4 +3389,30 @@ const framedPage = (() => {
 	}));
 	window.addEventListener('pageshow', sync);
 	sync();
+})();
+
+/**
+ * Profile fields: describe an input by the text and error next to it, and mark it required.
+ * Core prints a profile field's input as a ready-made HTML string ({{ profile_fields.FIELD }}), so
+ * the template cannot put attributes on it. The template marks the explain text and the error box
+ * with data-describes="field id" (and an id of their own), and the <label for> of a required field
+ * with data-required; an error box also marks the input invalid. A child style that leaves the
+ * markers out loses only these attributes.
+ */
+(() => {
+	document.querySelectorAll('[data-describes][id]').forEach((note) => {
+		const field = document.getElementById(note.dataset.describes);
+		if (!field) {
+			return;
+		}
+
+		field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), note.id].filter(Boolean).join(' '));
+		if (note.classList.contains('c-error-box')) {
+			field.setAttribute('aria-invalid', 'true');
+		}
+	});
+
+	document.querySelectorAll('label[data-required][for]').forEach((label) => {
+		document.getElementById(label.htmlFor)?.setAttribute('aria-required', 'true');
+	});
 })();
