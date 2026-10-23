@@ -12,9 +12,9 @@
 		"not samsung 10.1",
 		"not and_uc 12.12",
 		"not op_mini all",
-		"edge >= 87",
-		"ff >= 78",
-		"chrome >= 87",
+		"edge >= 90",
+		"ff >= 91",
+		"chrome >= 90",
 		"safari >= 15.4",
 		"ios >= 15.4"
 	],

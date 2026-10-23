@@ -262,7 +262,7 @@
 		noMatchTemplate: () => (failure && template(`mention-${failure}`)?.innerHTML) || template('mention-no-match')?.innerHTML || '',
 		selectTemplate: (item) => `[mention ${item.type === 'g' ? 'group_id' : 'user_id'}=${item.id}]${item.name}[/mention]`,
 		values: (text, callback) => remoteFilter(text, callback),
-		lookup: (item) => (Object.hasOwn(item, 'name') ? item.name : ''),
+		lookup: (item) => (Object.prototype.hasOwnProperty.call(item, 'name') ? item.name : ''),
 	});
 
 	tribute.search.filter = itemFilter;

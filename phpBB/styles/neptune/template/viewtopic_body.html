@@ -142,7 +142,7 @@
 					data-most="{{ poll_option.POLL_OPTION_MOST_VOTES and S_DISPLAY_RESULTS ? 'true' : 'false' }}"
 					data-alt-text="{{ lang('POLL_VOTED_OPTION')|e('html_attr') }}"
 					{% if poll_option.POLL_OPTION_VOTED %} title="{{ lang('POLL_VOTED_OPTION') }}"{% endif %}
-					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-brand-500 dark:data-[voted=true]:border-brand-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-brand-400 dark:hover:border-brand-400 has-[:checked]:border-brand-500 dark:has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-500/15 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500{% endif %}">
+					class="group relative block overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 data-[voted=true]:border-brand-500 dark:data-[voted=true]:border-brand-500 transition-colors{% if S_CAN_VOTE %} cursor-pointer hover:border-brand-400 dark:hover:border-brand-400 has-[:checked]:border-brand-500 data-[has-checked]:border-brand-500 dark:has-[:checked]:border-brand-500 dark:data-[has-checked]:border-brand-500 has-[:checked]:bg-brand-50 data-[has-checked]:bg-brand-50 dark:has-[:checked]:bg-brand-500/15 dark:data-[has-checked]:bg-brand-500/15 has-[:focus-visible]:ring-2 data-[has-focus]:ring-2 has-[:focus-visible]:ring-brand-500 data-[has-focus]:ring-brand-500{% endif %}">
 					<span class="poll-fill absolute inset-y-0 start-0 bg-slate-100 dark:bg-slate-800 group-data-[voted=true]:bg-brand-100 dark:group-data-[voted=true]:bg-brand-900/60 group-data-[results=false]/poll:hidden transition-[width] duration-700 ease-out motion-reduce:transition-none" style="width: {{ poll_option.POLL_OPTION_PCT }}%" aria-hidden="true"></span>
 					<span class="relative flex items-center gap-3 px-3 py-2.5 [@media(pointer:coarse)]:min-h-11">
 						{% if S_CAN_VOTE %}
@@ -542,7 +542,7 @@
 {% if S_QUICK_REPLY %}
 	<form method="post" action="{{ U_QR_ACTION }}" id="qr_postform" class="mt-6">
 		{% EVENT quickreply_editor_panel_before %}
-		<div class="group/qr p-3 md:p-4 {{ card }}">
+		<div data-qr-group class="group/qr p-3 md:p-4 {{ card }}">
 			<h2 class="sr-only">{{ lang('QUICKREPLY') }}</h2>
 			{% EVENT quickreply_editor_subject_before %}
 			<input type="hidden" name="subject" value="{{ SUBJECT }}" />
@@ -560,7 +560,7 @@
 				          class="inputbox c-input block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
 			</div>
 			{% EVENT quickreply_editor_message_after %}
-			<div data-keep-focus class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
+			<div data-keep-focus class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex group-data-[filled]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">
 				{{ S_FORM_TOKEN }}
 				{{ QR_HIDDEN_FIELDS }}
 				<button type="submit" accesskey="f" name="preview" value="{{ lang('FULL_EDITOR') }}" id="qr_full_editor" class="c-text-action me-auto bg-transparent p-0 text-xs">{{ lang('FULL_EDITOR') }}</button>

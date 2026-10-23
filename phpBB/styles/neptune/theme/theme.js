@@ -1441,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', () => {
  * this the full-screen loading scrim stayed up for good. A timeout is reported with core's
  * TIMEOUT_PROCESSING_REQ ("Request timed out."); other failures keep each action's plain
  * fallback (follow the link, submit the form). AbortSignal.timeout() is not used: Safari only
- * has it from 16.0, and the browserslist still includes Safari 14.1 and 15.
+ * has it from 16.0, and the browserslist still includes Safari 15.4.
  *
  * @param {string} url
  * @param {RequestInit} options
@@ -2373,8 +2373,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	// (.forum-rules, .forum-desc) gets the same treatment
 	// (bbcode.html renders it as <span style="color: …">); the editor's swatches are picked
 	// for the light theme, and a poster's dark red would vanish on slate in dark mode.
-	const groupColourSelector = '.username-coloured, .group-coloured, :is(.forum-mods, .core-coloured) [style*="color"], '
-		+ '#group_list option[style*="color"], :is(.content, .signature, .forum-rules, .forum-desc) span[style^="color"]';
+	const groupColourSelector = '.username-coloured, .group-coloured, .forum-mods [style*="color"], .core-coloured [style*="color"], '
+		+ '#group_list option[style*="color"], .content span[style^="color"], .signature span[style^="color"], '
+		+ '.forum-rules span[style^="color"], .forum-desc span[style^="color"]';
 	const groupColourTarget = 4.5;
 	const darkSurface = [30, 41, 59];
 	const toLinear = (v) => {
@@ -3306,4 +3307,43 @@ const framedPage = (() => {
 			jump(box);
 		}
 	});
+})();
+
+/**
+ * Stand-ins for the :has() states of templates, in engines without :has() (before Chrome 105,
+ * Firefox 121, Safari 15.4). Each state has a data attribute next to its has-[…] utility:
+ * data-has-checked (a label, card or row that holds a checked box), data-has-focus (a poll
+ * option that holds the focused control) and data-filled on the quick-reply card. Where :has()
+ * works this does nothing.
+ */
+(() => {
+	if (CSS.supports('selector(:has(*))')) {
+		return;
+	}
+
+	const hosts = [...document.querySelectorAll('[class*="has-[:checked]"], [class*="has-[.c-check:checked]"], [class*="has-[:focus-visible]"]')];
+	const quickReply = document.querySelector('[data-qr-group]');
+	if (!hosts.length && !quickReply) {
+		return;
+	}
+
+	const sync = () => {
+		const active = document.activeElement;
+		hosts.forEach((host) => {
+			const checked = host.className.includes('has-[.c-check:checked]') ? '.c-check:checked' : ':checked';
+			host.toggleAttribute('data-has-checked', host.querySelector(checked) !== null);
+			host.toggleAttribute('data-has-focus', host !== active && host.contains(active) && active.matches(':focus-visible'));
+		});
+		if (quickReply) {
+			const textarea = quickReply.querySelector('textarea');
+			quickReply.toggleAttribute('data-filled', !!textarea && textarea.value !== '');
+		}
+	};
+
+	['change', 'input', 'focusin', 'focusout'].forEach((type) => document.addEventListener(type, () => {
+		// focusout fires before the next control has focus
+		setTimeout(sync, 0);
+	}));
+	window.addEventListener('pageshow', sync);
+	sync();
 })();

@@ -581,15 +581,16 @@ video {
 
 	/*
 	 * Default border colour: the hairline (DESIGN.md), so a bare `border` needs no colour
-	 * class. :where() keeps the dark rule at zero specificity, like `*`, so any other rule
-	 * (a utility, a component, an extension's stylesheet) still overrides it.
+	 * class. At (0,1,0) the dark rule ties with a utility and comes first, so any utility or
+	 * component still overrides it.
 	 */
 	* {
   --tw-border-opacity: 1;
   border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
 }
 
-	:where(.dark, .dark *) {
+	.dark,
+	.dark * {
 		border-color: #1e293b;
 	}
 
@@ -600,7 +601,7 @@ video {
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
 }
 
-	:where(.dark) body {
+	.dark body {
   --tw-bg-opacity: 1;
   background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
@@ -622,14 +623,24 @@ video {
 	}
 
 	/*
+	 * A <dialog> in an engine without the element (Firefox before 98) is an
+	 * ordinary block, so its content would sit open in the page. theme.js feature-tests showModal
+	 * and hides what opens them there.
+	 */
+	dialog:not([open]) {
+		display: none;
+	}
+
+	/*
 	 * Touch: fields and selects grow from 40px to 44px on coarse pointers (DESIGN.md "every
 	 * tap target 44px"; marc, 2026-10-17), so they keep lining up with the buttons, whose
 	 * components carry the same step (.c-button-*, .c-button-sm, and the .button-form alias). Covers every
 	 * text-like <input> and <select>, including core markup no template styles; min-height
-	 * beats a template's fixed h-8/h-10, and :where() keeps it at zero specificity.
+	 * beats a template's fixed h-8/h-10.
 	 */
 	@media (pointer: coarse) {
-		:where(select, input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"])) {
+		select,
+		input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="range"]):not([type="image"]) {
 			min-height: 2.75rem;
 		}
 
@@ -644,7 +655,7 @@ video {
 		 */
 		select,
 		textarea,
-		input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="color"], [type="range"], [type="image"], [type="submit"], [type="button"], [type="reset"]) {
+		input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="range"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]) {
 			font-size: max(16px, 1rem) !important;
 		}
 	}
@@ -664,24 +675,26 @@ video {
 	 * links inherit colour and lose their underline, so a name read as the text around it
 	 * (WCAG 1.4.1). Semibold everywhere, brand when there is no group colour, underline on
 	 * hover (marc, 2026-10-18: option A, fifteenth audit P2-1). Set here so core, child-style
-	 * and extension markup is covered; a:where() weighs (0,0,1), enough to beat preflight's
-	 * "a { color: inherit }" and nothing more, so any utility still wins. A name that is the
+	 * and extension markup is covered; a.username weighs (0,1,1), enough to beat preflight's
+	 * "a { color: inherit }"; core's markup carries no utilities on these links. A name that is the
 	 * title of its row or header keeps that text's ink and weight through .c-username-title.
 	 */
-	a:where(.username, .username-coloured) {
+	a.username,
+	a.username-coloured {
   font-weight: 600;
   text-underline-offset: 2px;
 }
-	a:where(.username, .username-coloured):hover {
+	a.username:hover,
+	a.username-coloured:hover {
   text-decoration-line: underline;
 }
 
-	a:where(.username) {
+	a.username {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
 
-	a:where(.username):is(.dark *) {
+	a.username:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
@@ -1312,7 +1325,7 @@ video {
 	 */
 /* Twin: the forced-colours coarse block below must list the same selectors. */
 @media (pointer: coarse) {
-		:where(label):has(> .c-check, > .c-choice) {
+		label:has(> .c-check, > .c-choice) {
 			min-height: 2.75rem;
 		}
 
@@ -1342,6 +1355,13 @@ video {
 	* transparent outline, which forced colours make visible.
 	 */
 @media (forced-colors: active) {
+		/* The font-colour swatches (posting_editor.html) are author backgrounds on buttons, which
+		   forced colours would paint all alike; the ring is a box-shadow and is dropped too */
+		[data-bbcode-colour] {
+			forced-color-adjust: none;
+			border: 1px solid CanvasText;
+		}
+
 		.c-check:checked,
 		.c-check:indeterminate,
 		.c-choice:checked {
@@ -1677,10 +1697,11 @@ video {
 	 * keeps the wrapper's ink and weight instead of the brand semibold of names inside text.
 	 * A group colour still shows, and the hover underline stays.
 	 */
-.c-username-title a:where(.username) {
+.c-username-title a.username {
 		color: inherit;
 	}
-.c-username-title a:where(.username, .username-coloured) {
+.c-username-title a.username,
+	.c-username-title a.username-coloured {
 		font-weight: inherit;
 	}
 .notification-reported .c-notification-title strong,
@@ -2208,9 +2229,16 @@ video {
 	* also renders from BBCode. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
 	* tag still comes from core's s9e defaults, so the shared look lives here. Preflight strips it all otherwise: links
 	* looked like body text, lists lost their bullets, quotes and code had no box at all.
-	* Wrapped in :where() so the rules weigh nothing and any utility on a .content panel wins.
+	* The rules target descendants of the panel, so a utility on the .content element itself is unaffected.
 	 */
-:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]) {
+.content a.postlink,
+	.content a[href^="mailto:"],
+	.signature a.postlink,
+	.signature a[href^="mailto:"],
+	.forum-rules a.postlink,
+	.forum-rules a[href^="mailto:"],
+	.forum-desc a.postlink,
+	.forum-desc a[href^="mailto:"] {
   font-weight: 500;
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
@@ -2218,41 +2246,76 @@ video {
   text-decoration-color: hsl(var(--brand-600, 211.8 56% 45.5%) / 0.4);
   text-underline-offset: 2px;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]):hover {
+.content a.postlink:hover,
+	.content a[href^="mailto:"]:hover,
+	.signature a.postlink:hover,
+	.signature a[href^="mailto:"]:hover,
+	.forum-rules a.postlink:hover,
+	.forum-rules a[href^="mailto:"]:hover,
+	.forum-desc a.postlink:hover,
+	.forum-desc a[href^="mailto:"]:hover {
   text-decoration-color: currentColor;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]):is(.dark *) {
+.content a.postlink:is(.dark *),
+	.content a[href^="mailto:"]:is(.dark *),
+	.signature a.postlink:is(.dark *),
+	.signature a[href^="mailto:"]:is(.dark *),
+	.forum-rules a.postlink:is(.dark *),
+	.forum-rules a[href^="mailto:"]:is(.dark *),
+	.forum-desc a.postlink:is(.dark *),
+	.forum-desc a[href^="mailto:"]:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
   text-decoration-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / 0.4);
 }
-/* Named element, not :where(ul, ol): the zero-specificity form lost to preflight's
-	   "ul, ol { margin: 0; padding: 0 }", so lists sat flush with their bullets outside */
-:where(.content, .signature, .forum-rules, .forum-desc) ul,
-	:where(.content, .signature, .forum-rules, .forum-desc) ol {
+/* Named elements: preflight's "ul, ol { margin: 0; padding: 0 }" would otherwise leave lists
+	   flush with their bullets outside */
+.content ul,
+	.signature ul,
+	.forum-rules ul,
+	.forum-desc ul,
+	.content ol,
+	.signature ol,
+	.forum-rules ol,
+	.forum-desc ol {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
   padding-inline-start: 1.5rem;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) ul {
+.content ul,
+	.signature ul,
+	.forum-rules ul,
+	.forum-desc ul {
 		list-style-type: disc;
 	}
 /* [list=1], [list=a] … set list-style-type inline; a bare <ol> gets numbers */
-:where(.content, .signature, .forum-rules, .forum-desc) ol:not([style*="list-style-type"]) {
+.content ol:not([style*="list-style-type"]),
+	.signature ol:not([style*="list-style-type"]),
+	.forum-rules ol:not([style*="list-style-type"]),
+	.forum-desc ol:not([style*="list-style-type"]) {
 		list-style-type: decimal;
 	}
-:where(.content, .signature, .forum-rules, .forum-desc) li {
+.content li,
+	.signature li,
+	.forum-rules li,
+	.forum-desc li {
   margin-top: 0.125rem;
   margin-bottom: 0.125rem;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) img.postimage {
+.content img.postimage,
+	.signature img.postimage,
+	.forum-rules img.postimage,
+	.forum-desc img.postimage {
   display: inline-block;
   height: auto;
   max-width: 100%;
   border-radius: var(--radius);
 }
 /* Quote: a field-coloured panel; a nested quote steps back to the card colour */
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote {
+.content blockquote,
+	.signature blockquote,
+	.forum-rules blockquote,
+	.forum-desc blockquote {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
   border-radius: var(--radius);
@@ -2267,20 +2330,32 @@ video {
   padding-bottom: 0.75rem;
   font-size: 0.95em;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote:is(.dark *) {
+.content blockquote:is(.dark *),
+	.signature blockquote:is(.dark *),
+	.forum-rules blockquote:is(.dark *),
+	.forum-desc blockquote:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   background-color: rgb(30 41 59 / 0.6);
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote blockquote {
+.content blockquote blockquote,
+	.signature blockquote blockquote,
+	.forum-rules blockquote blockquote,
+	.forum-desc blockquote blockquote {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote blockquote:is(.dark *) {
+.content blockquote blockquote:is(.dark *),
+	.signature blockquote blockquote:is(.dark *),
+	.forum-rules blockquote blockquote:is(.dark *),
+	.forum-desc blockquote blockquote:is(.dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite {
+.content blockquote cite,
+	.signature blockquote cite,
+	.forum-rules blockquote cite,
+	.forum-desc blockquote cite {
   margin-bottom: 0.375rem;
   display: flex;
   flex-wrap: wrap;
@@ -2293,33 +2368,54 @@ video {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite:is(.dark *) {
+.content blockquote cite:is(.dark *),
+	.signature blockquote cite:is(.dark *),
+	.forum-rules blockquote cite:is(.dark *),
+	.forum-desc blockquote cite:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a {
+.content blockquote cite a,
+	.signature blockquote cite a,
+	.forum-rules blockquote cite a,
+	.forum-desc blockquote cite a {
   font-weight: 400;
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a:hover {
+.content blockquote cite a:hover,
+	.signature blockquote cite a:hover,
+	.forum-rules blockquote cite a:hover,
+	.forum-desc blockquote cite a:hover {
   text-decoration-line: underline;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a:is(.dark *) {
+.content blockquote cite a:is(.dark *),
+	.signature blockquote cite a:is(.dark *),
+	.forum-rules blockquote cite a:is(.dark *),
+	.forum-desc blockquote cite a:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite .responsive-hide {
+.content blockquote cite .responsive-hide,
+	.signature blockquote cite .responsive-hide,
+	.forum-rules blockquote cite .responsive-hide,
+	.forum-desc blockquote cite .responsive-hide {
   font-weight: 400;
   --tw-text-opacity: 1;
   color: rgb(100 116 139 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite .responsive-hide:is(.dark *) {
+.content blockquote cite .responsive-hide:is(.dark *),
+	.signature blockquote cite .responsive-hide:is(.dark *),
+	.forum-rules blockquote cite .responsive-hide:is(.dark *),
+	.forum-desc blockquote cite .responsive-hide:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 /* Code: a bordered box with a label row ("Code: Select all") over a scrolling <pre> */
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox {
+.content .codebox,
+	.signature .codebox,
+	.forum-rules .codebox,
+	.forum-desc .codebox {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
   overflow: hidden;
@@ -2330,7 +2426,10 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox:is(.dark *) {
+.content .codebox:is(.dark *),
+	.signature .codebox:is(.dark *),
+	.forum-rules .codebox:is(.dark *),
+	.forum-desc .codebox:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
   --tw-bg-opacity: 1;
@@ -2338,7 +2437,10 @@ video {
 }
 /* On touch the label row loses its padding and "Select all" fills a 44px row instead:
 	   .codebox clips overflow, so an ::after hit area reaching past the row would be cut off */
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p {
+.content .codebox > p,
+	.signature .codebox > p,
+	.forum-rules .codebox > p,
+	.forum-desc .codebox > p {
   margin: 0px;
   display: flex;
   align-items: center;
@@ -2359,19 +2461,32 @@ video {
 }
 @media(pointer:coarse) {
 
-  :where(.content, .signature, .forum-rules, .forum-desc) .codebox > p {
+  .content .codebox > p,
+	.signature .codebox > p,
+	.forum-rules .codebox > p,
+	.forum-desc .codebox > p {
     min-height: 2.75rem;
     padding-top: 0px;
     padding-bottom: 0px;
   }
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p:is(.dark *) {
+.content .codebox > p:is(.dark *),
+	.signature .codebox > p:is(.dark *),
+	.forum-rules .codebox > p:is(.dark *),
+	.forum-desc .codebox > p:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(30 41 59 / var(--tw-border-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button) {
+.content .codebox > p a,
+	.content .codebox > p button,
+	.signature .codebox > p a,
+	.signature .codebox > p button,
+	.forum-rules .codebox > p a,
+	.forum-rules .codebox > p button,
+	.forum-desc .codebox > p a,
+	.forum-desc .codebox > p button {
   margin-inline-start: auto;
   border-radius: calc(var(--radius) - 4px);
   font-size: 0.75rem;
@@ -2382,27 +2497,62 @@ video {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):hover {
+.content .codebox > p a:hover,
+	.content .codebox > p button:hover,
+	.signature .codebox > p a:hover,
+	.signature .codebox > p button:hover,
+	.forum-rules .codebox > p a:hover,
+	.forum-rules .codebox > p button:hover,
+	.forum-desc .codebox > p a:hover,
+	.forum-desc .codebox > p button:hover {
   text-decoration-line: underline;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):focus {
+.content .codebox > p a:focus,
+	.content .codebox > p button:focus,
+	.signature .codebox > p a:focus,
+	.signature .codebox > p button:focus,
+	.forum-rules .codebox > p a:focus,
+	.forum-rules .codebox > p button:focus,
+	.forum-desc .codebox > p a:focus,
+	.forum-desc .codebox > p button:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):focus-visible {
+.content .codebox > p a:focus-visible,
+	.content .codebox > p button:focus-visible,
+	.signature .codebox > p a:focus-visible,
+	.signature .codebox > p button:focus-visible,
+	.forum-rules .codebox > p a:focus-visible,
+	.forum-rules .codebox > p button:focus-visible,
+	.forum-desc .codebox > p a:focus-visible,
+	.forum-desc .codebox > p button:focus-visible {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button):is(.dark *) {
+.content .codebox > p a:is(.dark *),
+	.content .codebox > p button:is(.dark *),
+	.signature .codebox > p a:is(.dark *),
+	.signature .codebox > p button:is(.dark *),
+	.forum-rules .codebox > p a:is(.dark *),
+	.forum-rules .codebox > p button:is(.dark *),
+	.forum-desc .codebox > p a:is(.dark *),
+	.forum-desc .codebox > p button:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
 @media(pointer:coarse) {
 
-  :where(.content, .signature, .forum-rules, .forum-desc) .codebox > p :where(a, button) {
+  .content .codebox > p a,
+	.content .codebox > p button,
+	.signature .codebox > p a,
+	.signature .codebox > p button,
+	.forum-rules .codebox > p a,
+	.forum-rules .codebox > p button,
+	.forum-desc .codebox > p a,
+	.forum-desc .codebox > p button {
     min-height: 2.75rem;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
@@ -2410,7 +2560,10 @@ video {
 }
 /* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
 	   keyboard; the ring is inset because .codebox clips anything outside it */
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
+.content .codebox pre,
+	.signature .codebox pre,
+	.forum-rules .codebox pre,
+	.forum-desc .codebox pre {
   margin: 0px;
   max-height: 24rem;
   overflow: auto;
@@ -2423,15 +2576,24 @@ video {
   --tw-text-opacity: 1;
   color: rgb(30 41 59 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre:is(.dark *) {
+.content .codebox pre:is(.dark *),
+	.signature .codebox pre:is(.dark *),
+	.forum-rules .codebox pre:is(.dark *),
+	.forum-desc .codebox pre:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre:focus {
+.content .codebox pre:focus,
+	.signature .codebox pre:focus,
+	.forum-rules .codebox pre:focus,
+	.forum-desc .codebox pre:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre:focus-visible {
+.content .codebox pre:focus-visible,
+	.signature .codebox pre:focus-visible,
+	.forum-rules .codebox pre:focus-visible,
+	.forum-desc .codebox pre:focus-visible {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
@@ -2439,11 +2601,17 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
 }
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
+.content .codebox pre,
+	.signature .codebox pre,
+	.forum-rules .codebox pre,
+	.forum-desc .codebox pre {
 		-moz-tab-size: 4;
 		     tab-size: 4;
 	}
-:where(.content, .signature, .forum-rules, .forum-desc) .codebox code {
+.content .codebox code,
+	.signature .codebox code,
+	.forum-rules .codebox code,
+	.forum-desc .codebox code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 		white-space: pre;
 }
@@ -2556,12 +2724,18 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	 * [@media(pointer:coarse)]:gap-y-7, as with .c-hit.
 	 */
 .c-hit-links a,
-	:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a {
+	.content blockquote cite a,
+	.signature blockquote cite a,
+	.forum-rules blockquote cite a,
+	.forum-desc blockquote cite a {
 		position: relative;
 	}
 @media (pointer: coarse) {
 		.c-hit-links a::after,
-		:where(.content, .signature, .forum-rules, .forum-desc) blockquote cite a::after {
+		.content blockquote cite a::after,
+		.signature blockquote cite a::after,
+		.forum-rules blockquote cite a::after,
+		.forum-desc blockquote cite a::after {
 			content: '';
 			position: absolute;
 			inset: -0.875rem -0.25rem;
@@ -3670,9 +3844,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .max-h-80 {
   max-height: 20rem;
-}
-.max-h-96 {
-  max-height: 24rem;
 }
 .max-h-\[24rem\] {
   max-height: 24rem;
@@ -5550,18 +5721,27 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 
-:where(.content, .signature, .forum-rules, .forum-desc) .mention {
+.content .mention,
+.signature .mention,
+.forum-rules .mention,
+.forum-desc .mention {
   font-weight: 600;
   --tw-text-opacity: 1;
   color: hsl(var(--brand-600, 211.8 56% 45.5%) / var(--tw-text-opacity, 1));
 }
 
-:where(.content, .signature, .forum-rules, .forum-desc) .mention:is(.dark *) {
+.content .mention:is(.dark *),
+.signature .mention:is(.dark *),
+.forum-rules .mention:is(.dark *),
+.forum-desc .mention:is(.dark *) {
   --tw-text-opacity: 1;
   color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-text-opacity, 1));
 }
 
-:where(.content, .signature, .forum-rules, .forum-desc) a.mention:hover {
+.content a.mention:hover,
+.signature a.mention:hover,
+.forum-rules a.mention:hover,
+.forum-desc a.mention:hover {
   text-decoration-line: underline;
 }
 
@@ -5666,22 +5846,38 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	}
 
 	/* Code prints in full instead of being cut off at the scroll box */
-	:where(.content, .signature, .forum-rules, .forum-desc) .codebox pre {
+	.content .codebox pre,
+	.signature .codebox pre,
+	.forum-rules .codebox pre,
+	.forum-desc .codebox pre {
 		max-height: none;
 		overflow: visible;
 	}
 
-	:where(.content, .signature, .forum-rules, .forum-desc) .codebox code {
+	.content .codebox code,
+	.signature .codebox code,
+	.forum-rules .codebox code,
+	.forum-desc .codebox code {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 
 	/* Links in posts keep their underline and print their address */
-	:where(.content, .signature, .forum-rules, .forum-desc) :is(a.postlink, a[href^="mailto:"]) {
+	.content a.postlink,
+	.content a[href^="mailto:"],
+	.signature a.postlink,
+	.signature a[href^="mailto:"],
+	.forum-rules a.postlink,
+	.forum-rules a[href^="mailto:"],
+	.forum-desc a.postlink,
+	.forum-desc a[href^="mailto:"] {
 		text-decoration: underline;
 	}
 
-	:where(.content, .signature, .forum-rules, .forum-desc) a.postlink[href^="http"]::after {
+	.content a.postlink[href^="http"]::after,
+	.signature a.postlink[href^="http"]::after,
+	.forum-rules a.postlink[href^="http"]::after,
+	.forum-desc a.postlink[href^="http"]::after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
 		overflow-wrap: anywhere;
@@ -6135,6 +6331,14 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
 }
+.data-\[has-checked\]\:border-brand-500[data-has-checked] {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+}
+.data-\[has-checked\]\:border-red-300[data-has-checked] {
+  --tw-border-opacity: 1;
+  border-color: rgb(252 165 165 / var(--tw-border-opacity, 1));
+}
 .data-\[voted\=true\]\:border-brand-500[data-voted="true"] {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
@@ -6143,8 +6347,38 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   --tw-bg-opacity: 1;
   background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
 }
+.data-\[has-checked\]\:bg-brand-50[data-has-checked] {
+  --tw-bg-opacity: 1;
+  background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / var(--tw-bg-opacity, 1));
+}
+.data-\[has-checked\]\:bg-brand-50\/60[data-has-checked] {
+  background-color: hsl(var(--brand-50, 210 66.7% 96.5%) / 0.6);
+}
+.data-\[has-checked\]\:bg-red-50\/60[data-has-checked] {
+  background-color: rgb(254 242 242 / 0.6);
+}
 .data-\[visible\=true\]\:opacity-100[data-visible="true"] {
   opacity: 1;
+}
+.data-\[has-checked\]\:ring-2[data-has-checked] {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+.data-\[has-focus\]\:ring-2[data-has-focus] {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+.data-\[has-checked\]\:ring-brand-500\/30[data-has-checked] {
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.3);
+}
+.data-\[has-focus\]\:ring-brand-500[data-has-focus] {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
+}
+.group\/qr[data-filled] .group-data-\[filled\]\/qr\:flex {
+  display: flex;
 }
 .group\/poll[data-results="false"] .group-data-\[results\=false\]\/poll\:hidden {
   display: none;
@@ -6158,6 +6392,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .group[data-voted="true"] .group-data-\[voted\=true\]\:font-bold {
   font-weight: 700;
+}
+.group[data-has-checked] .group-data-\[has-checked\]\:text-slate-600 {
+  --tw-text-opacity: 1;
+  color: rgb(71 85 105 / var(--tw-text-opacity, 1));
 }
 @supports (height:100dvh) {
 
@@ -6740,6 +6978,13 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-400, 208.5 70.2% 67.1%) / var(--tw-border-opacity, 1));
 }
+.dark\:data-\[has-checked\]\:border-brand-500[data-has-checked]:is(.dark *) {
+  --tw-border-opacity: 1;
+  border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
+}
+.dark\:data-\[has-checked\]\:border-red-900\/60[data-has-checked]:is(.dark *) {
+  border-color: rgb(127 29 29 / 0.6);
+}
 .dark\:data-\[voted\=true\]\:border-brand-500[data-voted="true"]:is(.dark *) {
   --tw-border-opacity: 1;
   border-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-border-opacity, 1));
@@ -6747,8 +6992,21 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .dark\:data-\[drag-over\]\:bg-brand-950\/40[data-drag-over]:is(.dark *) {
   background-color: hsl(var(--brand-950, 214.1 64.9% 11.2%) / 0.4);
 }
+.dark\:data-\[has-checked\]\:bg-brand-500\/15[data-has-checked]:is(.dark *) {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.15);
+}
+.dark\:data-\[has-checked\]\:bg-brand-500\/\[0\.07\][data-has-checked]:is(.dark *) {
+  background-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / 0.07);
+}
+.dark\:data-\[has-checked\]\:bg-red-950\/20[data-has-checked]:is(.dark *) {
+  background-color: rgb(69 10 10 / 0.2);
+}
 .group[data-voted="true"] .dark\:group-data-\[voted\=true\]\:bg-brand-900\/60:is(.dark *) {
   background-color: hsl(var(--brand-900, 213 61% 21%) / 0.6);
+}
+.group[data-has-checked] .dark\:group-data-\[has-checked\]\:text-slate-400:is(.dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 @media (min-width: 640px) {
 

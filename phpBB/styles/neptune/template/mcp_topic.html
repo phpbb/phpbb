@@ -117,7 +117,7 @@
 					{% if postrow.S_FIRST_UNREAD %}
 						<a id="unread" class="anchor"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
 					{% endif %}
-					<article class="post postbody p-4 sm:p-5 space-y-3 transition-colors has-[.c-check:checked]:bg-brand-50/60 dark:has-[.c-check:checked]:bg-brand-500/[0.07] {% if postrow.S_ROW_COUNT is odd %}bg1{% else %}bg2{% endif %}" id="pr{{ postrow.POST_ID }}">
+					<article class="post postbody p-4 sm:p-5 space-y-3 transition-colors has-[.c-check:checked]:bg-brand-50/60 data-[has-checked]:bg-brand-50/60 dark:has-[.c-check:checked]:bg-brand-500/[0.07] dark:data-[has-checked]:bg-brand-500/[0.07] {% if postrow.S_ROW_COUNT is odd %}bg1{% else %}bg2{% endif %}" id="pr{{ postrow.POST_ID }}">
 						<div class="flex items-start justify-between gap-3">
 							<div class="min-w-0 space-y-0.5 [@media(pointer:coarse)]:space-y-3.5">
 								{% EVENT mcp_topic_postrow_post_subject_before %}

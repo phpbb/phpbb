@@ -28,7 +28,7 @@
 					<button type="button" data-dropdown-button aria-expanded="false" aria-controls="mcp-forum-switch" class="c-button-secondary inline-flex items-center gap-2">
 						{{ Icon('font', 'folder-tree', '', true, 'w-3.5 h-3.5') }}{{ jump_label }}{{ Icon('font', 'caret-down', '', true, 'w-3 h-3') }}
 					</button>
-					<div id="mcp-forum-switch" data-dropdown-menu class="hidden absolute end-0 top-full mt-2 w-72 max-h-96 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
+					<div id="mcp-forum-switch" data-dropdown-menu data-dropdown-clamp class="hidden absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
 						<ul class="text-sm">
 							{% for jf in loops.jumpbox_forums %}
 								{% if jf.FORUM_ID != -1 %}

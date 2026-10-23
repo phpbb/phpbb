@@ -14,7 +14,7 @@
 	<div id="gallery" class="gallery mt-4 flex flex-wrap gap-3">
 		{% for avatar_local_row in loops.avatar_local_row %}
 			{% for avatar_local_col in avatar_local_row.avatar_local_col %}
-				<label for="av-{{ avatar_local_row.S_ROW_COUNT }}-{{ avatar_local_col.S_ROW_COUNT }}" class="flex flex-col items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-400 dark:hover:border-brand-600 has-[:checked]:border-brand-500 has-[:checked]:ring-2 has-[:checked]:ring-brand-500/30 cursor-pointer transition-colors">
+				<label for="av-{{ avatar_local_row.S_ROW_COUNT }}-{{ avatar_local_col.S_ROW_COUNT }}" class="flex flex-col items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-400 dark:hover:border-brand-600 has-[:checked]:border-brand-500 data-[has-checked]:border-brand-500 has-[:checked]:ring-2 data-[has-checked]:ring-2 has-[:checked]:ring-brand-500/30 data-[has-checked]:ring-brand-500/30 cursor-pointer transition-colors">
 					<img src="{{ avatar_local_col.AVATAR_IMAGE }}" alt="{{ avatar_local_col.AVATAR_NAME|striptags }}" loading="lazy" class="max-w-full h-auto" />
 					<input type="radio" name="avatar_local_file" id="av-{{ avatar_local_row.S_ROW_COUNT }}-{{ avatar_local_col.S_ROW_COUNT }}"
 						   value="{{ avatar_local_col.AVATAR_FILE }}"{% if avatar_local_col.CHECKED %} checked="checked"{% endif %} class="c-choice" />
