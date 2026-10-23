@@ -193,11 +193,11 @@
 
 					<div class="lastpost min-w-0 w-full md:w-44 md:text-end text-xs text-slate-500 dark:text-slate-400 leading-tight">
 						{% if forumrow.U_UNAPPROVED_TOPICS %}
-							<a href="{{ forumrow.U_UNAPPROVED_TOPICS }}" title="{{ lang('TOPICS_UNAPPROVED') }}" class="relative inline-flex items-center justify-center w-6 h-6 rounded after:absolute after:-inset-x-2.5 after:-top-2.5 after:bottom-0 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
+							<a href="{{ forumrow.U_UNAPPROVED_TOPICS }}" title="{{ lang('TOPICS_UNAPPROVED') }}" class="relative inline-flex items-center justify-center w-6 h-6 rounded after:absolute after:-inset-x-2.5 after:-top-2.5 after:bottom-0 [@media(pointer:coarse)]:after:-bottom-2.5 [@media(pointer:coarse)]:mb-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
 								{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPICS_UNAPPROVED') }}</span>
 							</a>
 						{% elseif forumrow.U_UNAPPROVED_POSTS %}
-							<a href="{{ forumrow.U_UNAPPROVED_POSTS }}" title="{{ lang('POSTS_UNAPPROVED_FORUM') }}" class="relative inline-flex items-center justify-center w-6 h-6 rounded after:absolute after:-inset-x-2.5 after:-top-2.5 after:bottom-0 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
+							<a href="{{ forumrow.U_UNAPPROVED_POSTS }}" title="{{ lang('POSTS_UNAPPROVED_FORUM') }}" class="relative inline-flex items-center justify-center w-6 h-6 rounded after:absolute after:-inset-x-2.5 after:-top-2.5 after:bottom-0 [@media(pointer:coarse)]:after:-bottom-2.5 [@media(pointer:coarse)]:mb-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
 								{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POSTS_UNAPPROVED_FORUM') }}</span>
 							</a>
 						{% endif %}

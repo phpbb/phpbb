@@ -66,7 +66,7 @@
 								<tr class="row transition-colors {% if topicrow.S_TOPIC_REPORTED %}reported bg-red-50/60 dark:bg-red-950/20{% elseif topicrow.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
 									<td class="p-3.5 ps-4 align-top">
 										<div class="flex items-start gap-2.5">
-											<a class="row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5 {{ topicrow.S_UNREAD_TOPIC ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400' }}" href="{{ topicrow.U_VIEW_TOPIC }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}" tabindex="-1">
+											<a class="c-hit [@media(pointer:coarse)]:after:-inset-x-3.5 row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5 {{ topicrow.S_UNREAD_TOPIC ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400' }}" href="{{ topicrow.U_VIEW_TOPIC }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}" tabindex="-1">
 												{% if topicrow.S_POST_ANNOUNCE or topicrow.S_POST_GLOBAL %}{{ Icon('font', 'bullhorn', '', true, 'w-4 h-4') }}
 												{% elseif topicrow.S_POST_STICKY %}{{ Icon('font', 'thumbtack', '', true, 'w-4 h-4') }}
 												{% elseif topicrow.S_TOPIC_MOVED %}{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_END, '', true, 'w-4 h-4') }}

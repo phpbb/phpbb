@@ -1338,6 +1338,8 @@ video {
 @media (pointer: coarse) {
 		label:has(> .c-check, > .c-choice) {
 			min-height: 2.75rem;
+			min-width: 2.75rem;
+			justify-content: center;
 		}
 
 		.c-check:not(label .c-check),
@@ -2706,6 +2708,12 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 			content: '';
 			position: absolute;
 			inset: -0.875rem -0.25rem;
+		}
+
+		/* The arrow is an icon 15px wide: widen its area to 44px (the username link before it is text) */
+		blockquote cite a[data-quoted-post]::after,
+		blockquote cite a[data-msg-id]::after {
+			inset-inline: -0.9375rem;
 		}
 	}
 /* Range slider (avatar zoom): native control, brand coloured */
@@ -5874,9 +5882,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   top: -0.625rem;
   bottom: -0.625rem;
 }
-.after\:-end-2::after {
+.after\:-end-3::after {
   content: var(--tw-content);
-  inset-inline-end: -0.5rem;
+  inset-inline-end: -0.75rem;
 }
 .after\:-start-3::after {
   content: var(--tw-content);
@@ -7871,6 +7879,10 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     margin-top: 0.875rem !important;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:mb-2\.5 {
+    margin-bottom: 0.625rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:mb-3\.5 {
     margin-bottom: 0.875rem;
   }
@@ -8052,10 +8064,33 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     inset: -15px;
   }
 
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-x-2::after {
+    content: var(--tw-content);
+    left: -0.5rem;
+    right: -0.5rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-x-3::after {
+    content: var(--tw-content);
+    left: -0.75rem;
+    right: -0.75rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-inset-x-3\.5::after {
+    content: var(--tw-content);
+    left: -0.875rem;
+    right: -0.875rem;
+  }
+
   .\[\@media\(pointer\:coarse\)\]\:after\:-inset-x-4::after {
     content: var(--tw-content);
     left: -1rem;
     right: -1rem;
+  }
+
+  .\[\@media\(pointer\:coarse\)\]\:after\:-bottom-2\.5::after {
+    content: var(--tw-content);
+    bottom: -0.625rem;
   }
 
   .\[\@media\(pointer\:coarse\)\]\:after\:start-0::after {
