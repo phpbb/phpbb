@@ -6031,6 +6031,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .focus\:resize-y:focus {
   resize: vertical;
 }
+.focus\:overflow-auto:focus {
+  overflow: auto;
+}
 .focus\:rounded-md:focus {
   border-radius: calc(var(--radius) - 2px);
 }
@@ -7635,6 +7638,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .\[\&\:not\(\:placeholder-shown\)\]\:resize-y:not(:placeholder-shown) {
   resize: vertical;
+}
+.\[\&\:not\(\:placeholder-shown\)\]\:overflow-auto:not(:placeholder-shown) {
+  overflow: auto;
 }
 .\[\&\>dd\:not\(\:last-child\)\]\:mb-2>dd:not(:last-child) {
   margin-bottom: 0.5rem;
