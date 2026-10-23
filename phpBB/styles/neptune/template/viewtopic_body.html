@@ -558,7 +558,7 @@
 				{% endif %}
 				<label for="qr_message" class="sr-only">{{ lang('MESSAGE_BODY') }}</label>
 				<textarea name="message" id="qr_message" rows="7" cols="76" placeholder="{{ lang('POST_REPLY') }}"
-				          class="inputbox c-input block w-full h-11 focus:h-36 [&:not(:placeholder-shown)]:h-36 overflow-hidden focus:overflow-auto [&:not(:placeholder-shown)]:overflow-auto resize-none focus:resize-y [&:not(:placeholder-shown)]:resize-y py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none"></textarea>
+				          class="inputbox c-input c-quickreply-input"></textarea>
 			</div>
 			{% EVENT quickreply_editor_message_after %}
 			<div data-keep-focus class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex group-data-[filled]/qr:flex items-center justify-end gap-3 mt-3 sm:ps-[3.25rem]">

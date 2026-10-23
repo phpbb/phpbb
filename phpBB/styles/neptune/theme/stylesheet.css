@@ -1018,6 +1018,40 @@ video {
 		background-position: left 0.75rem center;
 	}
 /*
+	 * The quick-reply box: one line tall until it has focus or text, then six lines. Overflow is
+	 * hidden while it is one line, or the empty box shows a scrollbar. Comes after .c-input so its
+	 * transition (height as well as colour) replaces the base one.
+	 */
+.c-quickreply-input {
+  display: block;
+  height: 2.75rem;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  line-height: 1.625;
+  transition-property: height,background-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+
+  .c-quickreply-input {
+    transition-property: none;
+  }
+}
+.c-quickreply-input:focus {
+  height: 9rem;
+  resize: vertical;
+  overflow: auto;
+}
+.c-quickreply-input:not(:placeholder-shown) {
+  height: 9rem;
+  resize: vertical;
+  overflow: auto;
+}
+/*
 	 * Selected options in multi-select lists: friends, foes, Search in forums, PM compose groups
 	 * and the MCP unban list. The selection is a state, so it clears 3:1 against the list
 	 * (3:1 State Rule): brand-600 is 4.6:1 on the slate-100 field (5.1:1 on white), brand-400 is
@@ -4042,9 +4076,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   -webkit-user-select: none;
           user-select: none;
 }
-.resize-none {
-  resize: none;
-}
 .resize-y {
   resize: vertical;
 }
@@ -5218,11 +5249,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
-.transition-\[height\2c background-color\] {
-  transition-property: height,background-color;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
 .transition-\[width\] {
   transition-property: width;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -6024,15 +6050,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .focus\:z-50:focus {
   z-index: 50;
-}
-.focus\:h-36:focus {
-  height: 9rem;
-}
-.focus\:resize-y:focus {
-  resize: vertical;
-}
-.focus\:overflow-auto:focus {
-  overflow: auto;
 }
 .focus\:rounded-md:focus {
   border-radius: calc(var(--radius) - 2px);
@@ -7632,15 +7649,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .\[\&\:\:-webkit-details-marker\]\:hidden::-webkit-details-marker {
   display: none;
-}
-.\[\&\:not\(\:placeholder-shown\)\]\:h-36:not(:placeholder-shown) {
-  height: 9rem;
-}
-.\[\&\:not\(\:placeholder-shown\)\]\:resize-y:not(:placeholder-shown) {
-  resize: vertical;
-}
-.\[\&\:not\(\:placeholder-shown\)\]\:overflow-auto:not(:placeholder-shown) {
-  overflow: auto;
 }
 .\[\&\>dd\:not\(\:last-child\)\]\:mb-2>dd:not(:last-child) {
   margin-bottom: 0.5rem;

@@ -510,6 +510,17 @@
 	}
 
 	/*
+	 * The quick-reply box: one line tall until it has focus or text, then six lines. Overflow is
+	 * hidden while it is one line, or the empty box shows a scrollbar. Comes after .c-input so its
+	 * transition (height as well as colour) replaces the base one.
+	 */
+	.c-quickreply-input {
+		@apply block w-full h-11 overflow-hidden resize-none py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none;
+		@apply focus:h-36 focus:overflow-auto focus:resize-y;
+		@apply [&:not(:placeholder-shown)]:h-36 [&:not(:placeholder-shown)]:overflow-auto [&:not(:placeholder-shown)]:resize-y;
+	}
+
+	/*
 	 * Selected options in multi-select lists: friends, foes, Search in forums, PM compose groups
 	 * and the MCP unban list. The selection is a state, so it clears 3:1 against the list
 	 * (3:1 State Rule): brand-600 is 4.6:1 on the slate-100 field (5.1:1 on white), brand-400 is
