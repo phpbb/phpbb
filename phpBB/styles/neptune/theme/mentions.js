@@ -290,6 +290,8 @@
 	 */
 	const listId = `${textarea.id || 'message'}-mention-list`;
 	let observer = null;
+	// The text of the "no match" / error row last spoken, so it is said once, not per keystroke
+	let statusSpoken = '';
 
 	textarea.setAttribute('aria-autocomplete', 'list');
 
@@ -301,6 +303,19 @@
 
 		list.id = listId;
 		list.setAttribute('role', 'listbox');
+
+		/*
+		 * The "no match" and "lookup failed" rows are never the active descendant, so a screen
+		 * reader would not read them: say them through the announcer (theme.js) when they
+		 * appear or change, and again after the list has shown names or been closed.
+		 */
+		const status = list.querySelector(':scope > li:not(.mention-item)')?.textContent.trim() || '';
+		if (status !== statusSpoken) {
+			statusSpoken = status;
+			if (status) {
+				announce(status);
+			}
+		}
 
 		let active = null;
 		list.querySelectorAll(':scope > li').forEach((li, index) => {
@@ -382,6 +397,7 @@
 	});
 
 	textarea.addEventListener('tribute-active-false', () => {
+		statusSpoken = '';
 		textarea.removeAttribute('aria-controls');
 		textarea.removeAttribute('aria-activedescendant');
 	});
