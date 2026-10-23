@@ -28,7 +28,7 @@
 		<p><a href="{{ U_TOPIC }}">{{ U_TOPIC }}</a></p>
 	</div>
 
-	<div id="page-body" class="page-body">
+	<main id="page-body" class="page-body">
 		<div class="page-number">{{ PAGE_NUMBER }}</div>
 		{% for postrow in loops.postrow %}
 			<div class="post">
@@ -39,7 +39,7 @@
 			</div>
 			{% if not loop.last %}<hr />{% endif %}
 		{% endfor %}
-	</div>
+	</main>
 
 	<div id="page-footer" class="page-footer">
 		<div class="page-number">{{ S_TIMEZONE }}<br />{{ PAGE_NUMBER }}</div>

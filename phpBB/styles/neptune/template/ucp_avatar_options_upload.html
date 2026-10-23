@@ -38,14 +38,14 @@
 	<div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
 		{# Drag to move, wheel or pinch to zoom; arrow keys move when the stage has focus #}
 		<div class="c-avatar-cropper-stage mx-auto w-full max-w-md aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" tabindex="0" role="group" aria-labelledby="avatar-cropper-title" aria-describedby="avatar-cropper-keys" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
-			<span id="avatar-cropper-keys" class="sr-only">{{ lang('MOVE_LEFT') }}, {{ lang('MOVE_RIGHT') }}, {{ lang('MOVE_UP') }}, {{ lang('MOVE_DOWN') }}</span>
+			<span id="avatar-cropper-keys" class="sr-only">{{ lang('MOVE_LEFT') ~ lang('COMMA_SEPARATOR') ~ lang('MOVE_RIGHT') ~ lang('COMMA_SEPARATOR') ~ lang('MOVE_UP') ~ lang('COMMA_SEPARATOR') ~ lang('MOVE_DOWN') }}</span>
 			<img id="avatar-cropper-image" src="" alt="" class="block max-w-full" />
 		</div>
 
 		{#- Wraps: with a large avatar_max_width the fixed-size preview would otherwise squeeze the
 		    zoom row (two 44px buttons on touch and the slider) to nothing on a phone -#}
 		<div class="mx-auto w-full max-w-md flex flex-wrap items-center gap-4">
-			<figure class="shrink-0 flex flex-col items-center gap-1.5">
+			<figure class="min-w-0 max-w-full shrink-0 flex flex-col items-center gap-1.5 overflow-x-auto">
 				{# Live preview at the stored size; the inline size is the admin's avatar_max_* setting #}
 				<div class="c-avatar-cropper-preview overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700" style="width: {{ AVATAR_MAX_WIDTH }}px; height: {{ AVATAR_MAX_HEIGHT }}px;"></div>
 				<figcaption class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ AVATAR_MAX_WIDTH }}&times;{{ AVATAR_MAX_HEIGHT }} {{ lang('PIXEL') }}</figcaption>
@@ -57,7 +57,7 @@
 					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_OUT') }}" aria-label="{{ lang('ZOOM_OUT') }}" data-cropper-action="zoom,-0.1">
 						{{ Icon('font', 'magnifying-glass-minus', '', true) }}
 					</button>
-					<input type="range" id="avatar-cropper-zoom" min="0" max="100" step="1" value="0" class="c-range min-w-0 flex-1" aria-label="{{ lang('ZOOM_IN') }} / {{ lang('ZOOM_OUT') }}" />
+					<input type="range" id="avatar-cropper-zoom" min="0" max="100" step="1" value="0" class="c-range min-w-0 flex-1" aria-label="{{ lang('ZOOM_IN') ~ lang('COMMA_SEPARATOR') ~ lang('ZOOM_OUT') }}" />
 					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_IN') }}" aria-label="{{ lang('ZOOM_IN') }}" data-cropper-action="zoom,0.1">
 						{{ Icon('font', 'magnifying-glass-plus', '', true) }}
 					</button>

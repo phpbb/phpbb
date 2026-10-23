@@ -138,8 +138,7 @@
 html,
 :host {
   line-height: 1.5; /* 1 */
-  -webkit-text-size-adjust: 100%; /* 2 */
-  -moz-tab-size: 4; /* 3 */
+  -webkit-text-size-adjust: 100%; /* 2 */ /* 3 */
   tab-size: 4; /* 3 */
   font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
   font-feature-settings: normal; /* 5 */
@@ -769,20 +768,6 @@ video {
   color: rgb(252 165 165 / var(--tw-text-opacity, 1));
 }
 /**
-	* Viewforum
-	 */
-.forum-watch-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 500;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
-/**
 	* Board logo
 	*
 	* logo.svg carries the "forum software" tagline in its own <g class="logo-tagline">.
@@ -877,9 +862,7 @@ video {
   height: 2rem;
   width: 100%;
   cursor: pointer;
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   border-radius: var(--radius);
   border-width: 1px;
   --tw-border-opacity: 1;
@@ -1024,9 +1007,7 @@ video {
 }
 .c-select {
   cursor: pointer;
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   padding-inline-end: 2.25rem;
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 		background-position: right 0.75rem center;
@@ -1087,9 +1068,7 @@ video {
   height: 1.125rem;
   flex-shrink: 0;
   cursor: pointer;
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   place-content: center;
   border-radius: 9999px;
   border-width: 1.5px;
@@ -1193,9 +1172,7 @@ video {
   height: 1.125rem;
   flex-shrink: 0;
   cursor: pointer;
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   place-content: center;
   border-radius: calc(var(--radius) - 2px);
   border-width: 1.5px;
@@ -1321,7 +1298,7 @@ video {
 	 * A standalone radio (no label, so it carries an aria-label: UCP » Usergroups, default
 	 * group and select) gets the same 44px treatment as a standalone box; radios with a
 	 * <label for> keep the label as their target, and their option rows sit too close.
-	 * :has() is missing before Safari 15.4; there the label just keeps its height.
+	 * :has() is missing before Chrome 105 and Firefox 121; there the label just keeps its height.
 	 */
 /* Twin: the forced-colours coarse block below must list the same selectors. */
 @media (pointer: coarse) {
@@ -1741,29 +1718,6 @@ video {
   --tw-ring-color: hsl(var(--brand-500, 210.9 58.1% 54.1%) / var(--tw-ring-opacity, 1));
   --tw-ring-offset-width: 2px;
 }
-.c-file-input::-webkit-file-upload-button {
-  margin-inline-end: 0.75rem;
-  height: 2.5rem;
-  cursor: pointer;
-  border-radius: var(--radius);
-  border-width: 1px;
-  border-style: solid;
-  --tw-border-opacity: 1;
-  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
-  padding-left: 1rem;
-  padding-right: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 700;
-  --tw-text-opacity: 1;
-  color: rgb(30 41 59 / var(--tw-text-opacity, 1));
-  -webkit-transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
 .c-file-input::file-selector-button {
   margin-inline-end: 0.75rem;
   height: 2.5rem;
@@ -1786,19 +1740,11 @@ video {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
-.c-file-input::-webkit-file-upload-button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
-}
 .c-file-input::file-selector-button:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
 }
 @media(pointer:coarse) {
-
-  .c-file-input::-webkit-file-upload-button {
-    height: 2.75rem;
-  }
 
   .c-file-input::file-selector-button {
     height: 2.75rem;
@@ -1808,14 +1754,6 @@ video {
   --tw-text-opacity: 1;
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
 }
-.c-file-input:is(.dark *)::-webkit-file-upload-button {
-  --tw-border-opacity: 1;
-  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
-  --tw-text-opacity: 1;
-  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
-}
 .c-file-input:is(.dark *)::file-selector-button {
   --tw-border-opacity: 1;
   border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
@@ -1823,10 +1761,6 @@ video {
   background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
-}
-.c-file-input:is(.dark *)::-webkit-file-upload-button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 .c-file-input:is(.dark *)::file-selector-button:hover {
   --tw-bg-opacity: 1;
@@ -2605,8 +2539,7 @@ video {
 	.signature .codebox pre,
 	.forum-rules .codebox pre,
 	.forum-desc .codebox pre {
-		-moz-tab-size: 4;
-		     tab-size: 4;
+		tab-size: 4;
 	}
 .content .codebox code,
 	.signature .codebox code,
@@ -2760,9 +2693,7 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   height: 2.5rem;
   flex-shrink: 0;
   cursor: pointer;
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   border-radius: var(--radius);
   border-width: 1px;
   --tw-border-opacity: 1;
@@ -7692,6 +7623,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     --tw-translate-x: 0.125rem;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
   }
+}
+.\[\&\+\*\]\:\!mt-0+* {
+  margin-top: 0px !important;
 }
 .\[\&\:\:-webkit-details-marker\]\:hidden::-webkit-details-marker {
   display: none;

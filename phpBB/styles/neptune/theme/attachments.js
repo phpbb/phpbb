@@ -507,6 +507,8 @@
 		if (downloadUrl) {
 			const link = document.createElement('a');
 			link.href = String(downloadUrl).replace(/&amp;/g, '&');
+			link.target = '_blank';
+			link.rel = 'noopener';
 			link.className = 'text-brand-700 dark:text-brand-300 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm';
 			link.textContent = entry.real_filename;
 			name.replaceChildren(link);
@@ -585,7 +587,7 @@
 			}
 			const html = error instanceof UploadError ? error.message : lang.GENERIC_ERROR;
 			markFailed(row, html);
-			announce(`${file.name}: ${toText(html)}`);
+			announce(`${file.name}${t('COLON')} ${toText(html)}`);
 		} finally {
 			pending.delete(row);
 			if (!pending.size) {

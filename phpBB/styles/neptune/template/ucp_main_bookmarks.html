@@ -90,11 +90,11 @@
 														{% endif %}
 														<div class="responsive-hide mt-1 text-2xs {{ muted }}">
 															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
-															{{ lang('POST_BY_AUTHOR') }} {{ topicrow.TOPIC_AUTHOR_FULL }} &raquo; {{ topicrow.FIRST_POST_TIME }}
+															{{ lang('POST_BY_AUTHOR') }} {{ topicrow.TOPIC_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ topicrow.FIRST_POST_TIME }}
 														</div>
 														<div class="md:hidden mt-1 text-2xs {{ muted }}">
 															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
-															{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo;
+															{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span>
 															<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ topicrow.LAST_POST_TIME }}</a>
 														</div>
 													</div>

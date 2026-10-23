@@ -13,9 +13,9 @@
 
 				<div class="postbody space-y-3" id="pr{{ history_row.MSG_ID }}">
 					<div class="flex flex-wrap items-start justify-between gap-2">
-						<h3 class="text-sm font-black tracking-tight break-words">
+						<h4 class="text-sm font-black tracking-tight break-words">
 							<a href="{{ history_row.U_VIEW_MESSAGE }}" class="{% if history_row.S_CURRENT_MSG %}current text-brand-700 dark:text-brand-300{% else %}text-slate-800 dark:text-white{% endif %} hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ history_row.SUBJECT }}</a>
-						</h3>
+						</h4>
 
 						{% set SHOW_PM_HISTORY_POST_BUTTONS = (history_row.U_QUOTE or history_row.MESSAGE_AUTHOR_QUOTE) %}
 						{% EVENT ucp_pm_history_post_buttons_list_before %}

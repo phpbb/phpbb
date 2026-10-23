@@ -369,13 +369,6 @@
 	}
 
 	/**
-	* Viewforum
-	 */
-	.forum-watch-link {
-		@apply inline-flex items-center gap-2 text-sm font-medium transition-colors;
-	}
-
-	/**
 	* Board logo
 	*
 	* logo.svg carries the "forum software" tagline in its own <g class="logo-tagline">.
@@ -624,7 +617,7 @@
 	 * A standalone radio (no label, so it carries an aria-label: UCP » Usergroups, default
 	 * group and select) gets the same 44px treatment as a standalone box; radios with a
 	 * <label for> keep the label as their target, and their option rows sit too close.
-	 * :has() is missing before Safari 15.4; there the label just keeps its height.
+	 * :has() is missing before Chrome 105 and Firefox 121; there the label just keeps its height.
 	 */
 	/* Twin: the forced-colours coarse block below must list the same selectors. */
 	@media (pointer: coarse) {

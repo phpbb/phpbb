@@ -30,7 +30,7 @@
 			{% for rule in loops.rule %}
 				<li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
 					<span class="min-w-0 break-words">
-						<strong class="font-semibold text-slate-800 dark:text-white">{{ lang('IF') }}</strong> {{ rule.CHECK }} <em>{{ rule.RULE }}</em> {% if rule.STRING %}<strong class="font-semibold text-slate-800 dark:text-white">{{ rule.STRING }}</strong> | {% endif %}{{ rule.ACTION }}{% if rule.FOLDER %}{{ lang('COLON') }} {{ rule.FOLDER }}{% endif %}
+						<strong class="font-semibold text-slate-800 dark:text-white">{{ lang('IF') }}</strong> {{ rule.CHECK }} <em>{{ rule.RULE }}</em> {% if rule.STRING %}<strong class="font-semibold text-slate-800 dark:text-white">{{ rule.STRING }}</strong> <span aria-hidden="true">|</span> {% endif %}{{ rule.ACTION }}{% if rule.FOLDER %}{{ lang('COLON') }} {{ rule.FOLDER }}{% endif %}
 					</span>
 					<span class="flex-shrink-0">
 						<input type="submit" name="delete_rule[{{ rule.RULE_ID }}]" value="{{ lang('DELETE_RULE') }}" class="button1 button c-button-danger c-button-sm" />
@@ -100,7 +100,7 @@
 								{% if S_TEXT_CONDITION %}
 									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" data-enter-click="input[name=next]" aria-labelledby="rule_if_label rule_check_current rule_rule_current" maxlength="250" class="inputbox medium c-input w-full sm:w-64" />
 								{% elseif S_USER_CONDITION %}
-									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" data-enter-click="input[name=next]" aria-labelledby="rule_if_label rule_check_current rule_rule_current" class="inputbox tiny c-input w-full sm:w-40" />&nbsp;<span class="text-sm text-slate-600 dark:text-slate-400">[ <a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FIND_USERNAME') }}</a> ]</span>
+									<input type="text" name="rule_string" value="{{ CURRENT_STRING }}" data-enter-click="input[name=next]" aria-labelledby="rule_if_label rule_check_current rule_rule_current" class="inputbox tiny c-input w-full sm:w-40" />&nbsp;<span class="text-sm text-slate-600 dark:text-slate-400"><a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit text-brand-600 dark:text-brand-400 hover:underline">{{ lang('FIND_USERNAME') }}</a></span>
 								{% elseif S_GROUP_CONDITION %}
 									<input type="hidden" name="rule_string" value="{{ CURRENT_STRING }}" />{% if S_GROUP_OPTIONS %}<select name="rule_group_id" aria-labelledby="rule_if_label rule_check_current rule_rule_current" class="c-select">{{ S_GROUP_OPTIONS }}</select>{% else %}<span class="text-sm text-slate-600 dark:text-slate-400">{{ lang('NO_GROUPS') }}</span>{% endif %}
 								{% endif %}

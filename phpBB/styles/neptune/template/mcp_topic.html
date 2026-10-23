@@ -189,7 +189,7 @@
 					<select name="action" id="topic_action" class="c-select min-w-0 flex-1 basis-40 sm:grow-0 sm:basis-72">
 						<option value="" selected>{{ lang('SELECT_ACTION') }}</option>
 						{% if S_CAN_APPROVE %}<option value="approve">{{ lang('APPROVE_POSTS') }}</option>{% endif %}
-						{% if S_CAN_LOCK %}<option value="lock_post">{{ lang('LOCK_POST_POSTS') }} [ {{ lang('LOCK_POST_EXPLAIN') }} ]</option><option value="unlock_post">{{ lang('UNLOCK_POST_POSTS') }}</option>{% endif %}
+						{% if S_CAN_LOCK %}<option value="lock_post">{{ lang('LOCK_POST_POSTS') ~ lang('COLON') }} {{ lang('LOCK_POST_EXPLAIN') }}</option><option value="unlock_post">{{ lang('UNLOCK_POST_POSTS') }}</option>{% endif %}
 						{% if S_CAN_DELETE %}<option value="delete_post">{{ lang('DELETE_POSTS') }}</option>{% endif %}
 						{% if S_CAN_RESTORE %}<option value="restore">{{ lang('RESTORE_POSTS') }}</option>{% endif %}
 						{% if S_CAN_MERGE %}<option value="merge_posts"{% if S_MERGE_VIEW %} selected{% endif %}>{{ lang('MERGE_POSTS') }}</option>{% endif %}

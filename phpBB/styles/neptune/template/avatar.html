@@ -14,7 +14,8 @@
 	               text: an image then has no name, and only a tile keeps its label in a link.
 
 	The image keeps its own width/height and is only capped by its container. The class
-	names .avatar and .avatar-placeholder are hooks for theme/avatars.js, not styling.
+	names .avatar and .avatar-placeholder are hooks for extensions and child styles; neither
+	theme/avatars.js nor main.css uses them.
 
 	Initial tiles are tinted by id like prosilver (id % 5, avatar-color-0 … 4, kept as a
 	hook class); group avatars (id "g…") stay neutral. Each tint pair clears 4.5:1. Every

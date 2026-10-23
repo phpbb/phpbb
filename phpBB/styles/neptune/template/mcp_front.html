@@ -63,7 +63,7 @@
 												<div class="list-inner min-w-0">
 													<a href="{{ unapproved.U_POST_DETAILS }}" class="{{ row_title }}">{{ unapproved.SUBJECT }}</a>
 													{% if unapproved.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
-													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ unapproved.AUTHOR_FULL }} &raquo; {{ unapproved.POST_TIME }}</div>
+													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ unapproved.AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ unapproved.POST_TIME }}</div>
 													<div class="md:hidden {{ row_meta }}">
 														{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ unapproved.U_TOPIC }}" class="{{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
 														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if unapproved.U_FORUM %}<a href="{{ unapproved.U_FORUM }}" class="{{ inline_link }}">{{ unapproved.FORUM_NAME }}</a>{% else %}{{ unapproved.FORUM_NAME }}{% endif %}
@@ -137,7 +137,7 @@
 											<div class="list-inner min-w-0">
 												<a href="{{ report.U_POST_DETAILS }}#reports" class="{{ row_title }}">{{ report.SUBJECT }}</a>
 												{% if report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
-												<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.AUTHOR_FULL }} &raquo; {{ report.POST_TIME }}</div>
+												<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ report.POST_TIME }}</div>
 												<div class="md:hidden {{ row_meta }}">
 													{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ report.REPORT_TIME }}
 													<span aria-hidden="true">&bull;</span> <a href="{{ report.U_FORUM }}" class="{{ inline_link }}">{{ report.FORUM_NAME }}</a>
@@ -183,7 +183,7 @@
 											<div class="list-inner min-w-0">
 												<a href="{{ pm_report.U_PM_DETAILS }}" class="{{ row_title }}">{{ pm_report.PM_SUBJECT }}</a>
 												{% if pm_report.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
-												<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ pm_report.PM_AUTHOR_FULL }} &raquo; {{ pm_report.PM_TIME }}</div>
+												<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ pm_report.PM_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ pm_report.PM_TIME }}</div>
 												<div class="{{ row_meta }}">{{ lang('MESSAGE_TO') }} <span class="core-coloured">{{ pm_report.RECIPIENTS }}</span></div>
 												<div class="md:hidden {{ row_meta }}">{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ pm_report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ pm_report.REPORT_TIME }}</div>
 											</div>
@@ -217,7 +217,7 @@
 									<th scope="col" class="name p-3.5 hidden sm:table-cell text-start whitespace-nowrap">{{ lang('USERNAME') }}</th>
 									<th scope="col" class="name p-3.5 hidden lg:table-cell text-start whitespace-nowrap">{{ lang('IP') }}</th>
 									<th scope="col" class="name p-3.5 hidden md:table-cell text-start whitespace-nowrap">{{ lang('TIME') }}</th>
-									<th scope="col" class="p-3.5 pe-4 text-end"><span class="sr-only">{{ lang('VIEW_TOPIC') }} / {{ lang('VIEW_TOPIC_LOGS') }}</span></th>
+									<th scope="col" class="p-3.5 pe-4 text-end"><span class="sr-only">{{ lang('VIEW_TOPIC') ~ lang('COMMA_SEPARATOR') ~ lang('VIEW_TOPIC_LOGS') }}</span></th>
 								</tr>
 							</thead>
 							<tbody class="{{ list_body }}">

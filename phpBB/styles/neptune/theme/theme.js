@@ -644,14 +644,24 @@ function submitFormWith(form, submitter) {
 })();
 
 /**
- * Posting keys (posting page, PM compose): Ctrl/Cmd+Enter submits, plain Enter doesn't.
+ * Enter in a form field, handled once for every form (the posting page, PM compose, the UCP,
+ * MCP and confirm pages).
  *
- * The form's submit button carries .default-submit-action. prosilver submits with
- * Ctrl/Cmd+Enter from editor.js's jQuery ready handler; this style loads neither. In a
- * one-line field a plain Enter would make the browser click the form's *first* submit button
- * -- a friend's "Add" in the UCP sidebar, "Save draft" when posting -- so it is swallowed,
- * unless the field names its own button with data-enter-click="selector" (the PM recipient
- * field: "Add"), which is handled first and also works in forms without a default action.
+ * The browser answers Enter in a field by clicking the form's *first* submit button, and it does
+ * so in checkbox, radio, range, number and date fields as well as in text fields: a friend's
+ * "Add" in the UCP sidebar, "Save draft" when posting, "Delete rule" in the PM rule wizard, the
+ * avatar form uploaded uncropped from the cropper's zoom slider. So:
+ *  - a one-line field that names its own button with data-enter-click="selector" (the PM
+ *    recipient field: "Add") clicks that one, in any form;
+ *  - a form with a .default-submit-action button (the posting forms; prosilver submits with
+ *    Ctrl/Cmd+Enter from editor.js, which this style does not load) submits on Ctrl/Cmd+Enter
+ *    only, and plain Enter in any of its fields is swallowed;
+ *  - in other forms with more than one submit button, plain Enter is swallowed in the controls
+ *    where Enter has no typing meaning (checkbox, radio, range), because there the first button
+ *    is only an accident of source order. A form whose first button is meant as the default
+ *    leaves it alone: the confirm page puts an inert copy of "Yes" first for exactly that.
+ * Text fields in other forms keep the browser's behaviour (a login or search form submits), and
+ * Enter on a button, a textarea or a file field is never touched.
  */
 document.addEventListener('keydown', (event) => {
 	if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || event.defaultPrevented) {
@@ -673,21 +683,27 @@ document.addEventListener('keydown', (event) => {
 	}
 
 	const submit = field.form.querySelector('.default-submit-action');
-	if (!submit) {
-		return;
-	}
-
-	if (event.ctrlKey || event.metaKey) {
+	if (submit && (event.ctrlKey || event.metaKey)) {
 		event.preventDefault();
 		submit.click();
 		return;
 	}
 
-	if (isTextarea || ['submit', 'button', 'reset', 'image', 'checkbox', 'radio', 'file'].includes(field.type)) {
+	if (isTextarea || ['submit', 'button', 'reset', 'image', 'file'].includes(field.type)) {
 		return;
 	}
 
-	event.preventDefault();
+	if (submit) {
+		event.preventDefault();
+		return;
+	}
+
+	if (['checkbox', 'radio', 'range'].includes(field.type)) {
+		const buttons = [...field.form.querySelectorAll('input[type="submit"], input[type="image"], button[type="submit"], button:not([type])')];
+		if (buttons.length > 1 && !buttons[0].closest('[inert]')) {
+			event.preventDefault();
+		}
+	}
 });
 
 /**
@@ -2417,7 +2433,15 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 	// Raise OKLCH lightness in small steps, trimming chroma only where the colour would
 	// leave the sRGB gamut, until the colour reaches the target contrast.
+	const liftCache = new Map();
 	const liftForDark = (rgb) => {
+		const key = rgb.join(' ');
+		if (!liftCache.has(key)) {
+			liftCache.set(key, liftUncached(rgb));
+		}
+		return liftCache.get(key);
+	};
+	const liftUncached = (rgb) => {
 		if (contrastRatio(rgb, darkSurface) >= groupColourTarget) {
 			return rgb;
 		}
@@ -2950,6 +2974,17 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 		show(panelId(next));
 		next.focus();
 	});
+
+	// A field with an invalid value inside a hidden panel (a poll length of 1000 on the Poll tab)
+	// cannot take the browser's validation bubble, and Chrome then refuses to submit with only
+	// a console message. Show its panel first; the browser focuses the field right after.
+	root.closest('form')?.addEventListener('invalid', (event) => {
+		const panel = event.target.closest?.('[role="tabpanel"]');
+		const tab = panel?.hidden ? tabs.find((candidate) => panelOf(candidate) === panel) : null;
+		if (tab) {
+			show(panelId(tab));
+		}
+	}, true);
 
 	// Open a tab from script (the attachment uploader, when files are dropped on the message box)
 	root.addEventListener('tabs:show', (event) => show(event.detail));

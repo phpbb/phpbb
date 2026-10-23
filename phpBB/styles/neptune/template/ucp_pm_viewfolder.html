@@ -111,7 +111,7 @@
 							{% else %}
 								{{ lang('MESSAGE_BY_AUTHOR') }} {{ messagerow.MESSAGE_AUTHOR_FULL }}
 							{% endif %}
-							&raquo; {{ messagerow.SENT_TIME }}
+							<span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ messagerow.SENT_TIME }}
 							{% if S_UNREAD %}
 								<span aria-hidden="true">&bull;</span> {% if messagerow.FOLDER %}<a href="{{ messagerow.U_FOLDER }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ messagerow.FOLDER }}</a>{% else %}{{ lang('UNKNOWN_FOLDER') }}{% endif %}
 							{% endif %}

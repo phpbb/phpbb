@@ -59,13 +59,13 @@
 												<a href="{{ postrow.U_VIEW_DETAILS }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ subject }}</a>
 												{% if postrow.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 												{% if S_PM %}
-													<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ postrow.PM_AUTHOR_FULL }} &raquo; {{ postrow.PM_TIME }}</div>
+													<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ postrow.PM_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.PM_TIME }}</div>
 													<div class="{{ row_meta }}">{{ lang('MESSAGE_TO') }} <span class="core-coloured">{{ postrow.RECIPIENTS }}</span></div>
 												{% else %}
-													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ postrow.POST_AUTHOR_FULL }} &raquo; {{ postrow.POST_TIME }}</div>
+													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ postrow.POST_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.POST_TIME }}</div>
 												{% endif %}
 												<div class="md:hidden {{ row_meta }}">
-													{{ lang('REPORTER') ~ lang('COLON') }} {{ postrow.REPORTER_FULL }} &laquo; {{ postrow.REPORT_TIME }}
+													{{ lang('REPORTER') ~ lang('COLON') }} {{ postrow.REPORTER_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.REPORT_TIME }}
 													{% if not S_PM %}
 														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if postrow.U_VIEWFORUM %}<a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>{% else %}{{ postrow.FORUM_NAME }}{% endif %}
 													{% endif %}
@@ -75,7 +75,7 @@
 										<td class="moderation p-3.5 hidden md:table-cell align-top">
 											<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
 												<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('REPORTER') ~ lang('COLON') }}</dt>
-												<dd class="min-w-0">{{ postrow.REPORTER_FULL }} <span class="text-slate-500 dark:text-slate-400">&laquo; {{ postrow.REPORT_TIME }}</span></dd>
+												<dd class="min-w-0">{{ postrow.REPORTER_FULL }} <span class="text-slate-500 dark:text-slate-400"><span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.REPORT_TIME }}</span></dd>
 												{% if not S_PM %}
 													<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('FORUM') ~ lang('COLON') }}</dt>
 													<dd class="min-w-0">{% if postrow.U_VIEWFORUM %}<a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>{% else %}{{ postrow.FORUM_NAME }}{% endif %}</dd>

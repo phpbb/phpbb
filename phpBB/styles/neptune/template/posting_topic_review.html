@@ -77,7 +77,7 @@
 							<p class="author text-xs {{ muted }}">
 								{{ lang('POST_BY_AUTHOR') }}
 								{% if is_topic %}{% EVENT posting_topic_review_row_post_author_username_prepend %}{% else %}{% EVENT posting_review_row_post_author_username_prepend %}{% endif %}<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ row.POST_AUTHOR_FULL }}</strong>{% if is_topic %}{% EVENT posting_topic_review_row_post_author_username_append %}{% else %}{% EVENT posting_review_row_post_author_username_append %}{% endif %}
-								<span aria-hidden="true">&raquo;</span> {% if row.POST_SUBJECT %}<time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time>{% else %}{# no subject, so no title link: the time links to the post instead #}<a href="{{ row.U_MINI_POST }}" class="rounded-sm font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"><time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time></a>{% endif %}
+								<span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {% if row.POST_SUBJECT %}<time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time>{% else %}{# no subject, so no title link: the time links to the post instead #}<a href="{{ row.U_MINI_POST }}" class="rounded-sm font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"><time datetime="{{ row.POST_TIME|date('c') }}">{{ row.POST_DATE }}</time></a>{% endif %}
 							</p>
 							{% if is_topic %}{% EVENT posting_topic_review_row_post_details_after %}{% endif %}
 						</div>

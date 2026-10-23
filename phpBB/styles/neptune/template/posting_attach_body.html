@@ -91,7 +91,7 @@
 				{% EVENT posting_attach_body_attach_row_prepend %}
 				<li class="attach-row rounded-lg border border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3 aria-busy:opacity-70" data-attach-row data-attach-id="{{ attach_row.ATTACH_ID }}">
 					<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-						<span class="min-w-0 break-all text-sm font-bold" data-attach-name><a href="{{ attach_row.U_VIEW_ATTACHMENT }}" class="text-brand-700 dark:text-brand-300 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ attach_row.FILENAME }}</a></span>
+						<span class="min-w-0 break-all text-sm font-bold" data-attach-name><a href="{{ attach_row.U_VIEW_ATTACHMENT }}" target="_blank" rel="noopener" class="text-brand-700 dark:text-brand-300 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ attach_row.FILENAME }}</a></span>
 						<span class="shrink-0 text-xs text-slate-500 dark:text-slate-400" data-attach-size>{{ attach_row.FILESIZE }}</span>
 					</div>
 

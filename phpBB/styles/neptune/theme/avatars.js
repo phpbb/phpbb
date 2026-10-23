@@ -422,7 +422,7 @@
 				saved = true;
 				closeDialog();
 				showAsCurrent(dataUrl);
-				// theme.js's submitFormWith: Safari 14.1–15.x has no requestSubmit, and a throw here,
+				// theme.js's submitFormWith: Safari 15.x has no requestSubmit, and a throw here,
 				// after the dialog has closed, would leave the cropped avatar unsent without a word
 				const update = form.querySelector('input[type="submit"][name="update"]');
 				if (typeof submitFormWith === 'function') {

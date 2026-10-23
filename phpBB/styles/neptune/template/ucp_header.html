@@ -43,7 +43,7 @@
 			<summary class="md:hidden flex items-center gap-3 px-4 py-3 text-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
 				{{ Icon('font', ucp_module_icons[ucp_sel_module.LANGNAME ?? '']|default('puzzle-piece'), '', true, 'w-4 h-4 flex-shrink-0 text-brand-600 dark:text-brand-400') }}
 				<span class="flex-1 min-w-0 truncate">
-					{% if ucp_sel_module %}<span class="text-slate-500 dark:text-slate-400">{{ ucp_sel_module.L_TITLE }} /</span> {% endif %}<strong class="font-semibold text-slate-800 dark:text-white">{{ ucp_page_title }}</strong>
+					{% if ucp_sel_module %}<span class="text-slate-500 dark:text-slate-400">{{ ucp_sel_module.L_TITLE }}</span> <span aria-hidden="true" class="text-slate-400 dark:text-slate-500">/</span> {% endif %}<strong class="font-semibold text-slate-800 dark:text-white">{{ ucp_page_title }}</strong>
 				</span>
 				{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 flex-shrink-0 text-slate-400 transition-transform motion-reduce:transition-none group-open:rotate-180') }}
 			</summary>

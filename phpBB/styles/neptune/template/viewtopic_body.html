@@ -127,7 +127,7 @@
 		</h2>
 		{% if L_POLL_LENGTH or S_CAN_VOTE %}
 			<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-				{{ L_POLL_LENGTH }}{% if S_CAN_VOTE and L_POLL_LENGTH %} <span aria-hidden="true">·</span> {% endif %}{% if S_CAN_VOTE %}<span class="poll_max_votes">{{ L_MAX_VOTES }}</span>{% endif %}
+				{{ L_POLL_LENGTH }}{% if S_CAN_VOTE %} <span class="poll_max_votes">{% if L_POLL_LENGTH %}<span aria-hidden="true">·</span> {% endif %}{{ L_MAX_VOTES }}</span>{% endif %}
 			</p>
 		{% endif %}
 
@@ -196,7 +196,7 @@
 			   #unread target of "First unread post" and of view=unread (theme.js reads data-url). #}
 			{% if loop.first %}
 				{# First post on the page: no divider (see unread_from_top), only the #unread target #}
-				<a id="unread" class="anchor block scroll-mt-24"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
+				<a id="unread" class="anchor block scroll-mt-24 [&+*]:!mt-0"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
 			{% else %}
 				<div id="unread" class="anchor scroll-mt-24 flex items-center gap-3 text-2xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}>
 					<span class="h-px flex-1 bg-brand-500/50" aria-hidden="true"></span>
@@ -478,16 +478,17 @@
 
 						<!-- Attachments not placed inline: image tiles first, then files (see attachment.html) -->
 						{% if postrow.S_HAS_ATTACHMENTS %}
-							<section class="attachbox mt-6" aria-label="{{ lang('ATTACHMENTS') }}">
-								<h3 class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							{#- A labelled group, not a region with a heading: every post has one, which would repeat the landmark, and on a post without a subject an <h3> would follow the <h1> -#}
+							<div class="attachbox mt-6" role="group" aria-labelledby="attachments-{{ postrow.POST_ID }}">
+								<p id="attachments-{{ postrow.POST_ID }}" class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 									{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}
-								</h3>
+								</p>
 								<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
 									{% for attachment in postrow.attachment %}
 										<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>
 									{% endfor %}
 								</div>
-							</section>
+							</div>
 						{% endif %}
 
 						{% EVENT viewtopic_body_postrow_post_notices_before %}

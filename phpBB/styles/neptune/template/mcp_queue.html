@@ -58,7 +58,7 @@
 												<div class="list-inner min-w-0">
 													<a href="{{ postrow.U_VIEW_DETAILS }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ postrow.POST_SUBJECT }}</a>
 													{% if postrow.S_HAS_ATTACHMENTS %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
-													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ postrow.POST_AUTHOR_FULL }} &raquo; {{ postrow.POST_TIME }}</div>
+													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ postrow.POST_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.POST_TIME }}</div>
 													<div class="md:hidden {{ row_meta }}">
 														{% if not S_TOPICS %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ postrow.U_TOPIC }}" class="{{ inline_link }}">{{ postrow.TOPIC_TITLE }}</a> <span aria-hidden="true">&bull;</span> {% endif %}
 														{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>

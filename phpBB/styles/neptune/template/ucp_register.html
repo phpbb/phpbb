@@ -6,11 +6,12 @@
 
 
 		{% if PROVIDER_TEMPLATE_FILE %}
-			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
-				<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('OAUTH_REGISTRATION') }}</h2>
+			{#- Above the page <h1> (the form panel below), so its title is not a heading: a heading before the <h1> breaks the outline -#}
+			<section class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4" aria-labelledby="oauth-registration-title">
+				<p id="oauth-registration-title" class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('OAUTH_REGISTRATION') }}</p>
 
 				{% include PROVIDER_TEMPLATE_FILE %}
-			</div>
+			</section>
 		{% endif %}
 
 		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }}{% if LANG_OPTIONS %} data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}"{% endif %} class="space-y-6">
@@ -128,7 +129,7 @@
 
 			{% if S_COPPA %}
 				<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
-					<h3 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('COPPA_COMPLIANCE') }}</h3>
+					<h2 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('COPPA_COMPLIANCE') }}</h2>
 					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('COPPA_EXPLAIN') }}</p>
 				</div>
 			{% endif %}

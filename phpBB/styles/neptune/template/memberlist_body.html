@@ -227,7 +227,7 @@
 
 										<div class="min-w-0">
 											{% EVENT memberlist_body_username_prepend %}
-											<div class="c-username-title font-bold text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400">
+											<div id="member-name-{{ memberrow.S_ROW_COUNT }}" class="c-username-title font-bold text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400">
 												{{ memberrow.USERNAME_FULL }}
 												{% if memberrow.S_INACTIVE %}
 													<span class="text-xs text-red-600 dark:text-red-400 font-normal">({{ lang('INACTIVE') }})</span>
@@ -237,7 +237,7 @@
 
 											{% if S_IN_SEARCH_POPUP %}
 												<div class="mt-1 [@media(pointer:coarse)]:mt-3.5 text-xs">
-													<button type="button" data-insert-user="{{ memberrow.USERNAME }}" class="c-hit font-bold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('SELECT') }}</button>
+													<button type="button" id="member-select-{{ memberrow.S_ROW_COUNT }}" aria-labelledby="member-select-{{ memberrow.S_ROW_COUNT }} member-name-{{ memberrow.S_ROW_COUNT }}" data-insert-user="{{ memberrow.USERNAME }}" class="c-hit font-bold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('SELECT') }}</button>
 												</div>
 											{% endif %}
 										</div>

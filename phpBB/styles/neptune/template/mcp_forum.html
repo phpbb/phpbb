@@ -82,10 +82,10 @@
 												{% EVENT topiclist_row_prepend %}
 												<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 													{% if topicrow.S_SELECT_TOPIC %}
-														<a href="{{ topicrow.U_SELECT_TOPIC }}" class="c-button-secondary c-button-sm">{{ lang('SELECT_MERGE') }}</a>
+														<a href="{{ topicrow.U_SELECT_TOPIC }}" id="mcp-topic-select-{{ topicrow.TOPIC_ID }}" aria-labelledby="mcp-topic-select-{{ topicrow.TOPIC_ID }} mcp-topic-title-{{ topicrow.TOPIC_ID }}" class="c-button-secondary c-button-sm">{{ lang('SELECT_MERGE') }}</a>
 													{% endif %}
 													{% EVENT mcp_forum_topic_title_before %}
-													<a href="{{ topicrow.U_VIEW_TOPIC }}" class="topictitle font-bold text-sm {{ topicrow.S_TOPIC_MOVED ? 'text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-white' }} hover:text-brand-600 dark:hover:text-brand-400">{{ topicrow.TOPIC_TITLE }}</a>
+													<a href="{{ topicrow.U_VIEW_TOPIC }}" id="mcp-topic-title-{{ topicrow.TOPIC_ID }}" class="topictitle font-bold text-sm {{ topicrow.S_TOPIC_MOVED ? 'text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-white' }} hover:text-brand-600 dark:hover:text-brand-400">{{ topicrow.TOPIC_TITLE }}</a>
 													{% EVENT mcp_forum_topic_title_after %}
 													{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
 														<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="{{ marker }} text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40">{{ Icon('font', 'circle-question', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPIC_UNAPPROVED') }}</span></a>
@@ -120,12 +120,12 @@
 												<div class="mt-1 text-2xs {{ muted }}">
 													{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
 													{% EVENT topiclist_row_topic_by_author_before %}
-													{{ lang('POST_BY_AUTHOR') }} {% EVENT mcp_forum_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT mcp_forum_topic_author_username_append %} &raquo; {{ topicrow.FIRST_POST_TIME }}
+													{{ lang('POST_BY_AUTHOR') }} {% EVENT mcp_forum_topic_author_username_prepend %}{{ topicrow.TOPIC_AUTHOR_FULL }}{% EVENT mcp_forum_topic_author_username_append %} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ topicrow.FIRST_POST_TIME }}
 													{% EVENT topiclist_row_topic_by_author_after %}
 												</div>
 												<div class="md:hidden mt-1 text-2xs {{ muted }}">
 													{{ lang('REPLIES') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-300">{{ topicrow.REPLIES }}</strong>
-													<span aria-hidden="true">&bull;</span> {{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} &laquo; {{ topicrow.LAST_POST_TIME }}
+													<span aria-hidden="true">&bull;</span> {{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ topicrow.LAST_POST_TIME }}
 												</div>
 												{% EVENT topiclist_row_append %}
 											</div>
