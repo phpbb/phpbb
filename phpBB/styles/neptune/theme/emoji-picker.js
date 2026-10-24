@@ -3,9 +3,11 @@
  *
  * A toolbar button opens a native popover (popover="auto": top layer, light dismiss and
  * Escape come from the browser). From sm up it sits under the button; below that, CSS turns
- * it into a bottom sheet. The emoji list is loaded on first use from theme/emoji/<lang>.json,
- * falling back to en.json, so pages that never open the picker pay nothing. The picker's
- * data-langs lists the files that ship (add a language there with its file).
+ * it into a bottom sheet. The emoji list is loaded on first use from theme/<language>/emoji.json
+ * (the language directory of the board, T_THEME_LANG_NAME, next to the language's
+ * stylesheet.css, so a language pack ships its own file), falling back to theme/en/emoji.json
+ * (one failed request for a language without a file), so pages that never open the picker pay
+ * nothing.
  *
  * Data file rows: [emoji, label, keywords "a|b|c", group index, skins?]
  * skins is 1 when each tone is the emoji (without U+FE0F) followed by the modifier,
@@ -68,6 +70,12 @@
 		}
 	};
 
+	// The language of the emoji names when it is not the page's (the English file stands in for a
+	// language that has none): the names are spoken with a lang attribute so a screen reader uses
+	// the right voice (WCAG 3.1.2). Empty while the names match the page (or are English on an
+	// English page).
+	let nameLang = '';
+
 	const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
 
 	// Show the button only now that the picker can work.
@@ -84,22 +92,20 @@
 
 		const base = picker.dataset.src;
 		const version = picker.dataset.version ? '?assets_version=' + encodeURIComponent(picker.dataset.version) : '';
-		const lang = (picker.dataset.lang || 'en').toLowerCase().split(/[-_]/)[0];
-		// data-langs lists the files that exist (a missing one is a 404 on every first open); without
-		// it every language is tried
-		const shipped = picker.dataset.langs ? picker.dataset.langs.split(/\s+/) : null;
-		const files = lang === 'en' || (shipped && !shipped.includes(lang)) ? ['en'] : [lang, 'en'];
+		const dir = picker.dataset.langDir || 'en';
+		const files = dir === 'en' ? ['en'] : [dir, 'en'];
 
 		// Aborted after 60s like every other request in the style (theme.js AJAX_TIMEOUT), so a
 		// hanging request ends in the error message instead of an endless empty picker
 		const timeout = new AbortController();
 		const timer = setTimeout(() => timeout.abort(), 60000);
 
-		const tryFile = i => fetch(base + files[i] + '.json' + version, { signal: timeout.signal })
+		const tryFile = i => fetch(base + files[i] + '/emoji.json' + version, { signal: timeout.signal })
 			.then(r => {
 				if (!r.ok) {
 					throw new Error(r.status);
 				}
+				nameLang = files[i] === 'en' && !/^en([_-]|$)/i.test(dir) ? 'en' : '';
 				return r.json();
 			})
 			.catch(err => {
@@ -148,7 +154,7 @@
 
 	// The grid is one Tab stop (roving tabindex): every emoji is tabindex -1 except the one
 	// last focused, and the arrow keys below move between them.
-	const cell = e => '<button type="button" class="c-emoji" tabindex="-1" data-ch="' + escapeHtml(e.ch) + '" aria-label="' + escapeHtml(e.label) + '">' + variant(e) + '</button>';
+	const cell = e => '<button type="button" class="c-emoji" tabindex="-1" data-ch="' + escapeHtml(e.ch) + '" aria-label="' + escapeHtml(e.label) + '"' + (nameLang ? ' lang="' + nameLang + '"' : '') + '>' + variant(e) + '</button>';
 
 	const section = (id, label, list) => '<section class="c-emoji-section" data-group="' + id + '">'
 		+ '<h3 class="c-emoji-heading" id="emoji-h-' + id + '">' + escapeHtml(label) + '</h3>'
