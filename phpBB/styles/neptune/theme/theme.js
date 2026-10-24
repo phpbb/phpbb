@@ -564,13 +564,7 @@ function submitFormWith(form, submitter) {
  * is the form's default. Without JavaScript the button submits directly, as in prosilver.
  */
 (() => {
-	let lastSubmitter = null;
 	let dialog = null;
-
-	// Safari before 15.4 has no SubmitEvent.submitter: remember the last submit button pressed
-	document.addEventListener('click', (event) => {
-		lastSubmitter = event.target.closest?.('button[type="submit"], input[type="submit"]') || lastSubmitter;
-	}, true);
 
 	const getDialog = () => {
 		if (!dialog) {
@@ -596,8 +590,7 @@ function submitFormWith(form, submitter) {
 	// whether one of them cancelled the submit
 	window.addEventListener('submit', (event) => {
 		const form = event.target;
-		const submitter = event.submitter || (lastSubmitter?.form === form ? lastSubmitter : null);
-		lastSubmitter = null;
+		const submitter = event.submitter;
 		// A submit something else already cancelled (an extension's own validation, say) is
 		// not asked about: confirming would otherwise send a form that was meant to stay put
 		if (event.defaultPrevented || !submitter?.dataset.confirm) {
@@ -1962,7 +1955,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		showBarBrand(false);
 
 		new IntersectionObserver(entries => {
-			showBarBrand(!entries[0].isIntersecting);
+			// Several changes can arrive in one batch (a fast scroll past the band): the newest decides
+			showBarBrand(!entries[entries.length - 1].isIntersecting);
 		}, { threshold: 0 }).observe(siteHero);
 	}
 });
