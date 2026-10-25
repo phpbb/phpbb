@@ -2683,6 +2683,39 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 		}
 	}
 /*
+	 * A mouse has no 44px rule, but WCAG 2.5.8 wants 24px: 5px above and below turns a 15px line
+	 * into a 25px target. The text links that are the content of a list row (topic titles, names)
+	 * get the same area, since stacked lines 4px apart are one pixel short of the spacing
+	 * exception. The areas of stacked lines overlap by 6px at most. .c-hit-fine is the same area for
+	 * a link that needs no touch area (its row already is one, or a stacked line would clash).
+	 */
+@media (pointer: fine) {
+		.c-hit,
+		.c-hit-fine,
+		a.topictitle,
+		a.username,
+		a.username-coloured {
+			position: relative;
+		}
+
+		.c-hit::after,
+		.c-hit-fine::after,
+		a.topictitle::after,
+		a.username::after,
+		a.username-coloured::after {
+			content: '';
+			position: absolute;
+			inset: -0.3125rem 0;
+		}
+
+		/* A short link ("Re:", an IP) is under 24px wide. Not on names and titles: in Firefox the
+		   extra width makes a name that just fits in a truncating line end in an ellipsis. */
+		.c-hit::after,
+		.c-hit-fine::after {
+			inset-inline: -0.125rem;
+		}
+	}
+/*
 	 * The floating back-to-top button (back_to_top.html) sits 24px from the bottom edge and is 44px
 	 * tall. On a page that has it, the footer ends 5rem short of the edge so that its last line
 	 * (copyright, debug row) scrolls clear of the button instead of ending underneath it.
@@ -3845,6 +3878,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .min-h-11 {
   min-height: 2.75rem;
+}
+.min-h-6 {
+  min-height: 1.5rem;
 }
 .min-h-8 {
   min-height: 2rem;
@@ -7317,6 +7353,11 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     grid-row-start: 2;
   }
 
+  .md\:-my-1\.5 {
+    margin-top: -0.375rem;
+    margin-bottom: -0.375rem;
+  }
+
   .md\:ms-1 {
     margin-inline-start: 0.25rem;
   }
@@ -7515,6 +7556,11 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
   .md\:px-6 {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
+  }
+
+  .md\:py-1\.5 {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
   }
 
   .md\:pt-0 {

@@ -71,7 +71,7 @@
 						<div class="min-w-0 space-y-0.5">
 							{# A reply can have an empty subject: no empty heading and link then #}
 							{% if row.POST_SUBJECT %}
-								<{{ hrow }} class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ row.U_MINI_POST }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ row.POST_SUBJECT }}</a></{{ hrow }}>
+								<{{ hrow }} class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ row.U_MINI_POST }}" class="c-hit-fine rounded-sm hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ row.POST_SUBJECT }}</a></{{ hrow }}>
 							{% endif %}
 							{% if is_topic %}{% EVENT posting_topic_review_row_post_details_before %}{% endif %}
 							<p class="author text-xs {{ muted }}">

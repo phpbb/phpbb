@@ -112,7 +112,7 @@
 							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-2xs tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
 							{% for first_char in loops.first_char %}
 								{#- The current letter takes the Filled Selection fill (core sets S_SELECTED from first_char) -#}
-								<a href="{{ first_char.U_SORT }}"{% if first_char.S_SELECTED %} aria-current="page"{% endif %} class="px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center font-bold rounded transition-colors {% if first_char.S_SELECTED %}bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900{% else %}text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800{% endif %}">
+								<a href="{{ first_char.U_SORT }}"{% if first_char.S_SELECTED %} aria-current="page"{% endif %} class="px-1.5 py-0.5 min-w-6 min-h-6 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 inline-flex items-center justify-center font-bold rounded transition-colors {% if first_char.S_SELECTED %}bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900{% else %}text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800{% endif %}">
 									{{ first_char.DESC }}
 								</a>
 							{% endfor %}
@@ -258,7 +258,7 @@
 									{% for field in memberrow.custom_fields %}
 										<div>
 											{% if field.S_PROFILE_CONTACT %}
-												<a href="{{ field.PROFILE_FIELD_CONTACT }}" class="text-brand-600 dark:text-brand-400 hover:underline">
+												<a href="{{ field.PROFILE_FIELD_CONTACT }}" class="c-hit-fine text-brand-600 dark:text-brand-400 hover:underline">
 													{{ field.PROFILE_FIELD_VALUE }}
 												</a>
 											{% else %}
