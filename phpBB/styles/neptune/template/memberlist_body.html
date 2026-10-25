@@ -59,7 +59,7 @@
 						{% EVENT memberlist_body_group_desc_after %}
 
 						<div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
-							{% include 'avatar.html' with {'avatar_data': AVATAR} only %}
+							{% include 'avatar.html' with {'avatar_data': AVATAR, 'avatar_alt_empty': true} only %}
 							{% EVENT memberlist_body_group_rank_before %}
 							{% if RANK_IMG %}
 								<span class="rank-img">{{ RANK_IMG }}</span>

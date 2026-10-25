@@ -221,9 +221,9 @@
 							<div class="relative w-8 h-8 rounded-full{% if not user_tile %} bg-brand-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-sm text-brand-700 dark:text-brand-300{% endif %}">
 								<!-- User avatar, or the initial tile tinted by id (avatar.html), as on every page -->
 								{% if user_tile %}
-									{% include 'avatar.html' with {'avatar_data': CURRENT_USER_AVATAR, 'username': CURRENT_USERNAME_SIMPLE, 'avatar_size': 'size-8 text-sm', 'avatar_round': true, 'avatar_decorative': true} only %}
+									{% include 'avatar.html' with {'avatar_data': CURRENT_USER_AVATAR, 'username': CURRENT_USERNAME_SIMPLE, 'avatar_size': 'size-8 text-sm', 'avatar_round': true, 'avatar_alt_empty': true} only %}
 								{% elseif CURRENT_USER_AVATAR.src %}
-									<span class="block w-8 h-8 rounded-full overflow-hidden [&_img]:w-full [&_img]:h-full [&_img]:object-cover">{{ avatar(CURRENT_USER_AVATAR, lang('USER_AVATAR')) }}</span>
+									<span class="block w-8 h-8 rounded-full overflow-hidden [&_img]:w-full [&_img]:h-full [&_img]:object-cover">{{ avatar(CURRENT_USER_AVATAR)|replace({('alt="' ~ lang(CURRENT_USER_AVATAR.title) ~ '"'): 'alt=""'}) }}</span>
 								{% else %}
 									{{ CURRENT_USERNAME_SIMPLE|striptags|trim|first|upper|default('U') }}
 								{% endif %}

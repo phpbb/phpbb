@@ -45,10 +45,12 @@
 				{{ S_FORM_TOKEN }}
 				{#- Tab order follows the visual one: No, then Yes at the end. Enter in a field of the form (the
 				    pages that add fields) clicks the form's first submit button, so that must stay Yes: this
-				    inert, invisible copy comes first. It is not focusable and not in the accessibility tree.
-				    `invisible` (visibility: hidden) keeps it so where inert is unsupported (before Chrome 102,
-				    Firefox 112, Safari 15.5); it does not disable the button, so implicit submission still uses it. -#}
-				<div class="sr-only invisible" inert>{{ block('confirm_yes') }}</div>
+				    invisible copy comes first. `invisible` (visibility: hidden) makes it unfocusable and keeps it
+				    out of the accessibility tree, and it does not disable the button, so implicit submission
+				    still uses it. Not `inert`: Firefox then treats the default button as unusable and Enter in
+				    a field submits nothing (checked in Firefox 132; Chromium and WebKit accept either).
+				    data-default-submit tells theme.js (Enter on a checkbox) that this first button is meant. -#}
+				<div class="sr-only invisible" data-default-submit>{{ block('confirm_yes') }}</div>
 				<button type="submit" name="cancel" value="{{ lang('NO') }}" class="c-button-secondary">{{ lang('NO') }}</button>
 				{% block confirm_yes %}
 					<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="button1 button c-button-primary">{{ lang('YES') }}</button>

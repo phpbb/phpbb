@@ -236,7 +236,7 @@
 							{% elseif postrow.POSTER_AVATAR.id %}
 								{#- Initial tile tinted by id, as on every page (avatar.html). No frame: the tint already sets it
 								    off the column, and a wrapper border made it 4px larger than an image avatar (fourteenth audit). -#}
-								{% include 'avatar.html' with {'avatar_data': postrow.POSTER_AVATAR, 'username': postrow.POST_AUTHOR, 'avatar_size': 'w-12 h-12 md:w-16 md:h-16 text-lg md:text-xl', 'avatar_decorative': true} only %}
+								{% include 'avatar.html' with {'avatar_data': postrow.POSTER_AVATAR, 'username': postrow.POST_AUTHOR, 'avatar_size': 'w-12 h-12 md:w-16 md:h-16 text-lg md:text-xl', 'avatar_alt_empty': true} only %}
 							{% else %}
 								<span class="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-lg md:text-xl text-slate-600 dark:text-slate-300 select-none">
 									{{ postrow.POSTER_AVATAR.username|default(postrow.POST_AUTHOR)|first|upper }}
@@ -550,10 +550,10 @@
 			{% EVENT quickreply_editor_message_before %}
 			<div class="flex items-start gap-3">
 				{% if not CURRENT_USER_AVATAR.src and CURRENT_USER_AVATAR.id %}
-				<span class="hidden sm:flex shrink-0">{% include 'avatar.html' with {'avatar_data': CURRENT_USER_AVATAR, 'username': CURRENT_USERNAME_SIMPLE, 'avatar_size': 'size-10 text-base', 'avatar_decorative': true} only %}</span>
+				<span class="hidden sm:flex shrink-0">{% include 'avatar.html' with {'avatar_data': CURRENT_USER_AVATAR, 'username': CURRENT_USERNAME_SIMPLE, 'avatar_size': 'size-10 text-base', 'avatar_alt_empty': true} only %}</span>
 				{% else %}
 				<span class="hidden sm:flex shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 items-center justify-center font-bold text-slate-600 dark:text-slate-300 [&_img]:w-full [&_img]:h-full [&_img]:object-cover" aria-hidden="true">
-					{% if CURRENT_USER_AVATAR.src %}{{ avatar(CURRENT_USER_AVATAR, '') }}{% else %}{{ CURRENT_USERNAME_SIMPLE|striptags|trim|first|upper|default('U') }}{% endif %}
+					{% if CURRENT_USER_AVATAR.src %}{{ avatar(CURRENT_USER_AVATAR)|replace({('alt="' ~ lang(CURRENT_USER_AVATAR.title) ~ '"'): 'alt=""'}) }}{% else %}{{ CURRENT_USERNAME_SIMPLE|striptags|trim|first|upper|default('U') }}{% endif %}
 				</span>
 				{% endif %}
 				<label for="qr_message" class="sr-only">{{ lang('MESSAGE_BODY') }}</label>

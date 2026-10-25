@@ -30,6 +30,8 @@
 	{% set row_title = 'topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400' %}
 	{% set row_meta = 'mt-1 text-2xs text-slate-500 dark:text-slate-400' %}
 	{% set inline_link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
+	{# A link inside a line of text: colour alone does not set it apart (WCAG 1.4.1), see DESIGN.md "link inside muted text" #}
+	{% set sentence_link = 'font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2' %}
 	{% set empty_box = 'flex items-center gap-2.5 px-4 py-3.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 text-sm text-slate-600 dark:text-slate-400' %}
 
 	{% include 'mcp_header.html' %}
@@ -65,8 +67,8 @@
 													{% if unapproved.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
 													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ unapproved.AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ unapproved.POST_TIME }}</div>
 													<div class="md:hidden {{ row_meta }}">
-														{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ unapproved.U_TOPIC }}" class="{{ inline_link }}">{{ unapproved.TOPIC_TITLE }}</a>
-														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if unapproved.U_FORUM %}<a href="{{ unapproved.U_FORUM }}" class="{{ inline_link }}">{{ unapproved.FORUM_NAME }}</a>{% else %}{{ unapproved.FORUM_NAME }}{% endif %}
+														{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ unapproved.U_TOPIC }}" class="{{ sentence_link }}">{{ unapproved.TOPIC_TITLE }}</a>
+														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if unapproved.U_FORUM %}<a href="{{ unapproved.U_FORUM }}" class="{{ sentence_link }}">{{ unapproved.FORUM_NAME }}</a>{% else %}{{ unapproved.FORUM_NAME }}{% endif %}
 													</div>
 												</div>
 											</td>
@@ -140,13 +142,13 @@
 												<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ report.POST_TIME }}</div>
 												<div class="md:hidden {{ row_meta }}">
 													{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ report.REPORT_TIME }}
-													<span aria-hidden="true">&bull;</span> <a href="{{ report.U_FORUM }}" class="{{ inline_link }}">{{ report.FORUM_NAME }}</a>
+													<span aria-hidden="true">&bull;</span> <a href="{{ report.U_FORUM }}" class="{{ sentence_link }}">{{ report.FORUM_NAME }}</a>
 												</div>
 											</div>
 										</td>
 										<td class="moderation p-3.5 pe-4 hidden md:table-cell align-top text-2xs text-slate-500 dark:text-slate-400">
 											<div>{{ lang('REPORTED') }} {{ lang('POST_BY_AUTHOR') }} {{ report.REPORTER_FULL }} {{ lang('REPORTED_ON_DATE') }} {{ report.REPORT_TIME }}</div>
-											<div class="mt-1">{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ report.U_FORUM }}" class="{{ inline_link }}">{{ report.FORUM_NAME }}</a></div>
+											<div class="mt-1">{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ report.U_FORUM }}" class="{{ sentence_link }}">{{ report.FORUM_NAME }}</a></div>
 										</td>
 									</tr>
 								{% endfor %}

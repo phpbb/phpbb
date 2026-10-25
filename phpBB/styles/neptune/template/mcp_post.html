@@ -9,11 +9,12 @@
 	<p class="text-xs text-slate-600 dark:text-slate-400">
 		<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ label }}</strong>
 		{% if U_WHOIS %}
-			<a href="{{ U_WHOIS }}" class="font-mono {{ link }}">{{ POST_IPADDR ?: POST_IP }}</a>
-			{% if POST_IPADDR %}<span class="font-mono">({{ POST_IP }})</span>{% elseif U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
+			{# The links sit in a line of text: underlined and semibold, as colour alone does not set them apart (WCAG 1.4.1) #}
+			<a href="{{ U_WHOIS }}" class="font-mono font-semibold underline underline-offset-2 {{ link }}">{{ POST_IPADDR ?: POST_IP }}</a>
+			{% if POST_IPADDR %}<span class="font-mono">({{ POST_IP }})</span>{% elseif U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="font-semibold underline underline-offset-2 {{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
 		{% else %}
 			<span class="font-mono">{{ POST_IPADDR ? POST_IPADDR ~ ' (' ~ POST_IP ~ ')' : POST_IP }}</span>
-			{% if not POST_IPADDR and U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="{{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
+			{% if not POST_IPADDR and U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="font-semibold underline underline-offset-2 {{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
 		{% endif %}
 	</p>
 {% endmacro %}
@@ -297,7 +298,7 @@
 							<li class="p-3.5 ps-4 space-y-1">
 								<p class="text-2xs font-semibold text-slate-500 dark:text-slate-400">
 									{{ lang('REPORTED_BY') ~ lang('COLON') }}
-									{% if reports.U_REPORTER %}<a href="{{ reports.U_REPORTER }}" class="{{ link }}">{{ reports.REPORTER }}</a>{% else %}{{ reports.REPORTER }}{% endif %}
+									{% if reports.U_REPORTER %}<a href="{{ reports.U_REPORTER }}" class="font-semibold underline underline-offset-2 {{ link }}">{{ reports.REPORTER }}</a>{% else %}{{ reports.REPORTER }}{% endif %}
 									<span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ reports.REPORT_TIME }}
 								</p>
 								<p class="text-sm text-slate-700 dark:text-slate-300"><em>{{ reports.REASON_TITLE ~ lang('COLON') }} {{ reports.REASON_DESC }}</em></p>
@@ -360,7 +361,7 @@
 													{% if iprow.HOSTNAME %}
 														<a href="{{ iprow.U_WHOIS }}" class="{{ link }}">{{ iprow.HOSTNAME }}</a> <span class="font-mono text-slate-500 dark:text-slate-400">({{ iprow.IP }})</span>
 													{% else %}
-														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="{{ link }} [@media(pointer:coarse)]:after:start-0">{{ lang('LOOKUP_IP') }}</a>){% endif %}
+														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="font-semibold underline underline-offset-2 {{ link }} [@media(pointer:coarse)]:after:start-0">{{ lang('LOOKUP_IP') }}</a>){% endif %}
 													{% endif %}
 												</td>
 												<td class="posts p-3 [@media(pointer:coarse)]:py-3.5 pe-4 text-end tabular-nums">{{ iprow.NUM_POSTS }}</td>

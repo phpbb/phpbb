@@ -1,8 +1,5 @@
 {# phpBB 3.3.x / 4.x Modern Tailwind Style: notification_dropdown.html #}
 <div id="notification-menu" class="dropdown dropdown-extended dropdown-up notification-menu fixed start-2 end-2 top-[4.5rem] w-auto max-w-none sm:absolute sm:start-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[380px] sm:max-w-[380px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-50 overflow-hidden leading-normal text-slate-800 dark:text-slate-100 hidden" role="region" aria-label="{{ lang('NOTIFICATIONS') }}">
-	<!-- Pointer Caret Arrow (Aligned under Bell Trigger) -->
-	<div class="pointer hidden sm:block absolute -top-1.5 end-7 w-3.5 h-3.5 bg-slate-100 dark:bg-slate-800 border-t border-l border-slate-200 dark:border-slate-700 transform rotate-45 z-20"></div>
-
 	<div class="dropdown-contents relative z-10 flex flex-col max-h-[calc(100vh-5.5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
 		<!-- Notification Header Bar: NOTIFICATIONS (left) & Settings • Mark all read (right) -->
 		<div class="header flex items-center justify-between px-4 py-2.5 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 select-none">
@@ -72,7 +69,7 @@
 							<img src="{{ notification.AVATAR.src }}" width="{{ notification.AVATAR.width }}" height="{{ notification.AVATAR.height }}" alt="" loading="lazy" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover">
 						{% elseif notification.AVATAR.id %}
 							{#- Initial tile tinted by id (avatar.html), as on every page -#}
-							{% include 'avatar.html' with {'avatar_data': notification.AVATAR, 'avatar_size': 'w-9 h-9 sm:w-10 sm:h-10 text-sm', 'avatar_round': true, 'avatar_decorative': true} only %}
+							{% include 'avatar.html' with {'avatar_data': notification.AVATAR, 'avatar_size': 'w-9 h-9 sm:w-10 sm:h-10 text-sm', 'avatar_round': true, 'avatar_alt_empty': true} only %}
 						{% else %}
 							{#- No user behind it (a board or system notification): a neutral bell tile, decorative like
 							    the initial tiles, instead of a hard-coded "U" a screen reader read out -#}

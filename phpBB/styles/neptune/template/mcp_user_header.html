@@ -8,7 +8,7 @@
 <section class="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-5">
 	<div class="flex items-center gap-4 min-w-0 lg:flex-1">
 		<div class="w-16 flex-shrink-0">
-			{% include 'avatar.html' with {'avatar_data': USER_AVATAR, 'username': USERNAME} only %}
+			{% include 'avatar.html' with {'avatar_data': USER_AVATAR, 'username': USERNAME, 'avatar_alt_empty': true} only %}
 		</div>
 		<div class="min-w-0">
 			<h3 class="c-username-title text-base font-bold text-slate-800 dark:text-white break-words">

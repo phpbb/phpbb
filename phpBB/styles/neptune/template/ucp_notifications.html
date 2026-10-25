@@ -42,7 +42,7 @@
 										<td class="p-3.5 ps-4">
 											<div class="list-inner notification-item flex items-start gap-3">
 												<div class="relative w-10 shrink-0">
-													{% include 'avatar.html' with {'avatar_data': notification_list.AVATAR, 'avatar_size': 'size-10 text-sm', 'avatar_decorative': true} only %}
+													{% include 'avatar.html' with {'avatar_data': notification_list.AVATAR, 'avatar_size': 'size-10 text-sm', 'avatar_alt_empty': true} only %}
 													{% if notification_list.UNREAD %}<span class="c-status-dot absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-brand-500 ring-2 ring-white dark:ring-slate-900" aria-hidden="true"></span>{% endif %}
 												</div>
 												<div class="notification-text min-w-0 flex-1 space-y-0.5">

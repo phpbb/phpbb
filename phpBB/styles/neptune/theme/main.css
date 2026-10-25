@@ -985,6 +985,14 @@
 		@apply bg-slate-950;
 	}
 
+	/* Forced colours replace the brand fill of the handles with Canvas (white in light), which
+	   leaves them as faint squares on the crop frame; a system colour is kept and draws them solid */
+	@media (forced-colors: active) {
+		.c-avatar-cropper .cropper-point {
+			background-color: CanvasText;
+		}
+	}
+
 	/**
 	* Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit). White with
 	* a slate-300 border (dark: slate-900 with slate-700). It used to be a slate-100 fill, but that

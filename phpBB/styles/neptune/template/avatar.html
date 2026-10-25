@@ -8,10 +8,14 @@
 	  username     optional name for the initial, defaults to avatar_data.username
 	  avatar_size  optional size and text classes for the initial tile, default 'size-16 text-xl'
 	  avatar_round optional, true for a round tile (header, notification dropdown)
-	  avatar_decorative optional, true where the name is already beside it: an image gets
-	               alt="" and an initial tile is aria-hidden, instead of being labelled
-	               "User avatar". Do not combine it with avatar_link unless the link has other
-	               text: an image then has no name, and only a tile keeps its label in a link.
+	  avatar_alt_empty optional, a Neptune extension (not a phpBB parameter). Screen readers only,
+	               no visual change. Set it where the user's name is already beside the avatar:
+	               an image gets alt="" and an initial tile is aria-hidden, instead of being
+	               labelled "User avatar", so the name is not read twice. Core's avatar() ignores
+	               its alt argument and always prints the data's own title, so the alt is
+	               emptied in its output. Do not combine it with avatar_link unless the link
+	               has other text: an image then has no name, and only a tile keeps its label
+	               in a link.
 
 	The image keeps its own width/height and is only capped by its container. The class
 	names .avatar and .avatar-placeholder are hooks for extensions and child styles; neither
@@ -23,7 +27,7 @@
 #}
 {% set avatar_tag = avatar_link ? 'a' : 'span' %}
 {% if avatar_data.src %}
-	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar(avatar_data, avatar_decorative ? '' : lang('USER_AVATAR')) }}</{{ avatar_tag }}>
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %} class="avatar inline-block max-w-full overflow-hidden rounded-xl align-top focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">{{ avatar_alt_empty ? avatar(avatar_data)|replace({('alt="' ~ lang(avatar_data.title) ~ '"'): 'alt=""'}) : avatar(avatar_data) }}</{{ avatar_tag }}>
 {% elseif avatar_data.id %}
 	{% set username = username ?: avatar_data.username %}
 	{% set initial = username|striptags|trim(' -+_[]', 'left')|slice(0, 1)|upper %}
@@ -39,7 +43,7 @@
 	{% else %}
 		{% set avatar_colour = 'avatar-color-' ~ (avatar_data.id % 5) ~ ' ' ~ avatar_tints[avatar_data.id % 5] %}
 	{% endif %}
-	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %}{% if avatar_decorative and not avatar_link %} aria-hidden="true"{% else %}{% if not avatar_link %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}"{% endif %} class="avatar-placeholder {{ avatar_colour }} flex {{ avatar_size ?: 'size-16 text-xl' }} items-center justify-center {{ avatar_round ? 'rounded-full' : 'rounded-xl' }} font-bold select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+	<{{ avatar_tag }}{% if avatar_link %} href="{{ avatar_link }}"{% endif %}{% if avatar_alt_empty and not avatar_link %} aria-hidden="true"{% else %}{% if not avatar_link %} role="img"{% endif %} aria-label="{{ lang('USER_AVATAR') }}"{% endif %} class="avatar-placeholder {{ avatar_colour }} flex {{ avatar_size ?: 'size-16 text-xl' }} items-center justify-center {{ avatar_round ? 'rounded-full' : 'rounded-xl' }} font-bold select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
 		{% if initial %}<span aria-hidden="true">{{ initial }}</span>{% else %}{{ Icon('font', 'user', '', true) }}{% endif %}
 	</{{ avatar_tag }}>
 {% endif %}

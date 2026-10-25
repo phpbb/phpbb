@@ -655,7 +655,8 @@ function submitFormWith(form, submitter) {
  *  - in other forms with more than one submit button, plain Enter is swallowed in the controls
  *    where Enter has no typing meaning (checkbox, radio, range), because there the first button
  *    is only an accident of source order. A form whose first button is meant as the default
- *    leaves it alone: the confirm page puts an inert copy of "Yes" first for exactly that.
+ *    leaves it alone: the confirm page puts a hidden copy of "Yes" first (data-default-submit) for
+ *    exactly that.
  * Text fields in other forms keep the browser's behaviour (a login or search form submits), and
  * Enter on a button, a textarea or a file field is never touched.
  */
@@ -701,7 +702,7 @@ document.addEventListener('keydown', (event) => {
 
 	if (['checkbox', 'radio', 'range'].includes(field.type)) {
 		const buttons = [...field.form.querySelectorAll('input[type="submit"], input[type="image"], button[type="submit"], button:not([type])')];
-		if (buttons.length > 1 && !buttons[0].closest('[inert]')) {
+		if (buttons.length > 1 && !buttons[0].closest('[data-default-submit]')) {
 			event.preventDefault();
 		}
 	}
