@@ -171,12 +171,12 @@
 			{% EVENT mcp_post_text_after %}
 
 			{% if S_HAS_ATTACHMENTS %}
-				<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
-					<h4 class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h4>
+				<div class="attachbox" role="group" aria-labelledby="mcp-post-attachments">
+					<h4 id="mcp-post-attachments" class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h4>
 					<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
 						{% for attachment in loops.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 					</div>
-				</section>
+				</div>
 			{% endif %}
 
 			{% if DELETED_MESSAGE or DELETE_REASON %}

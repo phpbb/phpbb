@@ -224,7 +224,7 @@
 			<div class="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
 				<!-- Poster profile -->
-				<aside id="profile{{ postrow.POST_ID }}" class="w-full md:w-56 p-5 shrink-0 bg-slate-50/50 dark:bg-slate-900/30 flex flex-row md:flex-col items-center md:items-start justify-between md:justify-start gap-4">
+				<div id="profile{{ postrow.POST_ID }}" class="w-full md:w-56 p-5 shrink-0 bg-slate-50/50 dark:bg-slate-900/30 flex flex-row md:flex-col items-center md:items-start justify-between md:justify-start gap-4">
 					<div class="flex md:flex-col items-center md:items-start gap-3 w-full">
 						<div class="relative shrink-0">
 							{% EVENT viewtopic_body_avatar_before %}
@@ -341,7 +341,7 @@
 						</div>
 					{% endif %}
 					{% EVENT viewtopic_body_contact_fields_after %}
-				</aside>
+				</div>
 
 				<!-- Post content -->
 				<div id="post_content{{ postrow.POST_ID }}" class="flex-1 p-5 md:p-6 flex flex-col justify-between min-w-0">

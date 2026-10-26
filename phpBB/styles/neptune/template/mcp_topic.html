@@ -153,12 +153,12 @@
 
 						{% EVENT mcp_topic_postrow_attachments_before %}
 						{% if postrow.S_HAS_ATTACHMENTS %}
-							<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
-								<h5 class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h5>
+							<div class="attachbox" role="group" aria-labelledby="attachments-{{ postrow.POST_ID }}">
+								<h5 id="attachments-{{ postrow.POST_ID }}" class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h5>
 								<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
 									{% for attachment in postrow.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 								</div>
-							</section>
+							</div>
 						{% endif %}
 						{% EVENT mcp_topic_postrow_attachments_after %}
 					</article>

@@ -105,12 +105,12 @@
 					{# S_HAS_ATTACHMENTS is per row. The old reply-page copy also tested
 					   loops.topic_review_row.attachment, i.e. the whole loop, which is never set. #}
 					{% if row.S_HAS_ATTACHMENTS %}
-						<section class="attachbox" aria-label="{{ lang('ATTACHMENTS') }}">
-							<p class="mb-2 text-2xs font-bold uppercase tracking-wider {{ muted }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</p>
+						<div class="attachbox" role="group" aria-labelledby="attachments-{{ row.POST_ID }}">
+							<p id="attachments-{{ row.POST_ID }}" class="mb-2 text-2xs font-bold uppercase tracking-wider {{ muted }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</p>
 							<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
 								{% for attachment in row.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
 							</div>
-						</section>
+						</div>
 					{% endif %}
 
 					{% if can_quote %}
