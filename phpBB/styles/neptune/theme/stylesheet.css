@@ -8144,6 +8144,14 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
     }
   }
 }
+@media(pointer:fine) {
+
+  .\[\@media\(pointer\:fine\)\]\:after\:-inset-x-1\.5::after {
+    content: var(--tw-content);
+    left: -0.375rem;
+    right: -0.375rem;
+  }
+}
 @media(pointer:coarse) {
 
   input+.\[\@media\(pointer\:coarse\)\]\:\[input\+\&\]\:ms-3 {

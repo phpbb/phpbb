@@ -13,9 +13,9 @@
 			<div>
 				<ul class="space-y-2 [@media(pointer:coarse)]:space-y-0 text-sm text-slate-500 dark:text-slate-400">
 					{% EVENT navbar_footer_right_side_prepend %}
-					<li><a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('FAQ') }}</a></li>
+					<li><a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="c-hit-fine hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('FAQ') }}</a></li>
 					{% if not S_IS_BOT and S_DISPLAY_MEMBERLIST %}
-						<li><a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('MEMBERLIST') }}</a></li>
+						<li><a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="c-hit-fine hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('MEMBERLIST') }}</a></li>
 					{% endif %}
 					{% EVENT overall_footer_teamlink_before %}
 					{% if U_TEAM %}
