@@ -1616,7 +1616,7 @@
 		.c-emoji-picker {
 			@apply w-full max-w-none rounded-b-none rounded-t-2xl border-x-0 border-b-0 px-4 pt-2;
 			inset: auto 0 0 0;
-			padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+			padding-bottom: 0.75rem;
 		}
 
 		.c-emoji-picker:popover-open {

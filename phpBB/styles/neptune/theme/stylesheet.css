@@ -3447,7 +3447,7 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 		padding-right: 1rem;
 		padding-top: 0.5rem;
 		inset: auto 0 0 0;
-		padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+		padding-bottom: 0.75rem;
 	}
 
 	.c-emoji-picker:popover-open {
@@ -4988,9 +4988,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .pb-8 {
 	padding-bottom: 2rem;
-}
-.pb-\[max\(1rem\2c env\(safe-area-inset-bottom\)\)\] {
-	padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 .pe-1 {
 	padding-inline-end: 0.25rem;

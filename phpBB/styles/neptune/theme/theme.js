@@ -902,11 +902,37 @@ document.addEventListener('mousedown', (event) => {
  * Without JavaScript, or with a modifier key, the link opens the page as usual. The search
  * page (memberlist_body.html, S_IN_SEARCH_POPUP) writes the chosen names into this page's
  * field and then fires 'phpbb:member-search-done' on this window.
+ *
+ * Where <dialog> is missing (before Firefox 98) the page opens in a popup window, as in
+ * prosilver, rather than in a tab; if the browser blocks the popup the link opens as usual.
  */
+
+/**
+ * Open a link's page in a popup window, sized and named as prosilver's popup() does.
+ *
+ * @param {HTMLAnchorElement} link
+ * @param {Event} event Click event; its default is cancelled when the popup opened
+ * @param {number} width
+ * @param {number} height
+ * @param {string} name Window name, so a second click reuses the window
+ */
+const openPopupWindow = (link, event, width, height, name) => {
+	const popup = window.open(link.href, name, `height=${height},resizable=yes,scrollbars=yes,width=${width}`);
+	if (popup) {
+		event.preventDefault();
+		popup.focus();
+	}
+};
+
 document.addEventListener('click', (event) => {
 	const link = event.target.closest?.('a[data-member-search]');
 	const dialog = document.getElementById('member-search-dialog');
-	if (!link || typeof dialog?.showModal !== 'function' || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+	if (!link || !dialog || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+		return;
+	}
+
+	if (typeof dialog.showModal !== 'function') {
+		openPopupWindow(link, event, 760, 570, '_usersearch');
 		return;
 	}
 
@@ -948,7 +974,8 @@ document.addEventListener('DOMContentLoaded', () => {
  *
  * <a data-frame-dialog="smilies-dialog" href="…"> loads its href into the iframe of the
  * <dialog data-frame-dialog-host> it names. Without JavaScript, or with a modifier key, the
- * link opens the page in a new tab as usual (target="_blank" rel="opener"). The iframe keeps
+ * link opens the page in a new tab as usual (target="_blank" rel="opener"); where <dialog> is
+ * missing (before Firefox 98) it opens in a popup window, as in prosilver. The iframe keeps
  * its page between openings. The framed page closes the dialog by firing
  * 'phpbb:frame-dialog-close' on this window (Escape inside an iframe never reaches the
  * dialog); [data-dialog-close] buttons close it too.
@@ -967,7 +994,12 @@ document.addEventListener('click', (event) => {
 
 	const dialog = document.getElementById(link.dataset.frameDialog);
 	const frame = dialog?.querySelector('iframe');
-	if (!frame || typeof dialog.showModal !== 'function') {
+	if (!frame) {
+		return;
+	}
+
+	if (typeof dialog.showModal !== 'function') {
+		openPopupWindow(link, event, 750, 350, '_phpbbsmilies');
 		return;
 	}
 
