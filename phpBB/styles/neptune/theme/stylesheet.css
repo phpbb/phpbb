@@ -5953,6 +5953,7 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	.c-button-danger,
 	.c-button-danger-outline,
 	.watch-topic-link,
+	.forum-watch-link,
 	.bookmark-link,
 	[role="button"],
 	.pagination-list,
@@ -6031,11 +6032,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	content: var(--tw-content);
 	inset: 0px;
 }
-.after\:-inset-x-2\.5::after {
-	content: var(--tw-content);
-	left: -0.625rem;
-	right: -0.625rem;
-}
 .after\:-inset-y-2\.5::after {
 	content: var(--tw-content);
 	top: -0.625rem;
@@ -6048,14 +6044,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .after\:-start-3::after {
 	content: var(--tw-content);
 	inset-inline-start: -0.75rem;
-}
-.after\:-top-2\.5::after {
-	content: var(--tw-content);
-	top: -0.625rem;
-}
-.after\:bottom-0::after {
-	content: var(--tw-content);
-	bottom: 0px;
 }
 .last\:border-0:last-child {
 	border-width: 0px;
@@ -7404,6 +7392,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	.md\:flex {
 		display: flex;
 	}
+	.md\:inline-flex {
+		display: inline-flex;
+	}
 	.md\:table-cell {
 		display: table-cell;
 	}
@@ -7873,9 +7864,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	.\[\@media\(pointer\:coarse\)\]\:\!mt-3\.5 {
 		margin-top: 0.875rem !important;
 	}
-	.\[\@media\(pointer\:coarse\)\]\:mb-2\.5 {
-		margin-bottom: 0.625rem;
-	}
 	.\[\@media\(pointer\:coarse\)\]\:mb-3\.5 {
 		margin-bottom: 0.875rem;
 	}
@@ -8035,10 +8023,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 		content: var(--tw-content);
 		left: -1rem;
 		right: -1rem;
-	}
-	.\[\@media\(pointer\:coarse\)\]\:after\:-bottom-2\.5::after {
-		content: var(--tw-content);
-		bottom: -0.625rem;
 	}
 	.\[\@media\(pointer\:coarse\)\]\:after\:start-0::after {
 		content: var(--tw-content);

@@ -177,8 +177,8 @@
 				</div>
 
 				<!-- Stats and Last Post -->
-				{# On phones the strip only carries the last post, so a forum without one gets no strip #}
-				{% set has_strip = forumrow.LAST_POST_TIME_RFC3339 or forumrow.U_UNAPPROVED_TOPICS or forumrow.U_UNAPPROVED_POSTS %}
+				{# On phones the strip only carries the last post (or the unapproved-topics note), so a forum without either gets no strip #}
+				{% set has_strip = forumrow.LAST_POST_TIME_RFC3339 or forumrow.U_UNAPPROVED_TOPICS %}
 				<div class="{% if has_strip %}flex{% else %}hidden md:flex{% endif %} items-center gap-6 md:justify-end border-t border-slate-100 dark:border-slate-800/40 pt-2.5 md:border-none md:pt-0 w-full md:w-auto">
 					<div class="hidden md:flex items-center gap-6 text-center">
 						<div class="topics w-14">
@@ -192,20 +192,13 @@
 					</div>
 
 					<div class="lastpost min-w-0 w-full md:w-44 md:text-end text-xs text-slate-500 dark:text-slate-400 leading-tight">
-						{% if forumrow.U_UNAPPROVED_TOPICS %}
-							<a href="{{ forumrow.U_UNAPPROVED_TOPICS }}" title="{{ lang('TOPICS_UNAPPROVED') }}" class="relative inline-flex items-center justify-center w-6 h-6 rounded after:absolute after:-inset-x-2.5 after:-top-2.5 after:bottom-0 [@media(pointer:coarse)]:after:-bottom-2.5 [@media(pointer:coarse)]:mb-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
-								{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ lang('TOPICS_UNAPPROVED') }}</span>
-							</a>
-						{% elseif forumrow.U_UNAPPROVED_POSTS %}
-							<a href="{{ forumrow.U_UNAPPROVED_POSTS }}" title="{{ lang('POSTS_UNAPPROVED_FORUM') }}" class="relative inline-flex items-center justify-center w-6 h-6 rounded after:absolute after:-inset-x-2.5 after:-top-2.5 after:bottom-0 [@media(pointer:coarse)]:after:-bottom-2.5 [@media(pointer:coarse)]:mb-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
-								{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POSTS_UNAPPROVED_FORUM') }}</span>
-							</a>
-						{% endif %}
-
+						{# The unapproved link is a moderator shortcut: an icon after the last poster from md up, never on phones (as in prosilver) #}
+						{% set unapproved_url = forumrow.U_UNAPPROVED_TOPICS ?: forumrow.U_UNAPPROVED_POSTS %}
+						{% set unapproved_title = forumrow.U_UNAPPROVED_TOPICS ? lang('TOPICS_UNAPPROVED') : lang('POSTS_UNAPPROVED_FORUM') %}
 						{% if forumrow.LAST_POST_TIME_RFC3339 %}
 							{% if forumrow.S_DISPLAY_SUBJECT %}
 								{% EVENT forumlist_body_last_post_title_prepend %}
-								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject c-hit font-black text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 block min-w-0 text-xs mb-1 [@media(pointer:coarse)]:mb-3.5{% if forumrow.U_UNAPPROVED_TOPICS or forumrow.U_UNAPPROVED_POSTS %} [@media(pointer:coarse)]:mt-3.5{% endif %}">
+								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject c-hit font-black text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 block min-w-0 text-xs mb-1 [@media(pointer:coarse)]:mb-3.5">
 									{#- truncate on an inner span: on the link it would clip the c-hit area (DESIGN.md) -#}
 									<span class="block truncate">{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}</span>
 								</a>
@@ -220,6 +213,11 @@
 										{{ Icon('font', 'arrow-up-right-from-square', '', true, 'fas w-3 h-3') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
 									</a>
 								{% endif %}
+								{% if unapproved_url %}
+									<a href="{{ unapproved_url }}" title="{{ unapproved_title }}" class="relative hidden md:inline-flex shrink-0 items-center justify-center w-6 h-6 -my-1.5 md:ms-1 align-middle rounded after:absolute after:-inset-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
+										{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_title }}</span>
+									</a>
+								{% endif %}
 							</span>
 							<span class="md:hidden" aria-hidden="true">&bull;</span>
 							<time datetime="{{ forumrow.LAST_POST_TIME_RFC3339 }}" class="inline md:block md:mt-0.5 text-xs text-slate-500 dark:text-slate-400 font-medium">{{ forumrow.LAST_POST_TIME }}</time>
@@ -227,6 +225,9 @@
 							<span class="text-slate-500 dark:text-slate-400 italic text-xs">
 								{% if forumrow.U_UNAPPROVED_TOPICS %}
 									{{ lang('TOPIC_UNAPPROVED_FORUM', forumrow.TOPICS) }}
+									<a href="{{ unapproved_url }}" title="{{ unapproved_title }}" class="relative hidden md:inline-flex shrink-0 items-center justify-center w-6 h-6 -my-1.5 md:ms-1 align-middle rounded after:absolute after:-inset-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
+										{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_title }}</span>
+									</a>
 								{% else %}
 									{{ lang('NO_POSTS') }}
 								{% endif %}
