@@ -2180,6 +2180,7 @@ function submit_post($mode, $subject, $username, $topic_type, &$poll_ary, &$data
 			$sql = 'SELECT attach_id, filesize, physical_filename
 				FROM ' . ATTACHMENTS_TABLE . '
 				WHERE ' . $db->sql_in_set('attach_id', array_keys($orphan_rows)) . '
+					AND in_message = 0
 					AND is_orphan = 1
 					AND poster_id = ' . $user->data['user_id'];
 			$result = $db->sql_query($sql);
@@ -2227,6 +2228,7 @@ function submit_post($mode, $subject, $username, $topic_type, &$poll_ary, &$data
 				$attach_sql = array(
 					'post_msg_id'		=> $data_ary['post_id'],
 					'topic_id'			=> $data_ary['topic_id'],
+					'in_message'		=> 0,
 					'is_orphan'			=> 0,
 					'poster_id'			=> $poster_id,
 					'attach_comment'	=> $attach_row['attach_comment'],

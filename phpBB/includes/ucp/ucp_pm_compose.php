@@ -639,7 +639,7 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 
 	// Always check if the submitted attachment data is valid and belongs to the user.
 	// Further down (especially in submit_post()) we do not check this again.
-	$message_parser->get_submitted_attachment_data();
+	$message_parser->get_submitted_attachment_data(false, ($action == 'edit') ? (int) $msg_id : 0, true);
 
 	if ($message_attachment && !$submit && !$refresh && !$preview && $action == 'edit')
 	{
@@ -871,6 +871,12 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 		if ($message_parser->check_attachment_form_token($language, $request, 'ucp_pm_compose'))
 		{
 			$message_parser->parse_attachments('fileupload', $action, 0, $submit, $preview, $refresh, true);
+		}
+
+		// Check attachment quota against the actually submitted attachments
+		if ($submit && !phpbb_check_attachment_quota($action, $message_parser->attachment_data, (int) $msg_id, 0, true))
+		{
+			$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota(true));
 		}
 
 		if (count($message_parser->warn_msg) && !($remove_u || $remove_g || $add_to || $add_bcc))

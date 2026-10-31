@@ -1878,6 +1878,7 @@ function submit_pm($mode, $subject, &$data_ary, $put_in_outbox = true)
 				$attach_sql = array(
 					'post_msg_id'		=> $data_ary['msg_id'],
 					'topic_id'			=> 0,
+					'in_message'		=> 1,
 					'is_orphan'			=> 0,
 					'poster_id'			=> $data_ary['from_user_id'],
 					'attach_comment'	=> $attach_row['attach_comment'],

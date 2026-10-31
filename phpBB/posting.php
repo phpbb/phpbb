@@ -680,7 +680,7 @@ unset($uninit);
 
 // Always check if the submitted attachment data is valid and belongs to the user.
 // Further down (especially in submit_post()) we do not check this again.
-$message_parser->get_submitted_attachment_data($post_data['poster_id']);
+$message_parser->get_submitted_attachment_data($post_data['poster_id'], ($mode == 'edit') ? (int) $post_id : 0);
 
 if ($post_data['post_attachment'] && !$submit && !$refresh && !$preview && $mode == 'edit')
 {
@@ -1050,6 +1050,12 @@ if ($submit || $preview || $refresh)
 	if ($message_parser->check_attachment_form_token($language, $request, 'posting'))
 	{
 		$message_parser->parse_attachments('fileupload', $mode, $forum_id, $submit, $preview, $refresh);
+	}
+
+	// Check attachment quota against the actually submitted attachments
+	if ($submit && !phpbb_check_attachment_quota($mode, $message_parser->attachment_data, (int) $post_id, (int) $forum_id))
+	{
+		$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota());
 	}
 
 	/**
