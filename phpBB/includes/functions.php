@@ -2046,14 +2046,14 @@ function generate_link_hash($link_name)
 
 
 /**
-* checks a link hash - for GET requests
+* Checks a link hash - for GET requests
 * @param string $token the submitted token
 * @param string $link_name The name of the link
 * @return boolean true if all is fine
 */
 function check_link_hash($token, $link_name)
 {
-	return hash_equals(generate_link_hash($link_name), $token);
+	return hash_equals(generate_link_hash($link_name), (string) $token);
 }
 
 /**
@@ -2153,7 +2153,7 @@ function check_form_key($form_name, $timespan = false)
 *		message text is _CONFIRM appended to title.
 *		If title cannot be found in user->lang a default one is displayed
 *		If title_CONFIRM cannot be found in user->lang the text given is used.
-*		 If title is an array, the first array value is used as explained per above,
+*		If title is an array, the first array value is used as explained per above,
 *		all other array values are sent as parameters to the language function.
 * @param string $hidden Hidden variables
 * @param string $html_body Template used for confirm box
