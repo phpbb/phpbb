@@ -18,7 +18,7 @@ class extend_confirm_key_length extends \phpbb\db\migration\migration
 	static public function depends_on()
 	{
 		return [
-			'\phpbb\db\migration\data\v33x\v3317'
+			'\phpbb\db\migration\data\v33x\v3319'
 		];
 	}
 
