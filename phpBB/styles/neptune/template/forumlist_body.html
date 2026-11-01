@@ -57,7 +57,7 @@
 							<span class="forum-image block mb-1.5">{% EVENT forumlist_body_forum_image_prepend %}{{ forumrow.FORUM_IMAGE|raw }}{% EVENT forumlist_body_forum_image_append %}</span>
 							{% EVENT forumlist_body_forum_image_after %}
 						{% endif %}
-						<h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-white leading-snug">
+						<h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug">
 							<a href="{{ forumrow.U_VIEWFORUM }}" class="forumtitle hover:text-brand-600 dark:hover:text-brand-400 transition-colors inline-flex items-center gap-1.5">
 								{{ forumrow.FORUM_NAME }}
 								{{ Icon('font', 'arrow-up-right-from-square', '', true, 'w-3.5 h-3.5 text-slate-500 dark:text-slate-400') }}
@@ -117,7 +117,7 @@
 							{% EVENT forumlist_body_forum_image_after %}
 						{% endif %}
 
-						<h3 class="text-base sm:text-lg font-black text-slate-800 dark:text-white leading-snug flex items-center gap-2">
+						<h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug flex items-center gap-2">
 							<a href="{{ forumrow.U_VIEWFORUM }}" id="forum-title-{{ forumrow.FORUM_ID }}" class="forumtitle hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ forumrow.FORUM_NAME }}</a>
 							{% if S_ENABLE_FEEDS and forumrow.S_FEED_ENABLED %}
 								{# Per-forum RSS feed icon. Disabled by default; uncomment to enable it on the board index. #}
@@ -198,7 +198,7 @@
 						{% if forumrow.LAST_POST_TIME_RFC3339 %}
 							{% if forumrow.S_DISPLAY_SUBJECT %}
 								{% EVENT forumlist_body_last_post_title_prepend %}
-								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject c-hit font-black text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 block min-w-0 text-xs mb-1 [@media(pointer:coarse)]:mb-3.5">
+								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject c-hit font-semibold text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 block min-w-0 text-xs mb-1 [@media(pointer:coarse)]:mb-3.5">
 									{#- truncate on an inner span: on the link it would clip the c-hit area (DESIGN.md) -#}
 									<span class="block truncate">{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}</span>
 								</a>

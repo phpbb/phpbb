@@ -225,7 +225,7 @@ Open Sans ships with the style as local font files (weights 300 to 800, upright 
 ### Hierarchy
 - **Headline** (900, `text-xl` 1.25rem rising to `text-2xl` 1.5rem, tight tracking): the title of a page that is the content: the topic page, posting, search, report and email forms step up at md, the others (forum, search results, FAQ, profile, group, message box, confirm page) at sm. The message box, confirm page and member list use 700, not 900.
 - **Panel title** (900, `text-lg` 1.125rem rising to `text-xl` 1.25rem from sm, tight tracking): the heading of a User or Moderator Control Panel page and of the sign-in, registration and password pages. It is the most common page heading (about 48 of the page titles).
-- **Title** (700 to 900, 1rem to 1.125rem): post subjects and panel headings.
+- **Title** (700 to 900, 1rem to 1.125rem): post subjects and panel headings. On the forum list the forum name is 700 and the last-post subject under it 600, so the name still outranks the topic title (marc, 2026-11-01; both were 900, which renders as 800).
 - **Body** (400, 0.875rem rising to 1rem from md, line-height 1.625): post content.
 - **UI** (400 to 600, 0.875rem; 0.75rem for metadata): rows, forms, navigation, timestamps.
 - **Label** (700 to 800, 0.625rem to 0.6875rem, uppercase, 0.05em tracking): column headings, section labels, status tags.
