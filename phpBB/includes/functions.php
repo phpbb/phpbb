@@ -2178,27 +2178,20 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		return hash_hmac('sha256', (string) $user->data['user_id'] . '|' . (string) $user->session_id . '|' . (string) $user->data['user_form_salt'] . '|' . (string) $creation_time, (string) $confirm_key);
 	};
 
+	$submitted_token = $request->variable('confirm_token', '', false, \phpbb\request\request_interface::POST);
+	$submitted_time = $request->variable('confirm_time', 0, false, \phpbb\request\request_interface::POST);
+	$last_confirm_key = (string) ($user->data['user_last_confirm_key'] ?? '');
+
+	// Verify the token before checking its age, so only genuine tokens can be treated as expired
+	$token_valid = $last_confirm_key !== '' && $submitted_token !== '' && $submitted_time > 0
+		&& hash_equals($create_confirm_hmac($submitted_time, $last_confirm_key), $submitted_token);
+
+	$timespan = ($config['form_token_lifetime'] == -1) ? -1 : max(30, $config['form_token_lifetime']);
+	$token_expired = $token_valid && $timespan !== -1 && (time() - $submitted_time) > $timespan;
+
 	if ($check && $confirm)
 	{
-		$confirm_token = $request->variable('confirm_token', '', false, \phpbb\request\request_interface::POST);
-		$confirm_time = $request->variable('confirm_time', 0, false, \phpbb\request\request_interface::POST);
-		$confirm_key = $user->data['user_last_confirm_key'];
-
-		if (!$confirm_key || !$confirm_token || !$confirm_time)
-		{
-			return false;
-		}
-
-		// Check if the token has expired
-		$timespan = ($config['form_token_lifetime'] == -1) ? -1 : max(30, $config['form_token_lifetime']);
-		if ($timespan !== -1 && (time() - $confirm_time) > $timespan)
-		{
-			return false;
-		}
-
-		$expected_token = $create_confirm_hmac($confirm_time, $confirm_key);
-
-		if (!hash_equals($expected_token, $confirm_token))
+		if (!$token_valid || $token_expired)
 		{
 			return false;
 		}
@@ -2209,7 +2202,7 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		];
 		$sql = 'UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', $sql_ary) . '
 			WHERE user_id = ' . (int) $user->data['user_id'] . "
-				AND user_last_confirm_key = '" . $db->sql_escape($confirm_key) . "'";
+				AND user_last_confirm_key = '" . $db->sql_escape($last_confirm_key) . "'";
 		$db->sql_query($sql);
 
 		if ($db->sql_affectedrows() !== 1)
@@ -2261,11 +2254,16 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		'body' => $html_body)
 	);
 
-	// If a confirm token already, we better do not re-use it (something very strange is going on...)
-	if ($request->variable('confirm_token', '', false, \phpbb\request\request_interface::POST))
+	// A submitted confirm token was not accepted. Only a genuine but expired token may lead to a new confirm box,
+	// anything else is cancelled.
+	if ($submitted_token !== '')
 	{
-		// This should not occur, therefore we cancel the operation to safe the user
-		return false;
+		if (!$token_expired)
+		{
+			return false;
+		}
+
+		$confirm_text = $language->lang('CONFIRM_EXPIRED', $confirm_text);
 	}
 
 	// re-add sid / transform & to &amp; for user->page (user->page is always using &)
