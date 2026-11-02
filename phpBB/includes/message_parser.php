@@ -1564,7 +1564,7 @@ class parse_message extends bbcode_firstpass
 		$max_attachments = phpbb_get_attachment_quota($config, $is_message);
 		$forum_id = ($is_message) ? 0 : $forum_id;
 
-		if ($submit && in_array($mode, array('post', 'reply', 'quote', 'quotepost', 'edit', 'forward')))
+		if ($submit && in_array($mode, ['post', 'reply', 'quote', 'quotepost', 'edit', 'forward']))
 		{
 			$bypass_attach_limit = $auth->acl_gets('a_', 'm_', $forum_id);
 

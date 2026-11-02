@@ -15,6 +15,9 @@ require_once __DIR__ . '/../../phpBB/includes/functions_content.php';
 
 class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_case
 {
+	/** @var \phpbb\config\config */
+	protected $config;
+
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
@@ -34,21 +37,22 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 		$user = new \phpbb\user(new \phpbb\language\language($lang_loader), '\phpbb\datetime');
 		$user->data['user_id'] = 2;
 		$user->add_lang('posting');
-		$config = new \phpbb\config\config(array(
+		$this->config = new \phpbb\config\config([
 			'max_attachments'		=> 2,
 			'max_attachments_pm'	=> 3,
-		));
+		]);
+		$config = $this->config;
 		$auth = new \phpbb\auth\auth();
-		$auth->acl = $auth->cache = array();
-		$auth->acl_options = array('global' => array(), 'local' => array());
+		$auth->acl = $auth->cache = [];
+		$auth->acl_options = ['global' => [], 'local' => []];
 	}
 
 	public function data_get_attachment_quota()
 	{
-		return array(
-			array(false, 2),
-			array(true, 3),
-		);
+		return [
+			[false, 2],
+			[true, 3],
+		];
 	}
 
 	/**
@@ -56,30 +60,30 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 	 */
 	public function test_get_attachment_quota($is_message, $expected)
 	{
-		$this->assertSame($expected, phpbb_get_attachment_quota($is_message));
+		$this->assertSame($expected, phpbb_get_attachment_quota($this->config, $is_message));
 	}
 
 	public function test_get_submitted_attachment_count()
 	{
-		$attachment_data = array(
-			array('attach_id' => 2, 'is_orphan' => 1),
-			array('attach_id' => 3, 'is_orphan' => 1),
-			array('attach_id' => 3, 'is_orphan' => 1),
-			array('attach_id' => 4, 'is_orphan' => 1),
-			array('attach_id' => 1, 'is_orphan' => 0),
-			array('attach_id' => 6, 'is_orphan' => 1),
-		);
+		$attachment_data = [
+			['attach_id' => 2, 'is_orphan' => 1],
+			['attach_id' => 3, 'is_orphan' => 1],
+			['attach_id' => 3, 'is_orphan' => 1],
+			['attach_id' => 4, 'is_orphan' => 1],
+			['attach_id' => 1, 'is_orphan' => 0],
+			['attach_id' => 6, 'is_orphan' => 1],
+		];
 
 		$this->assertSame(2, phpbb_get_submitted_attachment_count($attachment_data));
 		$this->assertSame(1, phpbb_get_submitted_attachment_count($attachment_data, true));
-		$this->assertSame(0, phpbb_get_submitted_attachment_count(array()));
+		$this->assertSame(0, phpbb_get_submitted_attachment_count([]));
 	}
 
 	public function test_get_submitted_attachment_count_ignores_other_context()
 	{
-		$attachment_data = array(
-			array('attach_id' => 6, 'is_orphan' => 1),
-		);
+		$attachment_data = [
+			['attach_id' => 6, 'is_orphan' => 1],
+		];
 
 		$this->assertSame(0, phpbb_get_submitted_attachment_count($attachment_data));
 		$this->assertSame(1, phpbb_get_submitted_attachment_count($attachment_data, true));
@@ -100,9 +104,9 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 
 		$config['max_attachments'] = 0;
 
-		$this->assertTrue(phpbb_check_attachment_quota('edit', array(
-			array('attach_id' => 1, 'is_orphan' => 0),
-		), 1, 1));
+		$this->assertTrue(phpbb_check_attachment_quota('edit', [
+			['attach_id' => 1, 'is_orphan' => 0],
+		], 1, 1));
 	}
 
 	public function test_check_attachment_quota_rejects_exceeding_quota()
@@ -111,9 +115,9 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 
 		$config['max_attachments'] = 1;
 
-		$this->assertFalse(phpbb_check_attachment_quota('edit', array(
-			array('attach_id' => 2, 'is_orphan' => 1),
-		), 1, 1));
+		$this->assertFalse(phpbb_check_attachment_quota('edit', [
+			['attach_id' => 2, 'is_orphan' => 1],
+		], 1, 1));
 	}
 
 	public function test_check_attachment_quota_rejects_adding_when_already_over_quota()
@@ -122,10 +126,10 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 
 		$config['max_attachments'] = 0;
 
-		$this->assertFalse(phpbb_check_attachment_quota('edit', array(
-			array('attach_id' => 1, 'is_orphan' => 0),
-			array('attach_id' => 2, 'is_orphan' => 1),
-		), 1, 1));
+		$this->assertFalse(phpbb_check_attachment_quota('edit', [
+			['attach_id' => 1, 'is_orphan' => 0],
+			['attach_id' => 2, 'is_orphan' => 1],
+		], 1, 1));
 	}
 
 	public function test_check_attachment_quota_rejects_new_post()
@@ -134,9 +138,9 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 
 		$config['max_attachments'] = 0;
 
-		$this->assertFalse(phpbb_check_attachment_quota('post', array(
-			array('attach_id' => 2, 'is_orphan' => 1),
-		), 0, 1));
+		$this->assertFalse(phpbb_check_attachment_quota('post', [
+			['attach_id' => 2, 'is_orphan' => 1],
+		], 0, 1));
 	}
 
 	public function test_check_attachment_quota_rejects_private_message()
@@ -145,9 +149,9 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 
 		$config['max_attachments_pm'] = 1;
 
-		$this->assertFalse(phpbb_check_attachment_quota('edit', array(
-			array('attach_id' => 6, 'is_orphan' => 1),
-		), 1, 0, true));
+		$this->assertFalse(phpbb_check_attachment_quota('edit', [
+			['attach_id' => 6, 'is_orphan' => 1],
+		], 1, 0, true));
 	}
 
 	public function test_check_attachment_quota_bypasses_moderators()
@@ -155,12 +159,12 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 		global $auth, $config;
 
 		$config['max_attachments'] = 0;
-		$auth->acl_options = array('global' => array('a_' => 0, 'm_' => 1), 'local' => array());
-		$auth->acl = array(0 => array(0 => false, 1 => true));
-		$auth->cache = array();
+		$auth->acl_options = ['global' => ['a_' => 0, 'm_' => 1], 'local' => []];
+		$auth->acl = [0 => [0 => false, 1 => true]];
+		$auth->cache = [];
 
-		$this->assertTrue(phpbb_check_attachment_quota('edit', array(
-			array('attach_id' => 2, 'is_orphan' => 1),
-		), 1, 1));
+		$this->assertTrue(phpbb_check_attachment_quota('edit', [
+			['attach_id' => 2, 'is_orphan' => 1],
+		], 1, 1));
 	}
 }

@@ -1055,7 +1055,7 @@ if ($submit || $preview || $refresh)
 	// Check attachment quota against the actually submitted attachments
 	if ($submit && !phpbb_check_attachment_quota($mode, $message_parser->attachment_data, (int) $post_id, (int) $forum_id))
 	{
-		$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota());
+		$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota($config));
 	}
 
 	/**

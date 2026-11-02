@@ -876,7 +876,7 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 		// Check attachment quota against the actually submitted attachments
 		if ($submit && !phpbb_check_attachment_quota($action, $message_parser->attachment_data, (int) $msg_id, 0, true))
 		{
-			$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota(true));
+			$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota($config, true));
 		}
 
 		if (count($message_parser->warn_msg) && !($remove_u || $remove_g || $add_to || $add_bcc))
