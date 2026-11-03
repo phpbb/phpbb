@@ -697,8 +697,9 @@ function move_posts($post_ids, $topic_id, $auto_sync = true)
 	$db->sql_query($sql);
 
 	$sql = 'UPDATE ' . ATTACHMENTS_TABLE . "
-		SET topic_id = $topic_id, in_message = 0
-		WHERE " . $db->sql_in_set('post_msg_id', $post_ids);
+		SET topic_id = $topic_id
+		WHERE " . $db->sql_in_set('post_msg_id', $post_ids) . '
+			AND in_message = 0';
 	$db->sql_query($sql);
 
 	/**
