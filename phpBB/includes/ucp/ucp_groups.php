@@ -523,9 +523,17 @@ class ucp_groups
 						// Did we submit?
 						if ($update)
 						{
-							$group_name	= $request->variable('group_name', '', true);
 							$group_desc = $request->variable('group_desc', '', true);
+
+							$group_name	= $request->variable('group_name', '', true);
 							$group_type	= $request->variable('group_type', GROUP_FREE);
+
+							// Groups cannot be changed to special groups
+							if ($group_type == GROUP_SPECIAL)
+							{
+								$error[] = $user->lang['GROUP_ERR_TYPE'];
+								$group_type = $group_row['group_type'];
+							}
 
 							$allow_desc_bbcode	= $request->variable('desc_parse_bbcode', false);
 							$allow_desc_urls	= $request->variable('desc_parse_urls', false);
