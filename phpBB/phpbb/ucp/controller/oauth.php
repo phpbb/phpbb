@@ -13,6 +13,7 @@
 
 namespace phpbb\ucp\controller;
 
+use phpbb\auth\provider\oauth\oauth as oauth_provider;
 use phpbb\auth\provider_collection;
 use phpbb\captcha\factory;
 use phpbb\config\config;
@@ -102,9 +103,9 @@ class oauth
 	{
 		$this->language->add_lang('ucp');
 
-		$this->request->overwrite('oauth_service', $oauth_service);
+		$auth_provider = $this->get_oauth_provider();
 
-		$auth_provider = $this->auth_collection->get_provider();
+		$this->request->overwrite('oauth_service', $oauth_service);
 
 		// Check if auth provider supports linking
 		$provider_data = $auth_provider->get_auth_link_data();
@@ -165,14 +166,9 @@ class oauth
 	 */
 	public function login(string $oauth_service)
 	{
-		$this->request->overwrite('oauth_service', $oauth_service);
+		$provider = $this->get_oauth_provider();
 
-		$provider = $this->auth_collection->get_provider();
-		if (!$provider instanceof \phpbb\auth\provider\oauth\oauth)
-		{
-			// Handle differently once we move away from the shitty concept of having oauth as auth provider ...
-			throw new http_exception(Response::HTTP_UNAUTHORIZED, 'NOT_AUTHORISED');
-		}
+		$this->request->overwrite('oauth_service', $oauth_service);
 
 		// Skip any potential login with username and password by supplying empty values.
 		// Only oauth provider can reach this. Valid oauth login requests don't need a username and password and won't use it.
@@ -262,6 +258,8 @@ class oauth
 	 */
 	public function link_account(): Response
 	{
+		$auth_provider = $this->get_oauth_provider();
+
 		$this->language->add_lang('ucp');
 
 		// Initialize necessary variables
@@ -282,7 +280,6 @@ class oauth
 		$data['link_method'] = 'login_link';
 
 		// Check if we have all necessary data for login
-		$auth_provider = $this->auth_collection->get_provider();
 		$result = $auth_provider->login_link_has_necessary_data($data);
 		if ($result !== null)
 		{
@@ -358,6 +355,27 @@ class oauth
 		$this->template->assign_vars($tpl_ary);
 
 		return $this->helper->render('ucp_login_link.html', $this->language->lang('UCP_LOGIN_LINK'));
+	}
+
+	/**
+	 * Get the oauth auth provider
+	 *
+	 * The oauth controller is only available if the board uses the oauth
+	 * authentication method.
+	 *
+	 * @return oauth_provider Oauth auth provider
+	 * @throws http_exception If the active auth provider is not oauth
+	 */
+	protected function get_oauth_provider(): oauth_provider
+	{
+		$provider = $this->auth_collection->get_provider();
+
+		if (!$provider instanceof oauth_provider)
+		{
+			throw new http_exception(Response::HTTP_NOT_FOUND, 'PAGE_NOT_FOUND');
+		}
+
+		return $provider;
 	}
 
 	/**
