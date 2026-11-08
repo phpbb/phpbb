@@ -249,7 +249,7 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 
 	// Consider if there are any forums where can read forum = no, can read topics = yes
 	// In these cases, the user should see the topic title in the search results but not the link to the topic (or any posts) because they don't have the permissions
-	if ($request->variable('sr', '') == 'topics' && $search_fields == 'titleonly')
+	if ($show_results == 'topics' && $search_fields == 'titleonly')
 	{
 		// The user could get here from a quick search through the viewforum page, or by doing a main search displayed by topics and searching only the topic titles.
 		// Allow the 'can read topics = yes' forums back in to the search by removing from $ex_fid_ary any of the 'can read topics' forums
