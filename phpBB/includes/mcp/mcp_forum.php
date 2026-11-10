@@ -460,41 +460,23 @@ function merge_topics($forum_id, $topic_ids, $to_topic_id)
 
 	$to_topic_data = $all_topic_data[$to_topic_id];
 
-	$post_id_list	= $request->variable('post_id_list', array(0));
-	$start			= $request->variable('start', 0);
+	// Filter topic ids after checking m_merge permission
+	$topic_ids = array_values(array_diff(array_keys($all_topic_data), [$to_topic_id]));
+	$sync_topics = array_merge($topic_ids, [$to_topic_id]);
 
-	if (!count($post_id_list) && count($topic_ids))
+	if (!count($topic_ids))
 	{
-		$sql = 'SELECT post_id
-			FROM ' . POSTS_TABLE . '
-			WHERE ' . $db->sql_in_set('topic_id', $topic_ids);
-		$result = $db->sql_query($sql);
-
-		$post_id_list = array();
-		while ($row = $db->sql_fetchrow($result))
-		{
-			$post_id_list[] = $row['post_id'];
-		}
-		$db->sql_freeresult($result);
-	}
-
-	if (!count($post_id_list))
-	{
-		$template->assign_var('MESSAGE', $user->lang['NO_POST_SELECTED']);
+		$template->assign_var('MESSAGE', $user->lang['NO_TOPIC_SELECTED']);
 		return;
 	}
 
-	if (!phpbb_check_ids($post_id_list, POSTS_TABLE, 'post_id', array('m_merge')))
-	{
-		return;
-	}
+	$start = $request->variable('start', 0);
 
 	$redirect = $request->variable('redirect', "{$phpbb_root_path}mcp.$phpEx?f=$forum_id&amp;i=main&amp;mode=forum_view");
 
 	$s_hidden_fields = build_hidden_fields(array(
 		'i'				=> 'main',
 		'f'				=> $forum_id,
-		'post_id_list'	=> $post_id_list,
 		'to_topic_id'	=> $to_topic_id,
 		'mode'			=> 'forum_view',
 		'action'		=> 'merge_topics',
@@ -506,6 +488,24 @@ function merge_topics($forum_id, $topic_ids, $to_topic_id)
 
 	if (confirm_box(true))
 	{
+		$sql = 'SELECT post_id
+			FROM ' . POSTS_TABLE . '
+			WHERE ' . $db->sql_in_set('topic_id', $topic_ids);
+		$result = $db->sql_query($sql);
+
+		$post_id_list = [];
+		while ($row = $db->sql_fetchrow($result))
+		{
+			$post_id_list[] = (int) $row['post_id'];
+		}
+		$db->sql_freeresult($result);
+
+		if (!count($post_id_list))
+		{
+			$template->assign_var('MESSAGE', $user->lang['NO_POST_SELECTED']);
+			return;
+		}
+
 		$to_forum_id = $to_topic_data['forum_id'];
 
 		move_posts($post_id_list, $to_topic_id, false);
