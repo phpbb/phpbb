@@ -414,6 +414,16 @@ function change_topic_type($action, $topic_ids)
 {
 	global $auth, $user, $db, $request, $phpbb_log, $phpbb_dispatcher;
 
+	$topic_data = phpbb_get_topic_data($topic_ids);
+
+	// Return early if we're left without any topics
+	if (!count($topic_data))
+	{
+		return;
+	}
+
+	$topic_ids = array_keys($topic_data);
+
 	switch ($action)
 	{
 		case 'make_announce':
@@ -443,7 +453,6 @@ function change_topic_type($action, $topic_ids)
 
 	// Changing the topic type for any non-normal topic requires the source permission as well,
 	// e.g. changing a sticky topic to an announcement requires f_sticky and f_announce.
-	$topic_data = phpbb_get_topic_data($topic_ids);
 	foreach ($topic_data as $topic_row)
 	{
 		switch ($topic_row['topic_type'])

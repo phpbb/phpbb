@@ -118,7 +118,7 @@ function phpbb_extra_url($additional_parameters = [])
 */
 function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = false)
 {
-	global $auth, $db, $config, $user;
+	global $auth, $db, $config, $phpbb_container, $user;
 	static $rowset = array();
 
 	$topics = array();
@@ -139,6 +139,9 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 	{
 		$cache_topic_ids = array();
 	}
+
+	/** @var \phpbb\content_visibility $phpbb_content_visibility */
+	$phpbb_content_visibility = $phpbb_container->get('content.visibility');
 
 	if (count($topic_ids))
 	{
@@ -181,6 +184,11 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 		{
 			$rowset[$row['topic_id']] = $row;
 
+			if (!$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
+			{
+				continue;
+			}
+
 			if ($acl_list && !$auth->acl_gets($acl_list, $row['forum_id']))
 			{
 				continue;
@@ -193,9 +201,16 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 
 	foreach ($cache_topic_ids as $id)
 	{
-		if (!$acl_list || $auth->acl_gets($acl_list, $rowset[$id]['forum_id']))
+		$row = $rowset[$id];
+
+		if (!$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
 		{
-			$topics[$id] = $rowset[$id];
+			continue;
+		}
+
+		if (!$acl_list || $auth->acl_gets($acl_list, $row['forum_id']))
+		{
+			$topics[$id] = $row;
 		}
 	}
 
@@ -719,8 +734,8 @@ function phpbb_mcp_sorting($mode, &$sort_days_val, &$sort_key_val, &$sort_dir_va
 * Validate ids
 *
 * @param	array	&$ids			The relevant ids to check
-* @param	string	$table			The table to find the ids in
-* @param	string	$sql_id			The ids relevant column name
+* @param	string	$table			The table to find the ids in, either posts or topics table
+* @param	string	$sql_id			The ids relevant column name, either post_id or topic_id
 * @param	array	$acl_list		A list of permissions the user need to have
 * @param	mixed	$single_forum	Limit to one forum id (int) or the first forum found (true)
 *
@@ -730,14 +745,35 @@ function phpbb_mcp_sorting($mode, &$sort_days_val, &$sort_key_val, &$sort_dir_va
 */
 function phpbb_check_ids(&$ids, $table, $sql_id, $acl_list = false, $single_forum = false)
 {
-	global $db, $auth;
+	global $phpbb_container, $db, $auth;
 
 	if (!is_array($ids) || empty($ids))
 	{
 		return false;
 	}
 
-	$sql = "SELECT $sql_id, forum_id FROM $table
+	/** @var \phpbb\content_visibility $phpbb_content_visibility */
+	$phpbb_content_visibility = $phpbb_container->get('content.visibility');
+
+	// Get additional columns to check
+	if ($sql_id == 'post_id' && $table == POSTS_TABLE)
+	{
+		$visibility_columns = 'poster_id, post_visibility';
+		$visibility_mode = 'post';
+	}
+	else if ($sql_id == 'topic_id' && $table == TOPICS_TABLE)
+	{
+		$visibility_columns = 'topic_poster, topic_visibility';
+		$visibility_mode = 'topic';
+	}
+	else
+	{
+		// Unsupported combination of table and sql_id
+		return false;
+	}
+
+	$sql = "SELECT $sql_id, forum_id, {$visibility_columns}
+		FROM $table
 		WHERE " . $db->sql_in_set($sql_id, $ids);
 	$result = $db->sql_query($sql);
 
@@ -752,6 +788,11 @@ function phpbb_check_ids(&$ids, $table, $sql_id, $acl_list = false, $single_foru
 		}
 
 		if ($acl_list && !$row['forum_id'] && !$auth->acl_getf_global($acl_list))
+		{
+			continue;
+		}
+
+		if (!$phpbb_content_visibility->is_visible($visibility_mode, $row['forum_id'], $row))
 		{
 			continue;
 		}
