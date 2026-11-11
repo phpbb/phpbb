@@ -18,8 +18,8 @@
 */
 class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional_test_case
 {
-	const MODERATOR = 'merge moderator';
-	const POSTER = 'merge poster';
+	const MODERATOR = 'merge-moderator';
+	const POSTER = 'merge-poster';
 
 	public function test_setup()
 	{
