@@ -839,3 +839,38 @@ function phpbb_check_ids(&$ids, $table, $sql_id, $acl_list = false, $single_foru
 
 	return ($single_forum === false) ? true : (int) $forum_id;
 }
+
+/**
+* Filter post ids to the ones that belong to a topic
+*
+* Permissions and visibility are not checked, use phpbb_check_ids() for that.
+*
+* @param	array	$post_ids	Post ids to filter
+* @param	int		$topic_id	Topic id the posts must belong to
+*
+* @return	array	Post ids of the topic, in the order they were passed in
+*/
+function phpbb_filter_topic_post_ids(array $post_ids, int $topic_id): array
+{
+	global $db;
+
+	if (empty($post_ids))
+	{
+		return [];
+	}
+
+	$sql = 'SELECT post_id
+		FROM ' . POSTS_TABLE . '
+		WHERE topic_id = ' . (int) $topic_id . '
+			AND ' . $db->sql_in_set('post_id', $post_ids);
+	$result = $db->sql_query($sql);
+
+	$topic_post_ids = [];
+	while ($row = $db->sql_fetchrow($result))
+	{
+		$topic_post_ids[] = (int) $row['post_id'];
+	}
+	$db->sql_freeresult($result);
+
+	return array_values(array_intersect($post_ids, $topic_post_ids));
+}

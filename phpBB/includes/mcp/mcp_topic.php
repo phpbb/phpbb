@@ -618,6 +618,11 @@ function split_topic($action, $topic_id, $to_forum_id, $subject)
 			}
 			$db->sql_freeresult($result);
 		}
+		else
+		{
+			// Ensure posts are part of source topic
+			$post_id_list = phpbb_filter_topic_post_ids($post_id_list, (int) $topic_id);
+		}
 
 		if (!count($post_id_list))
 		{
@@ -835,6 +840,15 @@ function merge_posts($topic_id, $to_topic_id)
 
 	if (!phpbb_check_ids($post_id_list, POSTS_TABLE, 'post_id', array('m_merge')))
 	{
+		$template->assign_var('MESSAGE', $user->lang['NO_POST_SELECTED']);
+		return;
+	}
+
+	// Ensure posts are part of source topic
+	$post_id_list = phpbb_filter_topic_post_ids($post_id_list, (int) $topic_id);
+	if (!count($post_id_list))
+	{
+		$template->assign_var('MESSAGE', $user->lang['NO_POST_SELECTED']);
 		return;
 	}
 
