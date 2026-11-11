@@ -34,6 +34,7 @@ class phpbb_mcp_get_post_data_test extends phpbb_database_test_case
 		$user->data['user_id'] = 2;
 
 		$auth = $this->createMock('\phpbb\auth\auth');
+		$auth->method('acl_get')->willReturn(true);
 		$auth->method('acl_gets')->willReturn(true);
 
 		$content_visibility = $this->createMock('\phpbb\content_visibility');

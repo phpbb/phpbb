@@ -130,5 +130,14 @@
 			<value>0</value>
 			<value></value>
 		</row>
+		<row>
+			<value>6</value>
+			<value>6</value>
+			<value>3</value>
+			<value>3</value>
+			<value>Approved post in forum without f_read</value>
+			<value>1</value>
+			<value></value>
+		</row>
 	</table>
 </dataset>

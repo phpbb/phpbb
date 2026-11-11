@@ -14,7 +14,7 @@
 require_once __DIR__ . '/../../phpBB/includes/functions_mcp.php';
 
 /**
-* Visibility checks in phpbb_get_topic_data() and phpbb_check_ids()
+* Read permission and visibility checks in phpbb_get_topic_data(), phpbb_get_post_data() and phpbb_check_ids()
 *
 * The user can read forums 1 and 2 but not forum 3 and has m_approve in forum 2 only.
 */
@@ -93,6 +93,45 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 
 		// Topics served from the static cache must be filtered as well
 		$this->assertEquals([1], $this->sorted_keys(phpbb_get_topic_data([1, 6])));
+	}
+
+	/**
+	* @dataProvider data_visible_ids
+	*/
+	public function test_get_post_data($display_unapproved_posts, $expected)
+	{
+		global $config;
+
+		$config['display_unapproved_posts'] = $display_unapproved_posts;
+
+		$this->assertEquals($expected, $this->sorted_keys(phpbb_get_post_data([1, 2, 3, 4, 5])));
+	}
+
+	public function test_get_post_data_without_f_read()
+	{
+		$this->assertEquals([1], $this->sorted_keys(phpbb_get_post_data([1, 6])));
+	}
+
+	public function data_check_ids_without_f_read()
+	{
+		return [
+			'topics'	=> [TOPICS_TABLE, 'topic_id'],
+			'posts'		=> [POSTS_TABLE, 'post_id'],
+		];
+	}
+
+	/**
+	* @dataProvider data_check_ids_without_f_read
+	*/
+	public function test_check_ids_without_f_read($table, $sql_id)
+	{
+		$ids = [1, 6];
+		$this->assertTrue(phpbb_check_ids($ids, $table, $sql_id));
+		$this->assertEquals([1], $this->sorted_values($ids));
+
+		$ids = [6];
+		$this->assertFalse(phpbb_check_ids($ids, $table, $sql_id));
+		$this->assertEquals([], $ids);
 	}
 
 	public function test_get_topic_data_hidden_only()

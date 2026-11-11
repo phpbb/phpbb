@@ -227,6 +227,14 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 
 /**
 * Get simple post data
+*
+* Only posts in forums the user can read and posts visible to the user are returned.
+*
+* @param	array		$post_ids		Post ids to get the data for
+* @param	mixed		$acl_list		Permission or list of permissions of which the user needs at least one
+* @param	bool		$read_tracking	Whether to include read tracking information
+*
+* @return	array	Post data, indexed by post id
 */
 function phpbb_get_post_data($post_ids, $acl_list = false, $read_tracking = false)
 {
@@ -290,7 +298,7 @@ function phpbb_get_post_data($post_ids, $acl_list = false, $read_tracking = fals
 			continue;
 		}
 
-		if (!$phpbb_content_visibility->is_visible('post', $row['forum_id'], $row))
+		if (!$auth->acl_get('f_read', $row['forum_id']) || !$phpbb_content_visibility->is_visible('post', $row['forum_id'], $row))
 		{
 			// Moderators without the permission to approve post should at least not see them. ;)
 			continue;
@@ -741,6 +749,8 @@ function phpbb_mcp_sorting($mode, &$sort_days_val, &$sort_key_val, &$sort_dir_va
 /**
 * Validate ids
 *
+* Only ids in forums the user can read and ids visible to the user are kept.
+*
 * @param	array	&$ids			The relevant ids to check
 * @param	string	$table			The table to find the ids in, either posts or topics table
 * @param	string	$sql_id			The ids relevant column name, either post_id or topic_id
@@ -800,7 +810,7 @@ function phpbb_check_ids(&$ids, $table, $sql_id, $acl_list = false, $single_foru
 			continue;
 		}
 
-		if (!$phpbb_content_visibility->is_visible($visibility_mode, $row['forum_id'], $row))
+		if (($row['forum_id'] && !$auth->acl_get('f_read', $row['forum_id'])) || !$phpbb_content_visibility->is_visible($visibility_mode, $row['forum_id'], $row))
 		{
 			continue;
 		}
