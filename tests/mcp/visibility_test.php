@@ -16,7 +16,7 @@ require_once __DIR__ . '/../../phpBB/includes/functions_mcp.php';
 /**
 * Visibility checks in phpbb_get_topic_data() and phpbb_check_ids()
 *
-* The user has m_approve in forum 2 but not in forum 1.
+* The user can read forums 1 and 2 but not forum 3 and has m_approve in forum 2 only.
 */
 class phpbb_mcp_visibility_test extends phpbb_database_test_case
 {
@@ -43,7 +43,16 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 
 		$auth = $this->createMock('\phpbb\auth\auth');
 		$auth->method('acl_get')->willReturnCallback(function ($option, $forum_id = 0) {
-			return $option === 'm_approve' && (int) $forum_id === 2;
+			switch ($option)
+			{
+				case 'f_read':
+					return in_array((int) $forum_id, [1, 2]);
+
+				case 'm_approve':
+					return (int) $forum_id === 2;
+			}
+
+			return false;
 		});
 		$auth->method('acl_gets')->willReturn(true);
 
@@ -76,6 +85,14 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 		// Topics served from the static cache must be filtered as well
 		$topic_data = phpbb_get_topic_data([1, 2, 3, 4, 5]);
 		$this->assertEquals($expected, $this->sorted_keys($topic_data));
+	}
+
+	public function test_get_topic_data_without_f_read()
+	{
+		$this->assertEquals([1], $this->sorted_keys(phpbb_get_topic_data([1, 6])));
+
+		// Topics served from the static cache must be filtered as well
+		$this->assertEquals([1], $this->sorted_keys(phpbb_get_topic_data([1, 6])));
 	}
 
 	public function test_get_topic_data_hidden_only()

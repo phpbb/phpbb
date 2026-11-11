@@ -115,6 +115,14 @@ function phpbb_extra_url($additional_parameters = [])
 
 /**
 * Get simple topic data
+*
+* Only topics in forums the user can read and topics visible to the user are returned.
+*
+* @param	array		$topic_ids		Topic ids to get the data for
+* @param	mixed		$acl_list		Permission or list of permissions of which the user needs at least one
+* @param	bool		$read_tracking	Whether to include read tracking information
+*
+* @return	array	Topic data, indexed by topic id
 */
 function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = false)
 {
@@ -184,7 +192,7 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 		{
 			$rowset[$row['topic_id']] = $row;
 
-			if (!$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
+			if (!$auth->acl_get('f_read', $row['forum_id']) || !$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
 			{
 				continue;
 			}
@@ -203,7 +211,7 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 	{
 		$row = $rowset[$id];
 
-		if (!$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
+		if (!$auth->acl_get('f_read', $row['forum_id']) || !$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
 		{
 			continue;
 		}
