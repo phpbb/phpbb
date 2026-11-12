@@ -1177,14 +1177,6 @@ class mcp_queue
 		$reason_id = $request->variable('reason_id', 0);
 		$additional_msg = '';
 
-		$s_hidden_fields = build_hidden_fields(array(
-			'i'				=> $id,
-			'mode'			=> $mode,
-			'post_id_list'	=> $post_id_list,
-			'action'		=> 'disapprove',
-			'redirect'		=> $redirect,
-		));
-
 		$notify_poster = $request->is_set('notify_poster');
 		$disapprove_reason = '';
 
@@ -1220,6 +1212,19 @@ class mcp_queue
 
 		$post_info = phpbb_get_post_data($post_id_list, 'm_approve');
 
+		// Ensure only posts waiting for approval are in the post list
+		$post_info = array_filter($post_info, function($post_data)
+		{
+			return $post_data['post_visibility'] == ITEM_UNAPPROVED || $post_data['post_visibility'] == ITEM_REAPPROVE;
+		});
+
+		if (empty($post_info))
+		{
+			trigger_error('NO_POST_SELECTED');
+		}
+
+		$post_id_list = array_keys($post_info);
+
 		$is_disapproving = false;
 		foreach ($post_info as $post_id => $post_data)
 		{
@@ -1231,6 +1236,14 @@ class mcp_queue
 			$is_disapproving = true;
 		}
 
+		$s_hidden_fields = build_hidden_fields(array(
+			'i'				=> $id,
+			'mode'			=> $mode,
+			'post_id_list'	=> $post_id_list,
+			'action'		=> 'disapprove',
+			'redirect'		=> $redirect,
+		));
+
 		if (confirm_box(true))
 		{
 			$disapprove_log_topics = $disapprove_log_posts = array();
@@ -1239,11 +1252,6 @@ class mcp_queue
 			// Build a list of posts to be disapproved and get the related topics real replies count
 			foreach ($post_info as $post_id => $post_data)
 			{
-				if ($mode === 'unapproved_topics' && $post_data['post_visibility'] == ITEM_APPROVED)
-				{
-					continue;
-				}
-
 				$post_disapprove_list[$post_id] = $post_data['topic_id'];
 				if (!isset($topic_posts_unapproved[$post_data['topic_id']]))
 				{
