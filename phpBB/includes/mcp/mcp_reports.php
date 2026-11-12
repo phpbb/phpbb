@@ -440,6 +440,9 @@ class mcp_reports
 					$report_state = 'AND r.report_closed = 1';
 				}
 
+				/** @var \phpbb\content_visibility $content_visibility */
+				$content_visibility = $phpbb_container->get('content.visibility');
+
 				$sql = 'SELECT r.report_id
 					FROM ' . POSTS_TABLE . ' p, ' . TOPICS_TABLE . ' t, ' . REPORTS_TABLE . ' r ' . (($sort_order_sql[0] == 'u') ? ', ' . USERS_TABLE . ' u' : '') . (($sort_order_sql[0] == 'r') ? ', ' . USERS_TABLE . ' ru' : '') . '
 					WHERE ' . $db->sql_in_set('p.forum_id', $forum_list) . "
@@ -450,6 +453,7 @@ class mcp_reports
 						' . (($topic_id) ? 'AND p.topic_id = ' . $topic_id : '') . "
 						AND t.topic_id = p.topic_id
 						AND r.pm_id = 0
+						AND " . $content_visibility->get_forums_visibility_sql('post', $forum_list, 'p.') . "
 						$limit_time_sql
 					ORDER BY $sort_order_sql";
 

@@ -459,7 +459,7 @@ function phpbb_get_pm_data($pm_ids)
 */
 function phpbb_mcp_sorting($mode, &$sort_days_val, &$sort_key_val, &$sort_dir_val, &$sort_by_sql_ary, &$sort_order_sql, &$total_val, $forum_id = 0, $topic_id = 0, $where_sql = 'WHERE')
 {
-	global $db, $user, $auth, $template, $request, $phpbb_dispatcher;
+	global $db, $user, $auth, $template, $request, $phpbb_container, $phpbb_dispatcher;
 
 	$sort_days_val = $request->variable('st', 0);
 	$min_time = ($sort_days_val) ? time() - ($sort_days_val * 86400) : 0;
@@ -581,10 +581,16 @@ function phpbb_mcp_sorting($mode, &$sort_days_val, &$sort_key_val, &$sort_dir_va
 			}
 			else
 			{
+				/** @var \phpbb\content_visibility $content_visibility */
+				$content_visibility = $phpbb_container->get('content.visibility');
+
+				$report_forum_list = $forum_id ? [(int) $forum_id] : array_values(array_intersect(get_forum_list('f_read'), get_forum_list('m_report')));
+
 				$sql = 'SELECT COUNT(r.report_id) AS total
 					FROM ' . REPORTS_TABLE . ' r, ' . POSTS_TABLE . " p
 					$where_sql r.pm_id = 0
 						AND p.post_id = r.post_id
+						AND " . $content_visibility->get_forums_visibility_sql('post', $report_forum_list, 'p.') . "
 						$limit_time_sql";
 			}
 			break;
