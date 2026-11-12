@@ -478,11 +478,18 @@ function change_topic_type($action, $topic_ids)
 	$forum_id = false;
 	foreach ($topic_data as $topic_id => $topic_row)
 	{
+		$is_moderator = $topic_row['forum_id'] ? $auth->acl_get('m_', $topic_row['forum_id']) : $auth->acl_getf_global('m_');
+		$is_topic_poster = $user->data['is_registered'] && $topic_row['topic_poster'] == $user->data['user_id'];
+
+		if (!$is_moderator && !$is_topic_poster)
+		{
+			unset($topic_ids[array_search($topic_id, $topic_ids)]);
+			continue;
+		}
+
 		foreach ($check_acl as $acl)
 		{
-			$has_permission = $topic_row['forum_id']
-				? $auth->acl_get($acl, $topic_row['forum_id'])
-				: $auth->acl_getf_global($acl);
+			$has_permission = $topic_row['forum_id'] ? $auth->acl_get($acl, $topic_row['forum_id']) : $auth->acl_getf_global($acl);
 
 			if (!$has_permission)
 			{
