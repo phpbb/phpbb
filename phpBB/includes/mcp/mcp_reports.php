@@ -403,7 +403,7 @@ class mcp_reports
 				{
 					$forum_info = phpbb_get_forum_data(array($forum_id), 'm_report');
 
-					if (!count($forum_info))
+					if (!count($forum_info) || !$auth->acl_get('f_read', $forum_id))
 					{
 						trigger_error('NOT_MODERATOR');
 					}
