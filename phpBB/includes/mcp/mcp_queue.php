@@ -902,6 +902,7 @@ class mcp_queue
 					'visible'			=> true,
 				));
 			}
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 
 			// If approving one post, also give links back to post...
@@ -1112,6 +1113,7 @@ class mcp_queue
 					'visible'			=> true,
 				));
 			}
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 
 			// If approving one topic, also give links back to topic...
@@ -1513,6 +1515,7 @@ class mcp_queue
 					'visible'			=> false,
 				));
 			}
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 			trigger_error($message);
 		}

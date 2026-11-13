@@ -417,9 +417,8 @@ function mcp_resync_topics($topic_ids)
 	$redirect = $request->variable('redirect', $user->data['session_page']);
 
 	meta_refresh(3, $redirect);
+	$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 	trigger_error($msg . '<br /><br />' . sprintf($user->lang['RETURN_PAGE'], '<a href="' . $redirect . '">', '</a>'));
-
-	return;
 }
 
 /**

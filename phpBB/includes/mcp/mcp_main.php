@@ -395,6 +395,7 @@ function lock_unlock($action, $ids)
 
 		if (!$request->is_ajax())
 		{
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 		}
 		trigger_error($message);
@@ -592,7 +593,8 @@ function change_topic_type($action, $topic_ids)
 
 		if (!$request->is_ajax())
 		{
-			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
+			$message .= '<br><br>' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 		}
 		trigger_error($message);
 	}
@@ -866,6 +868,7 @@ function mcp_move_topic($topic_ids)
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 
 		$message = $user->lang[$success_msg];
 		$message .= '<br /><br />' . sprintf($user->lang['RETURN_PAGE'], '<a href="' . $redirect . '">', '</a>');
@@ -951,6 +954,7 @@ function mcp_restore_topic($topic_ids)
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 		trigger_error($user->lang[$success_msg] . '<br /><br />' . sprintf($user->lang['RETURN_' . $redirect_message], '<a href="' . $redirect . '">', '</a>'));
 	}
 }
@@ -1153,6 +1157,7 @@ function mcp_delete_topic($topic_ids, $is_soft = false, $soft_delete_reason = ''
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 		trigger_error($user->lang[$success_msg] . '<br /><br />' . sprintf($user->lang['RETURN_' . $redirect_message], '<a href="' . $redirect . '">', '</a>'));
 	}
 }
@@ -1400,6 +1405,7 @@ function mcp_delete_post($post_ids, $is_soft = false, $soft_delete_reason = '', 
 		}
 
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 		trigger_error($success_msg . '<br /><br />' . sprintf($user->lang['RETURN_PAGE'], '<a href="' . $redirect . '">', '</a>') . '<br /><br />' . implode('<br /><br />', $return_link));
 	}
 }

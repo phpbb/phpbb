@@ -875,6 +875,7 @@ function close_report($report_id_list, $mode, $action, $pm = false)
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 
 		$return_forum = '';
 		$return_topic = '';
