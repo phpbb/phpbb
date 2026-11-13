@@ -141,7 +141,7 @@ function mcp_forum_view($id, $mode, $action, $forum_info)
 		'S_CAN_RESTORE'			=> $auth->acl_get('m_approve', $forum_id),
 		'S_CAN_MERGE'			=> $auth->acl_get('m_merge', $forum_id),
 		'S_CAN_MOVE'			=> $auth->acl_get('m_move', $forum_id),
-		'S_CAN_FORK'			=> $auth->acl_get('m_', $forum_id),
+		'S_CAN_FORK'			=> $auth->acl_get('m_move', $forum_id),
 		'S_CAN_LOCK'			=> $auth->acl_get('m_lock', $forum_id),
 		'S_CAN_SYNC'			=> $auth->acl_get('m_', $forum_id),
 		'S_CAN_APPROVE'			=> $auth->acl_get('m_approve', $forum_id),
