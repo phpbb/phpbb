@@ -564,7 +564,7 @@ function change_topic_type($action, $topic_ids)
 			foreach ($data as $topic_id => $row)
 			{
 				$phpbb_log->add('mod', $user->data['user_id'], $user->ip, 'LOG_TOPIC_TYPE_CHANGED', false, array(
-					'forum_id' => $forum_id,
+					'forum_id' => $row['forum_id'],
 					'topic_id' => $topic_id,
 					$row['topic_title']
 				));

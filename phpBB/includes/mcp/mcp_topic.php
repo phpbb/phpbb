@@ -656,7 +656,7 @@ function split_topic($action, $topic_id, $to_forum_id, $subject)
 			$subject
 		));
 		$phpbb_log->add('mod', $user->data['user_id'], $user->ip, 'LOG_SPLIT_SOURCE', false, array(
-			'forum_id' => $forum_id,
+			'forum_id' => $topic_info['forum_id'],
 			'topic_id' => $topic_id,
 			$topic_info['topic_title']
 		));

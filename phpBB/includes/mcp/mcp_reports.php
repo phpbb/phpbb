@@ -629,7 +629,7 @@ function close_report($report_id_list, $mode, $action, $pm = false)
 
 	if ($pm)
 	{
-		if (!$auth->acl_getf_global('m_report'))
+		if (!$auth->acl_getf_global('m_pm_report'))
 		{
 			send_status_line(403, 'Forbidden');
 			trigger_error('NOT_AUTHORISED');
