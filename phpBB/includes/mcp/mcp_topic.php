@@ -34,7 +34,7 @@ function mcp_topic_view($id, $mode, $action)
 	$user->add_lang('viewtopic');
 
 	$topic_id = $request->variable('t', 0);
-	$topic_info = phpbb_get_topic_data(array($topic_id), 'f_read', true);
+	$topic_info = phpbb_get_topic_data([$topic_id], 'm_', true);
 
 	if (!count($topic_info))
 	{
@@ -91,7 +91,7 @@ function mcp_topic_view($id, $mode, $action)
 		$subject = $topic_info['topic_title'];
 	}
 
-	// Restore or pprove posts?
+	// Restore or approve posts?
 	if (($action == 'restore' || $action == 'approve') && $auth->acl_get('m_approve', $topic_info['forum_id']))
 	{
 		if (!class_exists('mcp_queue'))
@@ -113,9 +113,12 @@ function mcp_topic_view($id, $mode, $action)
 		}
 	}
 
+	// Show reports?
+	$show_reports = $action == 'reports' && $auth->acl_get('m_report', $topic_info['forum_id']);
+
 	// Jumpbox, sort selects and that kind of things
 	make_jumpbox($url . "&amp;i=$id&amp;mode=forum_view", $topic_info['forum_id'], false, 'm_', true);
-	$where_sql = ($action == 'reports') ? 'WHERE post_reported = 1 AND ' : 'WHERE';
+	$where_sql = $show_reports ? 'WHERE post_reported = 1 AND ' : 'WHERE';
 
 	$sort_days = $total = 0;
 	$sort_key = $sort_dir = '';
@@ -143,7 +146,7 @@ function mcp_topic_view($id, $mode, $action)
 	}
 	$start = $pagination->validate_start($start, $posts_per_page, $total);
 
-	$sql_where = (($action == 'reports') ? 'p.post_reported = 1 AND ' : '') . '
+	$sql_where = ($show_reports ? 'p.post_reported = 1 AND ' : '') . '
 			p.topic_id = ' . $topic_id . '
 			AND ' .	$phpbb_content_visibility->get_visibility_sql('post', $topic_info['forum_id'], 'p.') . '
 			AND p.poster_id = u.user_id ' .
