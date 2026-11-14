@@ -92,6 +92,16 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 	/**
 	 * @depends test_setup
 	 */
+	public function test_report_notifications($data)
+	{
+		// Moderators without m_approve are not notified about reports of unapproved posts
+		$this->assertTrue($this->has_report_notification($data['user_id'], $data['posts']['approved']));
+		$this->assertFalse($this->has_report_notification($data['user_id'], $data['posts']['unapproved']));
+	}
+
+	/**
+	 * @depends test_setup
+	 */
 	public function test_reports_list($data)
 	{
 		$this->add_lang('mcp');
@@ -253,6 +263,21 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$form->setValues(["setting[$user_id][0][m_approve]" => $setting]);
 		$crawler = self::submit($form);
 		$this->assertContainsLang('AUTH_UPDATED', $crawler->text());
+	}
+
+	protected function has_report_notification($user_id, $post_id)
+	{
+		$sql = 'SELECT n.notification_id
+			FROM ' . NOTIFICATIONS_TABLE . ' n, ' . NOTIFICATION_TYPES_TABLE . " nt
+			WHERE nt.notification_type_name = 'notification.type.report_post'
+				AND n.notification_type_id = nt.notification_type_id
+				AND n.user_id = " . (int) $user_id . '
+				AND n.item_id = ' . (int) $post_id;
+		$result = $this->get_db()->sql_query($sql);
+		$notification_id = $this->get_db()->sql_fetchfield('notification_id');
+		$this->get_db()->sql_freeresult($result);
+
+		return $notification_id !== false;
 	}
 
 	protected function get_forum_id($forum_name)
