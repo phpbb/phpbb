@@ -401,9 +401,14 @@ class mcp_warn
 		$user_row = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
 
-		if (!$user_row || (int) $user_row['user_id'] === ANONYMOUS)
+		if (!$user_row)
 		{
 			trigger_error('NO_USER');
+		}
+
+		if ($user_row['user_type'] == USER_IGNORE)
+		{
+			trigger_error('CANNOT_WARN_ANONYMOUS');
 		}
 
 		// Prevent someone from warning themselves
