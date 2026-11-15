@@ -1016,6 +1016,16 @@ class acp_forums
 			$errors[] = $user->lang['FORUM_RULES_TOO_LONG'];
 		}
 
+		if ($forum_data_ary['forum_type'] == FORUM_LINK && !preg_match('#^' . get_preg_expression('url') . '$#iu', $forum_data_ary['forum_link']))
+		{
+			$errors[] = $user->lang('URL_INVALID', $user->lang('FORUM_LINK'));
+		}
+
+		if ($forum_data_ary['forum_rules_link'] !== '' && !preg_match('#^' . get_preg_expression('url') . '$#iu', $forum_data_ary['forum_rules_link']))
+		{
+			$errors[] = $user->lang('URL_INVALID', $user->lang('FORUM_RULES_LINK'));
+		}
+
 		if ($forum_data_ary['forum_password'] || $forum_data_ary['forum_password_confirm'])
 		{
 			if ($forum_data_ary['forum_password'] != $forum_data_ary['forum_password_confirm'])
