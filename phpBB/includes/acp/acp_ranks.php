@@ -53,10 +53,25 @@ class acp_ranks
 				$rank_title = $request->variable('title', '', true);
 				$special_rank = $request->variable('special_rank', 0);
 				$min_posts = ($special_rank) ? 0 : max(0, $request->variable('min_posts', 0));
-				$rank_image = $request->variable('rank_image', '');
+				$rank_image = $request->raw_variable('rank_image', '');
 
 				// The rank image has to be a jp(e)g, gif, png, svg or webp
-				if ($rank_image != '' && !preg_match('#(\.gif|\.png|\.jpg|\.jpeg|\.svg|\.webp)$#i', $rank_image))
+				$is_valid_image = false;
+				$imglist = filelist($phpbb_root_path . $config['ranks_path']);
+				foreach ($imglist as $path => $img_ary)
+				{
+					foreach ($img_ary as $img)
+					{
+						$img = $path . $img;
+						if ($rank_image === $img)
+						{
+							$is_valid_image = true;
+							break 2;
+						}
+					}
+				}
+
+				if (!$is_valid_image)
 				{
 					$rank_image = '';
 				}
@@ -70,7 +85,7 @@ class acp_ranks
 					'rank_title'		=> $rank_title,
 					'rank_special'		=> $special_rank,
 					'rank_min'			=> $min_posts,
-					'rank_image'		=> html_entity_decode($rank_image, ENT_COMPAT)
+					'rank_image'		=> $rank_image,
 				);
 
 				/**
@@ -221,7 +236,7 @@ class acp_ranks
 
 					'RANK_TITLE'		=> (isset($ranks['rank_title'])) ? $ranks['rank_title'] : '',
 					'S_FILENAME_LIST'	=> $filename_list,
-					'RANK_IMAGE'		=> ($edit_img) ? $phpbb_root_path . $config['ranks_path'] . '/' . $edit_img : htmlspecialchars($phpbb_admin_path, ENT_COMPAT) . 'images/spacer.gif',
+					'RANK_IMAGE'		=> ($edit_img) ? htmlspecialchars($phpbb_root_path . $config['ranks_path'] . '/' . $edit_img) : htmlspecialchars($phpbb_admin_path, ENT_COMPAT) . 'images/spacer.gif',
 					'S_SPECIAL_RANK'	=> (isset($ranks['rank_special']) && $ranks['rank_special']) ? true : false,
 					'MIN_POSTS'			=> (isset($ranks['rank_min']) && !$ranks['rank_special']) ? $ranks['rank_min'] : 0,
 				);
@@ -258,7 +273,7 @@ class acp_ranks
 				'S_RANK_IMAGE'		=> ($row['rank_image']) ? true : false,
 				'S_SPECIAL_RANK'	=> ($row['rank_special']) ? true : false,
 
-				'RANK_IMAGE'		=> $phpbb_root_path . $config['ranks_path'] . '/' . $row['rank_image'],
+				'RANK_IMAGE'		=> htmlspecialchars($phpbb_root_path . $config['ranks_path'] . '/' . $row['rank_image']),
 				'RANK_TITLE'		=> $row['rank_title'],
 				'MIN_POSTS'			=> $row['rank_min'],
 
