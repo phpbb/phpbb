@@ -441,6 +441,16 @@ class ucp_register
 					$captcha->reset();
 				}
 
+				// Perform account linking if necessary. This has to happen before the user is logged in
+				// as the oauth token is bound to the current session.
+				$login_link_result = false;
+				if (!empty($login_link_data))
+				{
+					$login_link_data['user_id'] = $user_id;
+
+					$login_link_result = $auth_provider->link_account($login_link_data);
+				}
+
 				if ($coppa && $config['email_enable'])
 				{
 					$message = $user->lang['ACCOUNT_COPPA'];
@@ -533,17 +543,10 @@ class ucp_register
 					));
 				}
 
-				// Perform account linking if necessary
-				if (!empty($login_link_data))
+				// Show error if account linking failed
+				if ($login_link_result)
 				{
-					$login_link_data['user_id'] = $user_id;
-
-					$result = $auth_provider->link_account($login_link_data);
-
-					if ($result)
-					{
-						$message = $message . '<br /><br />' . $user->lang[$result];
-					}
+					$message = $message . '<br /><br />' . $user->lang[$login_link_result];
 				}
 
 				/**
