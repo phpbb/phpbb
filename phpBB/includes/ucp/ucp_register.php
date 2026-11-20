@@ -114,11 +114,20 @@ class ucp_register
 
 		if (!empty($login_link_data))
 		{
-			// Confirm that we have all necessary data
 			/* @var $provider_collection \phpbb\auth\provider_collection */
 			$provider_collection = $phpbb_container->get('auth.provider_collection');
-			$auth_provider = $provider_collection->get_provider($request->variable('auth_provider', ''));
+			$auth_provider = $provider_collection->get_provider();
 
+			// Account linking during registration is only supported by the oauth provider
+			if (!$auth_provider instanceof \phpbb\auth\provider\oauth\oauth)
+			{
+				trigger_error('NO_AUTH_OPERATION');
+			}
+
+			// Only linking via the login_link method is supported during registration
+			$login_link_data['link_method'] = 'login_link';
+
+			// Confirm that we have all necessary data
 			$result = $auth_provider->login_link_has_necessary_data($login_link_data);
 			if ($result !== null)
 			{
