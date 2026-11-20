@@ -114,7 +114,8 @@ class oauth
 			throw new http_exception(Response::HTTP_UNAUTHORIZED, 'UCP_AUTH_LINK_NOT_SUPPORTED');
 		}
 
-		if ($this->request->variable('link', false) || $this->user->data['is_registered'])
+		// Only registered users can link their account to an external service
+		if ($this->user->data['is_registered'])
 		{
 			$link_data = ['link_method' => 'auth_link'];
 
@@ -126,16 +127,7 @@ class oauth
 			}
 
 			// Redirect to UCP page if there was no error linking the account
-			if ($this->user->data['is_registered'])
-			{
-				redirect(append_sid("{$this->phpbb_root_path}ucp.$this->php_ext?i=ucp_auth_link&mode=auth_link"));
-			} else
-			{
-				$query_params = [
-					'login_link_oauth_service' => $this->request->variable('oauth_service', ''),
-				];
-				phpbb_redirect_to_controller('phpbb_ucp_oauth_link_account_controller', $query_params);
-			}
+			redirect(append_sid("{$this->phpbb_root_path}ucp.$this->php_ext?i=ucp_auth_link&mode=auth_link"));
 		}
 		else
 		{
