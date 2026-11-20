@@ -651,7 +651,7 @@ function mcp_move_topic($topic_ids)
 	if (!$to_forum_id || $additional_msg)
 	{
 		$request->overwrite('confirm', null, \phpbb\request\request_interface::POST);
-		$request->overwrite('confirm_key', null);
+		$request->overwrite('confirm_token', null, \phpbb\request\request_interface::POST);
 	}
 
 	if (confirm_box(true))
@@ -1441,7 +1441,7 @@ function mcp_fork_topic($topic_ids)
 	if ($additional_msg)
 	{
 		$request->overwrite('confirm', null, \phpbb\request\request_interface::POST);
-		$request->overwrite('confirm_key', null);
+		$request->overwrite('confirm_token', null, \phpbb\request\request_interface::POST);
 	}
 
 	if (confirm_box(true))
