@@ -110,7 +110,7 @@ class report_handler_post extends report_handler
 		$report_data = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		if (!$report_data)
+		if (!$report_data || !$this->content_visibility->is_visible('post', $report_data['forum_id'], $report_data))
 		{
 			throw new entity_not_found_exception('POST_NOT_EXIST');
 		}

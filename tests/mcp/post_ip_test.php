@@ -44,7 +44,24 @@ class phpbb_mcp_post_ip_test extends phpbb_database_test_case
 	 */
 	public function test_get_num_ips($expected, $poster_id)
 	{
-		$this->assertSame($expected, phpbb_get_num_ips_for_poster($this->db, $poster_id));
+		$ip_forums = [1, 2, 3, 4];
+		$this->assertSame($expected, phpbb_get_num_ips_for_poster($this->db, $poster_id, $ip_forums));
+	}
+
+	public function test_get_num_ips_some_forums()
+	{
+		$ip_forums = [1, 2, 3];
+		$this->assertSame(1, phpbb_get_num_ips_for_poster($this->db, 1, $ip_forums));
+	}
+
+	public function test_get_num_ips_empty_forums()
+	{
+		$this->assertSame(2, phpbb_get_num_ips_for_poster($this->db, 1));
+	}
+
+	public function test_get_num_ips_no_forums()
+	{
+		$this->assertSame(0, phpbb_get_num_ips_for_poster($this->db, 1, []));
 	}
 
 	public function data_get_num_posters()
@@ -62,6 +79,23 @@ class phpbb_mcp_post_ip_test extends phpbb_database_test_case
 	 */
 	public function test_get_num_posters($expected, $ip)
 	{
-		$this->assertSame($expected, phpbb_get_num_posters_for_ip($this->db, $ip));
+		$ip_forums = [1, 2, 3, 4];
+		$this->assertSame($expected, phpbb_get_num_posters_for_ip($this->db, $ip, $ip_forums));
+	}
+
+	public function test_get_num_posters_some_forums()
+	{
+		$ip_forums = [1, 2, 3];
+		$this->assertSame(1, phpbb_get_num_posters_for_ip($this->db, '127.0.0.1', $ip_forums));
+	}
+
+	public function test_get_num_posters_empty_forums()
+	{
+		$this->assertSame(2, phpbb_get_num_posters_for_ip($this->db, '127.0.0.1'));
+	}
+
+	public function test_get_num_posters_no_forums()
+	{
+		$this->assertSame(0, phpbb_get_num_posters_for_ip($this->db, '127.0.0.1', []));
 	}
 }

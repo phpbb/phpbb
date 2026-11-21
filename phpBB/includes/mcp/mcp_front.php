@@ -26,7 +26,7 @@ function mcp_front_view($id, $mode, $action)
 {
 	global $phpEx, $phpbb_root_path;
 	global $template, $db, $user, $auth, $module;
-	global $phpbb_dispatcher, $request;
+	global $phpbb_container, $phpbb_dispatcher, $request;
 
 	// Latest 5 unapproved
 	if ($module->loaded('queue'))
@@ -209,12 +209,16 @@ function mcp_front_view($id, $mode, $action)
 
 		if (!empty($forum_list))
 		{
+			/** @var \phpbb\content_visibility $content_visibility */
+			$content_visibility = $phpbb_container->get('content.visibility');
+
 			$sql = 'SELECT COUNT(r.report_id) AS total
 				FROM ' . REPORTS_TABLE . ' r, ' . POSTS_TABLE . ' p
 				WHERE r.post_id = p.post_id
 					AND r.pm_id = 0
 					AND r.report_closed = 0
-					AND ' . $db->sql_in_set('p.forum_id', $forum_list);
+					AND ' . $db->sql_in_set('p.forum_id', $forum_list) . '
+					AND ' . $content_visibility->get_forums_visibility_sql('post', $forum_list, 'p.');
 
 			/**
 			* Alter sql query to count the number of reported posts
@@ -258,7 +262,8 @@ function mcp_front_view($id, $mode, $action)
 						AND p.topic_id = t.topic_id
 						AND r.user_id = u.user_id
 						AND p.poster_id = u2.user_id
-						AND ' . $db->sql_in_set('p.forum_id', $forum_list),
+						AND ' . $db->sql_in_set('p.forum_id', $forum_list) . '
+						AND ' . $content_visibility->get_forums_visibility_sql('post', $forum_list, 'p.'),
 
 					'ORDER_BY'	=> 'p.post_time DESC, p.post_id DESC',
 				);

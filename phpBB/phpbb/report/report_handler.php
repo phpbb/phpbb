@@ -13,37 +13,48 @@
 
 namespace phpbb\report;
 
+use phpbb\auth\auth;
+use phpbb\config\config;
+use phpbb\content_visibility;
+use phpbb\db\driver\driver_interface;
+use phpbb\event\dispatcher_interface;
+use phpbb\notification\manager;
+use phpbb\user;
+
 abstract class report_handler implements report_handler_interface
 {
 	/**
-	 * @var \phpbb\db\driver\driver_interface
+	 * @var driver_interface
 	 */
 	protected $db;
 
 	/**
-	 * @var \phpbb\event\dispatcher_interface
+	 * @var dispatcher_interface
 	 */
 	protected $dispatcher;
 
 	/**
-	 * @var \phpbb\config\config
+	 * @var config
 	 */
 	protected $config;
 
 	/**
-	 * @var \phpbb\auth\auth
+	 * @var auth
 	 */
 	protected $auth;
 
 	/**
-	 * @var \phpbb\user
+	 * @var user
 	 */
 	protected $user;
 
 	/**
-	 * @var \phpbb\notification\manager
+	 * @var manager
 	 */
 	protected $notifications;
+
+	/** @var content_visibility */
+	protected $content_visibility;
 
 	/**
 	 * @var array
@@ -53,22 +64,23 @@ abstract class report_handler implements report_handler_interface
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\db\driver\driver_interface	$db
-	 * @param \phpbb\event\dispatcher_interface	$dispatcher
-	 * @param \phpbb\config\config				$config
-	 * @param \phpbb\auth\auth					$auth
-	 * @param \phpbb\user						$user
-	 * @param \phpbb\notification\manager		$notification
+	 * @param driver_interface	$db
+	 * @param dispatcher_interface	$dispatcher
+	 * @param config				$config
+	 * @param auth					$auth
+	 * @param user						$user
+	 * @param manager		$notification
 	 */
-	public function __construct(\phpbb\db\driver\driver_interface $db, \phpbb\event\dispatcher_interface $dispatcher, \phpbb\config\config $config, \phpbb\auth\auth $auth, \phpbb\user $user, \phpbb\notification\manager $notification)
+	public function __construct(driver_interface $db, dispatcher_interface $dispatcher, config $config, auth $auth, user $user, manager $notification, content_visibility $content_visibility)
 	{
-		$this->db				= $db;
-		$this->dispatcher		= $dispatcher;
-		$this->config			= $config;
-		$this->auth				= $auth;
-		$this->user				= $user;
-		$this->notifications	= $notification;
-		$this->report_data		= array();
+		$this->db					= $db;
+		$this->dispatcher			= $dispatcher;
+		$this->config				= $config;
+		$this->auth					= $auth;
+		$this->user					= $user;
+		$this->notifications		= $notification;
+		$this->content_visibility	= $content_visibility;
+		$this->report_data			= array();
 	}
 
 	/**
@@ -99,6 +111,6 @@ abstract class report_handler implements report_handler_interface
 		$sql = 'INSERT INTO ' . REPORTS_TABLE . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 		$this->db->sql_query($sql);
 
-		return $this->db->sql_nextid();
+		return $this->db->sql_last_inserted_id();
 	}
 }
