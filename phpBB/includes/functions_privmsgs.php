@@ -1632,6 +1632,42 @@ function submit_pm($mode, $subject, &$data_ary, $put_in_outbox = true)
 
 	if ($mode != 'edit')
 	{
+		// Verify groups in address list
+		if (!empty($data_ary['address_list']['g']))
+		{
+			$sql = 'SELECT g.group_id
+				FROM ' . GROUPS_TABLE . ' g';
+
+			if (!$auth->acl_gets('a_group', 'a_groupadd', 'a_groupdel'))
+			{
+				$sql .= ' LEFT JOIN ' . USER_GROUP_TABLE . ' ug
+					ON (
+						g.group_id = ug.group_id
+						AND ug.user_id = ' . (int) $data_ary['from_user_id'] . '
+						AND ug.user_pending = 0
+					)
+					WHERE (g.group_type <> ' . GROUP_HIDDEN . ' OR ug.user_id = ' . (int) $data_ary['from_user_id'] . ')
+						AND ';
+			}
+			else
+			{
+				$sql .= ' WHERE ';
+			}
+
+			$sql .= 'g.group_receive_pm = 1
+				AND ' . $db->sql_in_set('g.group_id', array_keys($data_ary['address_list']['g']));
+			$result = $db->sql_query($sql);
+
+			$allowed_groups = [];
+			while ($row = $db->sql_fetchrow($result))
+			{
+				$allowed_groups[(int) $row['group_id']] = true;
+			}
+			$db->sql_freeresult($result);
+
+			$data_ary['address_list']['g'] = array_intersect_key($data_ary['address_list']['g'], $allowed_groups);
+		}
+
 		// Build Recipient List
 		// u|g => array($user_id => 'to'|'bcc')
 		$_types = array('u', 'g');
