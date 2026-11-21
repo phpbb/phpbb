@@ -395,7 +395,7 @@ class mcp_reports
 				{
 					$forum_info = phpbb_get_forum_data(array($forum_id), 'm_report');
 
-					if (!count($forum_info))
+					if (!count($forum_info) || !$auth->acl_get('f_read', $forum_id))
 					{
 						trigger_error('NOT_MODERATOR');
 					}
@@ -432,6 +432,9 @@ class mcp_reports
 					$report_state = 'AND r.report_closed = 1';
 				}
 
+				/** @var \phpbb\content_visibility $content_visibility */
+				$content_visibility = $phpbb_container->get('content.visibility');
+
 				$sql = 'SELECT r.report_id
 					FROM ' . POSTS_TABLE . ' p, ' . TOPICS_TABLE . ' t, ' . REPORTS_TABLE . ' r ' . (($sort_order_sql[0] == 'u') ? ', ' . USERS_TABLE . ' u' : '') . (($sort_order_sql[0] == 'r') ? ', ' . USERS_TABLE . ' ru' : '') . '
 					WHERE ' . $db->sql_in_set('p.forum_id', $forum_list) . "
@@ -442,6 +445,7 @@ class mcp_reports
 						' . (($topic_id) ? 'AND p.topic_id = ' . $topic_id : '') . "
 						AND t.topic_id = p.topic_id
 						AND r.pm_id = 0
+						AND " . $content_visibility->get_forums_visibility_sql('post', $forum_list, 'p.') . "
 						$limit_time_sql
 					ORDER BY $sort_order_sql";
 
@@ -617,7 +621,7 @@ function close_report($report_id_list, $mode, $action, $pm = false)
 
 	if ($pm)
 	{
-		if (!$auth->acl_getf_global('m_report'))
+		if (!$auth->acl_getf_global('m_pm_report'))
 		{
 			send_status_line(403, 'Forbidden');
 			trigger_error('NOT_AUTHORISED');
@@ -863,6 +867,7 @@ function close_report($report_id_list, $mode, $action, $pm = false)
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 
 		$return_forum = '';
 		$return_topic = '';

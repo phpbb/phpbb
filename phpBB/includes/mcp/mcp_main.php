@@ -217,7 +217,7 @@ class mcp_main
 
 				$forum_info = phpbb_get_forum_data($forum_id, 'm_', true);
 
-				if (!count($forum_info))
+				if (!count($forum_info) || !$auth->acl_get('f_read', $forum_id))
 				{
 					$this->main('main', 'front');
 					return;
@@ -397,6 +397,7 @@ function lock_unlock($action, $ids)
 
 		if (!$request->is_ajax())
 		{
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 		}
 		trigger_error($message);
@@ -415,6 +416,16 @@ function lock_unlock($action, $ids)
 function change_topic_type($action, $topic_ids)
 {
 	global $auth, $user, $db, $request, $phpbb_log, $phpbb_dispatcher;
+
+	$topic_data = phpbb_get_topic_data($topic_ids);
+
+	// Return early if we're left without any topics
+	if (!count($topic_data))
+	{
+		return;
+	}
+
+	$topic_ids = array_keys($topic_data);
 
 	switch ($action)
 	{
@@ -445,7 +456,6 @@ function change_topic_type($action, $topic_ids)
 
 	// Changing the topic type for any non-normal topic requires the source permission as well,
 	// e.g. changing a sticky topic to an announcement requires f_sticky and f_announce.
-	$topic_data = phpbb_get_topic_data($topic_ids);
 	foreach ($topic_data as $topic_row)
 	{
 		switch ($topic_row['topic_type'])
@@ -471,11 +481,18 @@ function change_topic_type($action, $topic_ids)
 	$forum_id = false;
 	foreach ($topic_data as $topic_id => $topic_row)
 	{
+		$is_moderator = $topic_row['forum_id'] ? $auth->acl_get('m_', $topic_row['forum_id']) : $auth->acl_getf_global('m_');
+		$is_topic_poster = $user->data['is_registered'] && $topic_row['topic_poster'] == $user->data['user_id'];
+
+		if (!$is_moderator && !$is_topic_poster)
+		{
+			unset($topic_ids[array_search($topic_id, $topic_ids)]);
+			continue;
+		}
+
 		foreach ($check_acl as $acl)
 		{
-			$has_permission = $topic_row['forum_id']
-				? $auth->acl_get($acl, $topic_row['forum_id'])
-				: $auth->acl_getf_global($acl);
+			$has_permission = $topic_row['forum_id'] ? $auth->acl_get($acl, $topic_row['forum_id']) : $auth->acl_getf_global($acl);
 
 			if (!$has_permission)
 			{
@@ -550,7 +567,7 @@ function change_topic_type($action, $topic_ids)
 			foreach ($data as $topic_id => $row)
 			{
 				$phpbb_log->add('mod', $user->data['user_id'], $user->ip, 'LOG_TOPIC_TYPE_CHANGED', false, array(
-					'forum_id' => $forum_id,
+					'forum_id' => $row['forum_id'],
 					'topic_id' => $topic_id,
 					$row['topic_title']
 				));
@@ -578,7 +595,8 @@ function change_topic_type($action, $topic_ids)
 
 		if (!$request->is_ajax())
 		{
-			$message .= '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
+			$redirect = str_replace('&', '&amp;', redirect($redirect, true));
+			$message .= '<br><br>' . $user->lang('RETURN_PAGE', '<a href="' . $redirect . '">', '</a>');
 		}
 		trigger_error($message);
 	}
@@ -843,6 +861,7 @@ function mcp_move_topic($topic_ids)
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 
 		$message = $user->lang[$success_msg];
 		$message .= '<br /><br />' . sprintf($user->lang['RETURN_PAGE'], '<a href="' . $redirect . '">', '</a>');
@@ -928,6 +947,7 @@ function mcp_restore_topic($topic_ids)
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 		trigger_error($user->lang[$success_msg] . '<br /><br />' . sprintf($user->lang['RETURN_' . $redirect_message], '<a href="' . $redirect . '">', '</a>'));
 	}
 }
@@ -1130,6 +1150,7 @@ function mcp_delete_topic($topic_ids, $is_soft = false, $soft_delete_reason = ''
 	else
 	{
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 		trigger_error($user->lang[$success_msg] . '<br /><br />' . sprintf($user->lang['RETURN_' . $redirect_message], '<a href="' . $redirect . '">', '</a>'));
 	}
 }
@@ -1377,6 +1398,7 @@ function mcp_delete_post($post_ids, $is_soft = false, $soft_delete_reason = '', 
 		}
 
 		meta_refresh(3, $redirect);
+		$redirect = str_replace('&', '&amp;', redirect($redirect, true));
 		trigger_error($success_msg . '<br /><br />' . sprintf($user->lang['RETURN_PAGE'], '<a href="' . $redirect . '">', '</a>') . '<br /><br />' . implode('<br /><br />', $return_link));
 	}
 }
@@ -1389,7 +1411,7 @@ function mcp_fork_topic($topic_ids)
 	global $auth, $user, $db, $template, $config, $phpbb_container;
 	global $phpEx, $phpbb_root_path, $phpbb_log, $request, $phpbb_dispatcher;
 
-	if (!phpbb_check_ids($topic_ids, TOPICS_TABLE, 'topic_id', array('m_')))
+	if (!phpbb_check_ids($topic_ids, TOPICS_TABLE, 'topic_id', array('m_move')))
 	{
 		return;
 	}
@@ -1427,7 +1449,7 @@ function mcp_fork_topic($topic_ids)
 			{
 				$additional_msg = $user->lang['FORUM_NOT_POSTABLE'];
 			}
-			else if (!$auth->acl_get('f_post', $to_forum_id))
+			else if (!$auth->acl_get('f_post', $to_forum_id) || (!$auth->acl_get('m_approve', $to_forum_id) && !$auth->acl_get('f_noapprove', $to_forum_id)))
 			{
 				$additional_msg = $user->lang['USER_CANNOT_POST'];
 			}
@@ -1446,7 +1468,7 @@ function mcp_fork_topic($topic_ids)
 
 	if (confirm_box(true))
 	{
-		$topic_data = phpbb_get_topic_data($topic_ids, 'f_post');
+		$topic_data = phpbb_get_topic_data($topic_ids);
 
 		$total_topics = $total_topics_unapproved = $total_topics_softdeleted = 0;
 		$total_posts = $total_posts_unapproved = $total_posts_softdeleted = 0;
@@ -1795,7 +1817,7 @@ function mcp_fork_topic($topic_ids)
 			$phpbb_log->add('mod', $user->data['user_id'], $user->ip, 'LOG_FORK', false, array(
 				'forum_id' => $to_forum_id,
 				'topic_id' => $new_topic_id,
-				$topic_row['forum_name']
+				$topic_data[$topic_id]['forum_name']
 			));
 		}
 

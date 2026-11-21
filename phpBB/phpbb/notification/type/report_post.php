@@ -87,6 +87,16 @@ class report_post extends \phpbb\notification\type\post_in_queue
 		// never notify reporter
 		unset($notify_users[$this->user->data['user_id']]);
 
+		// Only notify moderators that can see the reported post
+		if ($post['post_visibility'] != ITEM_APPROVED && count($notify_users))
+		{
+			// 0 is for global moderator permissions
+			$auth_approve = $this->auth->acl_get_list(array_keys($notify_users), 'm_approve', [$post['forum_id'], 0]);
+			$approvers = array_merge($auth_approve[$post['forum_id']]['m_approve'] ?? [], $auth_approve[0]['m_approve'] ?? []);
+
+			$notify_users = array_intersect_key($notify_users, array_flip($approvers));
+		}
+
 		return $notify_users;
 	}
 
