@@ -114,11 +114,20 @@ class ucp_register
 
 		if (!empty($login_link_data))
 		{
-			// Confirm that we have all necessary data
 			/* @var $provider_collection \phpbb\auth\provider_collection */
 			$provider_collection = $phpbb_container->get('auth.provider_collection');
-			$auth_provider = $provider_collection->get_provider($request->variable('auth_provider', ''));
+			$auth_provider = $provider_collection->get_provider();
 
+			// Account linking during registration is only supported by the oauth provider
+			if (!$auth_provider instanceof \phpbb\auth\provider\oauth\oauth)
+			{
+				trigger_error('NO_AUTH_OPERATION');
+			}
+
+			// Only linking via the login_link method is supported during registration
+			$login_link_data['link_method'] = 'login_link';
+
+			// Confirm that we have all necessary data
 			$result = $auth_provider->login_link_has_necessary_data($login_link_data);
 			if ($result !== null)
 			{
@@ -432,6 +441,16 @@ class ucp_register
 					$captcha->reset();
 				}
 
+				// Perform account linking if necessary. This has to happen before the user is logged in
+				// as the oauth token is bound to the current session.
+				$login_link_result = false;
+				if (!empty($login_link_data))
+				{
+					$login_link_data['user_id'] = $user_id;
+
+					$login_link_result = $auth_provider->link_account($login_link_data);
+				}
+
 				if ($coppa && $config['email_enable'])
 				{
 					$message = $user->lang['ACCOUNT_COPPA'];
@@ -524,17 +543,10 @@ class ucp_register
 					));
 				}
 
-				// Perform account linking if necessary
-				if (!empty($login_link_data))
+				// Show error if account linking failed
+				if ($login_link_result)
 				{
-					$login_link_data['user_id'] = $user_id;
-
-					$result = $auth_provider->link_account($login_link_data);
-
-					if ($result)
-					{
-						$message = $message . '<br /><br />' . $user->lang[$result];
-					}
+					$message = $message . '<br /><br />' . $user->lang[$login_link_result];
 				}
 
 				/**

@@ -436,6 +436,7 @@ function validate_config_vars($config_vars, &$cfg_array, &$error)
 		{
 			case 'url':
 			case 'csv':
+			case 'cookie_name':
 				if ($validator[$type] == 'url')
 				{
 					$cfg_array[$config_name] = trim($cfg_array[$config_name]);
@@ -455,6 +456,14 @@ function validate_config_vars($config_vars, &$cfg_array, &$error)
 						$error[] = $language->lang('CSV_INVALID', $language->lang($config_definition['lang']));
 					}
 
+				}
+				else if ($validator[$type] == 'cookie_name')
+				{
+					// Cookie names are restricted to the characters accepted by \phpbb\request\request::variable_names()
+					if (!preg_match('/^[a-zA-Z0-9_\-]+$/D', $cfg_array[$config_name]))
+					{
+						$error[] = $language->lang('COOKIE_NAME_INVALID');
+					}
 				}
 			// no break here
 
