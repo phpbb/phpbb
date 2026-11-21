@@ -202,14 +202,17 @@ function generate_smilies($mode, $forum_id)
 			*/
 			$vars = array('root_path');
 			extract($phpbb_dispatcher->trigger_event('core.generate_smilies_before', compact($vars)));
+
+			$code = htmlspecialchars($row['code'], ENT_COMPAT, 'UTF-8', false);
+
 			$template->assign_block_vars('smiley', array(
-				'SMILEY_CODE'	=> $row['code'],
-				'A_SMILEY_CODE'	=> addslashes($row['code']),
-				'SMILEY_IMG'	=> $root_path . $config['smilies_path'] . '/' . $row['smiley_url'],
+				'SMILEY_CODE'	=> $code,
+				'A_SMILEY_CODE'	=> addslashes($code),
+				'SMILEY_IMG'	=> $root_path . $config['smilies_path'] . '/' . htmlspecialchars($row['smiley_url'], ENT_COMPAT, 'UTF-8', false),
 				'SMILEY_WIDTH'	=> $row['smiley_width'],
 				'SMILEY_HEIGHT'	=> $row['smiley_height'],
-				'SMILEY_DESC'	=> $row['emotion'])
-			);
+				'SMILEY_DESC'	=> htmlspecialchars($row['emotion'], ENT_COMPAT, 'UTF-8', false),
+			));
 		}
 	}
 
