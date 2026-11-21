@@ -111,7 +111,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->assertStringContainsString('Report Visibility approved', $crawler->filter('#page-body')->text());
 		$this->assertStringNotContainsString('Report Visibility soft deleted', $crawler->filter('#page-body')->text());
 		$this->assertStringNotContainsString('Report Visibility unapproved', $crawler->filter('#page-body')->text());
-		$this->assertRegExp('/\b1 report\b/', $crawler->filter('#page-body')->text());
+		$this->assertMatchesRegularExpression('/\b1 report\b/', $crawler->filter('#page-body')->text());
 
 		// All forums
 		$crawler = self::request('GET', "mcp.php?i=reports&mode=reports&sid={$this->sid}");
@@ -192,7 +192,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->assertStringContainsString('Report Visibility approved', $crawler->filter('#page-body')->text());
 		$this->assertStringContainsString('Report Visibility soft deleted', $crawler->filter('#page-body')->text());
 		$this->assertStringContainsString('Report Visibility unapproved', $crawler->filter('#page-body')->text());
-		$this->assertRegExp('/\b3 reports\b/', $crawler->filter('#page-body')->text());
+		$this->assertMatchesRegularExpression('/\b3 reports\b/', $crawler->filter('#page-body')->text());
 
 		$crawler = self::request('GET', "mcp.php?i=main&mode=front&sid={$this->sid}");
 		$reports = $this->get_front_reports_panel($crawler);

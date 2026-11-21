@@ -360,11 +360,12 @@ class mcp_warn
 		* @event core.mcp_warn_post_modify_template_vars
 		* @var	array	user_row		The entire user row
 		* @var	array	user_rank_data	Array with rank title/img for this user
-		* @var	string	avatar_img		Rendered avatar HTML for this user
+		* @var	array	avatar			User avatar data
 		* @var	int		post_id			The post id for which the warning is being considered
 		* @since 3.3.20-RC1
+		* @changed 4.0.0-b1 Replaced avatar_img with avatar (avatar data))
 		*/
-		$vars = array('user_row', 'user_rank_data', 'avatar_img', 'post_id');
+		$vars = array('user_row', 'user_rank_data', 'avatar', 'post_id');
 		extract($phpbb_dispatcher->trigger_event('core.mcp_warn_post_modify_template_vars', compact($vars)));
 
 		$template->assign_vars(array(
