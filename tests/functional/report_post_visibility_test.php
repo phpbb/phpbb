@@ -81,12 +81,12 @@ class phpbb_functional_report_post_visibility_test extends phpbb_functional_test
 		$post_id = $data['posts'][$post];
 
 		// Report form is not available
-		$crawler = self::request('GET', "app.php/post/$post_id/report", [], false);
+		$crawler = self::request('GET', "index.php/post/$post_id/report", [], false);
 		$this->assert_response_html(404);
 		$this->assertContainsLang('POST_NOT_EXIST', $crawler->text());
 
 		// Submitting the report form of a visible post for the hidden post is refused as well
-		$crawler = self::request('GET', "app.php/post/{$data['posts']['approved']}/report");
+		$crawler = self::request('GET', "index.php/post/{$data['posts']['approved']}/report");
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		$crawler = self::$client->request('POST', str_replace("/post/{$data['posts']['approved']}/", "/post/$post_id/", $form->getUri()), $form->getPhpValues());
 		$this->assert_response_html(404);
@@ -105,7 +105,7 @@ class phpbb_functional_report_post_visibility_test extends phpbb_functional_test
 		$this->add_lang('mcp');
 		$this->login(self::REPORTER);
 
-		$crawler = self::request('GET', "app.php/post/{$data['posts']['approved']}/report");
+		$crawler = self::request('GET', "index.php/post/{$data['posts']['approved']}/report");
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('POST_REPORTED_SUCCESS', $crawler->text());

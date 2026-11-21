@@ -58,7 +58,7 @@ class phpbb_functional_mcp_forum_read_test extends phpbb_functional_test_case
 
 		// Reported topic in the hidden forum
 		$post = $this->create_topic($data['forum_id'], 'Forum Read Hidden Topic', 'Hidden forum read topic');
-		$crawler = self::request('GET', "app.php/post/{$post['post_id']}/report");
+		$crawler = self::request('GET', "index.php/post/{$post['post_id']}/report");
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('POST_REPORTED_SUCCESS', $crawler->text());

@@ -71,7 +71,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->login();
 		foreach ($data['posts'] as $post_id)
 		{
-			$crawler = self::request('GET', "app.php/post/$post_id/report");
+			$crawler = self::request('GET', "index.php/post/$post_id/report");
 			$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 			$crawler = self::submit($form);
 			$this->assertContainsLang('POST_REPORTED_SUCCESS', $crawler->text());
