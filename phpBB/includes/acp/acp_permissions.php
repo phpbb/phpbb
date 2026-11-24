@@ -786,7 +786,7 @@ class acp_permissions
 		// If the auth settings differ from the assigned role, then do not set a role...
 		if ($assigned_role)
 		{
-			if (!$this->check_assigned_role($assigned_role, $auth_settings))
+			if (!$this->check_assigned_role($permission_type, $assigned_role, $auth_settings))
 			{
 				$assigned_role = 0;
 			}
@@ -910,7 +910,7 @@ class acp_permissions
 				// If the auth settings differ from the assigned role, then do not set a role...
 				if ($assigned_role)
 				{
-					if (!$this->check_assigned_role($assigned_role, $auth_options))
+					if (!$this->check_assigned_role($permission_type, $assigned_role, $auth_options))
 					{
 						$assigned_role = 0;
 					}
@@ -954,15 +954,23 @@ class acp_permissions
 	/**
 	* Compare auth settings with auth settings from role
 	* returns false if they differ, true if they are equal
+	*
+	* @param string $permission_type Permission type to set (allowed types: a_, f_, m_, u_)
+	* @param int $role_id Role ID
+	* @param array $auth_settings Auth settings
+	*
+	* @return bool True if auth settings match role, false if they differ
 	*/
-	function check_assigned_role($role_id, &$auth_settings)
+	function check_assigned_role(string $permission_type, int $role_id, array $auth_settings): bool
 	{
 		global $db;
 
-		$sql = 'SELECT o.auth_option, r.auth_setting
-			FROM ' . ACL_OPTIONS_TABLE . ' o, ' . ACL_ROLES_DATA_TABLE . ' r
-			WHERE o.auth_option_id = r.auth_option_id
-				AND r.role_id = ' . $role_id;
+		$sql = 'SELECT o.auth_option, rd.auth_setting
+			FROM ' . ACL_OPTIONS_TABLE . ' o, ' . ACL_ROLES_DATA_TABLE . ' rd, ' . ACL_ROLES_TABLE . ' r
+			WHERE r.role_id = ' . (int) $role_id . "
+				AND r.role_type = '" . $db->sql_escape($permission_type) . "'
+				AND r.role_id = rd.role_id
+				AND o.auth_option_id = rd.auth_option_id";
 		$result = $db->sql_query($sql);
 
 		$test_auth_settings = array();
@@ -971,6 +979,11 @@ class acp_permissions
 			$test_auth_settings[$row['auth_option']] = $row['auth_setting'];
 		}
 		$db->sql_freeresult($result);
+
+		if (empty($test_auth_settings))
+		{
+			return false;
+		}
 
 		// We need to add any ACL_NO setting from auth_settings to compare correctly
 		foreach ($auth_settings as $option => $setting)
