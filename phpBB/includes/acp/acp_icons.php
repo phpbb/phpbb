@@ -43,7 +43,6 @@ class acp_icons
 		$action = (isset($_POST['edit'])) ? 'edit' : $action;
 		$action = (isset($_POST['import'])) ? 'import' : $action;
 		$icon_id = $request->variable('id', 0);
-		$submit = $request->is_set_post('submit', false);
 
 		$form_key = 'acp_icons';
 		add_form_key($form_key);
@@ -77,7 +76,7 @@ class acp_icons
 		$notice = '';
 
 		// Grab file list of paks and images
-		if ($action == 'edit' || $action == 'add' || $action == 'import')
+		if (in_array($action, ['edit', 'add', 'import', 'create', 'modify']))
 		{
 			$imglist = filelist($phpbb_root_path . $img_path, '');
 
@@ -423,7 +422,7 @@ class acp_icons
 					{
 						// skip images where add wasn't checked
 					}
-					else if (!is_file($phpbb_root_path . $img_path . '/' . htmlspecialchars_decode($image, ENT_COMPAT)))
+					else if (!isset($_images[$image]) || !is_file($phpbb_root_path . $img_path . '/' . htmlspecialchars_decode($image, ENT_COMPAT)))
 					{
 						$errors[$image] = 'SMILIE_NO_FILE';
 					}
