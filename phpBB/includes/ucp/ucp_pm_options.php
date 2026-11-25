@@ -48,6 +48,22 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 
 			case 2:
 				$set_folder_id = $request->variable('full_move_to', PRIVMSGS_INBOX);
+
+				if ($set_folder_id != PRIVMSGS_INBOX)
+				{
+					$sql = 'SELECT folder_name
+						FROM ' . PRIVMSGS_FOLDER_TABLE . "
+						WHERE user_id = {$user->data['user_id']}
+							AND folder_id = {$set_folder_id}";
+					$result = $db->sql_query_limit($sql, 1);
+					$folder_row = $db->sql_fetchrow($result);
+					$db->sql_freeresult($result);
+
+					if (!$folder_row)
+					{
+						trigger_error('UNKNOWN_FOLDER');
+					}
+				}
 			break;
 
 			case 3:
@@ -189,6 +205,22 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 			trigger_error('CANNOT_MOVE_TO_SAME_FOLDER');
 		}
 
+		if ($remove_action == 1 && $move_to != PRIVMSGS_INBOX)
+		{
+			$sql = 'SELECT folder_id
+				FROM ' . PRIVMSGS_FOLDER_TABLE . "
+				WHERE user_id = {$user->data['user_id']}
+					AND folder_id = $move_to";
+			$result = $db->sql_query_limit($sql, 1);
+			$move_to_row = $db->sql_fetchrow($result);
+			$db->sql_freeresult($result);
+
+			if (!$move_to_row)
+			{
+				trigger_error('CANNOT_REMOVE_FOLDER');
+			}
+		}
+
 		// Select custom folder
 		$sql = 'SELECT folder_name, pm_count
 			FROM ' . PRIVMSGS_FOLDER_TABLE . "
@@ -306,9 +338,30 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 				trigger_error('RULE_NOT_DEFINED');
 			}
 
+			if (!in_array($action, [ACTION_PLACE_INTO_FOLDER, ACTION_MARK_AS_READ, ACTION_MARK_AS_IMPORTANT, ACTION_DELETE_MESSAGE]))
+			{
+				trigger_error('RULE_NOT_DEFINED');
+			}
+
 			if (($cond_option == 'user' && !$rule_user_id) || ($cond_option == 'group' && !$rule_group_id))
 			{
 				trigger_error('RULE_NOT_DEFINED');
+			}
+
+			if ($folder_id != PRIVMSGS_INBOX)
+			{
+				$sql = 'SELECT folder_name
+					FROM ' . PRIVMSGS_FOLDER_TABLE . "
+					WHERE user_id = {$user->data['user_id']}
+						AND folder_id = $folder_id";
+				$result = $db->sql_query_limit($sql, 1);
+				$folder_row = $db->sql_fetchrow($result);
+				$db->sql_freeresult($result);
+
+				if (!$folder_row)
+				{
+					trigger_error('UNKNOWN_FOLDER');
+				}
 			}
 
 			$rule_ary = array(
