@@ -524,9 +524,9 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 		trigger_error('NO_AUTH_GROUP_MESSAGE');
 	}
 
-	if ($action == 'edit' && !$refresh && !$preview && !$submit)
+	if ($action == 'edit')
 	{
-		if (!($message_time > time() - ($config['pm_edit_time'] * 60) || !$config['pm_edit_time']))
+		if ($config['pm_edit_time'] && ($message_time + ($config['pm_edit_time'] * 60)) < time())
 		{
 			trigger_error('CANNOT_EDIT_MESSAGE_TIME');
 		}
