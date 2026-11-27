@@ -1412,6 +1412,20 @@ fieldset.quick legend {
 	display: none;
 }
 
+.quick-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	margin: 15px 0 5px;
+	gap: 10px;
+}
+
+.quick-actions fieldset.quick {
+	margin: 0;
+	padding: 0;
+}
+
 fieldset.tabulated {
 	background: none;
 	border: 0;
@@ -1467,6 +1481,10 @@ select#full_folder_action {
 	p.quick {
 		text-align: center;
 		float: none !important;
+	}
+
+	.quick-actions {
+		justify-content: center;
 	}
 
 	fieldset.display-options {
