@@ -941,6 +941,17 @@ table.zebra-table tbody tr:nth-child(even) {
 	background-color: #dbdfe2;
 }
 
+thead tr.row3 th {
+	font-size: 0.85em;
+	font-weight: normal;
+	line-height: 1.2em;
+	text-transform: none;
+	background: #dbdfe2;
+	border: none;
+	color: #536482;
+	padding: 4px;
+}
+
 .row4 {
 	background-color: #e4e8eb;
 }
@@ -1025,6 +1036,28 @@ table td.mark {
 table.fixed-width-table {
 	word-break: break-word;
 	table-layout: fixed;
+}
+
+table.fixed-width-table input,
+table.fixed-width-table select {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+#smilies col.w-smilies-narrow {
+	width: 52px;
+}
+
+#smilies col.w-smilies-dim {
+	width: 54px;
+}
+
+#smilies col.w-smilies-code {
+	width: 11%;
+}
+
+#smilies col.w-smilies-select {
+	width: 13%;
 }
 
 @media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
