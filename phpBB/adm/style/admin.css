@@ -35,8 +35,6 @@ td,
 li,
 dd {
 	font-size: small;
-	voice-family: "\"}\"";
-	voice-family: inherit;
 }
 
 html > body,
@@ -123,6 +121,21 @@ ul {
 
 .rtl ul {
 	margin: 0 2em 1em 0;
+}
+
+.main td > ol,
+.main td > ul,
+.main > ol,
+.main > ul {
+	margin: 0 0 0.5em 1.5em;
+	list-style-position: outside;
+}
+
+.rtl .main td > ol,
+.rtl .main td > ul,
+.rtl .main > ol,
+.rtl .main > ul {
+	margin: 0 1.5em 0.5em 0;
 }
 
 hr {
@@ -1306,6 +1319,13 @@ input[type="number"] {
 	-moz-padding-end: 0;
 }
 
+input[type="file"] {
+	background-color: transparent;
+	border: 1px solid transparent;
+	padding: 0;
+	cursor: pointer;
+}
+
 optgroup,
 select {
 	font-family: Verdana, Helvetica, Arial, sans-serif;
@@ -2009,10 +2029,7 @@ input.button2:focus {
 .pagination {
 	font-size: 0.85em;
 	text-align: right;
-
-	/* IE tweak (holly hack) */
 	width: auto;
-	height: 1%;
 	margin: 5px 0;
 }
 
@@ -2036,10 +2053,6 @@ li.pagination {
 
 .pagination ul {
 	display: inline-block;
-	*display: inline;
-
-	/* IE7 inline-block hack */
-	*zoom: 1;
 	margin-bottom: 0;
 	margin-left: 0;
 }
