@@ -41,7 +41,7 @@ class ucp_attachments
 		if ($delete && count($delete_ids))
 		{
 			// Validate $delete_ids...
-			$sql = 'SELECT a.attach_id, a.in_message, p.post_edit_locked, p.post_time, t.topic_status, f.forum_id, f.forum_status, pt.folder_id
+			$sql = 'SELECT a.attach_id, a.in_message, p.post_edit_locked, p.post_time, p.post_visibility, p.poster_id, t.topic_status, t.topic_visibility, t.topic_poster, f.forum_id, f.forum_status, pt.folder_id, pr.message_time as message_time
 				FROM ' . ATTACHMENTS_TABLE . ' a
 				LEFT JOIN ' . POSTS_TABLE . ' p
 					ON (a.post_msg_id = p.post_id AND a.in_message = 0)
@@ -139,7 +139,7 @@ class ucp_attachments
 		$pagination = $phpbb_container->get('pagination');
 		$start = $pagination->validate_start($start, $config['topics_per_page'], $num_attachments);
 
-		$sql = 'SELECT a.*, t.topic_title, pr.message_subject as message_title, pr.message_time as message_time, pt.folder_id, p.post_edit_locked, p.post_time, t.topic_status, f.forum_id, f.forum_status
+		$sql = 'SELECT a.*, t.topic_title, pr.message_subject as message_title, pr.message_time as message_time, pt.folder_id, p.post_edit_locked, p.post_time, p.post_visibility, p.poster_id, t.topic_status, t.topic_visibility, t.topic_poster, f.forum_id, f.forum_status
 			FROM ' . ATTACHMENTS_TABLE . ' a
 				LEFT JOIN ' . POSTS_TABLE . ' p ON (a.post_msg_id = p.post_id AND a.in_message = 0)
 				LEFT JOIN ' . TOPICS_TABLE . ' t ON (a.topic_id = t.topic_id AND a.in_message = 0)
@@ -231,7 +231,7 @@ class ucp_attachments
 	 */
 	private function can_delete_file(array $row): bool
 	{
-		global $auth, $config;
+		global $auth, $config, $phpbb_container;
 
 		if ($row['in_message'])
 		{
@@ -239,11 +239,17 @@ class ucp_attachments
 		}
 		else
 		{
+			/* @var $phpbb_content_visibility \phpbb\content_visibility */
+			$phpbb_content_visibility = $phpbb_container->get('content.visibility');
+
 			$can_edit_time = !$config['edit_time'] || $row['post_time'] > (time() - ($config['edit_time'] * 60));
 			$can_delete_time = !$config['delete_time'] || $row['post_time'] > (time() - ($config['delete_time'] * 60));
 			$item_locked = !$auth->acl_get('m_edit', $row['forum_id']) && ($row['forum_status'] == ITEM_LOCKED || $row['topic_status'] == ITEM_LOCKED || $row['post_edit_locked']);
+			$can_edit_post = $auth->acl_gets('f_edit', 'm_edit', $row['forum_id']);
+			$can_see_post = $phpbb_content_visibility->is_visible('post', $row['forum_id'], $row);
+			$can_see_topic = $phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row);
 
-			return !$item_locked && $can_edit_time && $can_delete_time;
+			return !$item_locked && $can_edit_time && $can_delete_time && $can_edit_post && $can_see_post && $can_see_topic;
 		}
 	}
 }
