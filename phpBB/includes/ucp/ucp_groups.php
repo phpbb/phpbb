@@ -527,6 +527,7 @@ class ucp_groups
 
 							$group_name	= $request->variable('group_name', '', true);
 							$group_type	= $request->variable('group_type', GROUP_FREE);
+							$group_rank = $request->variable('group_rank', 0);
 
 							// Groups cannot be changed to special groups
 							if ($group_type == GROUP_SPECIAL)
@@ -539,12 +540,29 @@ class ucp_groups
 							$allow_desc_urls	= $request->variable('desc_parse_urls', false);
 							$allow_desc_smilies	= $request->variable('desc_parse_smilies', false);
 
+							if ($group_rank != 0)
+							{
+								$sql = 'SELECT rank_id
+									FROM ' . RANKS_TABLE . '
+									WHERE rank_id = ' . (int) $group_rank . '
+										AND rank_special = 1';
+								$result = $db->sql_query($sql);
+								$rank_exists = (bool) $db->sql_fetchfield('rank_id');
+								$db->sql_freeresult($result);
+
+								if (!$rank_exists)
+								{
+									$group_rank = (int) $group_row['group_rank'];
+								}
+							}
+
 							$submit_ary = array(
 								'colour'		=> $request->variable('group_colour', ''),
-								'rank'			=> $request->variable('group_rank', 0),
-								'receive_pm'	=> isset($_REQUEST['group_receive_pm']) ? 1 : 0,
-								'message_limit'	=> $request->variable('group_message_limit', 0),
-								'max_recipients'=> $request->variable('group_max_recipients', 0),
+								'rank'			=> $group_rank,
+								// PM settings can only be changed in the ACP
+								'receive_pm'	=> $group_row['group_receive_pm'],
+								'message_limit'	=> $group_row['group_message_limit'],
+								'max_recipients'=> $group_row['group_max_recipients'],
 								'legend'	=> $group_row['group_legend'],
 								'teampage'	=> $group_row['group_teampage'],
 							);
@@ -730,9 +748,6 @@ class ucp_groups
 							'S_GROUP_MANAGE'	=> true,
 
 							'ERROR_MSG'				=> (count($error)) ? implode('<br />', $error) : '',
-							'GROUP_RECEIVE_PM'		=> (isset($group_row['group_receive_pm']) && $group_row['group_receive_pm']) ? ' checked="checked"' : '',
-							'GROUP_MESSAGE_LIMIT'	=> (isset($group_row['group_message_limit'])) ? $group_row['group_message_limit'] : 0,
-							'GROUP_MAX_RECIPIENTS'	=> (isset($group_row['group_max_recipients'])) ? $group_row['group_max_recipients'] : 0,
 
 							'GROUP_DESC'			=> $group_desc_data['text'],
 							'S_DESC_BBCODE_CHECKED'	=> $group_desc_data['allow_bbcode'],
