@@ -102,7 +102,7 @@ class ucp_main
 					$sql = "SELECT t.* $sql_select
 						FROM $sql_from
 						WHERE t.topic_type = " . POST_GLOBAL . '
-							AND ' . $db->sql_in_set('t.forum_id', $forum_ary) . '
+							AND ' . $phpbb_content_visibility->get_forums_visibility_sql('topic', $forum_ary, 't.') . '
 						ORDER BY t.topic_last_post_time DESC, t.topic_last_post_id DESC';
 					$result = $db->sql_query($sql);
 
@@ -794,6 +794,10 @@ class ucp_main
 
 		/* @var $pagination \phpbb\pagination */
 		$pagination = $phpbb_container->get('pagination');
+
+		/* @var $phpbb_content_visibility \phpbb\content_visibility */
+		$phpbb_content_visibility = $phpbb_container->get('content.visibility');
+
 		$table = ($mode == 'subscribed') ? TOPICS_WATCH_TABLE : BOOKMARKS_TABLE;
 		$start = $request->variable('start', 0);
 
@@ -810,7 +814,8 @@ class ucp_main
 
 			'WHERE'		=>	'i.topic_id = t.topic_id
 				AND i.user_id = ' . $user->data['user_id'] . '
-				AND ' . $db->sql_in_set('t.forum_id', $forbidden_forum_ary, true, true),
+				AND ' . $db->sql_in_set('t.forum_id', $forbidden_forum_ary, true, true) . '
+				AND ' . $phpbb_content_visibility->get_global_visibility_sql('topic', $forbidden_forum_ary, 't.'),
 		);
 
 		/**
@@ -856,7 +861,8 @@ class ucp_main
 
 				'WHERE'		=> 'tw.user_id = ' . $user->data['user_id'] . '
 					AND t.topic_id = tw.topic_id
-					AND ' . $db->sql_in_set('t.forum_id', $forbidden_forum_ary, true, true),
+					AND ' . $db->sql_in_set('t.forum_id', $forbidden_forum_ary, true, true) . '
+					AND ' . $phpbb_content_visibility->get_global_visibility_sql('topic', $forbidden_forum_ary, 't.'),
 
 				'ORDER_BY'	=> 't.topic_last_post_time DESC, t.topic_last_post_id DESC'
 			);
@@ -873,7 +879,8 @@ class ucp_main
 				),
 
 				'WHERE'		=> 'b.user_id = ' . $user->data['user_id'] . '
-					AND ' . $db->sql_in_set('f.forum_id', $forbidden_forum_ary, true, true),
+					AND ' . $db->sql_in_set('f.forum_id', $forbidden_forum_ary, true, true) . '
+					AND ' . $phpbb_content_visibility->get_global_visibility_sql('topic', $forbidden_forum_ary, 't.'),
 
 				'ORDER_BY'	=> 't.topic_last_post_time DESC, t.topic_last_post_id DESC'
 			);
