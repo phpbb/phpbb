@@ -92,6 +92,23 @@ class acp_permission_roles
 			'L_EXPLAIN'		=> $user->lang[$this->page_title . '_EXPLAIN'])
 		);
 
+		// Make sure the selected role belongs to the permission type of this mode
+		if (in_array($action, ['remove', 'edit', 'move_up', 'move_down']))
+		{
+			$sql = 'SELECT role_id
+				FROM ' . ACL_ROLES_TABLE . '
+				WHERE role_id = ' . (int) $role_id . "
+					AND role_type = '" . $db->sql_escape($permission_type) . "'";
+			$result = $db->sql_query($sql);
+			$role_exists = (bool) $db->sql_fetchfield('role_id');
+			$db->sql_freeresult($result);
+
+			if (!$role_exists)
+			{
+				trigger_error($user->lang['NO_ROLE_SELECTED'] . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+		}
+
 		// Take action... admin submitted something
 		if ($submit || $action == 'remove')
 		{
@@ -250,23 +267,28 @@ class acp_permission_roles
 					'role_type'			=> $permission_type,
 				);
 
+				$auth_options = [];
+
 				if ($options_from)
 				{
 					$sql = 'SELECT p.auth_option_id, p.auth_setting, o.auth_option
-						FROM ' . ACL_ROLES_DATA_TABLE . ' p, ' . ACL_OPTIONS_TABLE . ' o
+						FROM ' . ACL_ROLES_DATA_TABLE . ' p, ' . ACL_OPTIONS_TABLE . ' o, ' . ACL_ROLES_TABLE . " r
 						WHERE o.auth_option_id = p.auth_option_id
-							AND p.role_id = ' . $options_from . '
+							AND r.role_id = p.role_id
+							AND r.role_type = '" . $db->sql_escape($permission_type) . "'
+							AND p.role_id = " . $options_from . '
 						ORDER BY p.auth_option_id';
 					$result = $db->sql_query($sql);
 
-					$auth_options = array();
 					while ($row = $db->sql_fetchrow($result))
 					{
 						$auth_options[$row['auth_option']] = $row['auth_setting'];
 					}
 					$db->sql_freeresult($result);
 				}
-				else
+
+				// Fall back to the default options if no role of this permission type was selected
+				if (empty($auth_options))
 				{
 					$sql = 'SELECT auth_option_id, auth_option
 						FROM ' . ACL_OPTIONS_TABLE . "
@@ -275,7 +297,6 @@ class acp_permission_roles
 						ORDER BY auth_option_id";
 					$result = $db->sql_query($sql);
 
-					$auth_options = array();
 					while ($row = $db->sql_fetchrow($result))
 					{
 						$auth_options[$row['auth_option']] = ACL_NO;
@@ -446,6 +467,7 @@ class acp_permission_roles
 		$result = $db->sql_query($sql);
 
 		$s_role_options = '';
+		$display_item_found = false;
 		while ($row = $db->sql_fetchrow($result))
 		{
 			$role_name = (!empty($user->lang[$row['role_name']])) ? $user->lang[$row['role_name']] : $row['role_name'];
@@ -465,6 +487,8 @@ class acp_permission_roles
 
 			if ($display_item == $row['role_id'])
 			{
+				$display_item_found = true;
+
 				$template->assign_vars(array(
 					'L_ROLE_ASSIGNED_TO'	=> sprintf($user->lang['ROLE_ASSIGNED_TO'], $role_name))
 				);
@@ -476,7 +500,8 @@ class acp_permission_roles
 			'S_ROLE_OPTIONS'		=> $s_role_options)
 		);
 
-		if ($display_item)
+		// Only display item if it was found
+		if ($display_item && $display_item_found)
 		{
 			$template->assign_vars(array(
 				'S_DISPLAY_ROLE_MASK'	=> true)
