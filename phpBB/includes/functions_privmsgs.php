@@ -1014,7 +1014,7 @@ function handle_mark_actions($user_id, $mark_action)
 }
 
 /**
-  * Delete PM(s)
+ * Delete PM(s)
  * @param int $user_id User id for which to delete private messages
  * @param array|int $msg_ids Message ID or array of message IDs to delete
  * @param int $folder_id Folder ID from which to delete PMs
@@ -1127,7 +1127,7 @@ function delete_pm(int $user_id, $msg_ids, int $folder_id): bool
 		$sql = 'UPDATE ' . PRIVMSGS_FOLDER_TABLE . "
 			SET pm_count = pm_count - $num_deleted
 			WHERE folder_id = $folder_id
-				and user_id = $user_id";
+				AND user_id = $user_id";
 		$db->sql_query($sql);
 	}
 
