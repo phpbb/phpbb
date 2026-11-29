@@ -951,8 +951,14 @@ if ($submit || $preview || $refresh)
 	$post_data['post_edit_reason']	= ($request->variable('edit_reason', false, false, \phpbb\request\request_interface::POST) && $mode == 'edit' && $auth->acl_get('m_edit', $forum_id)) ? $request->variable('edit_reason', '', true) : '';
 
 	$post_data['orig_topic_type']	= $post_data['topic_type'];
-	$post_data['topic_type']		= $request->variable('topic_type', (($mode != 'post') ? (int) $post_data['topic_type'] : POST_NORMAL));
-	$post_data['topic_time_limit']	= $request->variable('topic_time_limit', (($mode != 'post') ? (int) $post_data['topic_time_limit'] : 0));
+	$post_data['orig_topic_time_limit'] = $post_data['topic_time_limit'];
+
+	if ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_id))
+	{
+		$post_data['topic_type'] = $request->variable('topic_type', (($mode != 'post') ? (int) $post_data['topic_type'] : POST_NORMAL));
+		$post_data['topic_time_limit'] = $request->variable('topic_time_limit', (($mode != 'post') ? (int) $post_data['topic_time_limit'] : 0));
+		$post_data['topic_time_limit'] = max($post_data['topic_time_limit'], 0);
+	}
 
 	if ($post_data['enable_icons'] && $auth->acl_get('f_icons', $forum_id))
 	{
@@ -1352,29 +1358,58 @@ if ($submit || $preview || $refresh)
 		$poll = array();
 	}
 
-	// Check topic type
-	if ($post_data['topic_type'] != POST_NORMAL && ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_id)))
+	if (!in_array($post_data['topic_type'], [POST_NORMAL, POST_STICKY, POST_ANNOUNCE, POST_GLOBAL]))
+	{
+		$post_data['topic_type'] = $post_data['orig_topic_type'];
+		$post_data['topic_time_limit'] = $post_data['orig_topic_time_limit'];
+	}
+
+	// Check topic type and time limit if they are changing
+	if (($post_data['topic_type'] != $post_data['orig_topic_type'] || $post_data['topic_time_limit'] != $post_data['orig_topic_time_limit'])
+		&& ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_id)))
 	{
 		switch ($post_data['topic_type'])
 		{
 			case POST_GLOBAL:
-				$auth_option = 'f_announce_global';
+				$target_auth_option = 'f_announce_global';
 			break;
 
 			case POST_ANNOUNCE:
-				$auth_option = 'f_announce';
+				$target_auth_option = 'f_announce';
 			break;
 
 			case POST_STICKY:
-				$auth_option = 'f_sticky';
+				$target_auth_option = 'f_sticky';
 			break;
 
 			default:
-				$auth_option = '';
+				$target_auth_option = '';
 			break;
 		}
 
-		if ($auth_option != '' && !$auth->acl_get($auth_option, $forum_id))
+		// Changing the topic type for any non-normal topic requires the source permission as well,
+		// e.g. changing a sticky topic to an announcement requires f_sticky and f_announce.
+		switch ($post_data['orig_topic_type'])
+		{
+			case POST_ANNOUNCE:
+				$orig_auth_option = 'f_announce';
+			break;
+
+			case POST_GLOBAL:
+				$orig_auth_option = 'f_announce_global';
+			break;
+
+			case POST_STICKY:
+				$orig_auth_option = 'f_sticky';
+			break;
+
+			default:
+				$orig_auth_option = '';
+			break;
+		}
+
+		if (($target_auth_option != '' && !$auth->acl_get($target_auth_option, $forum_id)) ||
+			($orig_auth_option != '' && !$auth->acl_get($orig_auth_option, $forum_id)))
 		{
 			// There is a special case where a user edits his post whereby the topic type got changed by an admin/mod.
 			// Another case would be a mod not having sticky permissions for example but edit permissions.
@@ -1382,10 +1417,11 @@ if ($submit || $preview || $refresh)
 			{
 				// To prevent non-authed users messing around with the topic type we reset it to the original one.
 				$post_data['topic_type'] = $post_data['orig_topic_type'];
+				$post_data['topic_time_limit'] = $post_data['orig_topic_time_limit'];
 			}
 			else
 			{
-				$error[] = $user->lang['CANNOT_POST_' . str_replace('F_', '', strtoupper($auth_option))];
+				$error[] = $user->lang['CANNOT_POST_' . str_replace('F_', '', strtoupper($target_auth_option))];
 			}
 		}
 	}
