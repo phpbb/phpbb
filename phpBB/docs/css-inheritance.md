@@ -104,9 +104,10 @@ the resolved file's content. Authors no longer need to maintain these hashes
 correct one at request time.
 
 The assembled stylesheets are cached on the server and invalidated
-automatically when any source file changes, so edits to a style are picked up
-without manual work. A board-wide cache purge (in the ACP) also forces a
-rebuild.
+automatically when any source file changes. The browser revalidates the
+assembled stylesheet on every request (a cheap 304 while nothing changed), so
+edits to a style are picked up on the next page load, and a board-wide cache
+purge (in the ACP) takes effect immediately.
 
 ## Notes and limitations
 

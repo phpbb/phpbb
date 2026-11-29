@@ -100,10 +100,10 @@ class stylesheet
 		if (basename($file) === 'stylesheet.css')
 		{
 			// Entry points have a stable URL, but their content changes whenever
-			// a component changes, so they are revalidated.
-			$response->setMaxAge(3600);
+			// a component changes, so the browser revalidates them on every
+			// request (the server answers 304 while the content is unchanged).
 			$response->setEtag(md5($content));
-			$response->headers->addCacheControlDirective('must-revalidate', true);
+			$response->headers->addCacheControlDirective('no-cache', true);
 
 			// Respond with 304 Not Modified when the cached copy is still valid.
 			$response->isNotModified($request);

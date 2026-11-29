@@ -171,8 +171,7 @@ class phpbb_style_controller_stylesheet_test extends phpbb_style_test_case
 		$response = $this->controller->handle(new Request(), 'parent', 'stylesheet.css');
 
 		$cache_control = $response->headers->get('Cache-Control');
-		$this->assertStringContainsString('max-age=3600', $cache_control);
-		$this->assertStringContainsString('must-revalidate', $cache_control);
+		$this->assertStringContainsString('no-cache', $cache_control);
 		$this->assertNotNull($response->getEtag());
 	}
 
@@ -186,6 +185,40 @@ class phpbb_style_controller_stylesheet_test extends phpbb_style_test_case
 		$this->assertStringContainsString('max-age=31536000', $cache_control);
 		$this->assertStringContainsString('immutable', $cache_control);
 		$this->assertNull($response->getEtag());
+	}
+
+	public function test_handle_entry_returns_304_when_etag_matches()
+	{
+		$this->provider->method('get_style_list')->willReturn(['parent']);
+		$this->cache->method('get')->willReturn(false);
+
+		// First request: obtain the ETag generated from the assembled content.
+		$first = $this->controller->handle(new Request(), 'parent', 'stylesheet.css');
+		$etag = $first->getEtag();
+		$this->assertNotNull($etag);
+
+		// Repeat the request with a matching If-None-Match header.
+		$request = new Request();
+		$request->headers->set('If-None-Match', $etag);
+
+		$response = $this->controller->handle($request, 'parent', 'stylesheet.css');
+
+		$this->assertSame(304, $response->getStatusCode());
+		$this->assertSame('', $response->getContent());
+	}
+
+	public function test_handle_entry_returns_200_when_etag_does_not_match()
+	{
+		$this->provider->method('get_style_list')->willReturn(['parent']);
+		$this->cache->method('get')->willReturn(false);
+
+		$request = new Request();
+		$request->headers->set('If-None-Match', '"some-stale-etag"');
+
+		$response = $this->controller->handle($request, 'parent', 'stylesheet.css');
+
+		$this->assertSame(200, $response->getStatusCode());
+		$this->assertNotSame('', $response->getContent());
 	}
 
 	protected function assert_http_404(callable $callback): void
