@@ -825,7 +825,8 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 
 	if ($submit || $preview || $refresh)
 	{
-		if (($submit || $preview) && !check_form_key('ucp_pm_compose'))
+		$form_key_valid = !($submit || $preview) || check_form_key('ucp_pm_compose');
+		if (!$form_key_valid)
 		{
 			$error[] = $user->lang['FORM_INVALID'];
 		}
@@ -868,7 +869,7 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 		extract($phpbb_dispatcher->trigger_event('core.ucp_pm_compose_modify_parse_before', compact($vars)));
 
 		// Parse Attachments - before checksum is calculated
-		if ($message_parser->check_attachment_form_token($language, $request, 'ucp_pm_compose'))
+		if ($form_key_valid && $message_parser->check_attachment_form_token($language, $request, 'ucp_pm_compose'))
 		{
 			$message_parser->parse_attachments('fileupload', $action, 0, $submit, $preview, $refresh, true);
 		}
