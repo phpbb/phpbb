@@ -157,6 +157,143 @@ function attachInline(index, filename) {
 }
 
 /**
+* Cached selection state for touch browsers (e.g. iOS Safari) that collapse
+* window.getSelection() when a user taps a Quote link before onclick runs.
+*/
+var cachedQuoteSelection = {
+	text: '',
+	anchorNode: null,
+	focusNode: null
+};
+var quoteSelectionClearTimer = null;
+var pendingQuoteTap = false;
+
+/**
+* Check whether a DOM node (including text nodes) resides inside an ancestor element.
+*
+* @param  {?Node}    node     Node to test (may be a Text node)
+* @param  {?Element} ancestor Potential ancestor element
+* @return {boolean}           True if node is inside ancestor
+*/
+function isDescendantNode(node, ancestor) {
+	if (!node || !ancestor) {
+		return false;
+	}
+	var cur = (node.nodeType === 3) ? node.parentNode : node;
+	while (cur) {
+		if (cur === ancestor) {
+			return true;
+		}
+		cur = cur.parentNode;
+	}
+	return false;
+}
+
+/**
+* Walk up the DOM tree from an event target to find a phpBB quote link.
+*
+* @param  {?Node}            el Starting target element
+* @return {?HTMLAnchorElement}  Matching anchor element calling addquote(), or null
+*/
+function findQuoteTrigger(el) {
+	while (el && el !== document) {
+		if (el.tagName === 'A') {
+			var onclickAttr = el.getAttribute('onclick') || '';
+			if (onclickAttr.indexOf('addquote(') !== -1) {
+				return el;
+			}
+		}
+		el = el.parentNode;
+	}
+	return null;
+}
+
+/**
+* Reset the cached partial-quote selection and cancel any pending clear timer.
+*/
+function clearCachedQuoteSelection() {
+	cachedQuoteSelection.text = '';
+	cachedQuoteSelection.anchorNode = null;
+	cachedQuoteSelection.focusNode = null;
+	pendingQuoteTap = false;
+	if (quoteSelectionClearTimer) {
+		clearTimeout(quoteSelectionClearTimer);
+		quoteSelectionClearTimer = null;
+	}
+}
+
+/**
+* Capture the active topic-review text selection before a tap clears it, or
+* schedule a brief delayed reset when the browser clears the selection.
+*/
+function snapshotQuoteSelection() {
+	if (!window.getSelection || is_ie || window.opera) {
+		return;
+	}
+	var sel = window.getSelection();
+	var text = sel ? sel.toString() : '';
+	if (text) {
+		var topicReview = document.getElementById('topicreview');
+		if (!topicReview || isDescendantNode(sel.anchorNode, topicReview) || isDescendantNode(sel.focusNode, topicReview)) {
+			if (quoteSelectionClearTimer) {
+				clearTimeout(quoteSelectionClearTimer);
+				quoteSelectionClearTimer = null;
+			}
+			cachedQuoteSelection.text = text;
+			cachedQuoteSelection.anchorNode = sel.anchorNode;
+			cachedQuoteSelection.focusNode = sel.focusNode;
+		}
+	} else if (cachedQuoteSelection.text && !pendingQuoteTap && !quoteSelectionClearTimer) {
+		// Delay clearing briefly so an iOS tap on the Quote link that collapses
+		// window.getSelection() before onclick still retains the selected snippet.
+		quoteSelectionClearTimer = setTimeout(clearCachedQuoteSelection, 500);
+	}
+}
+
+if (document.addEventListener) {
+	// Keep cachedQuoteSelection synchronized as the user adjusts selection handles.
+	document.addEventListener('selectionchange', snapshotQuoteSelection);
+
+	// Preserve the current selection on touchstart before iOS dismisses it on tap.
+	document.addEventListener('touchstart', function(e) {
+		if (findQuoteTrigger(e.target)) {
+			pendingQuoteTap = true;
+			if (quoteSelectionClearTimer) {
+				clearTimeout(quoteSelectionClearTimer);
+				quoteSelectionClearTimer = null;
+			}
+			snapshotQuoteSelection();
+		} else {
+			pendingQuoteTap = false;
+		}
+	}, { passive: true });
+
+	// Preserve the selection on pointer/mouse press as well (e.g. iPadOS trackpad).
+	document.addEventListener('mousedown', function(e) {
+		if (findQuoteTrigger(e.target)) {
+			pendingQuoteTap = true;
+			if (quoteSelectionClearTimer) {
+				clearTimeout(quoteSelectionClearTimer);
+				quoteSelectionClearTimer = null;
+			}
+			snapshotQuoteSelection();
+		}
+	});
+
+	// Release pending tap lock if the touch gesture is cancelled.
+	document.addEventListener('touchcancel', function() {
+		pendingQuoteTap = false;
+	}, { passive: true });
+
+	// Clear cached selection immediately when clicking outside a Quote trigger.
+	document.addEventListener('click', function(e) {
+		if (!findQuoteTrigger(e.target)) {
+			clearCachedQuoteSelection();
+		}
+	});
+}
+
+/**
 * Add quote text to message
 */
 function addquote(post_id, username, l_wrote, attributes) {
@@ -188,6 +325,15 @@ function addquote(post_id, username, l_wrote, attributes) {
 	} else if (document.selection) {
 		theSelection = document.selection.createRange().text;
 	}
+
+	// Fallback for iOS/touch browsers where tapping the quote link clears window.getSelection() before onclick.
+	if ((theSelection === '' || typeof theSelection === 'undefined' || theSelection === null) && cachedQuoteSelection.text) {
+		var reviewPost = document.getElementById('pr' + post_id);
+		if (!reviewPost || isDescendantNode(cachedQuoteSelection.anchorNode, reviewPost) || isDescendantNode(cachedQuoteSelection.focusNode, reviewPost)) {
+			theSelection = cachedQuoteSelection.text;
+		}
+	}
+	clearCachedQuoteSelection();
 
 	if (theSelection === '' || typeof theSelection === 'undefined' || theSelection === null) {
 		if (divarea.innerHTML) {
@@ -415,4 +561,3 @@ function getCaretPosition(txtarea) {
 		});
 	});
 })(jQuery);
-
