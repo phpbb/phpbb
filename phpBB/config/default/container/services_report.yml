@@ -52,3 +52,4 @@ services:
             - '@auth'
             - '@user'
             - '@notification_manager'
+            - '@content.visibility'
