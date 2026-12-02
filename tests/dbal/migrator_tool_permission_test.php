@@ -33,7 +33,7 @@ class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 	protected function setUp(): void
 	{
 		// Global $db and $cache are needed in acp/auth.php constructor
-		global $phpbb_root_path, $phpEx, $db, $cache;
+		global $phpbb_root_path, $phpEx, $db, $cache, $phpbb_dispatcher;
 
 		parent::setup();
 
@@ -242,5 +242,57 @@ class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 	public function test_permission_role_exists($role_name, $expected)
 	{
 		$this->assertEquals($expected, $this->tool->role_exists($role_name));
+	}
+
+	/**
+	 * permission_set() must free every result set it creates.
+	 *
+	 * A result set left open keeps the MS SQL session busy, so the next
+	 * BEGIN TRANSACTION fails with SQL Server error 3988 ("New transaction
+	 * is not allowed because there are other threads running in the session").
+	 */
+	public function test_permission_set_frees_results()
+	{
+		$this->assert_no_open_queries_leak(function ()
+		{
+			$this->tool->permission_set('REGISTERED', 'u_test', 'group', true);
+		});
+	}
+
+	/**
+	 * permission_unset() must free every result set it creates.
+	 */
+	public function test_permission_unset_frees_results()
+	{
+		$this->assert_no_open_queries_leak(function ()
+		{
+			$this->tool->permission_unset('REGISTERED', 'u_test', 'group');
+		});
+	}
+
+	/**
+	 * Assert that the given callback leaves no result set open.
+	 *
+	 * Drivers not tracking open query handles (mysqli, sqlite3) pass this
+	 * check trivially. It guards the MS SQL, PostgreSQL and Oracle drivers,
+	 * where an unfreed result set blocks the following transaction.
+	 *
+	 * @param callable $callback
+	 */
+	protected function assert_no_open_queries_leak(callable $callback)
+	{
+		global $phpbb_dispatcher;
+
+		// auth::acl_clear_prefetch() triggers a core event
+		if (!isset($phpbb_dispatcher))
+		{
+			$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+		}
+
+		$open_queries = count($this->db->open_queries);
+
+		$callback();
+
+		$this->assertSame($open_queries, count($this->db->open_queries), 'The migration permission tool must free all result sets it creates.');
 	}
 }
