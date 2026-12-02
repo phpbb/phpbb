@@ -949,6 +949,13 @@ $bbcode_utils = $phpbb_container->get('text_formatter.utils');
 
 if ($submit || $preview || $refresh)
 {
+	// check form
+	$form_key_valid = !($submit || $preview) || check_form_key('posting');
+	if (!$form_key_valid)
+	{
+		$error[] = $user->lang['FORM_INVALID'];
+	}
+
 	$post_data['topic_cur_post_id']	= $request->variable('topic_cur_post_id', 0);
 	$post_data['post_subject']		= $request->variable('subject', '', true);
 	$message_parser->message		= $request->variable('message', '', true);
@@ -1059,7 +1066,7 @@ if ($submit || $preview || $refresh)
 	}
 
 	// Parse Attachments - before checksum is calculated
-	if ($attachments_allowed && $message_parser->check_attachment_form_token($language, $request, 'posting'))
+	if ($form_key_valid && $attachments_allowed && $message_parser->check_attachment_form_token($language, $request, 'posting'))
 	{
 		$message_parser->parse_attachments('fileupload', $mode, $forum_id, $submit, $preview, $refresh);
 	}
@@ -1245,12 +1252,6 @@ if ($submit || $preview || $refresh)
 		{
 			$error[] = $vc_response;
 		}
-	}
-
-	// check form
-	if (($submit || $preview) && !check_form_key('posting'))
-	{
-		$error[] = $user->lang['FORM_INVALID'];
 	}
 
 	if ($submit && $mode == 'edit' && $post_data['post_visibility'] == ITEM_DELETED && !$request->is_set_post('delete') && $auth->acl_get('m_approve', $forum_id))
