@@ -670,11 +670,13 @@ if ($forum_data['forum_type'] == FORUM_POST || !count($active_forum_ary))
 else if (empty($active_forum_ary['exclude_forum_id']))
 {
 	$sql_where = $db->sql_in_set('t.forum_id', $active_forum_ary['forum_id']);
+	$sql_approved = ' AND ' . $phpbb_content_visibility->get_forums_visibility_sql('topic', $active_forum_ary['forum_id'], 't.');
 }
 else
 {
 	$get_forum_ids = array_diff($active_forum_ary['forum_id'], $active_forum_ary['exclude_forum_id']);
 	$sql_where = (count($get_forum_ids)) ? $db->sql_in_set('t.forum_id', $get_forum_ids) : 't.forum_id = ' . $forum_id;
+	$sql_approved = ' AND ' . $phpbb_content_visibility->get_forums_visibility_sql('topic', count($get_forum_ids) ? $get_forum_ids : [$forum_id], 't.');
 }
 
 // Grab just the sorted topic ids
