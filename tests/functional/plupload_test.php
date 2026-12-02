@@ -30,11 +30,23 @@ class phpbb_functional_plupload_test extends phpbb_functional_test_case
 		$db->sql_query($query);
 	}
 
+	protected function set_pm_attach_config($value)
+	{
+		global $table_prefix;
+
+		$db = $this->get_db();
+		$query = 'UPDATE ' . $table_prefix . "config
+			SET config_value = '" . $db->sql_escape($value) . "'
+			WHERE config_name = 'allow_pm_attach'";
+		$db->sql_query($query);
+	}
+
 	protected function setUp(): void
 	{
 		parent::setUp();
-		$this->purge_cache();
+		$this->set_pm_attach_config(1);
 		$this->set_extension_group_permission(1);
+		$this->purge_cache();
 		$this->path = __DIR__ . '/fixtures/files/';
 		$this->add_lang('posting');
 		$this->login();
@@ -42,6 +54,7 @@ class phpbb_functional_plupload_test extends phpbb_functional_test_case
 
 	protected function tearDown(): void
 	{
+		$this->set_pm_attach_config(0);
 		$this->set_extension_group_permission(0);
 		$iterator = new DirectoryIterator(__DIR__ . '/../../phpBB/files/');
 		foreach ($iterator as $fileinfo)

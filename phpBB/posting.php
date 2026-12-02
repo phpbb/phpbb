@@ -646,6 +646,9 @@ $plupload = $phpbb_container->get('plupload');
 $mimetype_guesser = $phpbb_container->get('mimetype.guesser');
 $message_parser->set_plupload($plupload);
 
+$form_enctype = (@ini_get('file_uploads') == '0' || strtolower(@ini_get('file_uploads')) == 'off' || !$config['allow_attachments'] || !$auth->acl_get('u_attach') || !$auth->acl_get('f_attach', $forum_id)) ? '' : ' enctype="multipart/form-data"';
+$attachments_allowed = ($auth->acl_get('f_attach', $forum_id) && $auth->acl_get('u_attach') && $config['allow_attachments'] && $form_enctype);
+
 if (isset($post_data['post_text']))
 {
 	$message_parser->message = &$post_data['post_text'];
@@ -680,9 +683,12 @@ unset($uninit);
 
 // Always check if the submitted attachment data is valid and belongs to the user.
 // Further down (especially in submit_post()) we do not check this again.
-$message_parser->get_submitted_attachment_data($post_data['poster_id'], ($mode == 'edit') ? (int) $post_id : 0);
+if ($attachments_allowed)
+{
+	$message_parser->get_submitted_attachment_data($post_data['poster_id'], ($mode == 'edit') ? (int) $post_id : 0);
+}
 
-if ($post_data['post_attachment'] && !$submit && !$refresh && !$preview && $mode == 'edit')
+if ($post_data['post_attachment'] && $mode == 'edit' && (!$attachments_allowed || (!$submit && !$refresh && !$preview)))
 {
 	// Do not change to SELECT *
 	$sql = 'SELECT attach_id, is_orphan, attach_comment, real_filename, filesize
@@ -1047,7 +1053,7 @@ if ($submit || $preview || $refresh)
 	}
 
 	// Parse Attachments - before checksum is calculated
-	if ($message_parser->check_attachment_form_token($language, $request, 'posting'))
+	if ($attachments_allowed && $message_parser->check_attachment_form_token($language, $request, 'posting'))
 	{
 		$message_parser->parse_attachments('fileupload', $mode, $forum_id, $submit, $preview, $refresh);
 	}
@@ -1932,7 +1938,6 @@ if (isset($captcha) && $captcha->is_solved() !== false)
 	$s_hidden_fields .= build_hidden_fields($captcha->get_hidden_fields());
 }
 
-$form_enctype = (@ini_get('file_uploads') == '0' || strtolower(@ini_get('file_uploads')) == 'off' || !$config['allow_attachments'] || !$auth->acl_get('u_attach') || !$auth->acl_get('f_attach', $forum_id)) ? '' : ' enctype="multipart/form-data"';
 add_form_key('posting');
 
 /** @var \phpbb\controller\helper $controller_helper */
@@ -2105,16 +2110,14 @@ extract($phpbb_dispatcher->trigger_event('core.posting_modify_template_vars', co
 $template->assign_vars($page_data);
 
 // Show attachment box for adding attachments if true
-$allowed = ($auth->acl_get('f_attach', $forum_id) && $auth->acl_get('u_attach') && $config['allow_attachments'] && $form_enctype);
-
-if ($allowed)
+if ($attachments_allowed)
 {
 	$max_files = ($auth->acl_get('a_') || $auth->acl_get('m_', $forum_id)) ? 0 : (int) $config['max_attachments'];
 	$plupload->configure($cache, $template, $s_action, $forum_id, $max_files);
 }
 
 // Attachment entry
-posting_gen_attachment_entry($attachment_data, $filename_data, $allowed, $forum_id);
+posting_gen_attachment_entry($attachment_data, $filename_data, $attachments_allowed, $forum_id);
 
 // Output page ...
 page_header($page_title);

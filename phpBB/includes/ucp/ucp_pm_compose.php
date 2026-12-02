@@ -547,6 +547,9 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 	$message_parser = new parse_message();
 	$message_parser->set_plupload($plupload);
 
+	$form_enctype = (@ini_get('file_uploads') == '0' || strtolower(@ini_get('file_uploads')) == 'off' || !$config['allow_pm_attach'] || !$auth->acl_get('u_pm_attach')) ? '' : ' enctype="multipart/form-data"';
+	$attachments_allowed = ($auth->acl_get('u_pm_attach') && $config['allow_pm_attach'] && $form_enctype);
+
 	$message_parser->message = ($action == 'reply') ? '' : $message_text;
 	unset($message_text);
 
@@ -639,9 +642,12 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 
 	// Always check if the submitted attachment data is valid and belongs to the user.
 	// Further down (especially in submit_post()) we do not check this again.
-	$message_parser->get_submitted_attachment_data(false, ($action == 'edit') ? (int) $msg_id : 0, true);
+	if ($attachments_allowed)
+	{
+		$message_parser->get_submitted_attachment_data(false, ($action == 'edit') ? (int) $msg_id : 0, true);
+	}
 
-	if ($message_attachment && !$submit && !$refresh && !$preview && $action == 'edit')
+	if ($message_attachment && $action == 'edit' && (!$attachments_allowed || (!$submit && !$refresh && !$preview)))
 	{
 		// Do not change to SELECT *
 		$sql = 'SELECT attach_id, is_orphan, attach_comment, real_filename, filesize
@@ -868,7 +874,7 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 		extract($phpbb_dispatcher->trigger_event('core.ucp_pm_compose_modify_parse_before', compact($vars)));
 
 		// Parse Attachments - before checksum is calculated
-		if ($message_parser->check_attachment_form_token($language, $request, 'ucp_pm_compose'))
+		if ($attachments_allowed && $message_parser->check_attachment_form_token($language, $request, 'ucp_pm_compose'))
 		{
 			$message_parser->parse_attachments('fileupload', $action, 0, $submit, $preview, $refresh, true);
 		}
@@ -1330,8 +1336,6 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 	$s_hidden_fields = (isset($check_value)) ? '<input type="hidden" name="status_switch" value="' . $check_value . '" />' : '';
 	$s_hidden_fields .= ($draft_id || isset($_REQUEST['draft_loaded'])) ? '<input type="hidden" name="draft_loaded" value="' . ((isset($_REQUEST['draft_loaded'])) ? $request->variable('draft_loaded', 0) : $draft_id) . '" />' : '';
 
-	$form_enctype = (@ini_get('file_uploads') == '0' || strtolower(@ini_get('file_uploads')) == 'off' || !$config['allow_pm_attach'] || !$auth->acl_get('u_pm_attach')) ? '' : ' enctype="multipart/form-data"';
-
 	/** @var \phpbb\controller\helper $controller_helper */
 	$controller_helper = $phpbb_container->get('controller.helper');
 
@@ -1399,16 +1403,14 @@ function compose_pm($id, $mode, $action, $user_folders = array())
 	display_custom_bbcodes();
 
 	// Show attachment box for adding attachments if true
-	$allowed = ($auth->acl_get('u_pm_attach') && $config['allow_pm_attach'] && $form_enctype);
-
-	if ($allowed)
+	if ($attachments_allowed)
 	{
 		$max_files = ($auth->acl_gets('a_', 'm_')) ? 0 : (int) $config['max_attachments_pm'];
 		$plupload->configure($cache, $template, $s_action, false, $max_files);
 	}
 
 	// Attachment entry
-	posting_gen_attachment_entry($attachment_data, $filename_data, $allowed);
+	posting_gen_attachment_entry($attachment_data, $filename_data, $attachments_allowed);
 
 	// Message History
 	if ($action == 'reply' || $action == 'quote' || $action == 'forward')
