@@ -64,9 +64,11 @@ class topic_form extends form
 	*/
 	protected function get_topic_row($topic_id)
 	{
-		$sql = 'SELECT forum_id, topic_title, topic_poster, topic_visibility
-			FROM ' . TOPICS_TABLE . '
-			WHERE topic_id = ' . (int) $topic_id;
+		$sql = 'SELECT t.forum_id, t.topic_title, t.topic_poster, t.topic_visibility, f.forum_password, f.forum_name
+			FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
+			WHERE t.topic_id = ' . (int) $topic_id . '
+				AND f.forum_id = t.forum_id';
+
 		$result = $this->db->sql_query($sql);
 		$row = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
@@ -111,6 +113,11 @@ class topic_form extends form
 		if (!$this->auth->acl_get('f_email', $this->topic_row['forum_id']))
 		{
 			return 'NO_EMAIL';
+		}
+
+		if ($this->topic_row['forum_password'])
+		{
+			login_forum_box($this->topic_row);
 		}
 
 		return false;
