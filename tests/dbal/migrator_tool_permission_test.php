@@ -281,14 +281,6 @@ class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 	 */
 	protected function assert_no_open_queries_leak(callable $callback)
 	{
-		global $phpbb_dispatcher;
-
-		// auth::acl_clear_prefetch() triggers a core event
-		if (!isset($phpbb_dispatcher))
-		{
-			$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
-		}
-
 		$open_queries = count($this->db->open_queries);
 
 		$callback();
