@@ -28,30 +28,10 @@ use phpbb\user;
 
 class report_handler_post extends report_handler
 {
-	/** @var content_visibility */
-	protected $content_visibility;
-
 	/**
 	 * @var array
 	 */
 	protected $forum_data;
-
-	/**
-	 * Constructor for post report handler
-	 *
-	 * @param driver_interface $db
-	 * @param dispatcher_interface $dispatcher
-	 * @param config $config
-	 * @param auth $auth
-	 * @param user $user
-	 * @param manager $notification
-	 * @param content_visibility $content_visibility
-	 */
-	public function __construct(driver_interface $db, dispatcher_interface $dispatcher, config $config, auth $auth, user $user, manager $notification, content_visibility $content_visibility)
-	{
-		parent::__construct($db, $dispatcher, $config, $auth, $user, $notification);
-		$this->content_visibility = $content_visibility;
-	}
 
 	/**
 	 * {@inheritdoc}
