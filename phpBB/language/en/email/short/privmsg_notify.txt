@@ -8,6 +8,6 @@ A new private message from "{AUTHOR_NAME}" to your account on "{SITENAME}" with 
 You can view your new message by clicking on the following link:
 {U_VIEW_MESSAGE}
 
-You have requested that you be notified on this event, remember that you can always choose not to be notified of new messages by changing the appropriate setting in your profile.
+You have requested that you be notified of this event. Remember that you can always choose not to be notified of new messages by changing the appropriate setting in your profile.
 
 {EMAIL_SIG}

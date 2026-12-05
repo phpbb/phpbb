@@ -3,9 +3,9 @@ Subject: You have been added to this usergroup
 Congratulations,
 
 You have been added to the "{GROUP_NAME}" group on "{SITENAME}".
-This action was done by a group leader or the site administrator, contact them for more information.
+This action was done by a group leader or the site administrator. Contact them for more information.
 
-You can view your groups information here:
+You can view your group’s information here:
 {U_GROUP}
 
 {EMAIL_SIG}

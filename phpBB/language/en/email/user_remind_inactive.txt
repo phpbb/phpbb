@@ -6,6 +6,6 @@ This notification is a reminder that your account at "{SITENAME}", created on {R
 
 {U_ACTIVATE}
 
-Thank you for registering at "{SITENAME}", we look forward to your participation.
+Thank you for registering at "{SITENAME}". We look forward to your participation.
 
 {EMAIL_SIG}
