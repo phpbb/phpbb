@@ -17,7 +17,7 @@ IP Address: {FROM_IP_ADDRESS}
 <!-- ENDIF -->
 
 
-Message sent to you follows
+The message sent to you follows
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 {MESSAGE}
