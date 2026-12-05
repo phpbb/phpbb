@@ -143,7 +143,7 @@ $lang = array_merge($lang, array(
 
 	'CLI_REPARSER_REPARSE_REPARSING'		=> 'Reparsing %1$s (range %2$d..%3$d)',
 	'CLI_REPARSER_REPARSE_REPARSING_START'	=> 'Reparsing %s...',
-	'CLI_REPARSER_REPARSE_SUCCESS'			=> 'Reparsing ended with success',
+	'CLI_REPARSER_REPARSE_SUCCESS'			=> 'Reparsing completed successfully',
 
 	// In all the case %1$s is the logical name of the file and %2$s the real name on the filesystem
 	// eg: big_image.png (2_a51529ae7932008cf8454a95af84cacd) generated.
