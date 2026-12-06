@@ -286,6 +286,16 @@ class oauth extends base
 				];
 			}
 
+			// User inactive
+			if ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE)
+			{
+				return [
+					'status'		=> LOGIN_ERROR_ACTIVE,
+					'error_msg'		=> 'ACTIVE_ERROR',
+					'user_row'		=> $row,
+				];
+			}
+
 			/**
 			 * Check if the user is banned.
 			 * The fourth parameter (return) has to be true, otherwise the OAuth login is still called and

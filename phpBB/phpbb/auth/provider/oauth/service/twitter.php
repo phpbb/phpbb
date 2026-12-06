@@ -88,6 +88,12 @@ class twitter extends base
 		// Send a request with it
 		$result = (array) json_decode($this->service_provider->request('account/verify_credentials.json'), true);
 
+		// Check ID return
+		if (empty($result['id']))
+		{
+			throw new exception('AUTH_PROVIDER_OAUTH_RETURN_ERROR');
+		}
+
 		// Return the unique identifier
 		return $result['id'];
 	}
@@ -104,6 +110,12 @@ class twitter extends base
 
 		// Send a request with it
 		$result = (array) json_decode($this->service_provider->request('account/verify_credentials.json'), true);
+
+		// Check ID return
+		if (empty($result['id']))
+		{
+			throw new exception('AUTH_PROVIDER_OAUTH_RETURN_ERROR');
+		}
 
 		// Return the unique identifier
 		return $result['id'];
