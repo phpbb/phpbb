@@ -196,6 +196,8 @@
 				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17739">PHPBB-17739</a>] - Posts by non-existent users break MCP queue and moderation actions</li>
 				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17757">PHPBB-17757</a>] - Fix warnings from test framework</li>
 				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17768">PHPBB-17768</a>] - Concurrent poll vote submissions can record multiple votes for a single user</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17794">PHPBB-17794</a>] - Stored-procedure result sets causing SQL error 3988 on subsequent transaction</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17827">PHPBB-17827</a>] - Legacy BBCode renderer raises an undefined array key warning for nested quotes</li>
 			</ul>
 			<h4>Improvement</h4>
 			<ul>
@@ -217,6 +219,7 @@
 				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17750">PHPBB-17750</a>] - Add core.messenger_template_paths event to 3.3</li>
 				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17763">PHPBB-17763</a>] - Lint test should skip dot prefixed files, folder and symlinks</li>
 				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17770">PHPBB-17770</a>] - Add support for manually running simple test suites in GitHub Actions</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17828">PHPBB-17828</a>] - Update merge to master check for recent GitHub changes</li>
 			</ul>
 			<h4>Security & Hardening</h4>
 			<ul>
@@ -231,6 +234,28 @@
 				<li>[SECURITY-324] - Script path with non-default config may result in XSS</li>
 				<li>[SECURITY-325] - Hardening of icons, rank images and smilies output in ACP</li>
 				<li>[SECURITY-328] - Group PM recipients not validated on submit</li>
+				<li>[SECURITY-329] - Permission role actions ignore the role type</li>
+				<li>[SECURITY-330] - Improper permission and form key check when copying forum permissions</li>
+				<li>[SECURITY-331] - Clean up activation and make delete more restrictive</li>
+				<li>[SECURITY-332] - Module edit doesn't check the module name and mode</li>
+				<li>[SECURITY-334] - Role assignment ignores role type in ACP permissions</li>
+				<li>[SECURITY-335] - Missing a_board check for purge cache and post marking resync</li>
+				<li>[SECURITY-336] - Remove unsupported group settings in UCP handling</li>
+				<li>[SECURITY-337] - Ensure edit time limit is always enforced</li>
+				<li>[SECURITY-338] - Improve verification of pm folder to use for rules</li>
+				<li>[SECURITY-339] - Enhance checks when deleting attachments</li>
+				<li>[SECURITY-340] - UCP front page lists unapproved and soft-deleted global announcements</li>
+				<li>[SECURITY-341] - Username from request used in reactivation email without name change permission</li>
+				<li>[SECURITY-342] - Always check upload permissions, don't drop existing ones</li>
+				<li>[SECURITY-343] - Category active topics list uses the category's moderator permissions for topic visibility</li>
+				<li>[SECURITY-344] - Improve topic type and time handling</li>
+				<li>[SECURITY-345] - revent filtering by jabber if not available</li>
+				<li>[SECURITY-346] - Forum password not checked when emailing topics and reporting posts</li>
+				<li>[SECURITY-347] - Fill shadow topic data only if target is accessible</li>
+				<li>[SECURITY-348] - Improve form key handling when uploading attachments</li>
+				<li>[SECURITY-349] - Harden Apache auth provider against client-supplied credentials</li>
+				<li>[SECURITY-350] - Harden LDAP authentication provider</li>
+				<li>[SECURITY-351] - Harden OAuth authentication provider</li>
 			</ul>
 
 			<a name="v3318"></a><h3>Changes since 3.3.18</h3>
