@@ -446,7 +446,7 @@ $lang = array_merge($lang, array(
 	'AUTH_PROVIDER_OAUTH_TITLE'					=> 'OAuth',
 	'AUTH_PROVIDER_OAUTH_SECRET'				=> 'Secret',
 
-	'APACHE_SETUP_BEFORE_USE'	=> 'You have to setup apache authentication before you switch phpBB to this authentication method. Keep in mind that the username you use for apache authentication has to be the same as your phpBB username. Apache authentication can only be used with mod_php (not with a CGI version).',
+	'APACHE_SETUP_BEFORE_USE'	=> 'You have to set up web server authentication before you switch phpBB to this authentication method. The web server has to provide the authenticated username in REMOTE_USER and the whole board has to be protected by it. Keep in mind that the username you use for web server authentication has to be the same as your phpBB username.',
 
 	'LDAP'							=> 'LDAP',
 	'LDAP_DN'						=> 'LDAP base <var>dn</var>',
