@@ -998,6 +998,11 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 				if ($row['bbcode_uid'])
 				{
 					$text_only_message = str_replace('[*:' . $row['bbcode_uid'] . ']', '&sdot;&nbsp;', $text_only_message);
+				}
+
+				// Posts stored with an empty bbcode_uid can still contain s9e XML markup
+				if ($row['bbcode_uid'] || preg_match('#^<[rt][ >]#', $text_only_message))
+				{
 					// no BBCode in text only message
 					strip_bbcode($text_only_message, $row['bbcode_uid']);
 				}
