@@ -4,7 +4,7 @@
 	<!-- a few settings for the build -->
 	<property name="newversion" value="3.3.20" />
 	<property name="prevversion" value="3.3.19" />
-	<property name="olderversions" value="3.1.12, 3.2.11, 3.3.16, 3.3.17, 3.3.18" />
+	<property name="olderversions" value="3.1.12, 3.2.11, 3.3.18" />
 	<!-- no configuration should be needed beyond this point -->
 
 	<property name="oldversions" value="${olderversions}, ${prevversion}" />
