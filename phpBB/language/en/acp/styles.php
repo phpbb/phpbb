@@ -40,7 +40,7 @@ $lang = array_merge($lang, [
 	'ACP_STYLES_EXPLAIN'						=> 'Here you can manage the styles available on your board.<br>Please note you cannot uninstall the “<strong>prosilver</strong>” style as it is phpBB’s default and primary parent style.',
 
 	'CANNOT_BE_INSTALLED'						=> 'Cannot be installed',
-	'CONFIRM_UNINSTALL_STYLES'					=> 'Are you sure you wish to uninstall selected styles?',
+	'CONFIRM_UNINSTALL_STYLES'					=> 'Are you sure you wish to uninstall the selected styles?',
 	'COPYRIGHT'									=> 'Copyright',
 
 	'DEACTIVATE_DEFAULT'						=> 'You cannot deactivate the default style.',
@@ -52,7 +52,7 @@ $lang = array_merge($lang, [
 	'INHERITING_FROM'							=> 'Inherits from',
 	'INSTALL_STYLE'								=> 'Install style',
 	'INSTALL_STYLES'							=> 'Install styles',
-	'INSTALL_STYLES_EXPLAIN'					=> 'Here you can install new styles.<br>If you cannot find a specific style in list below, check to make sure style is already installed. If it is not installed, check if it was uploaded correctly.',
+	'INSTALL_STYLES_EXPLAIN'					=> 'Here you can install new styles.<br>If you cannot find a specific style in the list below, check to make sure the style is already installed. If it is not installed, check if it was uploaded correctly.',
 	'INVALID_STYLE_ID'							=> 'Invalid style ID.',
 
 	'NO_MATCHING_STYLES_FOUND'					=> 'No styles match your query.',
@@ -66,7 +66,7 @@ $lang = array_merge($lang, [
 	'STYLE_ACTIVE'								=> 'Active',
 	'STYLE_DEACTIVATE'							=> 'Deactivate',
 	'STYLE_DEFAULT'								=> 'Make default style',
-	'STYLE_DEFAULT_CHANGE_INACTIVE'				=> 'You must activate style before making it default style.',
+	'STYLE_DEFAULT_CHANGE_INACTIVE'				=> 'You must activate the style before making it the default style.',
 	'STYLE_ERR_INVALID_PARENT'					=> 'Invalid parent style.',
 	'STYLE_ERR_NAME_EXIST'						=> 'A style with that name already exists.',
 	'STYLE_ERR_STYLE_NAME'						=> 'You must supply a name for this style.',
@@ -74,7 +74,7 @@ $lang = array_merge($lang, [
 	'STYLE_INSTALLED_RETURN_INSTALLED_STYLES'	=> 'Return to installed styles list',
 	'STYLE_INSTALLED_RETURN_UNINSTALLED_STYLES'	=> 'Install more styles',
 	'STYLE_NAME'								=> 'Style name',
-	'STYLE_NAME_RESERVED'						=> 'Style "%s" can not be installed, because the name is reserved.',
+	'STYLE_NAME_RESERVED'						=> 'Style "%s" cannot be installed, because the name is reserved.',
 	'STYLE_NOT_INSTALLED'						=> 'Style "%s" was not installed.',
 	'STYLE_PATH'								=> 'Style path',
 	'STYLE_UNINSTALL'							=> 'Uninstall',

@@ -39,7 +39,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ALREADY_DEFAULT_GROUP'		=> 'The selected group is already your default group.',
 	'ALREADY_IN_GROUP'			=> 'You are already a member of the selected group.',
-	'ALREADY_IN_GROUP_PENDING'	=> 'You already requested joining the selected group.',
+	'ALREADY_IN_GROUP_PENDING'	=> 'You have already requested to join the selected group.',
 
 	'CANNOT_JOIN_GROUP'			=> 'You are not able to join this group. You are only able to join open and freely open groups.',
 	'CANNOT_RESIGN_GROUP'		=> 'You are not able to resign from this group. You are only able to resign from open and freely open groups.',
@@ -59,8 +59,8 @@ $lang = array_merge($lang, array(
 	'GROUP_JOIN'						=> 'Join group',
 	'GROUP_JOIN_CONFIRM'				=> 'Are you sure you want to join the selected group?',
 	'GROUP_JOIN_PENDING'				=> 'Request to join group',
-	'GROUP_JOIN_PENDING_CONFIRM'		=> 'Are you sure you want to request joining the selected group?',
-	'GROUP_JOINED'						=> 'Successfully joined selected group.',
+	'GROUP_JOIN_PENDING_CONFIRM'		=> 'Are you sure you want to request to join the selected group?',
+	'GROUP_JOINED'						=> 'Successfully joined the selected group.',
 	'GROUP_JOINED_PENDING'				=> 'Successfully requested group membership. Please wait for a group leader to approve your membership.',
 	'GROUP_LEADER_RESTRICTED'			=> 'Some groups you are a leader of are not listed here. Special groups and groups with administrative permissions can only be managed by board administrators through the Administration Control Panel.',
 	'GROUP_LIST'						=> 'Manage users',
@@ -78,7 +78,7 @@ $lang = array_merge($lang, array(
 	'GROUP_UNDISCLOSED'					=> 'Hidden group',
 	'FORUM_UNDISCLOSED'					=> 'Moderating hidden forum(s)',
 
-	'LOGIN_EXPLAIN_GROUP'	=> 'You need to login to view group details.',
+	'LOGIN_EXPLAIN_GROUP'	=> 'You need to log in to view group details.',
 
 	'NO_LEADERS'					=> 'You are not a leader of any group.',
 	'NOT_ALLOWED_MANAGE_GROUP_ACP'	=> 'Special groups and groups with administrative permissions can only be managed by board administrators through the Administration Control Panel.',
@@ -92,6 +92,6 @@ $lang = array_merge($lang, array(
 
 	'USER_GROUP_CHANGE'			=> 'From “%1$s” group to “%2$s”',
 	'USER_GROUP_DEMOTE'			=> 'Demote leadership',
-	'USER_GROUP_DEMOTE_CONFIRM'	=> 'Are you sure you want to demote as group leader from the selected group?',
+	'USER_GROUP_DEMOTE_CONFIRM'	=> 'Are you sure you want to step down as leader of the selected group?',
 	'USER_GROUP_DEMOTED'		=> 'Successfully demoted your leadership.',
 ));

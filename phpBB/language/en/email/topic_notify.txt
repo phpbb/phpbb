@@ -5,7 +5,7 @@ Hello {USERNAME},
 
 The topic "{TOPIC_TITLE}" received a new reply<!-- IF AUTHOR_NAME != '' --> by {AUTHOR_NAME}<!-- ENDIF --> since your last visit to "{SITENAME}". No more emails will be sent until you visit the topic.
 
-If you want to view the newest post click the following link:
+If you want to view the newest post, click the following link:
 {U_NEWEST_POST}
 
 If you want to view the topic, click the following link:
@@ -14,7 +14,7 @@ If you want to view the topic, click the following link:
 If you want to view the forum, click the following link:
 {U_FORUM}
 
-If you no longer wish to watch this topic click the following link:
+If you no longer wish to watch this topic, click the following link:
 {U_STOP_WATCHING_TOPIC}
 
 {EMAIL_SIG}
