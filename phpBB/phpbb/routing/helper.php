@@ -125,7 +125,7 @@ class helper
 		}
 
 		// If enable_mod_rewrite is false we need to replace the current front-end by app.php, otherwise we need to remove it.
-		$base_url = str_replace('/' . $page_name, empty($this->config['enable_mod_rewrite']) ? '/app.' . $this->php_ext : '', $base_url);
+		$base_url = preg_replace('#/' . preg_quote($page_name, '#') . '$#', empty($this->config['enable_mod_rewrite']) ? '/app.' . $this->php_ext : '', $base_url);
 
 		// We need to update the base url to move to the directory of the app.php file if the current script is not app.php
 		if ($page_name !== 'app.php' && !$this->config['force_server_vars'])
@@ -141,6 +141,11 @@ class helper
 		}
 
 		$base_url = $this->request->escape($this->filesystem->clean_path($base_url), true);
+
+		if ($base_url !== '')
+		{
+			$base_url = preg_replace('#^/*#', '/', $base_url);
+		}
 
 		$context->setBaseUrl($base_url);
 
