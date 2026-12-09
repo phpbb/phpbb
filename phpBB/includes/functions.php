@@ -1842,11 +1842,32 @@ function phpbb_redirect_to_controller(string $controller_name, array $params)
  */
 function phpbb_get_install_redirect(string $phpbb_root_path, string $phpEx): string
 {
-	$script_name = (!empty($_SERVER['REQUEST_URI'])) ? $_SERVER['REQUEST_URI'] : getenv('REQUEST_URI');
+	/*
+	 * Use the script that is actually executing. The request URI can contain
+	 * path info or a rewritten route, which would append install/index.php
+	 * multiple times (e.g. for /app.php/install/).
+	 */
+	$script_name = (!empty($_SERVER['SCRIPT_NAME'])) ? $_SERVER['SCRIPT_NAME'] : getenv('SCRIPT_NAME');
 	if (!$script_name)
 	{
 		$script_name = (!empty($_SERVER['PHP_SELF'])) ? $_SERVER['PHP_SELF'] : getenv('PHP_SELF');
 	}
+	if (!$script_name)
+	{
+		$script_name = (!empty($_SERVER['REQUEST_URI'])) ? $_SERVER['REQUEST_URI'] : getenv('REQUEST_URI');
+	}
+	$script_name = (string) $script_name;
+
+	// Strip path info and query string if they are part of the script name
+	if (!empty($_SERVER['PATH_INFO']) && strlen($_SERVER['PATH_INFO']) > 1 && str_ends_with($script_name, $_SERVER['PATH_INFO']))
+	{
+		$script_name = substr($script_name, 0, -strlen($_SERVER['PATH_INFO']));
+	}
+	$script_name = preg_replace('~[?#].*$~', '', $script_name);
+
+	// Strip installer paths if the script name still contains them
+	$script_name = preg_replace('#/install/index\.php(?:/.*)?$#', '', $script_name);
+	$script_name = preg_replace('#(?<=\.php)/install(?:/.*)?$#', '', $script_name);
 
 	// Add trailing dot to prevent dirname() from returning parent directory if $script_name is a directory
 	$script_name = substr($script_name, -1) === '/' ? $script_name . '.' : $script_name;
