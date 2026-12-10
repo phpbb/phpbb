@@ -19,14 +19,6 @@ RewriteEngine on
 #RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization},L]
 
 #
-# Installer URLs need to be rewritten to the installer's front controller.
-# Otherwise the rule below would rewrite them to the board's index.php.
-#
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^install(/.*)?$ install/index.php [QSA,L]
-
-#
 # The following 3 lines will rewrite URLs passed through the front controller
 # to not require index.php in the actual URL. In other words, a controller is
 # by default accessed at /index.php/my/controller, but can also be accessed at
