@@ -1,0 +1,37 @@
+services:
+    messenger.job_handler_collection:
+        class: phpbb\di\service_collection
+        arguments:
+            - '@service_container'
+        tags:
+            - { name: service_collection, tag: messenger.job_handler }
+
+    messenger.job.handler.email_mass:
+        class: phpbb\messenger\job\handler\email_mass
+        shared: false
+        arguments:
+            - '@config'
+            - '@messenger.method.email'
+        tags:
+            - { name: messenger.job_handler }
+
+    messenger.job.handler.email_notification:
+        class: phpbb\messenger\job\handler\email_notification
+        shared: false
+        arguments:
+            - '@config'
+            - '@service_container'
+            - '@messenger.method.email'
+            - '%core.php_ext%'
+        tags:
+            - { name: messenger.job_handler }
+
+    messenger.job_queue:
+        class: phpbb\messenger\job\queue
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@messenger.job_handler_collection'
+            - '%tables.messenger_jobs%'
+            - '%tables.messenger_job_recipients%'
+            - '@?log'

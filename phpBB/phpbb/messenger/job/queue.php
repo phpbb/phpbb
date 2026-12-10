@@ -1,0 +1,478 @@
+<?php
+/**
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
+
+namespace phpbb\messenger\job;
+
+use phpbb\config\config;
+use phpbb\db\driver\driver_interface;
+use phpbb\di\service_collection;
+use phpbb\log\log_interface;
+
+/**
+ * Database backed queue for messenger jobs.
+ *
+ * A job is a unit of work with a shared payload and a list of recipients.
+ * The queue is provider agnostic; sending is delegated to job handlers.
+ */
+class queue
+{
+	/** @var int */
+	public const JOB_STATUS_PENDING = 0;
+
+	/** @var int */
+	public const JOB_STATUS_FAILED = 1;
+
+	/** @var int */
+	public const MAX_ATTEMPTS = 5;
+
+	/** @var config */
+	protected $config;
+
+	/** @var driver_interface */
+	protected $db;
+
+	/** @var service_collection */
+	protected $handler_collection;
+
+	/** @var handler_interface[] */
+	protected $all_handlers = [];
+
+	/** @var handler_interface[] */
+	protected $handlers = [];
+
+	/** @var string */
+	protected $jobs_table;
+
+	/** @var string */
+	protected $recipients_table;
+
+	/** @var log_interface|null */
+	protected $log;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param config $config
+	 * @param driver_interface $db
+	 * @param service_collection $handler_collection
+	 * @param string $jobs_table
+	 * @param string $recipients_table
+	 * @param log_interface|null $log
+	 */
+	public function __construct(
+		config $config,
+		driver_interface $db,
+		service_collection $handler_collection,
+		string $jobs_table,
+		string $recipients_table,
+		log_interface|null $log = null
+	)
+	{
+		$this->config = $config;
+		$this->db = $db;
+		$this->handler_collection = $handler_collection;
+		$this->jobs_table = $jobs_table;
+		$this->recipients_table = $recipients_table;
+		$this->log = $log;
+	}
+
+	/**
+	 * Add a job to the queue.
+	 *
+	 * @param string $job_type Handler job type
+	 * @param array $job_data Job payload
+	 * @param array $recipients Recipient rows. Each row may contain user_id,
+	 *                          address, name, lang and data.
+	 * @param int|null $priority Job priority, defaults to the handler priority
+	 * @return int Job ID, or 0 if the handler is not able to queue messages
+	 */
+	public function enqueue(string $job_type, array $job_data, array $recipients, int|null $priority = null): int
+	{
+		$handler = $this->get_handler($job_type);
+
+		if (!$handler || !$handler->is_enabled() || $handler->get_package_size() <= 0 || !count($recipients))
+		{
+			return 0;
+		}
+
+		$now = time();
+		$job_row = [
+			'job_type'			=> $handler->get_type(),
+			'job_method'		=> $handler->get_method(),
+			'job_created'		=> $now,
+			'job_updated'		=> $now,
+			'job_data'			=> serialize($job_data),
+			'job_chunk_size'	=> max(1, $handler->get_chunk_size()),
+			'job_package_size'	=> $handler->get_package_size(),
+			'job_total'			=> count($recipients),
+			'job_sent'			=> 0,
+			'job_priority'		=> $priority ?? $handler->get_priority(),
+			'job_status'		=> self::JOB_STATUS_PENDING,
+			'job_attempts'		=> 0,
+			'job_available_at'	=> $now,
+			'job_last_error'	=> '',
+		];
+
+		$this->config->set('messenger_jobs_pending', 1, false);
+
+		$this->db->sql_query('INSERT INTO ' . $this->jobs_table . ' ' . $this->db->sql_build_array('INSERT', $job_row));
+		$job_id = (int) $this->db->sql_nextid();
+
+		$recipient_rows = [];
+		foreach ($recipients as $recipient)
+		{
+			$recipient_rows[] = [
+				'job_id'			=> $job_id,
+				'user_id'			=> (int) ($recipient['user_id'] ?? 0),
+				'address'			=> (string) ($recipient['address'] ?? ''),
+				'name'				=> (string) ($recipient['name'] ?? ''),
+				'lang'				=> (string) ($recipient['lang'] ?? ''),
+				'recipient_data'	=> isset($recipient['data']) ? serialize($recipient['data']) : '',
+			];
+		}
+
+		foreach (array_chunk($recipient_rows, 500) as $chunk)
+		{
+			$this->db->sql_multi_insert($this->recipients_table, $chunk);
+		}
+
+		return $job_id;
+	}
+
+	/**
+	 * Process one batch of jobs.
+	 *
+	 * One job per messenger method is processed per call. This keeps email
+	 * and other providers progressing independently while bounding the work
+	 * done in a single cron run.
+	 *
+	 * @return int Number of jobs that were processed
+	 */
+	public function process(): int
+	{
+		$processed = 0;
+		$methods = [];
+
+		foreach ($this->get_handlers() as $handler)
+		{
+			$methods[$handler->get_method()] = true;
+		}
+
+		foreach (array_keys($methods) as $method)
+		{
+			$processed += $this->process_method($method);
+		}
+
+		$this->config->set('last_messenger_job_run', time(), false);
+
+		if (!$this->has_pending_jobs())
+		{
+			$this->config->set('messenger_jobs_pending', 0, false);
+		}
+
+		return $processed;
+	}
+
+	/**
+	 * Whether there are pending jobs.
+	 *
+	 * @return bool
+	 */
+	public function has_pending_jobs(): bool
+	{
+		$sql = 'SELECT job_id
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . self::JOB_STATUS_PENDING;
+		$result = $this->db->sql_query_limit($sql, 1);
+		$pending = (bool) $this->db->sql_fetchfield('job_id');
+		$this->db->sql_freeresult($result);
+
+		return $pending;
+	}
+
+	/**
+	 * Process one job for the given messenger method.
+	 *
+	 * @param string $method Messenger method
+	 * @return int Number of processed jobs
+	 */
+	protected function process_method(string $method): int
+	{
+		$job = $this->get_next_job($method);
+
+		if (!$job)
+		{
+			return 0;
+		}
+
+		$handler = $this->get_handler($job['job_type']);
+
+		if (!$handler)
+		{
+			$this->fail_job_permanently($job, 'No handler registered for job type ' . $job['job_type']);
+			return 0;
+		}
+
+		if (!$handler->is_enabled())
+		{
+			return 0;
+		}
+
+		$job['data'] = $job['job_data'] ? unserialize($job['job_data'], ['allowed_classes' => false]) : [];
+		$recipients = $this->get_recipients($job);
+
+		if (!count($recipients))
+		{
+			$this->delete_job((int) $job['job_id']);
+			return 1;
+		}
+
+		try
+		{
+			$consumed = $handler->send($job, $recipients);
+		}
+		catch (\Throwable $e)
+		{
+			$this->fail_job($job, $e->getMessage());
+			return 0;
+		}
+
+		$consumed = array_values(array_unique(array_map('intval', $consumed)));
+		if (!count($consumed))
+		{
+			$this->fail_job($job, 'No recipients were processed by the job handler.');
+			return 0;
+		}
+
+		$this->delete_recipients((int) $job['job_id'], $consumed);
+
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_sent'			=> (int) $job['job_sent'] + count($consumed),
+				'job_updated'		=> time(),
+				'job_attempts'		=> 0,
+				'job_last_error'	=> '',
+			]) . '
+			WHERE job_id = ' . (int) $job['job_id'];
+		$this->db->sql_query($sql);
+
+		if (!$this->has_recipients((int) $job['job_id']))
+		{
+			$this->delete_job((int) $job['job_id']);
+		}
+
+		return 1;
+	}
+
+	/**
+	 * Get the next job for a messenger method.
+	 *
+	 * @param string $method Messenger method
+	 * @return array|false Job row
+	 */
+	protected function get_next_job(string $method)
+	{
+		$sql = 'SELECT *
+			FROM ' . $this->jobs_table . '
+			WHERE job_method = \'' . $this->db->sql_escape($method) . '\'
+				AND job_status = ' . self::JOB_STATUS_PENDING . '
+				AND job_available_at <= ' . time() . '
+			ORDER BY job_priority ASC, job_created ASC, job_id ASC';
+		$result = $this->db->sql_query_limit($sql, 1);
+		$job = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $job;
+	}
+
+	/**
+	 * Get the next recipient batch for a job.
+	 *
+	 * @param array $job Job row
+	 * @return array Recipient rows
+	 */
+	protected function get_recipients(array $job): array
+	{
+		$limit = max(1, (int) $job['job_package_size']) * max(1, (int) $job['job_chunk_size']);
+		$sql = 'SELECT *
+			FROM ' . $this->recipients_table . '
+			WHERE job_id = ' . (int) $job['job_id'] . '
+			ORDER BY lang ASC, recipient_id ASC';
+		$result = $this->db->sql_query_limit($sql, $limit);
+
+		$recipients = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$recipients[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+
+		return $recipients;
+	}
+
+	/**
+	 * Whether a job still has recipients.
+	 *
+	 * @param int $job_id Job ID
+	 * @return bool
+	 */
+	protected function has_recipients(int $job_id): bool
+	{
+		$sql = 'SELECT recipient_id
+			FROM ' . $this->recipients_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query_limit($sql, 1);
+		$has_recipients = (bool) $this->db->sql_fetchfield('recipient_id');
+		$this->db->sql_freeresult($result);
+
+		return $has_recipients;
+	}
+
+	/**
+	 * Delete processed recipients.
+	 *
+	 * @param int $job_id Job ID
+	 * @param int[] $recipient_ids Recipient IDs
+	 * @return void
+	 */
+	protected function delete_recipients(int $job_id, array $recipient_ids): void
+	{
+		if (!count($recipient_ids))
+		{
+			return;
+		}
+
+		$sql = 'DELETE FROM ' . $this->recipients_table . '
+			WHERE job_id = ' . $job_id . '
+				AND ' . $this->db->sql_in_set('recipient_id', $recipient_ids);
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Delete a job and any remaining recipients.
+	 *
+	 * @param int $job_id Job ID
+	 * @return void
+	 */
+	protected function delete_job(int $job_id): void
+	{
+		$sql = 'DELETE FROM ' . $this->recipients_table . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
+
+		$sql = 'DELETE FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Mark a job as failed for this attempt.
+	 *
+	 * @param array $job Job row
+	 * @param string $error Error message
+	 * @return void
+	 */
+	protected function fail_job(array $job, string $error): void
+	{
+		$attempts = (int) $job['job_attempts'] + 1;
+		$failed = $attempts >= self::MAX_ATTEMPTS;
+
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_attempts'		=> $attempts,
+				'job_status'		=> $failed ? self::JOB_STATUS_FAILED : self::JOB_STATUS_PENDING,
+				'job_available_at'	=> $failed ? 0 : time() + min(300, 30 * $attempts),
+				'job_updated'		=> time(),
+				'job_last_error'	=> $error,
+			]) . '
+			WHERE job_id = ' . (int) $job['job_id'];
+		$this->db->sql_query($sql);
+
+		if ($this->log)
+		{
+			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
+		}
+	}
+
+	/**
+	 * Mark a job as permanently failed.
+	 *
+	 * @param array $job Job row
+	 * @param string $error Error message
+	 * @return void
+	 */
+	protected function fail_job_permanently(array $job, string $error): void
+	{
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_status'		=> self::JOB_STATUS_FAILED,
+				'job_updated'		=> time(),
+				'job_last_error'	=> $error,
+			]) . '
+			WHERE job_id = ' . (int) $job['job_id'];
+		$this->db->sql_query($sql);
+
+		if ($this->log)
+		{
+			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
+		}
+	}
+
+	/**
+	 * Get a job handler by job type.
+	 *
+	 * @param string $job_type Job type
+	 * @return handler_interface|null
+	 */
+	protected function get_handler(string $job_type): ?handler_interface
+	{
+		if (isset($this->handlers[$job_type]))
+		{
+			return $this->handlers[$job_type];
+		}
+
+		foreach ($this->get_handlers() as $handler)
+		{
+			if ($handler->get_type() === $job_type)
+			{
+				$this->handlers[$job_type] = $handler;
+				return $handler;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Get all registered job handlers.
+	 *
+	 * @return handler_interface[]
+	 */
+	protected function get_handlers(): array
+	{
+		if (count($this->all_handlers))
+		{
+			return $this->all_handlers;
+		}
+
+		foreach ($this->handler_collection as $handler)
+		{
+			if ($handler instanceof handler_interface)
+			{
+				$this->all_handlers[] = $handler;
+			}
+		}
+
+		return $this->all_handlers;
+	}
+}

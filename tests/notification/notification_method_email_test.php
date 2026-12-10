@@ -19,6 +19,9 @@ require_once __DIR__ . '/base.php';
 
 class notification_method_email_test extends phpbb_tests_notification_base
 {
+	/** @var \phpbb\messenger\job\queue */
+	protected $job_queue;
+
 	/** @var \phpbb\notification\method\email */
 	protected $notification_method_email;
 
@@ -87,6 +90,9 @@ class notification_method_email_test extends phpbb_tests_notification_base
 		$phpbb_container->set('cache.driver', $cache_driver);
 		$phpbb_container->set('cache', $cache);
 		$phpbb_container->set('log', new \phpbb\log\dummy());
+		$ban_manager = $this->createMock(\phpbb\ban\manager::class);
+		$ban_manager->method('get_banned_users')->willReturn([]);
+		$phpbb_container->set('ban.manager', $ban_manager);
 		$phpbb_container->set('text_formatter.utils', new \phpbb\textformatter\s9e\utils());
 		$phpbb_container->set('event_dispatcher', $this->phpbb_dispatcher);
 		$phpbb_container->setParameter('core.root_path', $phpbb_root_path);
@@ -121,7 +127,8 @@ class notification_method_email_test extends phpbb_tests_notification_base
 				$phpbb_root_path,
 				$phpEx,
 				$phpbb_container->getParameter('tables.notification_emails'),
-				$phpbb_container->get('messenger.method_collection')
+				$phpbb_container->get('messenger.method_collection'),
+				$this->job_queue = $this->createMock(\phpbb\messenger\job\queue::class)
 			])
 			->onlyMethods(['notify_using_messenger'])
 			->getMock();
@@ -306,5 +313,65 @@ class notification_method_email_test extends phpbb_tests_notification_base
 
 		$notified_users2 = $this->notification_method_email->get_notified_users($this->notifications->get_notification_type_id($notification_type), $notification_options);
 		$this->assertEquals($expected_users, $notified_users2, 'Assert that expected users stay the same after replying to same topic');
+	}
+
+	public function test_notification_email_jobs_are_queued()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_notification_emails');
+
+		$this->config['email_enable'] = 1;
+		$this->config['email_package_size'] = 2;
+
+		$user_loader = $this->createMock(\phpbb\user_loader::class);
+		$user_loader->method('get_user')
+			->willReturnCallback(function ($user_id) {
+				return [
+					'user_id'		=> $user_id,
+					'user_email'	=> 'user' . $user_id . '@example.com',
+					'username'		=> 'User ' . $user_id,
+					'user_lang'		=> 'en',
+					'user_type'		=> USER_NORMAL,
+				];
+			});
+
+		$user_loader_property = new \ReflectionProperty(\phpbb\notification\method\messenger_base::class, 'user_loader');
+		$user_loader_property->setValue($this->notification_method_email, $user_loader);
+
+		$this->notification_method_email->expects($this->never())
+			->method('notify_using_messenger');
+
+		$this->job_queue->expects($this->once())
+			->method('enqueue')
+			->with(
+				'email.notification',
+				$this->callback(function (array $data) {
+					return $data['type_name'] === 'notification.type.post'
+						&& $data['template'] === 'topic_notify'
+						&& $data['item_id'] === 2
+						&& $data['item_parent_id'] === 1;
+				}),
+				$this->callback(function (array $recipients) {
+					return count($recipients) === 5 && $recipients[0]['user_id'] === 2;
+				}),
+				\phpbb\messenger\job\handler_interface::PRIORITY_HIGH
+			)
+			->willReturn(1);
+
+		$this->notifications->add_notifications('notification.type.post', [
+			'forum_id'		=> '1',
+			'post_id'		=> '2',
+			'topic_id'		=> '1',
+			'post_time'		=> 1349413322,
+			'poster_id'		=> 1,
+			'topic_title'	=> '',
+			'post_subject'	=> '',
+			'post_username'	=> '',
+			'forum_name'	=> '',
+		]);
+
+		$this->assertEquals(5, count($this->notification_method_email->get_notified_users(
+			$this->notifications->get_notification_type_id('notification.type.post'),
+			['item_id' => 2]
+		)));
 	}
 }

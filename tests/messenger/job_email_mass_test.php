@@ -1,0 +1,117 @@
+<?php
+/**
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
+
+use phpbb\config\config;
+use phpbb\messenger\job\handler\email_mass;
+use phpbb\messenger\method\email;
+use Symfony\Component\Mime\Email as symfony_email;
+
+class phpbb_messenger_job_email_mass_test extends phpbb_test_case
+{
+	protected $config;
+	protected $email_method;
+	protected $handler;
+
+	protected function setUp(): void
+	{
+		$this->config = new config([
+			'email_package_size'	=> 2,
+			'email_max_chunk_size'	=> 2,
+		]);
+
+		$this->email_method = $this->createMock(email::class);
+		$this->email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$this->email_method->method('send_prepared_email')
+			->willReturn(true);
+
+		$this->handler = new email_mass($this->config, $this->email_method);
+	}
+
+	public function test_sends_language_aware_chunks_and_respects_package_size()
+	{
+		$recipients = $this->get_recipients([
+			['en', 'one@example.com'],
+			['en', 'two@example.com'],
+			['de', 'drei@example.com'],
+			['de', 'vier@example.com'],
+			['fr', 'cinq@example.com'],
+			['fr', 'six@example.com'],
+		]);
+
+		$this->email_method->expects($this->exactly(2))
+			->method('template');
+		$this->email_method->expects($this->exactly(4))
+			->method('bcc');
+
+		$consumed = $this->handler->send($this->get_job(), $recipients);
+
+		$this->assertSame([1, 2, 3, 4], $consumed);
+	}
+
+	public function test_single_recipient_uses_to()
+	{
+		$recipients = $this->get_recipients([
+			['en', 'one@example.com'],
+		]);
+
+		$this->email_method->expects($this->once())
+			->method('to')
+			->with('one@example.com', 'User 1');
+		$this->email_method->expects($this->never())
+			->method('bcc');
+
+		$this->assertSame([1], $this->handler->send($this->get_job(), $recipients));
+	}
+
+	public function test_disabled_handler_reports_disabled()
+	{
+		$this->email_method->method('is_enabled')
+			->willReturn(false);
+
+		$this->assertFalse($this->handler->is_enabled());
+	}
+
+	protected function get_job(): array
+	{
+		return [
+			'job_package_size'	=> 2,
+			'job_chunk_size'	=> 2,
+			'data'				=> [
+				'template'		=> 'admin_send_email',
+				'subject'		=> 'Subject',
+				'template_data'	=> ['MESSAGE' => 'Hello'],
+				'priority'		=> symfony_email::PRIORITY_NORMAL,
+				'anti_abuse'	=> [],
+			],
+		];
+	}
+
+	protected function get_recipients(array $recipients): array
+	{
+		$rows = [];
+		foreach ($recipients as $index => $recipient)
+		{
+			$rows[] = [
+				'recipient_id'	=> $index + 1,
+				'address'		=> $recipient[1],
+				'name'			=> 'User ' . ($index + 1),
+				'lang'			=> $recipient[0],
+			];
+		}
+
+		return $rows;
+	}
+}

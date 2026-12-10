@@ -22,6 +22,7 @@ imports:
     - { resource: services_members.yml }
     - { resource: services_mention.yml }
     - { resource: services_messenger.yml }
+    - { resource: services_messenger_jobs.yml }
     - { resource: services_migrator.yml }
     - { resource: services_mimetype_guesser.yml }
     - { resource: services_module.yml }

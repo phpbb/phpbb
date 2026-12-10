@@ -13,6 +13,7 @@
 
 namespace phpbb\notification\method;
 
+use phpbb\messenger\job\queue as messenger_job_queue;
 use phpbb\notification\type\type_interface;
 use phpbb\user;
 use phpbb\user_loader;
@@ -36,6 +37,9 @@ class email extends messenger_base
 	/** @var driver_interface */
 	protected $db;
 
+	/** @var messenger_job_queue|null */
+	protected $job_queue;
+
 	/** @var string Notification emails table */
 	protected $notification_emails_table;
 
@@ -53,6 +57,7 @@ class email extends messenger_base
 	 * @param string $php_ext
 	 * @param string $notification_emails_table
 	 * @param service_collection $messenger
+	 * @param messenger_job_queue|null $job_queue
 	 */
 	public function __construct(
 		user_loader $user_loader,
@@ -62,7 +67,8 @@ class email extends messenger_base
 		$phpbb_root_path,
 		$php_ext,
 		$notification_emails_table,
-		service_collection $messenger
+		service_collection $messenger,
+		messenger_job_queue|null $job_queue = null
 	)
 	{
 		parent::__construct($messenger, $user_loader, $phpbb_root_path, $php_ext);
@@ -71,6 +77,8 @@ class email extends messenger_base
 		$this->config = $config;
 		$this->db = $db;
 		$this->notification_emails_table = $notification_emails_table;
+		$this->messenger = $messenger;
+		$this->job_queue = $job_queue;
 	}
 
 	/**
@@ -124,6 +132,39 @@ class email extends messenger_base
 	*/
 	public function notify()
 	{
+		$use_jobs = $this->job_queue !== null && !empty($this->config['email_package_size']) && !empty($this->config['email_enable']);
+
+		if (!$use_jobs)
+		{
+			$this->insert_notification_emails();
+			$this->notify_using_messenger('messenger.method.email');
+			return;
+		}
+
+		$this->db->sql_transaction('begin');
+
+		try
+		{
+			$this->insert_notification_emails();
+			$this->queue_notifications();
+			$this->db->sql_transaction('commit');
+		}
+		catch (\Throwable $e)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $e;
+		}
+
+		$this->empty_queue();
+	}
+
+	/**
+	 * Insert the email notification deduplication markers.
+	 *
+	 * @return void
+	 */
+	protected function insert_notification_emails(): void
+	{
 		$insert_buffer = new \phpbb\db\sql_insert_buffer($this->db, $this->notification_emails_table);
 
 		/** @var type_interface $notification */
@@ -134,8 +175,99 @@ class email extends messenger_base
 		}
 
 		$insert_buffer->flush();
+	}
 
-		$this->notify_using_messenger('messenger.method.email');
+	/**
+	 * Group queued notifications into jobs and add them to the job queue.
+	 *
+	 * @return void
+	 */
+	protected function queue_notifications(): void
+	{
+		$user_ids = [];
+		foreach ($this->queue as $notification)
+		{
+			$user_ids[] = $notification->user_id;
+		}
+
+		if (!function_exists('phpbb_get_banned_user_ids'))
+		{
+			include($this->phpbb_root_path . 'includes/functions_user.' . $this->php_ext);
+		}
+		$banned_users = phpbb_get_banned_user_ids($user_ids);
+
+		$this->user_loader->load_users(array_diff($user_ids, $banned_users), [USER_IGNORE]);
+
+		$groups = [];
+
+		/** @var type_interface $notification */
+		foreach ($this->queue as $notification)
+		{
+			$template = $notification->get_email_template();
+			if ($template === false)
+			{
+				continue;
+			}
+
+			$user = $this->user_loader->get_user($notification->user_id);
+			if (!is_array($user) || empty($user['user_email']))
+			{
+				continue;
+			}
+
+			if ($user['user_type'] == USER_INACTIVE && $user['user_inactive_reason'] == INACTIVE_MANUAL)
+			{
+				continue;
+			}
+
+			$data = $notification->get_insert_array();
+			$group_key = implode(':', [
+				$notification->get_type(),
+				(int) $data['notification_type_id'],
+				(int) $data['item_id'],
+				(int) $data['item_parent_id'],
+				md5($data['notification_data']),
+				$template,
+			]);
+
+			if (!isset($groups[$group_key]))
+			{
+				$groups[$group_key] = [
+					'data'		=> [
+						'type_name'			=> $notification->get_type(),
+						'type_id'			=> (int) $data['notification_type_id'],
+						'item_id'			=> (int) $data['item_id'],
+						'item_parent_id'	=> (int) $data['item_parent_id'],
+						'notification_time'	=> (int) $data['notification_time'],
+						'notification_data'	=> $data['notification_data'],
+						'template'			=> $template,
+						'template_dir_prefix'	=> '',
+						'users_to_query'	=> [],
+					],
+					'recipients'	=> [],
+					'users'			=> [],
+				];
+			}
+
+			$groups[$group_key]['recipients'][] = [
+				'user_id'	=> (int) $notification->user_id,
+				'address'	=> $user['user_email'],
+				'name'		=> $user['username'],
+				'lang'		=> $user['user_lang'],
+			];
+			$groups[$group_key]['users'] = array_merge($groups[$group_key]['users'], $notification->users_to_query());
+		}
+
+		foreach ($groups as $group)
+		{
+			$group['data']['users_to_query'] = array_values(array_unique(array_map('intval', $group['users'])));
+			$this->job_queue->enqueue(
+				'email.notification',
+				$group['data'],
+				$group['recipients'],
+				\phpbb\messenger\job\handler_interface::PRIORITY_HIGH
+			);
+		}
 	}
 
 	/**
