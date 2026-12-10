@@ -28,18 +28,7 @@ if (basename($symfony_request->getScriptName()) === 'app.php')
 	$path_info = $symfony_request->getPathInfo();
 	$query_string = $symfony_request->getQueryString();
 
-	// Installer URLs have to be handled by the installer's front controller
-	if (preg_match('#^/install(?:/|$)#', $path_info))
-	{
-		$installer_path_info = substr($path_info, strlen('/install'));
-		$installer_path_info = ($installer_path_info === '/') ? '' : $installer_path_info;
-
-		$url = $base_path . '/install/index.php' . $installer_path_info . ($query_string ? '?' . $query_string : '');
-	}
-	else
-	{
-		$url = $base_path . '/index.php' . $path_info . ($query_string ? '?' . $query_string : '');
-	}
+	$url = $base_path . '/index.php' . $path_info . ($query_string ? '?' . $query_string : '');
 
 	$response = new RedirectResponse($url, 301);
 	$response->send();
