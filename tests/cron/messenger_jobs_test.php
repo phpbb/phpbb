@@ -42,6 +42,14 @@ class phpbb_cron_messenger_jobs_test extends phpbb_test_case
 		$this->assertTrue($this->task->is_runnable());
 	}
 
+	public function test_is_runnable_with_failed_jobs()
+	{
+		$this->job_queue->method('has_failed_jobs')
+			->willReturn(true);
+
+		$this->assertTrue($this->task->is_runnable());
+	}
+
 	public function test_should_run()
 	{
 		$this->assertFalse($this->task->should_run());

@@ -110,6 +110,100 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertEquals(0, $this->count_rows($this->recipients_table));
 	}
 
+	public function test_has_failed_jobs()
+	{
+		$this->assertFalse($this->job_queue->has_failed_jobs());
+
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->assertFalse($this->job_queue->has_failed_jobs());
+
+		$this->mark_job($job_id, queue::JOB_STATUS_FAILED);
+
+		$this->assertTrue($this->job_queue->has_failed_jobs());
+	}
+
+	public function test_cleanup_removes_only_expired_failed_jobs()
+	{
+		$expired_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$recent_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$pending_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+
+		$this->mark_job($expired_job, queue::JOB_STATUS_FAILED, time() - queue::FAILED_JOB_RETENTION - 1);
+		$this->mark_job($recent_job, queue::JOB_STATUS_FAILED);
+
+		$this->assertSame(1, $this->job_queue->cleanup());
+		$this->assertEquals(2, $this->count_rows($this->jobs_table));
+		$this->assertEquals(2, $this->count_rows($this->recipients_table));
+		$this->assertEquals(0, $this->count_job_rows($expired_job));
+
+		$this->assertSame(0, $this->job_queue->cleanup());
+		$this->assertEquals(1, $this->count_job_rows($pending_job));
+	}
+
+	public function test_retry_failed_job()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->mark_job($job_id, queue::JOB_STATUS_FAILED);
+		$this->config['messenger_jobs_pending'] = 0;
+
+		$this->assertTrue($this->job_queue->retry($job_id));
+		$this->assertEquals(queue::JOB_STATUS_PENDING, $this->get_job_status($job_id));
+		$this->assertEquals(0, $this->get_job_attempts($job_id));
+		$this->assertEquals(1, $this->config['messenger_jobs_pending']);
+
+		// A job which is not failed cannot be retried.
+		$this->assertFalse($this->job_queue->retry($job_id));
+		$this->assertFalse($this->job_queue->retry(0));
+	}
+
+	protected function mark_job(int $job_id, int $status, ?int $updated = null): void
+	{
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_status'	=> $status,
+				'job_updated'	=> $updated ?? time(),
+				'job_attempts'	=> $status === queue::JOB_STATUS_FAILED ? queue::MAX_ATTEMPTS : 0,
+			]) . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
+	}
+
+	protected function get_job_status(int $job_id): int
+	{
+		$sql = 'SELECT job_status
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$status = (int) $this->db->sql_fetchfield('job_status');
+		$this->db->sql_freeresult($result);
+
+		return $status;
+	}
+
+	protected function get_job_attempts(int $job_id): int
+	{
+		$sql = 'SELECT job_attempts
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$attempts = (int) $this->db->sql_fetchfield('job_attempts');
+		$this->db->sql_freeresult($result);
+
+		return $attempts;
+	}
+
+	protected function count_job_rows(int $job_id): int
+	{
+		$sql = 'SELECT COUNT(*) AS num_rows
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$num_rows = (int) $this->db->sql_fetchfield('num_rows');
+		$this->db->sql_freeresult($result);
+
+		return $num_rows;
+	}
+
 	protected function get_recipients(int $count): array
 	{
 		$recipients = [];

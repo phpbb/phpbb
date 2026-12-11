@@ -35,6 +35,12 @@ class queue
 	/** @var int */
 	public const MAX_ATTEMPTS = 5;
 
+	/** @var int Failed jobs are removed after this many seconds */
+	public const FAILED_JOB_RETENTION = 604800;
+
+	/** @var int Maximum number of failed jobs removed per cleanup run */
+	public const CLEANUP_LIMIT = 1000;
+
 	/** @var config */
 	protected $config;
 
@@ -160,6 +166,8 @@ class queue
 	 */
 	public function process(): int
 	{
+		$this->cleanup();
+
 		$processed = 0;
 		$methods = [];
 
@@ -198,6 +206,98 @@ class queue
 		$this->db->sql_freeresult($result);
 
 		return $pending;
+	}
+
+	/**
+	 * Whether there are failed jobs.
+	 *
+	 * @return bool
+	 */
+	public function has_failed_jobs(): bool
+	{
+		$sql = 'SELECT job_id
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . self::JOB_STATUS_FAILED;
+		$result = $this->db->sql_query_limit($sql, 1);
+		$failed = (bool) $this->db->sql_fetchfield('job_id');
+		$this->db->sql_freeresult($result);
+
+		return $failed;
+	}
+
+	/**
+	 * Remove failed jobs that exceeded the retention period.
+	 *
+	 * @param int $retention Retention period in seconds
+	 * @return int Number of removed jobs
+	 */
+	public function cleanup(int $retention = self::FAILED_JOB_RETENTION): int
+	{
+		$sql = 'SELECT job_id
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . self::JOB_STATUS_FAILED . '
+				AND job_updated < ' . (time() - $retention);
+		$result = $this->db->sql_query_limit($sql, self::CLEANUP_LIMIT);
+		$job_ids = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$job_ids[] = (int) $row['job_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		if (!count($job_ids))
+		{
+			return 0;
+		}
+
+		$sql = 'DELETE FROM ' . $this->recipients_table . '
+			WHERE ' . $this->db->sql_in_set('job_id', $job_ids);
+		$this->db->sql_query($sql);
+
+		$sql = 'DELETE FROM ' . $this->jobs_table . '
+			WHERE ' . $this->db->sql_in_set('job_id', $job_ids);
+		$this->db->sql_query($sql);
+
+		return count($job_ids);
+	}
+
+	/**
+	 * Retry a failed job.
+	 *
+	 * Resets the job to the pending state and makes it available
+	 * for processing in the next cron run.
+	 *
+	 * @param int $job_id Job ID
+	 * @return bool Whether the job was queued for another attempt
+	 */
+	public function retry(int $job_id): bool
+	{
+		$sql = 'SELECT job_id, job_status
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$job = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$job || (int) $job['job_status'] !== self::JOB_STATUS_FAILED)
+		{
+			return false;
+		}
+
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_status'		=> self::JOB_STATUS_PENDING,
+				'job_attempts'		=> 0,
+				'job_available_at'	=> time(),
+				'job_updated'		=> time(),
+				'job_last_error'	=> '',
+			]) . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
+
+		$this->config->set('messenger_jobs_pending', 1, false);
+
+		return true;
 	}
 
 	/**

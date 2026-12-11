@@ -52,7 +52,7 @@ class messenger_jobs extends \phpbb\cron\task\base
 	 */
 	public function is_runnable()
 	{
-		return (bool) $this->config['messenger_jobs_pending'];
+		return (bool) $this->config['messenger_jobs_pending'] || $this->job_queue->has_failed_jobs();
 	}
 
 	/**
