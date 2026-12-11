@@ -1561,13 +1561,14 @@ class parse_message extends bbcode_firstpass
 			}
 		}
 
-		$cfg = array();
-		$cfg['max_attachments'] = ($is_message) ? $config['max_attachments_pm'] : $config['max_attachments'];
+		$max_attachments = phpbb_get_attachment_quota($config, $is_message);
 		$forum_id = ($is_message) ? 0 : $forum_id;
 
-		if ($submit && in_array($mode, array('post', 'reply', 'quote', 'edit')) && $upload_file)
+		if ($submit && in_array($mode, ['post', 'reply', 'quote', 'quotepost', 'edit', 'forward']))
 		{
-			if ($num_attachments < $cfg['max_attachments'] || $auth->acl_get('a_') || $auth->acl_get('m_', $forum_id))
+			$bypass_attach_limit = $auth->acl_gets('a_', 'm_', $forum_id);
+
+			if ($upload_file && ($bypass_attach_limit || $num_attachments < $max_attachments))
 			{
 				/** @var \phpbb\attachment\manager $attachment_manager */
 				$attachment_manager = $phpbb_container->get('attachment.manager');
@@ -1642,9 +1643,9 @@ class parse_message extends bbcode_firstpass
 					$filedata['post_attach'] = false;
 				}
 			}
-			else
+			else if ($upload_file)
 			{
-				$error[] = $user->lang('TOO_MANY_ATTACHMENTS', (int) $cfg['max_attachments']);
+				$error[] = $user->lang('TOO_MANY_ATTACHMENTS', (int) $max_attachments);
 			}
 		}
 
@@ -1712,7 +1713,7 @@ class parse_message extends bbcode_firstpass
 			}
 			else if (($add_file || $preview) && $upload_file)
 			{
-				if ($num_attachments < $cfg['max_attachments'] || $auth->acl_gets('m_', 'a_', $forum_id))
+				if ($num_attachments < $max_attachments || $auth->acl_gets('m_', 'a_', $forum_id))
 				{
 					/** @var \phpbb\attachment\manager $attachment_manager */
 					$attachment_manager = $phpbb_container->get('attachment.manager');
@@ -1786,7 +1787,7 @@ class parse_message extends bbcode_firstpass
 				}
 				else
 				{
-					$error[] = $user->lang('TOO_MANY_ATTACHMENTS', (int) $cfg['max_attachments']);
+					$error[] = $user->lang('TOO_MANY_ATTACHMENTS', (int) $max_attachments);
 				}
 
 				if (!empty($error) && isset($this->plupload) && $this->plupload->is_active())
@@ -1813,8 +1814,13 @@ class parse_message extends bbcode_firstpass
 
 	/**
 	* Get Attachment Data
+	*
+	* @param int|false $check_user_id User ID the attachments have to belong to, false for the current user
+	* @param int|null $post_msg_id Post or private message ID existing attachments have to belong to,
+	*	0 if no existing attachments are allowed, null to skip this check
+	* @param bool $is_message Whether the attachments belong to a private message
 	*/
-	function get_submitted_attachment_data($check_user_id = false)
+	function get_submitted_attachment_data($check_user_id = false, $post_msg_id = null, $is_message = false)
 	{
 		global $user, $db;
 		global $request;
@@ -1844,14 +1850,21 @@ class parse_message extends bbcode_firstpass
 			}
 		}
 
+		// Restrict to attachments of the edited post or private message if requested
+		$sql_in_message = ($post_msg_id !== null) ? ' AND in_message = ' . (int) $is_message : '';
+
 		// Regenerate already posted attachments
 		if (count($not_orphan))
 		{
+			$sql_post_msg = ($post_msg_id !== null) ? ' AND post_msg_id = ' . (int) $post_msg_id : '';
+
 			// Get the attachment data, based on the poster id...
 			$sql = 'SELECT attach_id, is_orphan, real_filename, attach_comment, filesize
 				FROM ' . ATTACHMENTS_TABLE . '
 				WHERE ' . $db->sql_in_set('attach_id', array_keys($not_orphan)) . '
-					AND poster_id = ' . $check_user_id;
+					AND poster_id = ' . (int) $check_user_id .
+					$sql_post_msg .
+					$sql_in_message;
 			$result = $db->sql_query($sql);
 
 			while ($row = $db->sql_fetchrow($result))
@@ -1877,7 +1890,8 @@ class parse_message extends bbcode_firstpass
 				FROM ' . ATTACHMENTS_TABLE . '
 				WHERE ' . $db->sql_in_set('attach_id', array_keys($orphan)) . '
 					AND poster_id = ' . $user->data['user_id'] . '
-					AND is_orphan = 1';
+					AND is_orphan = 1' .
+					$sql_in_message;
 			$result = $db->sql_query($sql);
 
 			while ($row = $db->sql_fetchrow($result))

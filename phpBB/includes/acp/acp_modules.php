@@ -335,17 +335,27 @@ class acp_modules
 						$module_data['module_basename'] = $module_data['module_mode'] = $module_data['module_auth'] = '';
 						$module_data['module_display'] = 1;
 					}
+					else
+					{
+						// Non categories need both basename and mode
+						if (empty($module_data['module_basename']) || empty($module_data['module_mode']))
+						{
+							trigger_error($user->lang['NO_MODULE'] . adm_back_link($this->u_action . '&amp;parent_id=' . $this->parent_id), E_USER_WARNING);
+						}
+
+						$fileinfo = $module_manager->get_module_infos($this->module_class, $module_data['module_basename']);
+						if (!isset($fileinfo[$module_data['module_basename']]['modes'][$module_data['module_mode']]))
+						{
+							trigger_error($user->lang['NO_MODULE'] . adm_back_link($this->u_action . '&amp;parent_id=' . $this->parent_id), E_USER_WARNING);
+						}
+
+						// Add auth row
+						$module_data['module_auth'] = $fileinfo[$module_data['module_basename']]['modes'][$module_data['module_mode']]['auth'];
+					}
 
 					if ($action == 'edit')
 					{
 						$module_data['module_id'] = $module_id;
-					}
-
-					// Adjust auth row
-					if ($module_data['module_basename'] && $module_data['module_mode'])
-					{
-						$fileinfo = $module_manager->get_module_infos($this->module_class, $module_data['module_basename']);
-						$module_data['module_auth'] = $fileinfo[$module_data['module_basename']]['modes'][$module_data['module_mode']]['auth'];
 					}
 
 					try

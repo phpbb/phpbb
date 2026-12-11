@@ -251,7 +251,7 @@ class helper
 
 				$group_rank_data['title'] = $rank['rank_title'];
 
-				$group_rank_data['img_src'] = (!empty($rank['rank_image'])) ? $this->path_helper->update_web_root_path($this->phpbb_root_path . $this->config['ranks_path'] . '/' . $rank['rank_image']) : '';
+				$group_rank_data['img_src'] = (!empty($rank['rank_image'])) ? htmlspecialchars($this->path_helper->update_web_root_path($this->phpbb_root_path . $this->config['ranks_path'] . '/' . $rank['rank_image']), ENT_COMPAT, 'UTF-8', false) : '';
 
 				/** @html Group rank image element for usage in the template */
 				$group_rank_data['img'] = (!empty($rank['rank_image'])) ? '<img src="' . $group_rank_data['img_src'] . '" alt="' . $rank['rank_title'] . '" title="' . $rank['rank_title'] . '" />' : '';

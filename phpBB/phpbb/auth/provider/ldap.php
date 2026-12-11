@@ -115,7 +115,7 @@ class ldap extends base
 			return $this->language->lang('LDAP_NO_IDENTITY', $this->user->data['username']);
 		}
 
-		if (!empty($this->config['ldap_email']) && !isset($result[0][html_entity_decode($this->config['ldap_email'])]))
+		if (!empty($this->config['ldap_email']) && !isset($result[0][strtolower(html_entity_decode($this->config['ldap_email'], ENT_COMPAT))]))
 		{
 			return $this->language->lang('LDAP_NO_EMAIL');
 		}
@@ -209,9 +209,23 @@ class ldap extends base
 			{
 				@ldap_close($ldap);
 
+				// Verify username against LDAP returned username
+				$uid_attribute = strtolower(html_entity_decode($this->config['ldap_uid'], ENT_COMPAT));
+
+				if (!isset($ldap_result[0][$uid_attribute][0]) || $ldap_result[0][$uid_attribute][0] === '')
+				{
+					return [
+						'status'	=> LOGIN_ERROR_USERNAME,
+						'error_msg'	=> 'LOGIN_ERROR_USERNAME',
+						'user_row'	=> ['user_id' => ANONYMOUS],
+					];
+				}
+
+				$ldap_username = utf8_htmlspecialchars($ldap_result[0][$uid_attribute][0]);
+
 				$sql ='SELECT user_id, username, user_password, user_passchg, user_email, user_type
 					FROM ' . USERS_TABLE . "
-					WHERE username_clean = '" . $this->db->sql_escape(utf8_clean_string($username)) . "'";
+					WHERE username_clean = '" . $this->db->sql_escape(utf8_clean_string($ldap_username)) . "'";
 				$result = $this->db->sql_query($sql);
 				$row = $this->db->sql_fetchrow($result);
 				$this->db->sql_freeresult($result);
@@ -219,6 +233,15 @@ class ldap extends base
 				if ($row)
 				{
 					unset($ldap_result);
+
+					if (utf8_case_fold_nfc($row['username']) !== utf8_case_fold_nfc($ldap_username))
+					{
+						return [
+							'status'	=> LOGIN_ERROR_USERNAME,
+							'error_msg'	=> 'LOGIN_ERROR_USERNAME',
+							'user_row'	=> ['user_id' => ANONYMOUS],
+						];
+					}
 
 					// User inactive...
 					if ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE)
@@ -255,9 +278,9 @@ class ldap extends base
 
 					// generate user account data
 					$ldap_user_row = array(
-						'username'		=> $username,
+						'username'		=> $ldap_username,
 						'user_password'	=> '',
-						'user_email'	=> (!empty($this->config['ldap_email'])) ? utf8_htmlspecialchars($ldap_result[0][html_entity_decode($this->config['ldap_email'], ENT_COMPAT)][0]) : '',
+						'user_email'	=> (!empty($this->config['ldap_email'])) ? utf8_htmlspecialchars($ldap_result[0][strtolower(html_entity_decode($this->config['ldap_email'], ENT_COMPAT))][0]) : '',
 						'group_id'		=> (int) $row['group_id'],
 						'user_type'		=> USER_NORMAL,
 						'user_ip'		=> $this->user->ip,
@@ -354,6 +377,6 @@ class ldap extends base
 	 */
 	private function ldap_escape($string)
 	{
-		return str_replace(array('*', '\\', '(', ')'), array('\\*', '\\\\', '\\(', '\\)'), $string);
+		return ldap_escape($string, '', LDAP_ESCAPE_FILTER);
 	}
 }

@@ -202,14 +202,17 @@ function generate_smilies($mode, $forum_id)
 			*/
 			$vars = array('root_path');
 			extract($phpbb_dispatcher->trigger_event('core.generate_smilies_before', compact($vars)));
+
+			$code = htmlspecialchars($row['code'], ENT_COMPAT, 'UTF-8', false);
+
 			$template->assign_block_vars('smiley', array(
-				'SMILEY_CODE'	=> $row['code'],
-				'A_SMILEY_CODE'	=> addslashes($row['code']),
-				'SMILEY_IMG'	=> $root_path . $config['smilies_path'] . '/' . $row['smiley_url'],
+				'SMILEY_CODE'	=> $code,
+				'A_SMILEY_CODE'	=> addslashes($code),
+				'SMILEY_IMG'	=> $root_path . $config['smilies_path'] . '/' . htmlspecialchars($row['smiley_url'], ENT_COMPAT, 'UTF-8', false),
 				'SMILEY_WIDTH'	=> $row['smiley_width'],
 				'SMILEY_HEIGHT'	=> $row['smiley_height'],
-				'SMILEY_DESC'	=> $row['emotion'])
-			);
+				'SMILEY_DESC'	=> htmlspecialchars($row['emotion'], ENT_COMPAT, 'UTF-8', false),
+			));
 		}
 	}
 
@@ -2180,6 +2183,7 @@ function submit_post($mode, $subject, $username, $topic_type, &$poll_ary, &$data
 			$sql = 'SELECT attach_id, filesize, physical_filename
 				FROM ' . ATTACHMENTS_TABLE . '
 				WHERE ' . $db->sql_in_set('attach_id', array_keys($orphan_rows)) . '
+					AND in_message = 0
 					AND is_orphan = 1
 					AND poster_id = ' . $user->data['user_id'];
 			$result = $db->sql_query($sql);
@@ -2227,6 +2231,7 @@ function submit_post($mode, $subject, $username, $topic_type, &$poll_ary, &$data
 				$attach_sql = array(
 					'post_msg_id'		=> $data_ary['post_id'],
 					'topic_id'			=> $data_ary['topic_id'],
+					'in_message'		=> 0,
 					'is_orphan'			=> 0,
 					'poster_id'			=> $poster_id,
 					'attach_comment'	=> $attach_row['attach_comment'],

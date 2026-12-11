@@ -799,12 +799,15 @@ class session
 
 				if ((int) $row['sessions'] <= 1 || empty($this->data['user_form_salt']))
 				{
-					$this->data['user_form_salt'] = unique_id();
+					$this->data['user_form_salt'] = strtolower(gen_rand_string(32));
 					// Update the form key
+					$sql_ary = [
+						'user_form_salt' => $this->data['user_form_salt'],
+						'user_last_active' => (int) $this->time_now,
+					];
 					$sql = 'UPDATE ' . USERS_TABLE . '
-					SET user_form_salt = \'' . $db->sql_escape($this->data['user_form_salt']) . '\',
-						user_last_active = ' . (int) $this->time_now . '
-					WHERE user_id = ' . (int) $this->data['user_id'];
+						SET ' . $db->sql_build_array('UPDATE', $sql_ary) . '
+						WHERE user_id = ' . (int) $this->data['user_id'];
 					$db->sql_query($sql);
 				}
 			}

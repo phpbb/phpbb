@@ -181,12 +181,12 @@ class ucp_profile
 							$template_file = ($config['require_activation'] == USER_ACTIVATION_ADMIN) ? 'user_activate_inactive' : 'user_activate';
 							$messenger->template($template_file, $user->data['user_lang']);
 
-							$messenger->to($data['email'], $data['username']);
+							$messenger->to($data['email'], $sql_ary['username']);
 
 							$messenger->anti_abuse_headers($config, $user);
 
 							$messenger->assign_vars(array(
-								'USERNAME'		=> html_entity_decode($data['username'], ENT_COMPAT),
+								'USERNAME'		=> html_entity_decode($sql_ary['username'], ENT_COMPAT),
 								'U_ACTIVATE'	=> "$server_url/ucp.$phpEx?mode=activate&u={$user->data['user_id']}&k=$user_actkey")
 							);
 

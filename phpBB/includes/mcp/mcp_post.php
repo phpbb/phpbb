@@ -376,10 +376,12 @@ function mcp_post_details($id, $mode, $action)
 			$template->assign_var('U_LOOKUP_ALL', $base_url . '&amp;rdns=all');
 		}
 
+		$ip_forums = array_keys($auth->acl_getf('m_info', true));
+
 		$num_users = false;
 		if ($start_users)
 		{
-			$num_users = phpbb_get_num_posters_for_ip($db, $post_info['poster_ip']);
+			$num_users = phpbb_get_num_posters_for_ip($db, $post_info['poster_ip'], $ip_forums);
 			$start_users = $pagination->validate_start($start_users, $config['posts_per_page'], $num_users);
 		}
 
@@ -388,6 +390,7 @@ function mcp_post_details($id, $mode, $action)
 			FROM ' . POSTS_TABLE . "
 			WHERE poster_ip = '" . $db->sql_escape($post_info['poster_ip']) . "'
 				AND poster_id <> " . (int) $post_info['poster_id'] . "
+				AND " . $db->sql_in_set('forum_id', $ip_forums) . "
 			GROUP BY poster_id
 			ORDER BY postings DESC, poster_id ASC";
 		$result = $db->sql_query_limit($sql, $config['posts_per_page'], $start_users);
@@ -404,7 +407,7 @@ function mcp_post_details($id, $mode, $action)
 		{
 			if ($num_users === false)
 			{
-				$num_users = phpbb_get_num_posters_for_ip($db, $post_info['poster_ip']);
+				$num_users = phpbb_get_num_posters_for_ip($db, $post_info['poster_ip'], $ip_forums);
 			}
 
 			$pagination->generate_template_pagination(
@@ -455,15 +458,16 @@ function mcp_post_details($id, $mode, $action)
 		$num_ips = false;
 		if ($start_ips)
 		{
-			$num_ips = phpbb_get_num_ips_for_poster($db, $post_info['poster_id']);
+			$num_ips = phpbb_get_num_ips_for_poster($db, $post_info['poster_id'], $ip_forums);
 			$start_ips = $pagination->validate_start($start_ips, $config['posts_per_page'], $num_ips);
 		}
 
 		$sql = 'SELECT poster_ip, COUNT(poster_ip) AS postings
 			FROM ' . POSTS_TABLE . '
 			WHERE poster_id = ' . $post_info['poster_id'] . "
+				AND " . $db->sql_in_set('forum_id', $ip_forums) . '
 			GROUP BY poster_ip
-			ORDER BY postings DESC, poster_ip ASC";
+			ORDER BY postings DESC, poster_ip ASC';
 		$result = $db->sql_query_limit($sql, $config['posts_per_page'], $start_ips);
 
 		$page_ips = 0;
@@ -488,7 +492,7 @@ function mcp_post_details($id, $mode, $action)
 		{
 			if ($num_ips === false)
 			{
-				$num_ips = phpbb_get_num_ips_for_poster($db, $post_info['poster_id']);
+				$num_ips = phpbb_get_num_ips_for_poster($db, $post_info['poster_id'], $ip_forums);
 			}
 
 			$pagination->generate_template_pagination(
@@ -523,13 +527,17 @@ function mcp_post_details($id, $mode, $action)
  *
  * @param \phpbb\db\driver\driver_interface $db DBAL interface
  * @param string $poster_ip IP
+ * @param array|null $ip_forums Forum IDs to search poster IP in (optional)
  * @return int Number of posters
  */
-function phpbb_get_num_posters_for_ip(\phpbb\db\driver\driver_interface $db, $poster_ip)
+function phpbb_get_num_posters_for_ip(\phpbb\db\driver\driver_interface $db, string $poster_ip, ?array $ip_forums = null): int
 {
+	$forum_ids_where = $ip_forums !== null ? 'AND ' . $db->sql_in_set('forum_id', $ip_forums, false, true) : '';
+
 	$sql = 'SELECT COUNT(DISTINCT poster_id) as num_users
 		FROM ' . POSTS_TABLE . "
-		WHERE poster_ip = '" . $db->sql_escape($poster_ip) . "'";
+		WHERE poster_ip = '" . $db->sql_escape($poster_ip) . "'
+			{$forum_ids_where}";
 	$result = $db->sql_query($sql);
 	$num_users = (int) $db->sql_fetchfield('num_users');
 	$db->sql_freeresult($result);
@@ -542,13 +550,17 @@ function phpbb_get_num_posters_for_ip(\phpbb\db\driver\driver_interface $db, $po
  *
  * @param \phpbb\db\driver\driver_interface $db
  * @param int $poster_id Poster user ID
+ * @param array|null $ip_forums Forum IDs to search poster IP in (optional)
  * @return int Number of IPs for given poster
  */
-function phpbb_get_num_ips_for_poster(\phpbb\db\driver\driver_interface $db, $poster_id)
+function phpbb_get_num_ips_for_poster(\phpbb\db\driver\driver_interface $db, int $poster_id, ?array $ip_forums = null): int
 {
+	$forum_ids_where = $ip_forums !== null ? 'AND ' . $db->sql_in_set('forum_id', $ip_forums, false, true) : '';
+
 	$sql = 'SELECT COUNT(DISTINCT poster_ip) as num_ips
 		FROM ' . POSTS_TABLE . '
-		WHERE poster_id = ' . (int) $poster_id;
+		WHERE poster_id = ' . (int) $poster_id . "
+			{$forum_ids_where}";
 	$result = $db->sql_query($sql);
 	$num_ips = (int) $db->sql_fetchfield('num_ips');
 	$db->sql_freeresult($result);

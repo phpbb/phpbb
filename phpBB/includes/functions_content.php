@@ -1122,6 +1122,118 @@ function smiley_text($text, $force_option = false)
 }
 
 /**
+* Get the maximum number of attachments allowed for a post or private message
+*
+* @param \phpbb\config\config $config Config object
+* @param bool $is_message Whether the attachments belong to a private message
+* @return int Maximum number of attachments
+*/
+function phpbb_get_attachment_quota(\phpbb\config\config $config, bool $is_message = false): int
+{
+	return (int) (($is_message) ? $config['max_attachments_pm'] : $config['max_attachments']);
+}
+
+/**
+* Get the number of submitted orphan attachments that can be attached by the current user
+*
+* @param array $attachment_data Array with submitted attachment data
+* @param bool $is_message Whether the attachments belong to a private message
+* @return int Number of attachments that will be attached
+*/
+function phpbb_get_submitted_attachment_count(array $attachment_data, bool $is_message = false): int
+{
+	global $db, $user;
+
+	$attach_ids = [];
+	foreach ($attachment_data as $attach_row)
+	{
+		if (!empty($attach_row['is_orphan']) && !empty($attach_row['attach_id']))
+		{
+			$attach_ids[(int) $attach_row['attach_id']] = true;
+		}
+	}
+
+	if (!count($attach_ids))
+	{
+		return 0;
+	}
+
+	$sql = 'SELECT COUNT(*) AS num_attachments
+		FROM ' . ATTACHMENTS_TABLE . '
+		WHERE ' . $db->sql_in_set('attach_id', array_keys($attach_ids)) . '
+			AND in_message = ' . (int) $is_message . '
+			AND is_orphan = 1
+			AND poster_id = ' . (int) $user->data['user_id'];
+	$result = $db->sql_query($sql);
+	$num_attachments = (int) $db->sql_fetchfield('num_attachments');
+	$db->sql_freeresult($result);
+
+	return $num_attachments;
+}
+
+/**
+* Get the number of attachments already attached to a post or private message
+*
+* @param int $post_msg_id Post or private message ID
+* @param bool $is_message Whether the attachments belong to a private message
+* @return int Number of attachments
+*/
+function phpbb_get_post_attachment_count(int $post_msg_id, bool $is_message = false): int
+{
+	global $db;
+
+	if (!$post_msg_id)
+	{
+		return 0;
+	}
+
+	$sql = 'SELECT COUNT(*) AS num_attachments
+		FROM ' . ATTACHMENTS_TABLE . '
+		WHERE post_msg_id = ' . (int) $post_msg_id . '
+			AND in_message = ' . (int) $is_message . '
+			AND is_orphan = 0';
+	$result = $db->sql_query($sql);
+	$num_attachments = (int) $db->sql_fetchfield('num_attachments');
+	$db->sql_freeresult($result);
+
+	return $num_attachments;
+}
+
+/**
+* Check whether the submitted attachments stay within the attachment quota
+*
+* Existing attachments that are already over the quota may be kept or removed,
+* but the number of attachments must not be increased.
+*
+* @param string $mode Posting mode
+* @param array $attachment_data Array with submitted attachment data
+* @param int $post_msg_id Post or private message ID
+* @param int $forum_id Forum ID
+* @param bool $is_message Whether the attachments belong to a private message
+* @return bool True if the attachments stay within the quota, false otherwise
+*/
+function phpbb_check_attachment_quota(string $mode, array $attachment_data, int $post_msg_id, int $forum_id, bool $is_message = false): bool
+{
+	global $auth, $config;
+
+	$bypass_attach_limit = ($is_message) ? $auth->acl_gets('a_', 'm_') : $auth->acl_gets('a_', 'm_', $forum_id);
+	if ($bypass_attach_limit)
+	{
+		return true;
+	}
+
+	$new_attachments = phpbb_get_submitted_attachment_count($attachment_data, $is_message);
+	if (!$new_attachments)
+	{
+		return true;
+	}
+
+	$num_attachments = ($mode == 'edit') ? phpbb_get_post_attachment_count($post_msg_id, $is_message) : 0;
+
+	return ($num_attachments + $new_attachments) <= phpbb_get_attachment_quota($config, $is_message);
+}
+
+/**
 * General attachment parsing
 *
 * @param mixed $forum_id The forum id the attachments are displayed in (false if in private message)

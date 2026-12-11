@@ -281,8 +281,9 @@ class permission implements \phpbb\db\migration\tool\tool_interface
 		$sql = 'SELECT MAX(role_order) AS max_role_order
 			FROM ' . ACL_ROLES_TABLE . "
 			WHERE role_type = '" . $this->db->sql_escape($role_type) . "'";
-		$this->db->sql_query($sql);
-		$role_order = (int) $this->db->sql_fetchfield('max_role_order');
+		$result = $this->db->sql_query($sql);
+		$role_order = (int) $this->db->sql_fetchfield('max_role_order', false, $result);
+		$this->db->sql_freeresult($result);
 		$role_order = (!$role_order) ? 1 : $role_order + 1;
 
 		$sql_ary = array(
@@ -466,8 +467,9 @@ class permission implements \phpbb\db\migration\tool\tool_interface
 				$sql = 'SELECT group_id
 					FROM ' . GROUPS_TABLE . "
 					WHERE group_name = '" . $this->db->sql_escape($name) . "'";
-				$this->db->sql_query($sql);
-				$group_id = (int) $this->db->sql_fetchfield('group_id');
+				$result = $this->db->sql_query($sql);
+				$group_id = (int) $this->db->sql_fetchfield('group_id', false, $result);
+				$this->db->sql_freeresult($result);
 
 				if (!$group_id)
 				{
@@ -480,15 +482,17 @@ class permission implements \phpbb\db\migration\tool\tool_interface
 					WHERE group_id = ' . $group_id . '
 						AND auth_role_id <> 0
 						AND forum_id = 0';
-				$this->db->sql_query($sql);
-				$role_id = (int) $this->db->sql_fetchfield('auth_role_id');
+				$result = $this->db->sql_query($sql);
+				$role_id = (int) $this->db->sql_fetchfield('auth_role_id', false, $result);
+				$this->db->sql_freeresult($result);
 				if ($role_id)
 				{
 					$sql = 'SELECT role_name, role_type
 						FROM ' . ACL_ROLES_TABLE . '
 						WHERE role_id = ' . $role_id;
-					$this->db->sql_query($sql);
-					$role_data = $this->db->sql_fetchrow();
+					$result = $this->db->sql_query($sql);
+					$role_data = $this->db->sql_fetchrow($result);
+					$this->db->sql_freeresult($result);
 					if (!$role_data)
 					{
 						throw new \phpbb\db\migration\exception('ROLE_ASSIGNED_NOT_EXIST', $name, $role_id);
@@ -610,8 +614,9 @@ class permission implements \phpbb\db\migration\tool\tool_interface
 				$sql = 'SELECT group_id
 					FROM ' . GROUPS_TABLE . "
 					WHERE group_name = '" . $this->db->sql_escape($name) . "'";
-				$this->db->sql_query($sql);
-				$group_id = (int) $this->db->sql_fetchfield('group_id');
+				$result = $this->db->sql_query($sql);
+				$group_id = (int) $this->db->sql_fetchfield('group_id', false, $result);
+				$this->db->sql_freeresult($result);
 
 				if (!$group_id)
 				{
@@ -623,15 +628,17 @@ class permission implements \phpbb\db\migration\tool\tool_interface
 					FROM ' . ACL_GROUPS_TABLE . '
 					WHERE group_id = ' . $group_id . '
 						AND auth_role_id <> 0';
-				$this->db->sql_query($sql);
-				$role_id = (int) $this->db->sql_fetchfield('auth_role_id');
+				$result = $this->db->sql_query($sql);
+				$role_id = (int) $this->db->sql_fetchfield('auth_role_id', false, $result);
+				$this->db->sql_freeresult($result);
 				if ($role_id)
 				{
 					$sql = 'SELECT role_name
 						FROM ' . ACL_ROLES_TABLE . '
 						WHERE role_id = ' . $role_id;
-					$this->db->sql_query($sql);
-					$role_name = $this->db->sql_fetchfield('role_name');
+					$result = $this->db->sql_query($sql);
+					$role_name = $this->db->sql_fetchfield('role_name', false, $result);
+					$this->db->sql_freeresult($result);
 					if (!$role_name)
 					{
 						throw new \phpbb\db\migration\exception('ROLE_ASSIGNED_NOT_EXIST', $name, $role_id);

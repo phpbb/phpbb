@@ -13,6 +13,7 @@
 
 namespace phpbb\ucp\controller;
 
+use phpbb\auth\provider\oauth\oauth as oauth_provider;
 use phpbb\auth\provider_collection;
 use phpbb\captcha\factory;
 use phpbb\config\config;
@@ -102,9 +103,9 @@ class oauth
 	{
 		$this->language->add_lang('ucp');
 
-		$this->request->overwrite('oauth_service', $oauth_service);
+		$auth_provider = $this->get_oauth_provider();
 
-		$auth_provider = $this->auth_collection->get_provider();
+		$this->request->overwrite('oauth_service', $oauth_service);
 
 		// Check if auth provider supports linking
 		$provider_data = $auth_provider->get_auth_link_data();
@@ -113,7 +114,8 @@ class oauth
 			throw new http_exception(Response::HTTP_UNAUTHORIZED, 'UCP_AUTH_LINK_NOT_SUPPORTED');
 		}
 
-		if ($this->request->variable('link', false) || $this->user->data['is_registered'])
+		// Only registered users can link their account to an external service
+		if ($this->user->data['is_registered'])
 		{
 			$link_data = ['link_method' => 'auth_link'];
 
@@ -125,16 +127,7 @@ class oauth
 			}
 
 			// Redirect to UCP page if there was no error linking the account
-			if ($this->user->data['is_registered'])
-			{
-				redirect(append_sid("{$this->phpbb_root_path}ucp.$this->php_ext?i=ucp_auth_link&mode=auth_link"));
-			} else
-			{
-				$query_params = [
-					'login_link_oauth_service' => $this->request->variable('oauth_service', ''),
-				];
-				phpbb_redirect_to_controller('phpbb_ucp_oauth_link_account_controller', $query_params);
-			}
+			redirect(append_sid("{$this->phpbb_root_path}ucp.$this->php_ext?i=ucp_auth_link&mode=auth_link"));
 		}
 		else
 		{
@@ -165,14 +158,9 @@ class oauth
 	 */
 	public function login(string $oauth_service)
 	{
-		$this->request->overwrite('oauth_service', $oauth_service);
+		$provider = $this->get_oauth_provider();
 
-		$provider = $this->auth_collection->get_provider();
-		if (!$provider instanceof \phpbb\auth\provider\oauth\oauth)
-		{
-			// Handle differently once we move away from the shitty concept of having oauth as auth provider ...
-			throw new http_exception(Response::HTTP_UNAUTHORIZED, 'NOT_AUTHORISED');
-		}
+		$this->request->overwrite('oauth_service', $oauth_service);
 
 		// Skip any potential login with username and password by supplying empty values.
 		// Only oauth provider can reach this. Valid oauth login requests don't need a username and password and won't use it.
@@ -262,6 +250,8 @@ class oauth
 	 */
 	public function link_account(): Response
 	{
+		$auth_provider = $this->get_oauth_provider();
+
 		$this->language->add_lang('ucp');
 
 		// Initialize necessary variables
@@ -282,7 +272,6 @@ class oauth
 		$data['link_method'] = 'login_link';
 
 		// Check if we have all necessary data for login
-		$auth_provider = $this->auth_collection->get_provider();
 		$result = $auth_provider->login_link_has_necessary_data($data);
 		if ($result !== null)
 		{
@@ -361,6 +350,27 @@ class oauth
 	}
 
 	/**
+	 * Get the oauth auth provider
+	 *
+	 * The oauth controller is only available if the board uses the oauth
+	 * authentication method.
+	 *
+	 * @return oauth_provider Oauth auth provider
+	 * @throws http_exception If the active auth provider is not oauth
+	 */
+	protected function get_oauth_provider(): oauth_provider
+	{
+		$provider = $this->auth_collection->get_provider();
+
+		if (!$provider instanceof oauth_provider)
+		{
+			throw new http_exception(Response::HTTP_NOT_FOUND, 'PAGE_NOT_FOUND');
+		}
+
+		return $provider;
+	}
+
+	/**
 	 * Builds the login_link data array
 	 *
 	 * @return	array	All login_link data. This is all GET data whose names
@@ -370,14 +380,13 @@ class oauth
 	{
 		$var_names = $this->request->variable_names(request_interface::GET);
 		$login_link_data = [];
-		$string_start_length = strlen('login_link_');
 
 		foreach ($var_names as $var_name)
 		{
-			if (strpos($var_name, 'login_link_') === 0)
+			if (preg_match('/^login_link_(?<key>[a-zA-Z0-9_]+)$/', $var_name, $matches))
 			{
-				$key_name = substr($var_name, $string_start_length);
-				$login_link_data[$key_name] = $this->request->variable($var_name, '', false, request_interface::GET);
+				$key_name = $matches['key'];
+				$login_link_data[$key_name] = $this->request->variable($var_name, '', true, request_interface::GET);
 			}
 		}
 
@@ -453,11 +462,14 @@ class oauth
 	 */
 	protected function get_hidden_fields(array $data): string
 	{
-		$fields = array();
+		$fields = [];
 
 		foreach ($data as $key => $value)
 		{
-			$fields['login_link_' . $key] = $value;
+			if (preg_match('/^[a-zA-Z0-9_]+$/', $key))
+			{
+				$fields['login_link_' . $key] = $value;
+			}
 		}
 
 		return build_hidden_fields($fields);

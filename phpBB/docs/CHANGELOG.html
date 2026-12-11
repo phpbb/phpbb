@@ -50,6 +50,7 @@
 <ol>
 	<li><a href="#changelog">Changelog</a>
 	<ul>
+		<li><a href="#v3319">Changes since 3.3.19</a></li>
 		<li><a href="#v3318">Changes since 3.3.18</a></li>
 		<li><a href="#v3317">Changes since 3.3.17</a></li>
 		<li><a href="#v3316">Changes since 3.3.16</a></li>
@@ -180,6 +181,84 @@
 		<div class="inner">
 
 		<div class="content">
+			<a name="v3319"></a><h3>Changes since 3.3.19</h3>
+			<h4>Bug</h4>
+			<ul>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-16682">PHPBB-16682</a>] - plupload will not work correctly with rotated images in newer browsers</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-16708">PHPBB-16708</a>] - Update mbstring http_input and http_output check to accept UTF-8 configuration.</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17406">PHPBB-17406</a>] - Delete reason for soft deleted topics is not displayed</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17730">PHPBB-17730</a>] - Tests broken in PHP8</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17731">PHPBB-17731</a>] - Redis cache: per-table SQL cache index keys expire immediately, so destroy('sql', $table) never invalidates cached queries (regression from PHPBB-17358)</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17734">PHPBB-17734</a>] - Gallery avatar_local_cat cannot be selected with number category</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17735">PHPBB-17735</a>] - Bots Added During Upgrade Can Conflict With Existing Bots</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17736">PHPBB-17736</a>] - Undefined array key &quot;eol&quot; in version_helper.php</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17738">PHPBB-17738</a>] - ACP permissions test does not reset its side effects</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17739">PHPBB-17739</a>] - Posts by non-existent users break MCP queue and moderation actions</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17757">PHPBB-17757</a>] - Fix warnings from test framework</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17768">PHPBB-17768</a>] - Concurrent poll vote submissions can record multiple votes for a single user</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17794">PHPBB-17794</a>] - Stored-procedure result sets causing SQL error 3988 on subsequent transaction</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17827">PHPBB-17827</a>] - Legacy BBCode renderer raises an undefined array key warning for nested quotes</li>
+			</ul>
+			<h4>Improvement</h4>
+			<ul>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-15556">PHPBB-15556</a>] - Translate AM/PM in time format</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17668">PHPBB-17668</a>] - Prevent managing special groups and groups with admin roles from UCP</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17677">PHPBB-17677</a>] - Add event to Search settings' in ACP to modify template</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17685">PHPBB-17685</a>] - Outdated Server port description from the ACP</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17713">PHPBB-17713</a>] - Display info on viewprofile if user is banned</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17720">PHPBB-17720</a>] - Add missing events based around topic titles for consistency</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17723">PHPBB-17723</a>] - Expose address_list in core.ucp_pm_compose_modify_parse_after</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17724">PHPBB-17724</a>] - New template event: login_body_buttons_before</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17725">PHPBB-17725</a>] - New PHP event core.mcp_warn_user_modify_template_vars + template event mcp_warn_user_rank_after</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17726">PHPBB-17726</a>] - New PHP event core.mcp_warn_post_modify_template_vars + template event mcp_warn_post_rank_after</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17727">PHPBB-17727</a>] - New PHP event core.mcp_notes_user_modify_template_vars + template event mcp_notes_user_rank_after</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17737">PHPBB-17737</a>] - Add template events mcp_approve_reason_after / mcp_approve_ajax_reason_after</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17740">PHPBB-17740</a>] - Require non-empty server_name in ACP and installer</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17745">PHPBB-17745</a>] - New PHP event core.viewtopic_modify_view_counter_update</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17748">PHPBB-17748</a>] - New template event forumlist_body_forum_desc_after</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17750">PHPBB-17750</a>] - Add core.messenger_template_paths event to 3.3</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17763">PHPBB-17763</a>] - Lint test should skip dot prefixed files, folder and symlinks</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17770">PHPBB-17770</a>] - Add support for manually running simple test suites in GitHub Actions</li>
+				<li>[<a href="https://tracker.phpbb.com/browse/PHPBB-17828">PHPBB-17828</a>] - Update merge to master check for recent GitHub changes</li>
+			</ul>
+			<h4>Security & Hardening</h4>
+			<ul>
+				<li>[SECURITY-299] - Strengthen form key validation</li>
+				<li>[SECURITY-315] - Attachment count limit bypass on final post submit</li>
+				<li>[SECURITY-318] - Reflected XSS via data passed to login link page</li>
+				<li>[SECURITY-319] - Unexpected attachment type conversion during move_posts()</li>
+				<li>[SECURITY-320] - Group type and special group name can be changed through UCP</li>
+				<li>[SECURITY-321] - Search may display post body with topic list permission</li>
+				<li>[SECURITY-322] - MCP topic view missing visibility check for unapproved topic titles</li>
+				<li>[SECURITY-323] - Stored XSS via rank image path in ACP</li>
+				<li>[SECURITY-324] - Script path with non-default config may result in XSS</li>
+				<li>[SECURITY-325] - Hardening of icons, rank images and smilies output in ACP</li>
+				<li>[SECURITY-328] - Group PM recipients not validated on submit</li>
+				<li>[SECURITY-329] - Permission role actions ignore the role type</li>
+				<li>[SECURITY-330] - Improper permission and form key check when copying forum permissions</li>
+				<li>[SECURITY-331] - Clean up activation and make delete more restrictive</li>
+				<li>[SECURITY-332] - Module edit doesn't check the module name and mode</li>
+				<li>[SECURITY-334] - Role assignment ignores role type in ACP permissions</li>
+				<li>[SECURITY-335] - Missing a_board check for purge cache and post marking resync</li>
+				<li>[SECURITY-336] - Remove unsupported group settings in UCP handling</li>
+				<li>[SECURITY-337] - Ensure edit time limit is always enforced</li>
+				<li>[SECURITY-338] - Improve verification of pm folder to use for rules</li>
+				<li>[SECURITY-339] - Enhance checks when deleting attachments</li>
+				<li>[SECURITY-340] - UCP front page lists unapproved and soft-deleted global announcements</li>
+				<li>[SECURITY-341] - Username from request used in reactivation email without name change permission</li>
+				<li>[SECURITY-342] - Always check upload permissions, don't drop existing ones</li>
+				<li>[SECURITY-343] - Category active topics list uses the category's moderator permissions for topic visibility</li>
+				<li>[SECURITY-344] - Improve topic type and time handling</li>
+				<li>[SECURITY-345] - Prevent filtering by jabber if not available</li>
+				<li>[SECURITY-346] - Forum password not checked when emailing topics and reporting posts</li>
+				<li>[SECURITY-347] - Fill shadow topic data only if target is accessible</li>
+				<li>[SECURITY-348] - Improve form key handling when uploading attachments</li>
+				<li>[SECURITY-349] - Harden Apache auth provider against client-supplied credentials</li>
+				<li>[SECURITY-350] - Harden LDAP authentication provider</li>
+				<li>[SECURITY-351] - Harden OAuth authentication provider</li>
+				<li>[SECURITY-352] - Request path can remove leading slash from generated route URLs</li>
+			</ul>
+
 			<a name="v3318"></a><h3>Changes since 3.3.18</h3>
 			<h4>Security & Hardening</h4>
 			<ul>

@@ -232,6 +232,11 @@ class mcp_ban
 			return;
 		}
 
+		if ($mode === 'ip' && !$auth->acl_getf_global('m_info'))
+		{
+			return;
+		}
+
 		// As a "service" we will check if any post id is specified and populate the username of the poster id if given
 		$post_id = $request->variable('p', 0);
 		$user_id = $request->variable('u', 0);
@@ -272,7 +277,10 @@ class mcp_ban
 					break;
 
 					case 'ip':
-						$pre_fill = $post_info[$post_id]['poster_ip'];
+						if ($auth->acl_get('m_info', $post_info[$post_id]['forum_id']))
+						{
+							$pre_fill = $post_info[$post_id]['poster_ip'];
+						}
 					break;
 
 					case 'email':

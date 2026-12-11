@@ -83,6 +83,12 @@ class facebook extends base
 			throw new exception('AUTH_PROVIDER_OAUTH_ERROR_REQUEST');
 		}
 
+		// Check ID return
+		if (empty($result['id']))
+		{
+			throw new exception('AUTH_PROVIDER_OAUTH_RETURN_ERROR');
+		}
+
 		// Return the unique identifier
 		return $result['id'];
 	}
@@ -105,6 +111,12 @@ class facebook extends base
 		catch (\OAuth\Common\Exception\Exception $e)
 		{
 			throw new exception('AUTH_PROVIDER_OAUTH_ERROR_REQUEST');
+		}
+
+		// Check ID return
+		if (empty($result['id']))
+		{
+			throw new exception('AUTH_PROVIDER_OAUTH_RETURN_ERROR');
 		}
 
 		// Return the unique identifier

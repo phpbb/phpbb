@@ -2038,7 +2038,7 @@ function generate_link_hash($link_name)
 
 	if (!isset($user->data["hash_$link_name"]))
 	{
-		$user->data["hash_$link_name"] = substr(sha1($user->data['user_form_salt'] . $link_name), 0, 8);
+		$user->data["hash_$link_name"] = substr(hash_hmac('sha256', $link_name, $user->data['user_form_salt']), 0, 16);
 	}
 
 	return $user->data["hash_$link_name"];
@@ -2046,14 +2046,14 @@ function generate_link_hash($link_name)
 
 
 /**
-* checks a link hash - for GET requests
+* Checks a link hash - for GET requests
 * @param string $token the submitted token
 * @param string $link_name The name of the link
 * @return boolean true if all is fine
 */
 function check_link_hash($token, $link_name)
 {
-	return $token === generate_link_hash($link_name);
+	return hash_equals(generate_link_hash($link_name), (string) $token);
 }
 
 /**
@@ -2067,7 +2067,7 @@ function add_form_key($form_name, $template_variable_suffix = '')
 
 	$now = time();
 	$token_sid = ($user->data['user_id'] == ANONYMOUS && !empty($config['form_token_sid_guests'])) ? $user->session_id : '';
-	$token = sha1($now . $user->data['user_form_salt'] . $form_name . $token_sid);
+	$token = hash_hmac('sha256', (string) $now . '|' . (string) $form_name . '|' . (string) $token_sid, $user->data['user_form_salt']);
 
 	$s_fields = build_hidden_fields(array(
 		'creation_time' => $now,
@@ -2128,12 +2128,12 @@ function check_form_key($form_name, $timespan = false)
 		$diff = time() - $creation_time;
 
 		// If creation_time and the time() now is zero we can assume it was not a human doing this (the check for if ($diff)...
-		if (defined('DEBUG_TEST') || $diff && ($diff <= $timespan || $timespan === -1))
+		if (defined('DEBUG_TEST') || ($diff > 0 && ($diff <= $timespan || $timespan === -1)))
 		{
 			$token_sid = ($user->data['user_id'] == ANONYMOUS && !empty($config['form_token_sid_guests'])) ? $user->session_id : '';
-			$key = sha1($creation_time . $user->data['user_form_salt'] . $form_name . $token_sid);
+			$key = hash_hmac('sha256', (string) $creation_time . '|' . (string) $form_name . '|' . (string) $token_sid, $user->data['user_form_salt']);
 
-			if ($key === $token)
+			if (hash_equals($key, $token))
 			{
 				return true;
 			}
@@ -2147,13 +2147,14 @@ function check_form_key($form_name, $timespan = false)
 
 /**
 * Build Confirm box
+*
 * @param boolean $check True for checking if confirmed (without any additional parameters) and false for displaying the confirm box
 * @param string|array $title Title/Message used for confirm box.
 *		message text is _CONFIRM appended to title.
 *		If title cannot be found in user->lang a default one is displayed
 *		If title_CONFIRM cannot be found in user->lang the text given is used.
-*       If title is an array, the first array value is used as explained per above,
-*       all other array values are sent as parameters to the language function.
+*		If title is an array, the first array value is used as explained per above,
+*		all other array values are sent as parameters to the language function.
 * @param string $hidden Hidden variables
 * @param string $html_body Template used for confirm box
 * @param string $u_action Custom form action
@@ -2165,28 +2166,50 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 	global $user, $template, $db, $request;
 	global $config, $language, $phpbb_path_helper, $phpbb_dispatcher;
 
-	if (isset($_POST['cancel']))
+	if ($request->is_set_post('cancel'))
 	{
 		return false;
 	}
 
 	$confirm = ($language->lang('YES') === $request->variable('confirm', '', true, \phpbb\request\request_interface::POST));
 
+	$create_confirm_hmac = function($creation_time, $confirm_key) use ($user)
+	{
+		return hash_hmac('sha256', (string) $user->data['user_id'] . '|' . (string) $user->session_id . '|' . (string) $user->data['user_form_salt'] . '|' . (string) $creation_time, (string) $confirm_key);
+	};
+
+	$submitted_token = $request->variable('confirm_token', '', false, \phpbb\request\request_interface::POST);
+	$submitted_time = $request->variable('confirm_time', 0, false, \phpbb\request\request_interface::POST);
+	$last_confirm_key = (string) ($user->data['user_last_confirm_key'] ?? '');
+
+	// Verify the token before checking its age, so only genuine tokens can be treated as expired
+	$token_valid = $last_confirm_key !== '' && $submitted_token !== '' && $submitted_time > 0
+		&& hash_equals($create_confirm_hmac($submitted_time, $last_confirm_key), $submitted_token);
+
+	$timespan = ($config['form_token_lifetime'] == -1) ? -1 : max(30, $config['form_token_lifetime']);
+	$token_expired = $token_valid && $timespan !== -1 && (time() - $submitted_time) > $timespan;
+
 	if ($check && $confirm)
 	{
-		$user_id = $request->variable('confirm_uid', 0);
-		$session_id = $request->variable('sess', '');
-		$confirm_key = $request->variable('confirm_key', '');
-
-		if ($user_id != $user->data['user_id'] || $session_id != $user->session_id || !$confirm_key || !$user->data['user_last_confirm_key'] || $confirm_key != $user->data['user_last_confirm_key'])
+		if (!$token_valid || $token_expired)
 		{
 			return false;
 		}
 
 		// Reset user_last_confirm_key
-		$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = ''
-			WHERE user_id = " . $user->data['user_id'];
+		$sql_ary = [
+			'user_last_confirm_key' => '',
+		];
+		$sql = 'UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', $sql_ary) . '
+			WHERE user_id = ' . (int) $user->data['user_id'] . "
+				AND user_last_confirm_key = '" . $db->sql_escape($last_confirm_key) . "'";
 		$db->sql_query($sql);
+
+		if ($db->sql_affectedrows() !== 1)
+		{
+			// Confirm key has been changed since the form has been submitted, which should not happen
+			return false;
+		}
 
 		return true;
 	}
@@ -2195,20 +2218,20 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		return false;
 	}
 
-	$s_hidden_fields = build_hidden_fields(array(
-		'confirm_uid'	=> $user->data['user_id'],
-		'sess'			=> $user->session_id,
-		'sid'			=> $user->session_id,
-	));
+	$creation_time = time();
+	$confirm_key = gen_rand_string(32);
+	$confirm_token = $create_confirm_hmac($creation_time, $confirm_key);
 
-	// generate activation key
-	$confirm_key = gen_rand_string(10);
+	$s_hidden_fields = build_hidden_fields([
+		'confirm_token'	=> $confirm_token,
+		'confirm_time'	=> $creation_time,
+	]);
 
 	// generate language strings
 	if (is_array($title))
 	{
 		$key = array_shift($title);
-		$count = array_shift($title);
+		$count = (count($title) > 0) ? array_shift($title) : 0;
 		$confirm_title =  $language->is_set($key) ? $language->lang($key, $count, $title) : $language->lang('CONFIRM');
 		$confirm_text = $language->is_set($key . '_CONFIRM') ? $language->lang($key . '_CONFIRM', $count, $title) : $key;
 	}
@@ -2231,17 +2254,21 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		'body' => $html_body)
 	);
 
-	// If activation key already exist, we better do not re-use the key (something very strange is going on...)
-	if ($request->variable('confirm_key', ''))
+	// A submitted confirm token was not accepted. Only a genuine but expired token may lead to a new confirm box,
+	// anything else is cancelled.
+	if ($submitted_token !== '')
 	{
-		// This should not occur, therefore we cancel the operation to safe the user
-		return false;
+		if (!$token_expired)
+		{
+			return false;
+		}
+
+		$confirm_text = $language->lang('CONFIRM_EXPIRED', $confirm_text);
 	}
 
 	// re-add sid / transform & to &amp; for user->page (user->page is always using &)
 	$use_page = ($u_action) ? $u_action : str_replace('&', '&amp;', $user->page['page']);
 	$u_action = reapply_sid($phpbb_path_helper->get_valid_page($use_page, $config['enable_mod_rewrite']));
-	$u_action .= ((strpos($u_action, '?') === false) ? '?' : '&amp;') . 'confirm_key=' . $confirm_key;
 
 	$template->assign_vars(array(
 		'MESSAGE_TITLE'		=> $confirm_title,
@@ -2253,20 +2280,22 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		'S_AJAX_REQUEST'	=> $request->is_ajax(),
 	));
 
-	$sql = 'UPDATE ' . USERS_TABLE . " SET user_last_confirm_key = '" . $db->sql_escape($confirm_key) . "'
-		WHERE user_id = " . $user->data['user_id'];
+	$sql_ary = [
+		'user_last_confirm_key' => $confirm_key,
+	];
+	$sql = 'UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', $sql_ary) . '
+		WHERE user_id = ' . (int) $user->data['user_id'];
 	$db->sql_query($sql);
 
 	if ($request->is_ajax())
 	{
-		$u_action .= '&confirm_uid=' . $user->data['user_id'] . '&sess=' . $user->session_id . '&sid=' . $user->session_id;
 		$data = array(
 			'MESSAGE_BODY'		=> $template->assign_display('body'),
 			'MESSAGE_TITLE'		=> $confirm_title,
 			'MESSAGE_TEXT'		=> $confirm_text,
 
 			'YES_VALUE'			=> $language->lang('YES'),
-			'S_CONFIRM_ACTION'	=> str_replace('&amp;', '&', $u_action), //inefficient, rewrite whole function
+			'S_CONFIRM_ACTION'	=> str_replace('&amp;', '&', $u_action),
 			'S_HIDDEN_FIELDS'	=> $hidden . $s_hidden_fields
 		);
 

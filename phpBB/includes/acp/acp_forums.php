@@ -213,13 +213,7 @@ class acp_forums
 							phpbb_cache_moderators($db, $cache, $auth);
 							$copied_permissions = true;
 						}
-/* Commented out because of questionable UI workflow - re-visit for 3.0.7
-						else if (!$this->parent_id && $action != 'edit' && $auth->acl_get('a_fauth') && $auth->acl_get('a_authusers') && $auth->acl_get('a_authgroups') && $auth->acl_get('a_mauth'))
-						{
-							$this->copy_permission_page($forum_data);
-							return;
-						}
-*/
+
 						$auth->acl_clear_prefetch();
 
 						$acl_url = '&amp;mode=setting_forum_local&amp;forum_id[]=' . $forum_data['forum_id'];
@@ -781,32 +775,6 @@ class acp_forums
 
 				return;
 			break;
-
-			case 'copy_perm':
-				$forum_perm_from = $request->variable('forum_perm_from', 0);
-
-				// Copy permissions?
-				if (!empty($forum_perm_from) && $forum_perm_from != $forum_id)
-				{
-					copy_forum_permissions($forum_perm_from, $forum_id, true);
-					phpbb_cache_moderators($db, $cache, $auth);
-					$auth->acl_clear_prefetch();
-					$cache->destroy('sql', FORUMS_TABLE);
-
-					$acl_url = '&amp;mode=setting_forum_local&amp;forum_id[]=' . $forum_id;
-
-					$message = $user->lang['FORUM_UPDATED'];
-
-					// Redirect to permissions
-					if ($auth->acl_get('a_fauth'))
-					{
-						$message .= '<br /><br />' . sprintf($user->lang['REDIRECT_ACL'], '<a href="' . append_sid("{$phpbb_admin_path}index.$phpEx", 'i=permissions' . $acl_url) . '">', '</a>');
-					}
-
-					trigger_error($message . adm_back_link($this->u_action . '&amp;parent_id=' . $this->parent_id));
-				}
-
-			break;
 		}
 
 		// Default management page
@@ -1014,6 +982,16 @@ class acp_forums
 		if (utf8_strlen($forum_data_ary['forum_rules']) > 4000)
 		{
 			$errors[] = $user->lang['FORUM_RULES_TOO_LONG'];
+		}
+
+		if ($forum_data_ary['forum_type'] == FORUM_LINK && !preg_match('#^' . get_preg_expression('url') . '$#iu', $forum_data_ary['forum_link']))
+		{
+			$errors[] = $user->lang('URL_INVALID', $user->lang('FORUM_LINK'));
+		}
+
+		if ($forum_data_ary['forum_rules_link'] !== '' && !preg_match('#^' . get_preg_expression('url') . '$#iu', $forum_data_ary['forum_rules_link']))
+		{
+			$errors[] = $user->lang('URL_INVALID', $user->lang('FORUM_RULES_LINK'));
 		}
 
 		if ($forum_data_ary['forum_password'] || $forum_data_ary['forum_password_confirm'])
@@ -2183,29 +2161,4 @@ class acp_forums
 
 		adm_page_footer();
 	}
-
-	/**
-	* Display copy permission page
-	* Not used at the moment - we will have a look at it for 3.0.7
-	*/
-	function copy_permission_page($forum_data)
-	{
-		global $phpEx, $phpbb_admin_path, $template, $user;
-
-		$acl_url = '&amp;mode=setting_forum_local&amp;forum_id[]=' . $forum_data['forum_id'];
-		$action = append_sid($this->u_action . "&amp;parent_id={$this->parent_id}&amp;f={$forum_data['forum_id']}&amp;action=copy_perm");
-
-		$l_acl = sprintf($user->lang['COPY_TO_ACL'], '<a href="' . append_sid("{$phpbb_admin_path}index.$phpEx", 'i=permissions' . $acl_url) . '">', '</a>');
-
-		$this->tpl_name = 'acp_forums_copy_perm';
-
-		$template->assign_vars(array(
-			'U_ACL'				=> append_sid("{$phpbb_admin_path}index.$phpEx", 'i=permissions' . $acl_url),
-			'L_ACL_LINK'		=> $l_acl,
-			'L_BACK_LINK'		=> adm_back_link($this->u_action . '&amp;parent_id=' . $this->parent_id),
-			'S_COPY_ACTION'		=> $action,
-			'S_FORUM_OPTIONS'	=> make_forum_select($forum_data['parent_id'], $forum_data['forum_id'], false, false, false),
-		));
-	}
-
 }
