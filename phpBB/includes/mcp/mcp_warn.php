@@ -196,9 +196,11 @@ class mcp_warn
 		global $template, $db, $user, $phpbb_dispatcher, $phpbb_container;
 
 		$post_id = $request->variable('p', 0);
-		$forum_id = $request->variable('f', 0);
-		$notify = (isset($_REQUEST['notify_user'])) ? true : false;
+		$notify = $request->is_set_post('notify_user');
 		$warning = $request->variable('warning', '', true);
+
+		/** @var \phpbb\content_visibility $phpbb_content_visibility */
+		$phpbb_content_visibility = $phpbb_container->get('content.visibility');
 
 		$sql = 'SELECT u.*, p.*
 			FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . " u
@@ -208,7 +210,7 @@ class mcp_warn
 		$user_row = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
 
-		if (!$user_row)
+		if (!$user_row || !$phpbb_content_visibility->is_visible('post', $user_row['forum_id'], $user_row))
 		{
 			trigger_error('NO_POST');
 		}
@@ -358,11 +360,12 @@ class mcp_warn
 		* @event core.mcp_warn_post_modify_template_vars
 		* @var	array	user_row		The entire user row
 		* @var	array	user_rank_data	Array with rank title/img for this user
-		* @var	string	avatar_img		Rendered avatar HTML for this user
+		* @var	array	avatar			User avatar data
 		* @var	int		post_id			The post id for which the warning is being considered
 		* @since 3.3.20-RC1
+		* @changed 4.0.0-b1 Replaced avatar_img with avatar (avatar data))
 		*/
-		$vars = array('user_row', 'user_rank_data', 'avatar_img', 'post_id');
+		$vars = array('user_row', 'user_rank_data', 'avatar', 'post_id');
 		extract($phpbb_dispatcher->trigger_event('core.mcp_warn_post_modify_template_vars', compact($vars)));
 
 		$template->assign_vars(array(
@@ -394,7 +397,7 @@ class mcp_warn
 
 		$user_id = $request->variable('u', 0);
 		$username = $request->variable('username', '', true);
-		$notify = (isset($_REQUEST['notify_user'])) ? true : false;
+		$notify = $request->is_set_post('notify_user');
 		$warning = $request->variable('warning', '', true);
 
 		$sql_where = ($user_id) ? "user_id = $user_id" : "username_clean = '" . $db->sql_escape(utf8_clean_string($username)) . "'";
@@ -406,9 +409,14 @@ class mcp_warn
 		$user_row = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
 
-		if (!$user_row || (int) $user_row['user_id'] === ANONYMOUS)
+		if (!$user_row)
 		{
 			trigger_error('NO_USER');
+		}
+
+		if ($user_row['user_type'] == USER_IGNORE)
+		{
+			trigger_error('CANNOT_WARN_ANONYMOUS');
 		}
 
 		// Prevent someone from warning themselves
