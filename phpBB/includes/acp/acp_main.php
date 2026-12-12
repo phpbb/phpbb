@@ -297,6 +297,12 @@ class acp_main
 					break;
 
 					case 'db_track':
+						if (!$auth->acl_get('a_board'))
+						{
+							send_status_line(403, 'Forbidden');
+							trigger_error($user->lang['NO_AUTH_OPERATION'] . adm_back_link($this->u_action), E_USER_WARNING);
+						}
+
 						$db_tools = $phpbb_container->get('dbal.tools');
 						$db_tools->sql_truncate_table(TOPICS_POSTED_TABLE);
 
@@ -368,6 +374,12 @@ class acp_main
 					break;
 
 					case 'purge_cache':
+						if (!$auth->acl_get('a_board'))
+						{
+							send_status_line(403, 'Forbidden');
+							trigger_error($user->lang['NO_AUTH_OPERATION'] . adm_back_link($this->u_action), E_USER_WARNING);
+						}
+
 						$config->increment('assets_version', 1);
 						$cache->purge();
 
