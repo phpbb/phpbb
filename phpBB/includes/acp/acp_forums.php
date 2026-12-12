@@ -777,32 +777,6 @@ class acp_forums
 
 				return;
 			break;
-
-			case 'copy_perm':
-				$forum_perm_from = $request->variable('forum_perm_from', 0);
-
-				// Copy permissions?
-				if (!empty($forum_perm_from) && $forum_perm_from != $forum_id)
-				{
-					copy_forum_permissions($forum_perm_from, $forum_id, true);
-					phpbb_cache_moderators($db, $phpbb_container->get('dbal.tools'), $cache, $auth);
-					$auth->acl_clear_prefetch();
-					$cache->destroy('sql', FORUMS_TABLE);
-
-					$acl_url = '&amp;mode=setting_forum_local&amp;forum_id[]=' . $forum_id;
-
-					$message = $user->lang['FORUM_UPDATED'];
-
-					// Redirect to permissions
-					if ($auth->acl_get('a_fauth'))
-					{
-						$message .= '<br /><br />' . sprintf($user->lang['REDIRECT_ACL'], '<a href="' . append_sid("{$phpbb_admin_path}index.$phpEx", 'i=permissions' . $acl_url) . '">', '</a>');
-					}
-
-					trigger_error($message . adm_back_link($this->u_action . '&amp;parent_id=' . $this->parent_id));
-				}
-
-			break;
 		}
 
 		// Default management page
