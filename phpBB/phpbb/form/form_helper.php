@@ -56,7 +56,7 @@ class form_helper
 	{
 		$now = time();
 		$token_sid = ($this->user->data['user_id'] == ANONYMOUS && !empty($this->config['form_token_sid_guests'])) ? $this->user->session_id : '';
-		$token = sha1($now . $this->user->data['user_form_salt'] . $form_name . $token_sid);
+		$token = hash_hmac('sha256', (string) $now . '|' . (string) $form_name . '|' . (string) $token_sid, $this->user->data['user_form_salt']);
 
 		return [
 			'creation_time' => $now,
@@ -87,10 +87,10 @@ class form_helper
 			$diff = time() - $creation_time;
 
 			// If creation_time and the time() now is zero we can assume it was not a human doing this (the check for if ($diff)...
-			if (defined('DEBUG_TEST') || $diff && ($diff <= $timespan || $timespan === -1))
+			if (defined('DEBUG_TEST') || ($diff > 0 && ($diff <= $timespan || $timespan === -1)))
 			{
 				$token_sid = ($this->user->data['user_id'] == ANONYMOUS && !empty($this->config['form_token_sid_guests'])) ? $this->user->session_id : '';
-				$key = sha1($creation_time . $this->user->data['user_form_salt'] . $form_name . $token_sid);
+				$key = hash_hmac('sha256', (string) $creation_time . '|' . (string) $form_name . '|' . (string) $token_sid, $this->user->data['user_form_salt']);
 
 				if (hash_equals($key, $token))
 				{
