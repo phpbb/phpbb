@@ -118,8 +118,8 @@ class helper
 			$base_url .= '/' . $page_name;
 		}
 
-		// If enable_mod_rewrite is false we need to replace the current front-end by index.php, otherwise we need to remove it.
-		$base_url = str_replace('/' . $page_name, empty($this->config['enable_mod_rewrite']) ? '/index.' . $this->php_ext : '', $base_url);
+		// If enable_mod_rewrite is false we need to replace the current front-end by app.php, otherwise we need to remove it.
+		$base_url = preg_replace('#/' . preg_quote($page_name, '#') . '$#', empty($this->config['enable_mod_rewrite']) ? '/index.' . $this->php_ext : '', $base_url);
 
 		// We need to update the base url to move to the directory of the index.php file if the current script is not index.php
 		if ((str_starts_with($base_url, '/adm') || $page_name !== 'index.php') && !$this->config['force_server_vars'])
@@ -135,6 +135,11 @@ class helper
 		}
 
 		$base_url = $this->request->escape(filesystem_helper::clean_path($base_url), true);
+
+		if ($base_url !== '')
+		{
+			$base_url = preg_replace('#^/*#', '/', $base_url);
+		}
 
 		$context->setBaseUrl($base_url);
 
