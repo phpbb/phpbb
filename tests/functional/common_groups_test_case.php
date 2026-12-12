@@ -31,6 +31,24 @@ abstract class phpbb_functional_common_groups_test_case extends phpbb_functional
 	}
 
 	/**
+	* Get the type of a group from the database
+	* @param int $group_id ID of the group
+	* @return int Group type
+	*/
+	protected function get_group_type($group_id)
+	{
+		$db = $this->get_db();
+		$sql = 'SELECT group_type
+			FROM ' . GROUPS_TABLE . '
+			WHERE group_id = ' . (int) $group_id;
+		$result = $db->sql_query($sql);
+		$group_type = (int) $db->sql_fetchfield('group_type');
+		$db->sql_freeresult($result);
+
+		return $group_type;
+	}
+
+	/**
 	* Execute login calls and add_lang() calls for tests
 	*/
 	protected function group_manage_login()

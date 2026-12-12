@@ -670,11 +670,13 @@ if ($forum_data['forum_type'] == FORUM_POST || !count($active_forum_ary))
 else if (empty($active_forum_ary['exclude_forum_id']))
 {
 	$sql_where = $db->sql_in_set('t.forum_id', $active_forum_ary['forum_id']);
+	$sql_approved = ' AND ' . $phpbb_content_visibility->get_forums_visibility_sql('topic', $active_forum_ary['forum_id'], 't.');
 }
 else
 {
 	$get_forum_ids = array_diff($active_forum_ary['forum_id'], $active_forum_ary['exclude_forum_id']);
 	$sql_where = (count($get_forum_ids)) ? $db->sql_in_set('t.forum_id', $get_forum_ids) : 't.forum_id = ' . $forum_id;
+	$sql_approved = ' AND ' . $phpbb_content_visibility->get_forums_visibility_sql('topic', count($get_forum_ids) ? $get_forum_ids : [$forum_id], 't.');
 }
 
 // Grab just the sorted topic ids
@@ -784,12 +786,24 @@ if (count($topic_list))
 // If we have some shadow topics, update the rowset to reflect their topic information
 if (count($shadow_topic_list))
 {
+	$sql = 'SELECT forum_id
+		FROM ' . FORUMS_ACCESS_TABLE . '
+		WHERE user_id = ' . (int) $user->data['user_id'] . "
+			AND session_id = '" . $db->sql_escape($user->session_id) . "'";
+	$result = $db->sql_query($sql);
+	$unlocked_forum_ids = array_map('intval', array_column($db->sql_fetchrowset($result), 'forum_id'));
+	$db->sql_freeresult($result);
+
 	// SQL array for obtaining shadow topics
 	$sql_array = array(
-		'SELECT'	=> 't.*',
+		'SELECT'	=> 't.*, f.forum_password',
 		'FROM'		=> array(
 			TOPICS_TABLE		=> 't'
 		),
+		'LEFT_JOIN'	=> [[
+			'FROM'	=> [FORUMS_TABLE => 'f'],
+			'ON'	=> 'f.forum_id = t.forum_id',
+		]],
 		'WHERE'		=> $db->sql_in_set('t.topic_id', array_keys($shadow_topic_list)),
 	);
 
@@ -832,6 +846,13 @@ if (count($shadow_topic_list))
 			continue;
 		}
 
+		// Keep the shadow topic data if the moved topic itself is not visible or in a locked password forum
+		if (!$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row) ||
+			(!empty($row['forum_password']) && !in_array((int) $row['forum_id'], $unlocked_forum_ids)))
+		{
+			continue;
+		}
+
 		// We want to retain some values
 		$row = array_merge($row, array(
 			'topic_moved_id'	=> $rowset[$orig_topic_id]['topic_moved_id'],
@@ -842,6 +863,9 @@ if (count($shadow_topic_list))
 
 		// Shadow topics are never reported
 		$row['topic_reported'] = 0;
+
+		// Forum password no longer needed
+		unset($row['forum_password']);
 
 		$rowset[$orig_topic_id] = $row;
 	}

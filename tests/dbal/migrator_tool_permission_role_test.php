@@ -236,4 +236,19 @@ class phpbb_dbal_migrator_tool_permission_role_test extends phpbb_database_test_
 		$this->db->sql_freeresult($result);
 	}
 
+	/**
+	 * role_add() must free every result set it creates.
+	 *
+	 * A result set left open keeps the MS SQL session busy, so the next
+	 * BEGIN TRANSACTION fails with SQL Server error 3988.
+	 */
+	public function test_role_add_frees_results()
+	{
+		$open_queries = count($this->db->open_queries);
+
+		$this->tool->role_add('ROLE_USER_NEW_RESULT_SET', 'u_', 'A new user role');
+
+		$this->assertSame($open_queries, count($this->db->open_queries), 'The migration permission tool must free all result sets it creates.');
+	}
+
 }

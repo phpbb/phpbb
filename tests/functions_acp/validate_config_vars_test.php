@@ -46,6 +46,7 @@ class phpbb_functions_acp_validate_config_vars_test extends phpbb_test_case
 					'test_int_32_64'		=> array('lang' => 'TEST_INT',			'validate' => 'int:32:64'),
 					'test_lang'				=> array('lang' => 'TEST_LANG',			'validate' => 'lang'),
 					'test_url'				=> array('lang' => 'TEST_URL',			'validate' => 'url'),
+					'test_cookie_name'		=> array('lang' => 'TEST_COOKIE_NAME',	'validate' => 'cookie_name'),
 					/*
 					'test_sp'				=> array('lang' => 'TEST_SP',			'validate' => 'script_path'),
 					'test_rpath'			=> array('lang' => 'TEST_RPATH',		'validate' => 'rpath'),
@@ -67,6 +68,7 @@ class phpbb_functions_acp_validate_config_vars_test extends phpbb_test_case
 					'test_int_32_64'	=> 48,
 					'test_lang'			=> 'en',
 					'test_url'			=> 'http://foobar.com',
+					'test_cookie_name'	=> 'phpbb3_abc-123',
 				),
 			),
 		);
@@ -155,6 +157,21 @@ class phpbb_functions_acp_validate_config_vars_test extends phpbb_test_case
 				array('test_url'		=> array('lang' => 'TEST_URL',			'validate' => 'url')),
 				array('test_url'		=> 'javascript://foobar.com'),
 				array('URL_INVALID TEST_URL'),
+			),
+			array(
+				array('test_cookie_name'	=> array('lang' => 'TEST_COOKIE_NAME',	'validate' => 'cookie_name')),
+				array('test_cookie_name'	=> 'phpbb3.abc'),
+				array('COOKIE_NAME_INVALID'),
+			),
+			array(
+				array('test_cookie_name'	=> array('lang' => 'TEST_COOKIE_NAME',	'validate' => 'cookie_name')),
+				array('test_cookie_name'	=> 'phpbb3_"abc'),
+				array('COOKIE_NAME_INVALID'),
+			),
+			array(
+				array('test_cookie_name'	=> array('lang' => 'TEST_COOKIE_NAME',	'validate' => 'cookie_name')),
+				array('test_cookie_name'	=> ''),
+				array('COOKIE_NAME_INVALID'),
 			),
 		);
 	}

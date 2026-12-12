@@ -139,4 +139,65 @@ class phpbb_functional_acp_groups_test extends phpbb_functional_common_groups_te
 
 		$this->assertStringContainsString($this->lang('GROUP_NAME_TAKEN'), $crawler->text());
 	}
+
+	public function test_acp_groups_create_special_group()
+	{
+		$this->group_manage_login();
+
+		$crawler = self::request('GET', 'adm/index.php?i=groups&mode=manage&sid=' . $this->sid);
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler = self::submit($form, ['group_name' => 'acp-group-type-group']);
+
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$form->disableValidation();
+		$form['group_type']->setValue(GROUP_SPECIAL);
+		$crawler = self::submit($form);
+
+		$this->assertContainsLang('GROUP_ERR_TYPE', $crawler->filter('#main')->text());
+		$this->assertEquals(0, $this->get_group_id('acp-group-type-group'));
+
+		// The form is shown again with a type it offers and can be submitted
+		$this->assertCount(0, $crawler->filter('input[type=hidden][name=group_type]'));
+		$this->assertEquals(GROUP_OPEN, $crawler->filter('input[name=group_type][checked]')->attr('value'));
+
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$crawler = self::submit($form);
+
+		$this->assertContainsLang('GROUP_CREATED', $crawler->filter('#main')->text());
+		$this->assertEquals(GROUP_OPEN, $this->get_group_type($this->get_group_id('acp-group-type-group')));
+	}
+
+	/**
+	 * @depends test_acp_groups_create_special_group
+	 */
+	public function test_acp_groups_change_to_special_group()
+	{
+		$this->group_manage_login();
+
+		$group_id = $this->get_group_id('acp-group-type-group');
+
+		$form = $this->get_group_manage_form($group_id);
+		$form->disableValidation();
+		$form['group_type']->setValue(GROUP_SPECIAL);
+		$crawler = self::submit($form);
+
+		$this->assertContainsLang('GROUP_ERR_TYPE', $crawler->filter('#main')->text());
+		$this->assertEquals(GROUP_OPEN, $this->get_group_type($group_id));
+
+		// The form is shown again for the group's actual type
+		$this->assertCount(0, $crawler->filter('input[type=hidden][name=group_type]'));
+		$this->assertEquals(GROUP_OPEN, $crawler->filter('input[name=group_type][checked]')->attr('value'));
+	}
+
+	public function test_acp_groups_special_group_stays_special()
+	{
+		$this->group_manage_login();
+
+		$group_id = $this->get_group_id('ADMINISTRATORS');
+
+		$crawler = self::submit($this->get_group_manage_form($group_id));
+
+		$this->assertContainsLang('GROUP_UPDATED', $crawler->filter('#main')->text());
+		$this->assertEquals(GROUP_SPECIAL, $this->get_group_type($group_id));
+	}
 }
