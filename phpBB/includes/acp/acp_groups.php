@@ -392,8 +392,13 @@ class acp_groups
 					$group_desc = $request->variable('group_desc', '', true);
 					$group_type	= $request->variable('group_type', GROUP_FREE);
 
-					// Only groups that are already special can keep this type
-					if ($group_type == GROUP_SPECIAL && ($group_row['group_type'] ?? GROUP_OPEN) != GROUP_SPECIAL)
+					// Enforce default values for special groups, prevent non-special from becoming special
+					if (($group_row['group_type'] ?? GROUP_OPEN) == GROUP_SPECIAL)
+					{
+						$group_type = GROUP_SPECIAL;
+						$group_name = $group_row['group_name'];
+					}
+					else if ($group_type == GROUP_SPECIAL)
 					{
 						$error[] = $user->lang['GROUP_ERR_TYPE'];
 						$group_type = $group_row['group_type'] ?? GROUP_OPEN;
