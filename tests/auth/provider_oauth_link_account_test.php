@@ -23,7 +23,7 @@ class phpbb_auth_provider_oauth_link_account_test extends phpbb_test_case
 	{
 		$provider = $this->getMockBuilder(oauth_provider::class)
 			->disableOriginalConstructor()
-			->setMethods(['get_service', 'link_account_perform_link'])
+			->onlyMethods(['get_service', 'link_account_perform_link'])
 			->getMock();
 
 		$user = $this->createMock(\phpbb\user::class);

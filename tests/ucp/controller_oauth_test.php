@@ -36,7 +36,7 @@ class phpbb_ucp_controller_oauth_test extends phpbb_test_case
 		parent::setUp();
 
 		$this->auth_collection = $this->createMock(provider_collection::class);
-		$this->request = $this->createMock(\phpbb\request\request_interface::class);
+		$this->request = $this->createMock(\phpbb\request\request::class);
 		$this->helper = $this->createMock(\phpbb\controller\helper::class);
 
 		$user = $this->createMock(\phpbb\user::class);
