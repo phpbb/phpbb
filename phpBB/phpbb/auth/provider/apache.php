@@ -17,7 +17,6 @@ use phpbb\config\config;
 use phpbb\db\driver\driver_interface;
 use phpbb\language\language;
 use phpbb\request\request_interface;
-use phpbb\request\type_cast_helper;
 use phpbb\user;
 
 /**
@@ -73,7 +72,8 @@ class apache extends base
 	 */
 	public function init()
 	{
-		if (!$this->request->is_set('PHP_AUTH_USER', request_interface::SERVER) || $this->user->data['username'] !== html_entity_decode($this->request->server('PHP_AUTH_USER'), ENT_COMPAT))
+		$auth_user = $this->get_authenticated_user();
+		if ($auth_user === '' || $this->user->data['username'] !== $auth_user)
 		{
 			return $this->language->lang('APACHE_SETUP_BEFORE_USE');
 		}
@@ -104,7 +104,9 @@ class apache extends base
 			);
 		}
 
-		if (!$this->request->is_set('PHP_AUTH_USER', request_interface::SERVER))
+		$auth_user = $this->get_authenticated_user();
+
+		if ($auth_user === '')
 		{
 			return array(
 				'status'		=> LOGIN_ERROR_EXTERNAL_AUTH,
@@ -113,60 +115,62 @@ class apache extends base
 			);
 		}
 
-		$php_auth_user = html_entity_decode($this->request->server('PHP_AUTH_USER'), ENT_COMPAT);
-		$php_auth_pw = html_entity_decode($this->request->server('PHP_AUTH_PW'), ENT_COMPAT);
-
-		if (!empty($php_auth_user) && !empty($php_auth_pw))
+		if ($auth_user !== $username)
 		{
-			if ($php_auth_user !== $username)
+			return array(
+				'status'	=> LOGIN_ERROR_USERNAME,
+				'error_msg'	=> 'LOGIN_ERROR_USERNAME',
+				'user_row'	=> array('user_id' => ANONYMOUS),
+			);
+		}
+
+		if ($this->request->is_set('PHP_AUTH_PW', request_interface::SERVER))
+		{
+			$php_auth_user = $this->request->server('PHP_AUTH_USER');
+			$php_auth_pw = $this->request->untrimmed_variable('PHP_AUTH_PW', '', true, request_interface::SERVER);
+
+			if ($auth_user !== $php_auth_user || !hash_equals($php_auth_pw, $password))
 			{
-				return array(
-					'status'	=> LOGIN_ERROR_USERNAME,
-					'error_msg'	=> 'LOGIN_ERROR_USERNAME',
-					'user_row'	=> array('user_id' => ANONYMOUS),
-				);
+				return [
+					'status'	=> LOGIN_ERROR_PASSWORD,
+					'error_msg'	=> 'LOGIN_ERROR_PASSWORD',
+					'user_row'	=> ['user_id' => ANONYMOUS],
+				];
 			}
+		}
 
-			$sql = 'SELECT user_id, username, user_password, user_passchg, user_email, user_type
-				FROM ' . USERS_TABLE . "
-				WHERE username = '" . $this->db->sql_escape($php_auth_user) . "'";
-			$result = $this->db->sql_query($sql);
-			$row = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
+		$sql = 'SELECT user_id, username, user_password, user_passchg, user_email, user_type
+			FROM ' . USERS_TABLE . "
+			WHERE username = '" . $this->db->sql_escape($auth_user) . "'";
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
 
-			if ($row)
+		if ($row)
+		{
+			// User inactive...
+			if ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE)
 			{
-				// User inactive...
-				if ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE)
-				{
-					return array(
-						'status'		=> LOGIN_ERROR_ACTIVE,
-						'error_msg'		=> 'ACTIVE_ERROR',
-						'user_row'		=> $row,
-					);
-				}
-
-				// Successful login...
 				return array(
-					'status'		=> LOGIN_SUCCESS,
-					'error_msg'		=> false,
+					'status'		=> LOGIN_ERROR_ACTIVE,
+					'error_msg'		=> 'ACTIVE_ERROR',
 					'user_row'		=> $row,
 				);
 			}
 
-			// this is the user's first login so create an empty profile
+			// Successful login...
 			return array(
-				'status'		=> LOGIN_SUCCESS_CREATE_PROFILE,
+				'status'		=> LOGIN_SUCCESS,
 				'error_msg'		=> false,
-				'user_row'		=> $this->user_row($php_auth_user),
+				'user_row'		=> $row,
 			);
 		}
 
-		// Not logged into apache
+		// this is the user's first login so create an empty profile
 		return array(
-			'status'		=> LOGIN_ERROR_EXTERNAL_AUTH,
-			'error_msg'		=> 'LOGIN_ERROR_EXTERNAL_AUTH_APACHE',
-			'user_row'		=> array('user_id' => ANONYMOUS),
+			'status'		=> LOGIN_SUCCESS_CREATE_PROFILE,
+			'error_msg'		=> false,
+			'user_row'		=> $this->user_row($auth_user),
 		);
 	}
 
@@ -175,50 +179,43 @@ class apache extends base
 	 */
 	public function autologin()
 	{
-		if (!$this->request->is_set('PHP_AUTH_USER', request_interface::SERVER))
+		$php_auth_user = $this->get_authenticated_user();
+
+		if ($php_auth_user === '')
 		{
 			return array();
 		}
 
-		$php_auth_user = html_entity_decode($this->request->server('PHP_AUTH_USER'), ENT_COMPAT);
-		$php_auth_pw = html_entity_decode($this->request->server('PHP_AUTH_PW'), ENT_COMPAT);
+		$sql = 'SELECT *
+			FROM ' . USERS_TABLE . "
+			WHERE username = '" . $this->db->sql_escape($php_auth_user) . "'";
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
 
-		if (!empty($php_auth_user) && !empty($php_auth_pw))
+		if ($row)
 		{
-			$type_cast_helper = new type_cast_helper();
-			$type_cast_helper->set_var($php_auth_user, $php_auth_user, 'string', true);
+			return ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE) ? array() : $row;
+		}
 
-			$sql = 'SELECT *
-				FROM ' . USERS_TABLE . "
-				WHERE username = '" . $this->db->sql_escape($php_auth_user) . "'";
-			$result = $this->db->sql_query($sql);
-			$row = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
+		if (!function_exists('user_add'))
+		{
+			include($this->phpbb_root_path . 'includes/functions_user.' . $this->php_ext);
+		}
 
-			if ($row)
-			{
-				return ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE) ? array() : $row;
-			}
+		// create the user if he does not exist yet
+		user_add($this->user_row($php_auth_user));
 
-			if (!function_exists('user_add'))
-			{
-				include($this->phpbb_root_path . 'includes/functions_user.' . $this->php_ext);
-			}
+		$sql = 'SELECT *
+			FROM ' . USERS_TABLE . "
+			WHERE username_clean = '" . $this->db->sql_escape(utf8_clean_string($php_auth_user)) . "'";
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
 
-			// create the user if he does not exist yet
-			user_add($this->user_row($php_auth_user));
-
-			$sql = 'SELECT *
-				FROM ' . USERS_TABLE . "
-				WHERE username_clean = '" . $this->db->sql_escape(utf8_clean_string($php_auth_user)) . "'";
-			$result = $this->db->sql_query($sql);
-			$row = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
-
-			if ($row)
-			{
-				return $row;
-			}
+		if ($row)
+		{
+			return $row;
 		}
 
 		return array();
@@ -266,20 +263,39 @@ class apache extends base
 	 */
 	public function validate_session($user)
 	{
-		// Check if PHP_AUTH_USER is set and handle this case
-		if ($this->request->is_set('PHP_AUTH_USER', request_interface::SERVER))
-		{
-			$php_auth_user = $this->request->server('PHP_AUTH_USER');
+		$auth_user = $this->get_authenticated_user();
 
-			return ($php_auth_user === $user['username']) ? true : false;
+		// Check if user is set
+		if ($auth_user !== '')
+		{
+			return $auth_user === $user['username'];
 		}
 
-		// PHP_AUTH_USER is not set. A valid session is now determined by the user type (anonymous/bot or not)
+		// User is not authenticated, a valid session is now determined by the user type (anonymous/bot or not)
 		if ($user['user_type'] == USER_IGNORE)
 		{
 			return true;
 		}
 
 		return false;
+	}
+
+	/**
+	 * Get authenticated user as reported by server
+	 *
+	 * @return string Authenticated username or empty string if neither SERVER var was set to non-empty value
+	 */
+	protected function get_authenticated_user(): string
+	{
+		foreach (['REMOTE_USER', 'REDIRECT_REMOTE_USER'] as $var_name)
+		{
+			$auth_user = $this->request->server($var_name, '');
+			if ($auth_user !== '')
+			{
+				return $auth_user;
+			}
+		}
+
+		return '';
 	}
 }
