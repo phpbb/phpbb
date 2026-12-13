@@ -59,11 +59,11 @@ class phpbb_search_native_test extends phpbb_search_test_case
 		$user->data['user_id'] = ANONYMOUS;
 
 		$db->sql_query('INSERT INTO ' . TOPICS_TABLE . ' ' . $db->sql_build_array('INSERT', array(
-			'topic_id' => 42,
 			'topic_first_post_id' => 1,
 			'topic_title' => 'Samurai',
 		)));
-		$db->sql_query('UPDATE ' . POSTS_TABLE . ' SET topic_id = 42, post_visibility = 1 WHERE post_id IN (1, 2)');
+		$topic_id = (int) $db->sql_nextid();
+		$db->sql_query('UPDATE ' . POSTS_TABLE . ' SET topic_id = ' . $topic_id . ', post_visibility = 1 WHERE post_id IN (1, 2)');
 
 		$description = 'Champloo';
 		$search = $this->search;
@@ -86,15 +86,15 @@ class phpbb_search_native_test extends phpbb_search_test_case
 		$message = 'Japanese series';
 		$search->index('post', 1, $message, $subject, ANONYMOUS, 2);
 
-		$this->assert_title_search('champloo', array(42));
-		$this->assert_title_search('samurai champloo', array(42));
+		$this->assert_title_search('champloo', array($topic_id));
+		$this->assert_title_search('samurai champloo', array($topic_id));
 		$this->assert_title_search('japanese', array());
 
 		$description = 'Adventure';
 		$search->index('edit', 1, $message, $subject, ANONYMOUS, 2);
 
 		$this->assert_title_search('champloo', array());
-		$this->assert_title_search('samurai adventure', array(42));
+		$this->assert_title_search('samurai adventure', array($topic_id));
 	}
 
 	protected function assert_title_search($keywords, array $expected_ids)
