@@ -41,7 +41,7 @@ class phpbb_functions_user_delete_group_test extends phpbb_database_test_case
 		$user->data['user_id'] = 1;
 
 		$cache = new phpbb_mock_cache;
-		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+		$phpbb_dispatcher = new \phpbb\event\dispatcher();
 
 		$auth = $this->createMock('\phpbb\auth\auth');
 		$auth->method('acl_group_raw_data')->willReturn(array());
@@ -54,6 +54,50 @@ class phpbb_functions_user_delete_group_test extends phpbb_database_test_case
 		$phpbb_container->set('groupposition.teampage', $this->createMock('\phpbb\groupposition\teampage'));
 
 		$phpbb_log = new \phpbb\log\log($db, $user, $auth, $phpbb_dispatcher, $phpbb_root_path, 'adm/', $phpEx, LOG_TABLE);
+	}
+
+	/**
+	* Add users 101 .. 100 + $members, all in REGISTERED (2) and in group 5, with group 5 as default group
+	*/
+	protected function add_members($members)
+	{
+		$users = $user_group = array();
+		for ($i = 1; $i <= $members; $i++)
+		{
+			$user_id = 100 + $i;
+			$users[] = array(
+				'user_id'			=> $user_id,
+				'username'			=> 'user' . $i,
+				'username_clean'	=> 'user' . $i,
+				'group_id'			=> 5,
+				'user_permissions'	=> '',
+				'user_sig'			=> '',
+			);
+			$user_group[] = array('group_id' => 2, 'user_id' => $user_id, 'user_pending' => 0);
+			$user_group[] = array('group_id' => 5, 'user_id' => $user_id, 'user_pending' => 0);
+		}
+
+		// Some databases limit the number of rows in a single insert
+		foreach (array_chunk($users, 250) as $chunk)
+		{
+			$this->db->sql_multi_insert(USERS_TABLE, $chunk);
+		}
+		foreach (array_chunk($user_group, 250) as $chunk)
+		{
+			$this->db->sql_multi_insert(USER_GROUP_TABLE, $chunk);
+		}
+	}
+
+	protected function count_rows($table, $where)
+	{
+		$sql = 'SELECT COUNT(*) AS total
+			FROM ' . $table . '
+			WHERE ' . $where;
+		$result = $this->db->sql_query($sql);
+		$total = (int) $this->db->sql_fetchfield('total');
+		$this->db->sql_freeresult($result);
+
+		return $total;
 	}
 
 	public function group_sizes_data()
@@ -73,45 +117,32 @@ class phpbb_functions_user_delete_group_test extends phpbb_database_test_case
 	*/
 	public function test_delete_group_removes_all_members($members)
 	{
-		$users = $user_group = array();
-		for ($i = 1; $i <= $members; $i++)
-		{
-			$user_id = 100 + $i;
-			$users[] = array(
-				'user_id'			=> $user_id,
-				'username'			=> 'user' . $i,
-				'username_clean'	=> 'user' . $i,
-				'group_id'			=> 5,
-				'user_permissions'	=> '',
-				'user_sig'			=> '',
-			);
-			$user_group[] = array('group_id' => 2, 'user_id' => $user_id, 'user_pending' => 0);
-			$user_group[] = array('group_id' => 5, 'user_id' => $user_id, 'user_pending' => 0);
-		}
-		$this->db->sql_multi_insert(USERS_TABLE, $users);
-		$this->db->sql_multi_insert(USER_GROUP_TABLE, $user_group);
+		$this->add_members($members);
 
 		$this->assertFalse(group_delete(5, 'Inactive'));
 
-		$sql = 'SELECT COUNT(user_id) AS total
-			FROM ' . USER_GROUP_TABLE . '
-			WHERE group_id = 5';
-		$result = $this->db->sql_query($sql);
-		$this->assertEquals(0, (int) $this->db->sql_fetchfield('total'), 'All memberships of the deleted group are removed');
-		$this->db->sql_freeresult($result);
+		$this->assertEquals(0, $this->count_rows(USER_GROUP_TABLE, 'group_id = 5'), 'All memberships of the deleted group are removed');
+		$this->assertEquals(0, $this->count_rows(USERS_TABLE, 'group_id = 5'), 'No user keeps the deleted group as default group');
+		$this->assertEquals($members, $this->count_rows(USERS_TABLE, 'group_id = 2'), 'Members get REGISTERED as default group');
+		$this->assertEquals(0, $this->count_rows(GROUPS_TABLE, 'group_id = 5'), 'The group is deleted');
+	}
 
-		$sql = 'SELECT COUNT(user_id) AS total
-			FROM ' . USERS_TABLE . '
-			WHERE group_id = 5';
-		$result = $this->db->sql_query($sql);
-		$this->assertEquals(0, (int) $this->db->sql_fetchfield('total'), 'No user keeps the deleted group as default group');
-		$this->db->sql_freeresult($result);
+	public function test_delete_group_with_members_kept_by_extension()
+	{
+		global $phpbb_dispatcher;
 
-		$sql = 'SELECT COUNT(group_id) AS total
-			FROM ' . GROUPS_TABLE . '
-			WHERE group_id = 5';
-		$result = $this->db->sql_query($sql);
-		$this->assertEquals(0, (int) $this->db->sql_fetchfield('total'), 'The group is deleted');
-		$this->db->sql_freeresult($result);
+		$this->add_members(450);
+
+		// An extension keeps every user with an odd user id in the group
+		$phpbb_dispatcher->addListener('core.group_delete_user_before', function ($event) {
+			$event['user_id_ary'] = array_values(array_filter($event['user_id_ary'], function ($user_id) {
+				return $user_id % 2 == 0;
+			}));
+		});
+
+		$this->assertFalse(group_delete(5, 'Inactive'));
+
+		$this->assertEquals(225, $this->count_rows(USER_GROUP_TABLE, 'group_id = 5'), 'Only the kept members are still in the group');
+		$this->assertEquals(225, $this->count_rows(USERS_TABLE, 'group_id = 2'), 'All other members are removed and get REGISTERED as default group');
 	}
 }

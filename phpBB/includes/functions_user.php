@@ -2610,30 +2610,41 @@ function group_delete($group_id, $group_name = false)
 		$group_name = get_group_name($group_id);
 	}
 
+	$start = 0;
+
 	do
 	{
 		$user_id_ary = $username_ary = array();
 
 		// Batch query for group members, call group_user_del
-		// Always read from the start: group_user_del() removes each batch from the group,
-		// so an increasing offset would skip the members that move up into its place
 		$sql = 'SELECT u.user_id, u.username
 			FROM ' . USER_GROUP_TABLE . ' ug, ' . USERS_TABLE . " u
 			WHERE ug.group_id = $group_id
-				AND u.user_id = ug.user_id";
-		$result = $db->sql_query_limit($sql, 200);
+				AND u.user_id = ug.user_id
+			ORDER BY u.user_id";
+		$result = $db->sql_query_limit($sql, 200, $start);
 
 		while ($row = $db->sql_fetchrow($result))
 		{
-			$user_id_ary[] = $row['user_id'];
+			$user_id_ary[] = (int) $row['user_id'];
 			$username_ary[] = $row['username'];
 		}
 		$db->sql_freeresult($result);
 
-		// Stop if a batch could not be removed, otherwise the same batch would be read again
-		if (count($user_id_ary) && group_user_del($group_id, $user_id_ary, $username_ary, $group_name) !== false)
+		if (count($user_id_ary))
 		{
-			break;
+			group_user_del($group_id, $user_id_ary, $username_ary, $group_name);
+
+			// The removed members no longer match the query, so the next batch moves up.
+			// Only skip the members of this batch that are still in the group (for example
+			// because an extension kept them), otherwise members would be skipped or read again
+			$sql = 'SELECT COUNT(user_id) AS remaining
+				FROM ' . USER_GROUP_TABLE . "
+				WHERE group_id = $group_id
+					AND " . $db->sql_in_set('user_id', $user_id_ary);
+			$result = $db->sql_query($sql);
+			$start += (int) $db->sql_fetchfield('remaining');
+			$db->sql_freeresult($result);
 		}
 	}
 	while (count($user_id_ary));
