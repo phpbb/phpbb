@@ -845,27 +845,38 @@ class acp_groups
 				$pagination = $phpbb_container->get('pagination');
 				$this->page_title = 'GROUP_MEMBERS';
 
+				$sql_select = 'u.user_id, u.username, u.username_clean, u.user_regdate, u.user_colour, u.user_posts, u.group_id, ug.group_leader, ug.user_pending';
+				$sql_order_by = 'ug.group_leader DESC, ug.user_pending ASC, u.username_clean';
+				$pagination_url = $this->u_action . "&amp;action=$action&amp;g=$group_id";
+				$columns = 5;
+
+				/**
+				 * Modify the group member list before fetching leaders and members.
+				 *
+				 * @event core.acp_manage_group_member_list_modify
+				 * @var int		group_id		The current group ID
+				 * @var string	sql_select		Columns selected for leaders and members
+				 * @var string	sql_order_by	Sort order for leaders and members
+				 *									Keep ug.user_pending before other member sort keys.
+				 * @var string	pagination_url	Base URL for member pagination links
+				 * @var int		columns			Number of columns in the member list table
+				 * @since 3.3.20-RC1
+				 */
+				$vars = ['group_id', 'sql_select', 'sql_order_by', 'pagination_url', 'columns'];
+				extract($phpbb_dispatcher->trigger_event('core.acp_manage_group_member_list_modify', compact($vars)));
+
 				// Grab the leaders - always, on every page...
-				$sql = 'SELECT u.user_id, u.username, u.username_clean, u.user_regdate, u.user_colour, u.user_posts, u.group_id, ug.group_leader, ug.user_pending
-					FROM ' . USERS_TABLE . ' u, ' . USER_GROUP_TABLE . " ug
+				$sql = "SELECT $sql_select
+					FROM " . USERS_TABLE . ' u, ' . USER_GROUP_TABLE . " ug
 					WHERE ug.group_id = $group_id
 						AND u.user_id = ug.user_id
 						AND ug.group_leader = 1
-					ORDER BY ug.group_leader DESC, ug.user_pending ASC, u.username_clean";
+					ORDER BY $sql_order_by";
 				$result = $db->sql_query($sql);
 
 				while ($row = $db->sql_fetchrow($result))
 				{
-					$template->assign_block_vars('leader', array(
-						'U_USER_EDIT'		=> append_sid("{$phpbb_admin_path}index.$phpEx", "i=users&amp;action=edit&amp;u={$row['user_id']}"),
-
-						'USERNAME'			=> $row['username'],
-						'USERNAME_COLOUR'	=> $row['user_colour'],
-						'S_GROUP_DEFAULT'	=> ($row['group_id'] == $group_id) ? true : false,
-						'JOINED'			=> ($row['user_regdate']) ? $user->format_date($row['user_regdate']) : ' - ',
-						'USER_POSTS'		=> $row['user_posts'],
-						'USER_ID'			=> $row['user_id'],
-					));
+					$template->assign_block_vars('leader', $this->get_group_member_template_data($row, $group_id));
 				}
 				$db->sql_freeresult($result);
 
@@ -900,11 +911,11 @@ class acp_groups
 					$s_action_options .= '<option value="' . $option . '">' . $user->lang['GROUP_' . $lang] . '</option>';
 				}
 
-				$base_url = $this->u_action . "&amp;action=$action&amp;g=$group_id";
-				$pagination->generate_template_pagination($base_url, 'pagination', 'start', $total_members, $config['topics_per_page'], $start);
+				$pagination->generate_template_pagination($pagination_url, 'pagination', 'start', $total_members, $config['topics_per_page'], $start);
 
 				$template->assign_vars(array(
 					'S_LIST'			=> true,
+					'GROUP_MEMBER_COLUMNS'	=> $columns,
 					'S_GROUP_SPECIAL'	=> ($group_row['group_type'] == GROUP_SPECIAL) ? true : false,
 					'S_ACTION_OPTIONS'	=> $s_action_options,
 
@@ -917,12 +928,12 @@ class acp_groups
 				));
 
 				// Grab the members
-				$sql = 'SELECT u.user_id, u.username, u.username_clean, u.user_colour, u.user_regdate, u.user_posts, u.group_id, ug.group_leader, ug.user_pending
-					FROM ' . USERS_TABLE . ' u, ' . USER_GROUP_TABLE . " ug
+				$sql = "SELECT $sql_select
+					FROM " . USERS_TABLE . ' u, ' . USER_GROUP_TABLE . " ug
 					WHERE ug.group_id = $group_id
 						AND u.user_id = ug.user_id
 						AND ug.group_leader = 0
-					ORDER BY ug.group_leader DESC, ug.user_pending ASC, u.username_clean";
+					ORDER BY $sql_order_by";
 				$result = $db->sql_query_limit($sql, $config['topics_per_page'], $start);
 
 				$pending = false;
@@ -938,16 +949,7 @@ class acp_groups
 						$pending = true;
 					}
 
-					$template->assign_block_vars('member', array(
-						'U_USER_EDIT'		=> append_sid("{$phpbb_admin_path}index.$phpEx", "i=users&amp;action=edit&amp;u={$row['user_id']}"),
-
-						'USERNAME'			=> $row['username'],
-						'USERNAME_COLOUR'	=> $row['user_colour'],
-						'S_GROUP_DEFAULT'	=> ($row['group_id'] == $group_id) ? true : false,
-						'JOINED'			=> ($row['user_regdate']) ? $user->format_date($row['user_regdate']) : ' - ',
-						'USER_POSTS'		=> $row['user_posts'],
-						'USER_ID'			=> $row['user_id'])
-					);
+					$template->assign_block_vars('member', $this->get_group_member_template_data($row, $group_id));
 				}
 				$db->sql_freeresult($result);
 
@@ -1042,6 +1044,36 @@ class acp_groups
 				));
 			}
 		}
+	}
+
+	protected function get_group_member_template_data(array $row, int $group_id): array
+	{
+		global $phpbb_admin_path, $phpEx, $phpbb_dispatcher, $user;
+
+		$member_row = [
+			'U_USER_EDIT'		=> append_sid("{$phpbb_admin_path}index.$phpEx", "i=users&amp;action=edit&amp;u={$row['user_id']}"),
+
+			'USERNAME'			=> $row['username'],
+			'USERNAME_COLOUR'	=> $row['user_colour'],
+			'S_GROUP_DEFAULT'	=> ($row['group_id'] == $group_id) ? true : false,
+			'JOINED'			=> ($row['user_regdate']) ? $user->format_date($row['user_regdate']) : ' - ',
+			'USER_POSTS'		=> $row['user_posts'],
+			'USER_ID'		=> $row['user_id'],
+		];
+
+		/**
+		 * Modify template data for a group leader or member row.
+		 *
+		 * @event core.acp_manage_group_member_row_modify
+		 * @var int		group_id	The current group ID
+		 * @var array	row			Raw leader or member data, including group_leader
+		 * @var array	member_row	Template variables for the row
+		 * @since 3.3.20-RC1
+		 */
+		$vars = ['group_id', 'row', 'member_row'];
+		extract($phpbb_dispatcher->trigger_event('core.acp_manage_group_member_row_modify', compact($vars)));
+
+		return $member_row;
 	}
 
 	public function manage_position()

@@ -252,6 +252,24 @@ acp_groups_find_username_prepend
 * Since: 3.1.7-RC1
 * Purpose: Add content at the start of the find username link
 
+acp_groups_list_header_after_joined
+===
+* Location: adm/style/acp_groups.html
+* Since: 3.3.20-RC1
+* Purpose: Add table headers after the Joined column in the group member list
+
+acp_groups_list_leader_after_joined
+===
+* Location: adm/style/acp_groups.html
+* Since: 3.3.20-RC1
+* Purpose: Add table cells after the Joined column in a group leader row
+
+acp_groups_list_member_after_joined
+===
+* Location: adm/style/acp_groups.html
+* Since: 3.3.20-RC1
+* Purpose: Add table cells after the Joined column in a group member row
+
 acp_groups_manage_after
 ===
 * Location: adm/style/acp_groups.html
