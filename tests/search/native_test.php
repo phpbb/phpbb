@@ -17,6 +17,7 @@ class phpbb_search_native_test extends phpbb_search_test_case
 {
 	protected $db;
 	protected $search;
+	protected $dispatcher;
 
 	public function getDataSet()
 	{
@@ -37,13 +38,76 @@ class phpbb_search_native_test extends phpbb_search_test_case
 		$user = new \phpbb\user($lang, '\phpbb\datetime');;
 
 		$this->db = $this->new_dbal();
-		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+		$this->dispatcher = new \phpbb\event\dispatcher();
 		$error = null;
 		$class = self::get_search_wrapper('\phpbb\search\fulltext_native');
 		$config['fulltext_native_min_chars'] = 2;
 		$config['fulltext_native_max_chars'] = 14;
+		$config['fulltext_native_load_upd'] = true;
 		$config['max_num_search_keywords'] = 10;
-		$this->search = new $class($error, $phpbb_root_path, $phpEx, null, $config, $this->db, $user, $phpbb_dispatcher);
+		$config['search_block_size'] = 10;
+		$config['search_store_results'] = 3600;
+		$this->search = new $class($error, $phpbb_root_path, $phpEx, null, $config, $this->db, $user, $this->dispatcher);
+	}
+
+	public function test_search_title_includes_words_added_by_extension()
+	{
+		global $db, $user;
+
+		$db = $this->db;
+		$user = new phpbb_mock_user();
+		$user->data['user_id'] = ANONYMOUS;
+
+		$db->sql_query('INSERT INTO ' . TOPICS_TABLE . ' ' . $db->sql_build_array('INSERT', array(
+			'topic_id' => 42,
+			'topic_first_post_id' => 1,
+			'topic_title' => 'Samurai',
+		)));
+		$db->sql_query('UPDATE ' . POSTS_TABLE . ' SET topic_id = 42, post_visibility = 1 WHERE post_id IN (1, 2)');
+
+		$description = 'Champloo';
+		$search = $this->search;
+		$this->dispatcher->addListener('core.search_native_index_before', function ($event) use (&$description, $search)
+		{
+			// A topic description belongs to its first post.
+			if ((int) $event['post_id'] !== 1)
+			{
+				return;
+			}
+			$title_words = array_unique(array_merge($event['split_title'], $search->split_message($description)));
+			$current_words = array_keys($event['cur_words']['title']);
+			$words = $event['words'];
+			$words['add']['title'] = array_diff($title_words, $current_words);
+			$words['del']['title'] = array_diff($current_words, $title_words);
+			$event['words'] = $words;
+		});
+
+		$subject = 'Samurai';
+		$message = 'Japanese series';
+		$search->index('post', 1, $message, $subject, ANONYMOUS, 2);
+
+		$this->assert_title_search('champloo', array(42));
+		$this->assert_title_search('samurai champloo', array(42));
+		$this->assert_title_search('japanese', array());
+
+		$description = 'Adventure';
+		$search->index('edit', 1, $message, $subject, ANONYMOUS, 2);
+
+		$this->assert_title_search('champloo', array());
+		$this->assert_title_search('samurai adventure', array(42));
+	}
+
+	protected function assert_title_search($keywords, array $expected_ids)
+	{
+		$ids = array();
+		$start = 0;
+		if ($this->search->split_keywords($keywords, 'all'))
+		{
+			$count = $this->search->keyword_search('topics', 'titleonly', 'all', array('t' => 'p.post_time'), 't', 'd', 0,
+				array(), 'p.post_visibility = 1', 0, array(), '', $ids, $start, 10);
+			$this->assertSame(count($expected_ids), (int) $count);
+		}
+		$this->assertSame($expected_ids, $ids);
 	}
 
 	public function keywords()
