@@ -520,9 +520,14 @@ class fulltext_mysql extends \phpbb\search\base
 		}
 
 		$search_query = $this->search_query;
+		$sql_match_expression = null;
 
 		/**
 		* Allow changing the query used to search for posts using fulltext_mysql
+		*
+		* This event runs when the requested results are not available in the cache.
+		* Use core.search_mysql_by_keyword_modify_search_key if the match expression
+		* depends on settings that are not already part of the search key.
 		*
 		* @event core.search_mysql_keywords_main_query_before
 		* @var	string	search_query		The parsed keywords used for this search
@@ -539,6 +544,7 @@ class fulltext_mysql extends \phpbb\search\base
 		*									Used in conjunction with sql_sort_table
 		* @var	int		sort_days			Time, in days, of the oldest possible post to list
 		* @var	string	sql_match			Which columns to do the search on.
+		* @var	string|null	sql_match_expression	Complete SQL match condition. Null builds it using sql_match.
 		* @var	string	sql_match_where		Extra conditions to use to properly filter the matching process
 		* @var	string	sort_by_sql			The possible predefined sort types
 		* @var	string	sort_key			The sort type used from the possible sort types
@@ -546,6 +552,7 @@ class fulltext_mysql extends \phpbb\search\base
 		* @var	string	sql_sort			The result SQL when processing sort_by_sql + sort_key + sort_dir
 		* @var	int		start				How many posts to skip in the search results (used for pagination)
 		* @since 3.1.5-RC1
+		* @changed 3.3.20-RC1 Added sql_match_expression
 		*/
 		$vars = array(
 			'search_query',
@@ -559,6 +566,7 @@ class fulltext_mysql extends \phpbb\search\base
 			'sql_sort_join',
 			'sort_days',
 			'sql_match',
+			'sql_match_expression',
 			'sql_match_where',
 			'sort_by_sql',
 			'sort_key',
@@ -595,9 +603,18 @@ class fulltext_mysql extends \phpbb\search\base
 		$sql_where_options .= ($sort_days) ? ' AND p.post_time >= ' . (time() - ($sort_days * 86400)) : '';
 		$sql_where_options .= $sql_match_where;
 
+		if ($sql_match_expression === null)
+		{
+			$sql_match_expression = "MATCH ($sql_match) AGAINST ('" . $this->db->sql_escape(html_entity_decode($this->search_query, ENT_COMPAT)) . "' IN BOOLEAN MODE)";
+		}
+		else
+		{
+			$sql_match_expression = "($sql_match_expression)";
+		}
+
 		$sql = "SELECT $sql_select
 			FROM $sql_from$sql_sort_table" . POSTS_TABLE . " p
-			WHERE MATCH ($sql_match) AGAINST ('" . $this->db->sql_escape(html_entity_decode($this->search_query, ENT_COMPAT)) . "' IN BOOLEAN MODE)
+			WHERE $sql_match_expression
 				$sql_where_options
 			ORDER BY $sql_sort";
 		$this->db->sql_return_on_error(true);
