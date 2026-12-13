@@ -12,8 +12,9 @@
 */
 
 require_once __DIR__ . '/../../phpBB/includes/acp/acp_groups.php';
+require_once __DIR__ . '/../template/template_test_case.php';
 
-class phpbb_acp_groups_member_list_events_test extends phpbb_test_case
+class phpbb_acp_groups_member_list_events_test extends phpbb_template_template_test_case
 {
 	public static function member_list_cases(): array
 	{
@@ -92,7 +93,20 @@ class phpbb_acp_groups_member_list_events_test extends phpbb_test_case
 				$event['sql_select'] .= ', u.user_lastvisit';
 				$event['sql_order_by'] = 'ug.group_leader DESC, ug.user_pending ASC, u.user_lastvisit DESC, u.username_clean';
 				$event['pagination_url'] .= $sort_parameter;
-				$event['columns'] += 1;
+				$columns = $event['columns'];
+				$event['columns'] = [
+					'status' => ['label' => 'TEST_STATUS', 'template' => 'member_status.html'],
+					'username' => $columns['username'],
+					'group_default' => $columns['group_default'],
+					'posts' => $columns['posts'],
+					'joined' => $columns['joined'],
+					'last_visit' => [
+						'label' => 'TEST_LAST_VISIT',
+						'url' => $event['pagination_url'],
+						'field' => 'TEST_LAST_VISIT',
+					],
+					'mark' => $columns['mark'],
+				];
 			});
 			$phpbb_dispatcher->addListener('core.acp_manage_group_member_row_modify', static function (\phpbb\event\data $event) use (&$row_events) {
 				$row_events[$event['row']['user_id']] = [$event['group_id'], $event['row']['group_leader']];
@@ -117,7 +131,10 @@ class phpbb_acp_groups_member_list_events_test extends phpbb_test_case
 		$this->assertCount(4, $queries);
 		$this->assertStringContainsString('AND ug.group_leader = 1', $queries[1]);
 		$this->assertStringContainsString('AND ug.group_leader = 0', $queries[3]);
-		$this->assertSame($use_listeners ? 6 : 5, $template_vars['GROUP_MEMBER_COLUMNS']);
+		$expected_columns = $use_listeners
+			? ['status', 'username', 'group_default', 'posts', 'joined', 'last_visit', 'mark']
+			: ['username', 'group_default', 'joined', 'posts', 'mark'];
+		$this->assertSame($expected_columns, array_keys($template_vars['GROUP_MEMBER_COLUMNS']));
 		$this->assertSame('Leader', $template_rows['leader']['USERNAME']);
 		$this->assertSame('Member', $template_rows['member']['USERNAME']);
 
@@ -140,5 +157,64 @@ class phpbb_acp_groups_member_list_events_test extends phpbb_test_case
 			$this->assertArrayNotHasKey('TEST_LAST_VISIT', $template_rows['leader']);
 			$this->assertArrayNotHasKey('TEST_LAST_VISIT', $template_rows['member']);
 		}
+
+		$this->assert_member_table($template_vars, $template_rows, $use_listeners, $pagination_url . $sort_parameter);
+	}
+
+	private function assert_member_table(array $template_vars, array $template_rows, bool $use_listeners, string $sort_url): void
+	{
+		global $phpbb_root_path;
+
+		$this->template->set_custom_style(['adm', 'tests'], [$phpbb_root_path . 'adm/style', __DIR__ . '/fixtures']);
+		$this->template->set_filenames(['groups' => 'acp_groups.html']);
+		$this->template->assign_vars($template_vars);
+		foreach ($template_rows as $block => $row)
+		{
+			$this->template->assign_block_vars($block, $row);
+		}
+		$this->template->assign_block_vars('member', ['S_PENDING' => true]);
+		$lang = [
+			'USERNAME' => 'Username',
+			'GROUP_DEFAULT' => 'Group default',
+			'JOINED' => 'Joined',
+			'POSTS' => 'Posts',
+			'MARK' => 'Mark',
+			'YES' => 'Yes',
+			'TEST_LAST_VISIT' => 'Last visit',
+			'TEST_STATUS' => 'Status',
+		];
+		self::$language_reflection_lang->setValue($this->lang, $lang);
+
+		$document = new DOMDocument();
+		$document->loadHTML($this->display('groups'), LIBXML_NOERROR | LIBXML_NOWARNING);
+		$xpath = new DOMXPath($document);
+		$table = '//form[@id="list"]/table';
+		$headers = $use_listeners
+			? ['Status', 'Username', 'Group default', 'Posts', 'Joined', 'Last visit', 'Mark']
+			: ['Username', 'Group default', 'Joined', 'Posts', 'Mark'];
+		$this->assertSame($headers, $this->get_cell_text($xpath->query($table . '/thead/tr/th')));
+		foreach (['Leader' => [11, '100'], 'Member' => [22, '200']] as $name => [$id, $last_visit])
+		{
+			$row = $table . '/tbody/tr[td/input[@name="mark[]" and @value="' . $id . '"]]';
+			$cells = $use_listeners
+				? ['Status ' . $id, $name, 'Yes', '0', '-', $last_visit, '']
+				: [$name, 'Yes', '-', '0', ''];
+			$this->assertSame($cells, $this->get_cell_text($xpath->query($row . '/td')));
+		}
+		$this->assertSame(3, $xpath->query($table . '/tbody/tr/td[@colspan="' . count($headers) . '"]')->length);
+		if ($use_listeners)
+		{
+			$this->assertSame(str_replace('&amp;', '&', $sort_url), $xpath->evaluate('string(' . $table . '/thead/tr/th/a/@href)'));
+		}
+	}
+
+	private function get_cell_text(DOMNodeList $nodes): array
+	{
+		$text = [];
+		foreach ($nodes as $node)
+		{
+			$text[] = trim($node->textContent);
+		}
+		return $text;
 	}
 }

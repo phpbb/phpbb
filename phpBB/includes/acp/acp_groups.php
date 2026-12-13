@@ -848,7 +848,13 @@ class acp_groups
 				$sql_select = 'u.user_id, u.username, u.username_clean, u.user_regdate, u.user_colour, u.user_posts, u.group_id, ug.group_leader, ug.user_pending';
 				$sql_order_by = 'ug.group_leader DESC, ug.user_pending ASC, u.username_clean';
 				$pagination_url = $this->u_action . "&amp;action=$action&amp;g=$group_id";
-				$columns = 5;
+				$columns = [
+					'username'			=> ['label' => 'USERNAME'],
+					'group_default'		=> ['label' => 'GROUP_DEFAULT'],
+					'joined'			=> ['label' => 'JOINED'],
+					'posts'				=> ['label' => 'POSTS'],
+					'mark'				=> ['label' => 'MARK'],
+				];
 
 				/**
 				 * Modify the group member list before fetching leaders and members.
@@ -859,7 +865,12 @@ class acp_groups
 				 * @var string	sql_order_by	Sort order for leaders and members
 				 *									Keep ug.user_pending before other member sort keys.
 				 * @var string	pagination_url	Base URL for member pagination links
-				 * @var int		columns			Number of columns in the member list table
+				 * @var array	columns			Ordered column definitions keyed by unique column ID.
+				 *								Each definition has a label (language key) and an optional
+				 *								url (HTML-ready link for the header, e.g. from append_sid()).
+				 *								Custom columns can specify a field from member_row for text
+				 *								or a template rendered inside the cell with column and
+				 *								group_member in its context.
 				 * @since 3.3.20-RC1
 				 */
 				$vars = ['group_id', 'sql_select', 'sql_order_by', 'pagination_url', 'columns'];

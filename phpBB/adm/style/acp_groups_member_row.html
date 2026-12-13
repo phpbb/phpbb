@@ -1,0 +1,21 @@
+<tr>
+	{% for column_id, column in GROUP_MEMBER_COLUMNS %}
+		<td{% if column_id != 'username' %} style="text-align: center;"{% endif %}>
+			{% if column.template is defined %}
+				{% include column.template %}
+			{% elseif column_id == 'username' %}
+				<a href="{{ group_member.U_USER_EDIT }}"{% if group_member.USERNAME_COLOUR %} style="color: #{{ group_member.USERNAME_COLOUR }};" class="username-coloured"{% endif %}>{{ group_member.USERNAME }}</a>
+			{% elseif column_id == 'group_default' %}
+				{{ lang(group_member.S_GROUP_DEFAULT ? 'YES' : 'NO') }}
+			{% elseif column_id == 'joined' %}
+				{{ group_member.JOINED }}
+			{% elseif column_id == 'posts' %}
+				{{ group_member.USER_POSTS }}
+			{% elseif column_id == 'mark' %}
+				<input type="checkbox" class="radio" name="mark[]" value="{{ group_member.USER_ID }}" />
+			{% else %}
+				{{ group_member[column.field]|default('')|e }}
+			{% endif %}
+		</td>
+	{% endfor %}
+</tr>
