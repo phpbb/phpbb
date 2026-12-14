@@ -26,6 +26,7 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 		$this->saved_config = array(
 			'email_enable'		=> $this->get_config('email_enable'),
 			'email_package_size'	=> $this->get_config('email_package_size'),
+			'last_messenger_job_run'	=> $this->get_config('last_messenger_job_run'),
 		);
 	}
 
@@ -46,6 +47,10 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 	{
 		$this->set_config('email_enable', 1);
 		$this->set_config('email_package_size', 2);
+
+		// Keep the cron task from consuming the job before it is inspected.
+		$this->set_config('last_messenger_job_run', time() + 3600);
+
 		$this->delete_jobs();
 
 		// Remove any file based queue left over by other tests.
@@ -157,6 +162,9 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 			SET config_value = '" . $db->sql_escape((string) $value) . "'
 			WHERE config_name = '" . $db->sql_escape($name) . "'";
 		$db->sql_query($sql);
+
+		// Non-dynamic configuration is served from the cache, so drop it.
+		$this->purge_cache();
 	}
 
 	protected function delete_jobs(): void

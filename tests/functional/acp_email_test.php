@@ -16,6 +16,32 @@
 */
 class phpbb_functional_acp_email_test extends phpbb_functional_test_case
 {
+	/** @var array */
+	protected $saved_config = [];
+
+	public function setUp(): void
+	{
+		parent::setUp();
+
+		foreach (['email_enable', 'email_package_size'] as $name)
+		{
+			$this->saved_config[$name] = $this->get_config($name);
+		}
+	}
+
+	public function tearDown(): void
+	{
+		foreach ($this->saved_config as $name => $value)
+		{
+			$this->set_config($name, $value);
+		}
+
+		$this->set_config('messenger_jobs_pending', 0);
+		$this->set_config('last_messenger_job_run', 0);
+
+		parent::tearDown();
+	}
+
 	public function test_mass_email_is_queued()
 	{
 		$this->login();
@@ -26,6 +52,9 @@ class phpbb_functional_acp_email_test extends phpbb_functional_test_case
 
 		$this->set_config('email_enable', 1);
 		$this->set_config('email_package_size', 2);
+
+		// Keep the cron task from consuming the job before it is inspected.
+		$this->set_config('last_messenger_job_run', time() + 3600);
 
 		$crawler = self::request('GET', 'adm/index.php?i=acp_email&mode=email&sid=' . $this->sid);
 		$form = $crawler->selectButton($this->lang('SEND_EMAIL'))->form([
@@ -58,20 +87,31 @@ class phpbb_functional_acp_email_test extends phpbb_functional_test_case
 		$db->sql_query($sql);
 		$sql = 'DELETE FROM ' . $this->get_table_name('messenger_jobs');
 		$db->sql_query($sql);
+	}
 
-		$this->set_config('email_enable', 0);
-		$this->set_config('email_package_size', 0);
-		$this->set_config('messenger_jobs_pending', 0);
-		$this->set_config('last_messenger_job_run', 0);
+	protected function get_config(string $name)
+	{
+		$db = $this->get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = '" . $db->sql_escape($name) . "'";
+		$result = $db->sql_query($sql);
+		$value = $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		return $value;
 	}
 
 	protected function set_config(string $name, $value): void
 	{
 		$db = $this->get_db();
 		$sql = 'UPDATE ' . CONFIG_TABLE . "
-			SET config_value = '" . $db->sql_escape($value) . "'
+			SET config_value = '" . $db->sql_escape((string) $value) . "'
 			WHERE config_name = '" . $db->sql_escape($name) . "'";
 		$db->sql_query($sql);
+
+		// Non-dynamic configuration is served from the cache, so drop it.
+		$this->purge_cache();
 	}
 
 	protected function get_table_name(string $name): string
