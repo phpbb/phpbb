@@ -224,6 +224,57 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertFalse($this->job_queue->retry(0));
 	}
 
+	public function test_count_and_get_jobs_by_status()
+	{
+		$normal_job = $this->job_queue->enqueue('test.job', ['name' => 'normal'], $this->get_recipients(1), handler_interface::PRIORITY_NORMAL);
+		$high_job = $this->job_queue->enqueue('test.job', ['name' => 'high'], $this->get_recipients(1), handler_interface::PRIORITY_HIGH);
+		$failed_job = $this->job_queue->enqueue('test.job', ['name' => 'failed'], $this->get_recipients(1));
+		$this->mark_job($failed_job, queue::JOB_STATUS_FAILED);
+
+		$this->assertSame(2, $this->job_queue->count_jobs(queue::JOB_STATUS_PENDING));
+		$this->assertSame(1, $this->job_queue->count_jobs(queue::JOB_STATUS_FAILED));
+
+		$pending_jobs = $this->job_queue->get_jobs(queue::JOB_STATUS_PENDING);
+		$this->assertSame([$high_job, $normal_job], array_map('intval', array_column($pending_jobs, 'job_id')));
+
+		$failed_jobs = $this->job_queue->get_jobs(queue::JOB_STATUS_FAILED);
+		$this->assertSame([$failed_job], array_map('intval', array_column($failed_jobs, 'job_id')));
+
+		// Limit and offset
+		$jobs = $this->job_queue->get_jobs(queue::JOB_STATUS_PENDING, 1, 1);
+		$this->assertSame([$normal_job], array_map('intval', array_column($jobs, 'job_id')));
+	}
+
+	public function test_delete_removes_job_and_recipients()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(2));
+		$other_job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+
+		$this->assertTrue($this->job_queue->delete($job_id));
+		$this->assertSame(0, $this->count_job_rows($job_id));
+		$this->assertSame(1, $this->count_rows($this->jobs_table));
+		$this->assertSame(1, $this->count_rows($this->recipients_table));
+
+		// Deleting a job that does not exist is not an error, but returns false.
+		$this->assertFalse($this->job_queue->delete($job_id));
+		$this->assertSame(1, $this->count_job_rows($other_job_id));
+
+		// Deleting the last pending job clears the pending flag for the cron task.
+		$this->assertTrue($this->job_queue->delete($other_job_id));
+		$this->assertSame(0, $this->config['messenger_jobs_pending']);
+	}
+
+	public function test_delete_failed_job_keeps_pending_flag()
+	{
+		$pending_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$failed_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->mark_job($failed_job, queue::JOB_STATUS_FAILED);
+
+		$this->assertTrue($this->job_queue->delete($failed_job));
+		$this->assertSame(1, $this->config['messenger_jobs_pending']);
+		$this->assertSame(1, $this->count_job_rows($pending_job));
+	}
+
 	protected function mark_job(int $job_id, int $status, int|null $updated = null): void
 	{
 		$sql = 'UPDATE ' . $this->jobs_table . '

@@ -217,6 +217,87 @@ class queue
 	}
 
 	/**
+	 * Get jobs with the given status.
+	 *
+	 * Pending jobs are returned in the order they are processed, failed
+	 * jobs are returned with the most recently updated job first. The job
+	 * payload is not included in the result.
+	 *
+	 * @param int $status Job status
+	 * @param int $limit Maximum number of jobs, 0 for no limit
+	 * @param int $start Offset
+	 * @return array Job rows
+	 */
+	public function get_jobs(int $status, int $limit = 0, int $start = 0): array
+	{
+		$order_by = $status === self::JOB_STATUS_FAILED
+			? 'job_updated DESC, job_id DESC'
+			: 'job_priority ASC, job_created ASC, job_id ASC';
+
+		$sql = 'SELECT job_id, job_type, job_method, job_created, job_updated,
+				job_chunk_size, job_package_size, job_total, job_sent, job_priority,
+				job_status, job_attempts, job_available_at, job_last_error
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . $status . '
+			ORDER BY ' . $order_by;
+
+		$result = $limit > 0 ? $this->db->sql_query_limit($sql, $limit, $start) : $this->db->sql_query($sql);
+		$jobs = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		return $jobs;
+	}
+
+	/**
+	 * Count jobs with the given status.
+	 *
+	 * @param int $status Job status
+	 * @return int Number of jobs
+	 */
+	public function count_jobs(int $status): int
+	{
+		$sql = 'SELECT COUNT(job_id) AS num_jobs
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . $status;
+		$result = $this->db->sql_query($sql);
+		$num_jobs = (int) $this->db->sql_fetchfield('num_jobs');
+		$this->db->sql_freeresult($result);
+
+		return $num_jobs;
+	}
+
+	/**
+	 * Delete a job and its remaining recipients.
+	 *
+	 * @param int $job_id Job ID
+	 * @return bool Whether the job existed and was deleted
+	 */
+	public function delete(int $job_id): bool
+	{
+		$sql = 'SELECT job_id, job_status
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$job = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$job)
+		{
+			return false;
+		}
+
+		$this->delete_job($job_id);
+
+		// The cron task does not need to run for deleted pending jobs.
+		if ((int) $job['job_status'] === self::JOB_STATUS_PENDING && !$this->has_pending_jobs())
+		{
+			$this->config->set('messenger_jobs_pending', 0, false);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Remove failed jobs that exceeded the retention period.
 	 *
 	 * @param int $retention Retention period in seconds
