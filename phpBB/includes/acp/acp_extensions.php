@@ -498,7 +498,7 @@ class acp_extensions
 					'warning' => new \Symfony\Component\Console\Formatter\OutputFormatterStyle('black', 'yellow')
 				]);
 
-				$composer_io = new \phpbb\composer\io\web_io($language, '', $phpbb_container->getParameter('extensions.composer.output'), $formatter);
+				$composer_io = $this->create_composer_io($language, $phpbb_container->getParameter('extensions.composer.output'), $formatter);
 
 				try
 				{
@@ -535,7 +535,7 @@ class acp_extensions
 					'warning' => new \Symfony\Component\Console\Formatter\OutputFormatterStyle('black', 'yellow')
 				]);
 
-				$composer_io = new \phpbb\composer\io\web_io($language, '', $phpbb_container->getParameter('extensions.composer.output'), $formatter);
+				$composer_io = $this->create_composer_io($language, $phpbb_container->getParameter('extensions.composer.output'), $formatter);
 
 				try
 				{
@@ -572,7 +572,7 @@ class acp_extensions
 					'warning' => new \Symfony\Component\Console\Formatter\OutputFormatterStyle('black', 'yellow')
 				]);
 
-				$composer_io = new \phpbb\composer\io\web_io($language, '', $phpbb_container->getParameter('extensions.composer.output'), $formatter);
+				$composer_io = $this->create_composer_io($language, $phpbb_container->getParameter('extensions.composer.output'), $formatter);
 
 				try
 				{
@@ -609,7 +609,7 @@ class acp_extensions
 					'warning' => new \Symfony\Component\Console\Formatter\OutputFormatterStyle('black', 'yellow')
 				]);
 
-				$composer_io = new \phpbb\composer\io\web_io($language, '', $phpbb_container->getParameter('extensions.composer.output'), $formatter);
+				$composer_io = $this->create_composer_io($language, $phpbb_container->getParameter('extensions.composer.output'), $formatter);
 
 				try
 				{
@@ -731,6 +731,36 @@ class acp_extensions
 				add_form_key('catalog_settings');
 
 			break;
+		}
+	}
+
+	/**
+	 * Create the IO object used for the composer output
+	 *
+	 * Composer reads super globals when creating IO objects, so they need to be
+	 * enabled while doing so.
+	 *
+	 * @param \phpbb\language\language $language  Language object
+	 * @param int $verbosity Output verbosity level
+	 * @param \Symfony\Component\Console\Formatter\OutputFormatterInterface $formatter Output formatter
+	 *
+	 * @return \phpbb\composer\io\web_io
+	 */
+	private function create_composer_io(\phpbb\language\language $language, $verbosity, \Symfony\Component\Console\Formatter\OutputFormatterInterface $formatter): \phpbb\composer\io\web_io
+	{
+		$super_globals_disabled = $this->request->super_globals_disabled();
+		$this->request->enable_super_globals();
+
+		try
+		{
+			return new \phpbb\composer\io\web_io($language, '', $verbosity, $formatter);
+		}
+		finally
+		{
+			if ($super_globals_disabled)
+			{
+				$this->request->disable_super_globals();
+			}
 		}
 	}
 
