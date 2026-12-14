@@ -37,7 +37,7 @@ class phpbb_form_helper_test extends phpbb_test_case
 	public static function check_data(): array
 	{
 		return [
-			'same-second token' => [2, 60, null, 0, true, true, true],
+			'one-second-old token' => [2, 60, null, 1, true, true, true],
 			'valid user token' => [2, 60, null, 10, true, true, true],
 			'valid guest token with sid' => [ANONYMOUS, 60, null, 10, true, true, true],
 			'unlimited lifetime' => [2, -1, null, 3600, true, true, true],
@@ -59,7 +59,7 @@ class phpbb_form_helper_test extends phpbb_test_case
 		$this->user->data['user_id'] = $user_id;
 		$creation_time = time() - $age;
 		$token_sid = $user_id === ANONYMOUS ? $this->user->session_id : '';
-		$token = $token_override ?? sha1($creation_time . 'salt' . 'test-form' . $token_sid);
+		$token = $token_override ?? hash_hmac('sha256', $creation_time . '|test-form|' . $token_sid, $this->user->data['user_form_salt']);
 
 		$this->request->method('is_set_post')->willReturnMap([
 			['creation_time', $has_time],
