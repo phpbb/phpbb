@@ -35,6 +35,7 @@ class phpbb_functional_acp_messenger_jobs_test extends phpbb_functional_test_cas
 		// Pending jobs are listed by default.
 		$crawler = self::request('GET', 'adm/index.php?i=acp_messenger_jobs&mode=queue&sid=' . $this->sid);
 		$this->assertContainsLang('ACP_MESSENGER_JOB_QUEUE', $crawler->text());
+		$this->assertSame(1, $crawler->filter('#menu a[href*="i=acp_messenger_jobs"]')->count());
 		$this->assertStringContainsString($this->lang('ACP_MESSENGER_JOBS_PENDING', 1), $crawler->text());
 		$this->assertStringContainsString('test.pending', $crawler->filter('table.table1')->text());
 		$this->assertStringNotContainsString('test.retry', $crawler->filter('table.table1')->text());

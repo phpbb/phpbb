@@ -19,7 +19,7 @@ class acp_messenger_jobs_info
 			'filename'	=> 'acp_messenger_jobs',
 			'title'		=> 'ACP_MESSENGER_JOB_QUEUE',
 			'modes'		=> array(
-				'queue'		=> array('title' => 'ACP_MESSENGER_JOB_QUEUE', 'auth' => 'acl_a_email', 'cat' => array('ACP_CAT_MAINTENANCE')),
+				'queue'		=> array('title' => 'ACP_MESSENGER_JOB_QUEUE', 'auth' => 'acl_a_email', 'cat' => array('ACP_CAT_MESSENGER')),
 			),
 		);
 	}

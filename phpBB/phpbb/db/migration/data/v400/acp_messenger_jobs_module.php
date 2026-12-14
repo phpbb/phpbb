@@ -40,9 +40,10 @@ class acp_messenger_jobs_module extends migration
 	public function update_data(): array
 	{
 		return [
+			['module.add', ['acp', 'ACP_CAT_MAINTENANCE', 'ACP_CAT_MESSENGER']],
 			['module.add', [
 				'acp',
-				'ACP_CAT_MAINTENANCE',
+				'ACP_CAT_MESSENGER',
 				[
 					'module_basename'	=> 'acp_messenger_jobs',
 					'module_langname'	=> 'ACP_MESSENGER_JOB_QUEUE',
@@ -56,7 +57,8 @@ class acp_messenger_jobs_module extends migration
 	public function revert_data(): array
 	{
 		return [
-			['module.remove', ['acp', 'ACP_CAT_MAINTENANCE', 'ACP_MESSENGER_JOB_QUEUE']],
+			['module.remove', ['acp', 'ACP_CAT_MESSENGER', 'ACP_MESSENGER_JOB_QUEUE']],
+			['module.remove', ['acp', 'ACP_CAT_MAINTENANCE', 'ACP_CAT_MESSENGER']],
 		];
 	}
 }

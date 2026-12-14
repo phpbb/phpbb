@@ -81,6 +81,7 @@ class add_modules extends \phpbb\install\task_base
 			'ACP_CAT_MAINTENANCE' => array(
 				'ACP_FORUM_LOGS',
 				'ACP_CAT_DATABASE',
+				'ACP_CAT_MESSENGER',
 			),
 			'ACP_CAT_SYSTEM' => array(
 				'ACP_AUTOMATION',

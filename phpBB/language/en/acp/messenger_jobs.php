@@ -50,7 +50,6 @@ $lang = array_merge($lang, [
 	'ACP_MESSENGER_JOB_PRIORITY'		=> 'Priority',
 	'ACP_MESSENGER_JOB_PROGRESS'		=> 'Progress',
 	'ACP_MESSENGER_JOB_PROGRESS_VALUE'	=> '%1$d / %2$d',
-	'ACP_MESSENGER_JOB_QUEUE'			=> 'Messenger job queue',
 	'ACP_MESSENGER_JOB_QUEUE_EXPLAIN'	=> 'Here you can inspect the messages queued for sending by the board. Pending jobs are processed by the cron task. Failed jobs exceeded the maximum number of attempts or could not be handled; you can retry or delete them.',
 	'ACP_MESSENGER_JOB_RETRY'			=> 'Retry',
 	'ACP_MESSENGER_JOB_RETRY_ERROR'		=> 'The job could not be retried.',
