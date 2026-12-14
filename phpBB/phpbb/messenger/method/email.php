@@ -487,9 +487,10 @@ class email extends base
 	 * configured Symfony Mailer transport.
 	 *
 	 * @param RawMessage $email The prepared email
+	 * @param bool $log_error Whether to log a transport error
 	 * @return bool True if the message was sent or cancelled by an event
 	 */
-	public function send_prepared_email(RawMessage $email): bool
+	public function send_prepared_email(RawMessage $email, bool $log_error = true): bool
 	{
 		$break = false;
 		/**
@@ -518,7 +519,11 @@ class email extends base
 		}
 		catch (TransportExceptionInterface $e)
 		{
-			$this->error($e->getDebug());
+			if ($log_error)
+			{
+				$this->error($e->getDebug());
+			}
+
 			return false;
 		}
 

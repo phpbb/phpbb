@@ -13,6 +13,7 @@
 
 namespace phpbb\messenger\job\handler;
 
+use phpbb\messenger\job\handler_exception;
 use phpbb\messenger\job\handler_interface;
 use phpbb\messenger\method\email;
 
@@ -53,7 +54,14 @@ class email_mass implements handler_interface
 				break;
 			}
 
-			$this->send_chunk($data, $chunk);
+			try
+			{
+				$this->send_chunk($data, $chunk);
+			}
+			catch (\Throwable $e)
+			{
+				throw new handler_exception($e->getMessage(), $consumed, $e);
+			}
 			$emails_sent++;
 
 			foreach ($chunk as $recipient)
@@ -135,7 +143,7 @@ class email_mass implements handler_interface
 		}
 
 		$email = $this->email_method->prepare_email();
-		if ($email !== null && !$this->email_method->send_prepared_email($email))
+		if ($email !== null && !$this->email_method->send_prepared_email($email, false))
 		{
 			throw new \RuntimeException('Failed to send mass email message.');
 		}

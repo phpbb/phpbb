@@ -125,8 +125,27 @@ class queue
 	{
 		$metadata = $this->handler_collection->get_metadata($job_type);
 
-		if ($metadata === null || !$metadata->is_enabled() || $metadata->get_package_size() <= 0 || !count($recipients))
+		if ($metadata === null)
 		{
+			$this->log_error('Unknown job type ' . $job_type . '.');
+			return 0;
+		}
+
+		if (!$metadata->is_enabled())
+		{
+			$this->log_error('Job type ' . $job_type . ' is disabled.');
+			return 0;
+		}
+
+		if ($metadata->get_package_size() <= 0)
+		{
+			$this->log_error('Job type ' . $job_type . ' has no package size.');
+			return 0;
+		}
+
+		if (!count($recipients))
+		{
+			$this->log_error('Job type ' . $job_type . ' has no recipients.');
 			return 0;
 		}
 
@@ -199,8 +218,15 @@ class queue
 
 		$metadata = $this->handler_collection->get_metadata($job_type);
 
-		if ($metadata === null || !$metadata->is_enabled())
+		if ($metadata === null)
 		{
+			$this->log_error('Unknown job type ' . $job_type . '.');
+			return false;
+		}
+
+		if (!$metadata->is_enabled())
+		{
+			$this->log_error('Job type ' . $job_type . ' is disabled.');
 			return false;
 		}
 
@@ -208,11 +234,7 @@ class queue
 
 		if ($handler === null)
 		{
-			$error = 'Invalid handler for job type ' . $job_type;
-			if ($this->log)
-			{
-				$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
-			}
+			$this->log_error('Invalid handler for job type ' . $job_type);
 			return false;
 		}
 
@@ -259,10 +281,7 @@ class queue
 		}
 		catch (\Throwable $e)
 		{
-			if ($this->log)
-			{
-				$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$e->getMessage()]);
-			}
+			$this->log_error($e->getMessage());
 			return false;
 		}
 
@@ -634,7 +653,14 @@ class queue
 		}
 		catch (\Throwable $e)
 		{
-			$this->fail_job($job, $e->getMessage());
+			$processed = $e instanceof handler_exception ? $e->get_processed_recipients() : [];
+
+			if (count($processed))
+			{
+				$this->delete_recipients((int) $job['job_id'], $processed);
+			}
+
+			$this->fail_job($job, $e->getMessage(), count($processed));
 			return 0;
 		}
 
@@ -846,15 +872,17 @@ class queue
 	 *
 	 * @param array $job Job row
 	 * @param string $error Error message
+	 * @param int $sent Number of recipients processed before the failure
 	 * @return void
 	 */
-	protected function fail_job(array $job, string $error): void
+	protected function fail_job(array $job, string $error, int $sent = 0): void
 	{
 		$attempts = (int) $job['job_attempts'] + 1;
 		$failed = $attempts >= self::MAX_ATTEMPTS;
 
 		$sql = 'UPDATE ' . $this->jobs_table . '
 			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_sent'			=> (int) $job['job_sent'] + $sent,
 				'job_attempts'		=> $attempts,
 				'job_status'		=> $failed ? self::JOB_STATUS_FAILED : self::JOB_STATUS_PENDING,
 				'job_available_at'	=> $failed ? 0 : time() + min(300, 30 * $attempts),
@@ -892,6 +920,20 @@ class queue
 			WHERE job_id = ' . (int) $job['job_id'];
 		$this->db->sql_query($sql);
 
+		if ($this->log)
+		{
+			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
+		}
+	}
+
+	/**
+	 * Log a queue error.
+	 *
+	 * @param string $error Error message
+	 * @return void
+	 */
+	protected function log_error(string $error): void
+	{
 		if ($this->log)
 		{
 			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);

@@ -12,6 +12,7 @@
  */
 
 use phpbb\config\config;
+use phpbb\messenger\job\handler_exception;
 use phpbb\messenger\job\handler\email_notification;
 use phpbb\messenger\method\email;
 use phpbb\user_loader;
@@ -122,6 +123,75 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 			->method('send_prepared_email');
 
 		$this->assertSame([], $this->handler->send($job, $this->get_recipients()));
+	}
+
+	public function test_send_failure_throws_exception()
+	{
+		$this->email_method = $this->createMock(email::class);
+		$this->email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$this->email_method->expects($this->once())
+			->method('send_prepared_email')
+			->with($this->isInstanceOf(symfony_email::class), false)
+			->willReturn(false);
+		$this->email_method->expects($this->never())
+			->method('error');
+
+		$this->handler = new email_notification(
+			$this->user_loader,
+			$this->email_method,
+			'php'
+		);
+
+		try
+		{
+			$this->handler->send($this->get_job(), $this->get_recipients());
+			$this->fail('Expected a handler exception.');
+		}
+		catch (handler_exception $e)
+		{
+			$this->assertSame('Failed to send notification email message.', $e->getMessage());
+			$this->assertSame([], $e->get_processed_recipients());
+		}
+	}
+
+	public function test_partial_batch_failure_reports_processed_recipients()
+	{
+		$this->email_method = $this->createMock(email::class);
+		$this->email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$this->email_method->expects($this->exactly(2))
+			->method('send_prepared_email')
+			->with($this->isInstanceOf(symfony_email::class), false)
+			->willReturnOnConsecutiveCalls(true, false);
+
+		$this->handler = new email_notification(
+			$this->user_loader,
+			$this->email_method,
+			'php'
+		);
+
+		$recipients = array_merge($this->get_recipients(), [[
+			'recipient_id'	=> 6,
+			'user_id'		=> 3,
+			'address'		=> 'user3@example.com',
+			'name'			=> 'User 3',
+			'lang'			=> 'en',
+		]]);
+
+		try
+		{
+			$this->handler->send($this->get_job(), $recipients);
+			$this->fail('Expected a handler exception.');
+		}
+		catch (handler_exception $e)
+		{
+			$this->assertSame([5], $e->get_processed_recipients());
+		}
 	}
 
 	protected function get_job(): array

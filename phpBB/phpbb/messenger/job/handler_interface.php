@@ -37,6 +37,9 @@ interface handler_interface
 	 * recipients that should be considered processed. Recipients that are not
 	 * returned are retried on the next run.
 	 *
+	 * A handler that fails can throw handler_exception with the IDs of
+	 * recipients that were already processed before the failure.
+	 *
 	 * @param array $job Job row with an additional decoded "data" key
 	 * @param array $recipients Recipient rows
 	 * @return int[] Processed recipient IDs

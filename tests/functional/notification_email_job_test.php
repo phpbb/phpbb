@@ -27,6 +27,11 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 			'email_enable'		=> $this->get_config('email_enable'),
 			'email_package_size'	=> $this->get_config('email_package_size'),
 			'last_messenger_job_run'	=> $this->get_config('last_messenger_job_run'),
+			'smtp_delivery'		=> $this->get_config('smtp_delivery'),
+			'smtp_host'			=> $this->get_config('smtp_host'),
+			'smtp_port'			=> $this->get_config('smtp_port'),
+			'smtp_username'		=> $this->get_config('smtp_username'),
+			'smtp_password'		=> $this->get_config('smtp_password'),
 		);
 	}
 
@@ -140,6 +145,111 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 		$db->sql_query($sql);
 
 		$this->assertGreaterThan(0, $user_id);
+	}
+
+	public function test_queued_notification_job_failure_is_retried()
+	{
+		$this->set_config('email_enable', 1);
+		$this->set_config('email_package_size', 2);
+		$this->set_config('last_messenger_job_run', 0);
+
+		// Point SMTP to a closed port so sending fails.
+		$this->set_config('smtp_delivery', 1);
+		$this->set_config('smtp_host', '127.0.0.1');
+		$this->set_config('smtp_port', 1);
+		$this->set_config('smtp_username', '');
+		$this->set_config('smtp_password', '');
+
+		$this->delete_jobs();
+
+		$db = $this->get_db();
+		$jobs_table = $this->get_table_name('messenger_jobs');
+		$recipients_table = $this->get_table_name('messenger_job_recipients');
+
+		$sql = 'SELECT user_email
+			FROM ' . $this->get_table_name('users') . '
+			WHERE user_id = 2';
+		$result = $db->sql_query($sql);
+		$admin_email = $db->sql_fetchfield('user_email');
+		$db->sql_freeresult($result);
+
+		$sql = 'INSERT INTO ' . $jobs_table . ' ' . $db->sql_build_array('INSERT', [
+			'job_type'			=> 'email.notification',
+			'job_method'		=> 'email',
+			'job_created'		=> time(),
+			'job_updated'		=> time(),
+			'job_data'			=> serialize([
+				'type_name'				=> 'notification.type.post',
+				'template'				=> 'admin_send_email',
+				'template_vars'			=> [
+					'CONTACT_EMAIL'	=> (string) $admin_email,
+					'MESSAGE'		=> 'Test message',
+				],
+				'template_dir_prefix'	=> '',
+			]),
+			'job_chunk_size'	=> 1,
+			'job_package_size'	=> 2,
+			'job_total'			=> 1,
+			'job_sent'			=> 0,
+			'job_priority'		=> \phpbb\messenger\job\handler_interface::PRIORITY_HIGH,
+			'job_status'		=> \phpbb\messenger\job\queue::JOB_STATUS_PENDING,
+			'job_attempts'		=> 0,
+			'job_available_at'	=> 0,
+			'job_last_error'	=> '',
+			'job_aged_at'		=> time(),
+			'job_worker'		=> '',
+			'job_locked_until'	=> 0,
+		]);
+		$db->sql_query($sql);
+		$job_id = (int) $db->sql_nextid();
+
+		$sql = 'INSERT INTO ' . $recipients_table . ' ' . $db->sql_build_array('INSERT', [
+			'job_id'			=> $job_id,
+			'user_id'			=> 2,
+			'address'			=> (string) $admin_email,
+			'name'				=> 'admin',
+			'lang'				=> 'en',
+			'recipient_data'	=> '',
+		]);
+		$db->sql_query($sql);
+
+		$this->set_config('messenger_jobs_pending', 1);
+
+		self::request('GET', 'index.php/cron/cron.task.core.messenger_jobs', [], false);
+
+		$timeout = microtime(true) + 15;
+		do
+		{
+			$sql = 'SELECT job_status, job_attempts, job_sent, job_last_error
+				FROM ' . $jobs_table . '
+				WHERE job_id = ' . $job_id;
+			$result = $db->sql_query($sql);
+			$job = $db->sql_fetchrow($result);
+			$db->sql_freeresult($result);
+
+			if ($job && (int) $job['job_attempts'] > 0)
+			{
+				break;
+			}
+
+			usleep(100000);
+		}
+		while (microtime(true) < $timeout);
+
+		$this->assertNotEmpty($job, 'The queued notification job should not be removed on a send failure.');
+		$this->assertEquals(\phpbb\messenger\job\queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertEquals(1, (int) $job['job_attempts']);
+		$this->assertEquals(0, (int) $job['job_sent']);
+		$this->assertSame('Failed to send notification email message.', $job['job_last_error']);
+
+		$sql = 'SELECT COUNT(*) AS num_recipients
+			FROM ' . $recipients_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $db->sql_query($sql);
+		$num_recipients = (int) $db->sql_fetchfield('num_recipients');
+		$db->sql_freeresult($result);
+
+		$this->assertEquals(1, $num_recipients, 'The failed recipient should be kept for a retry.');
 	}
 
 	protected function get_config(string $name)

@@ -11,6 +11,7 @@
  *
  */
 
+use phpbb\messenger\job\handler_exception;
 use phpbb\messenger\job\handler\email_mass;
 use phpbb\messenger\method\email;
 use Symfony\Component\Mime\Email as symfony_email;
@@ -76,13 +77,53 @@ class phpbb_messenger_job_email_mass_test extends phpbb_test_case
 			->willReturnCallback(function () {
 				return new symfony_email();
 			});
-		$email_method->method('send_prepared_email')
+		$email_method->expects($this->once())
+			->method('send_prepared_email')
+			->with($this->isInstanceOf(symfony_email::class), false)
 			->willReturn(false);
 
 		$handler = new email_mass($email_method);
 
-		$this->expectException(\RuntimeException::class);
-		$handler->send($this->get_job(), $this->get_recipients([['en', 'one@example.com']]));
+		try
+		{
+			$handler->send($this->get_job(), $this->get_recipients([['en', 'one@example.com']]));
+			$this->fail('Expected a handler exception.');
+		}
+		catch (handler_exception $e)
+		{
+			$this->assertSame('Failed to send mass email message.', $e->getMessage());
+			$this->assertSame([], $e->get_processed_recipients());
+		}
+	}
+
+	public function test_partial_chunk_failure_reports_processed_recipients()
+	{
+		$email_method = $this->createMock(email::class);
+		$email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$email_method->expects($this->exactly(2))
+			->method('send_prepared_email')
+			->with($this->isInstanceOf(symfony_email::class), false)
+			->willReturnOnConsecutiveCalls(true, false);
+
+		$handler = new email_mass($email_method);
+		$job = $this->get_job();
+		$job['job_chunk_size'] = 1;
+
+		try
+		{
+			$handler->send($job, $this->get_recipients([
+				['en', 'one@example.com'],
+				['en', 'two@example.com'],
+			]));
+			$this->fail('Expected a handler exception.');
+		}
+		catch (handler_exception $e)
+		{
+			$this->assertSame([1], $e->get_processed_recipients());
+		}
 	}
 
 	protected function get_job(): array

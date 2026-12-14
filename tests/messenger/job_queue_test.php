@@ -12,6 +12,7 @@
  */
 
 use phpbb\config\config;
+use phpbb\messenger\job\handler_exception;
 use phpbb\messenger\job\handler_collection;
 use phpbb\messenger\job\handler_interface;
 use phpbb\messenger\job\queue;
@@ -23,6 +24,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 	protected $handler;
 	protected $job_queue;
 	protected $jobs_table;
+	protected $log;
 	protected $recipients_table;
 
 	public function getDataSet()
@@ -56,13 +58,15 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$handler_collection = new handler_collection($container, $this->config);
 		$handler_collection->add('test.handler', $this->get_handler_attributes());
 
+		$this->log = $this->createMock(\phpbb\log\log_interface::class);
+
 		$this->job_queue = new queue(
 			$this->config,
 			$this->db,
 			$handler_collection,
 			$this->jobs_table,
 			$this->recipients_table,
-			$this->createMock(\phpbb\log\log_interface::class)
+			$this->log
 		);
 	}
 
@@ -222,6 +226,33 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(0, (int) $job['job_locked_until']);
 	}
 
+	public function test_process_removes_partially_processed_recipients_on_failure()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(3));
+		$recipient_ids = $this->get_recipient_ids($job_id);
+		$this->handler->fail_after = 1;
+
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Handler partial failure.']
+			);
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame(1, (int) $job['job_attempts']);
+		$this->assertSame(1, (int) $job['job_sent']);
+		$this->assertSame('Handler partial failure.', $job['job_last_error']);
+		$this->assertSame([$recipient_ids[1], $recipient_ids[2]], $this->get_recipient_ids($job_id));
+	}
+
 	public function test_disabled_handler_does_not_queue()
 	{
 		$this->config['test_enabled'] = 0;
@@ -254,9 +285,38 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 
 	public function test_enqueue_unknown_job_type()
 	{
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Unknown job type unknown.job.']
+			);
+
 		$this->assertSame(0, $this->job_queue->enqueue('unknown.job', [], $this->get_recipients(1)));
 		$this->assertEquals(0, $this->count_rows($this->jobs_table));
 		$this->assertEquals(0, $this->count_rows($this->recipients_table));
+	}
+
+	public function test_enqueue_disabled_handler_logs_reason()
+	{
+		$this->config['test_enabled'] = 0;
+
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Job type test.job is disabled.']
+			);
+
+		$this->assertSame(0, $this->job_queue->enqueue('test.job', [], $this->get_recipients(1)));
 	}
 
 	public function test_process_fails_job_with_unknown_type()
@@ -393,6 +453,19 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->db->sql_query($sql);
 	}
 
+	protected function get_recipient_ids(int $job_id): array
+	{
+		$sql = 'SELECT recipient_id
+			FROM ' . $this->recipients_table . '
+			WHERE job_id = ' . $job_id . '
+			ORDER BY lang ASC, recipient_id ASC';
+		$result = $this->db->sql_query($sql);
+		$recipient_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'recipient_id'));
+		$this->db->sql_freeresult($result);
+
+		return $recipient_ids;
+	}
+
 	protected function get_job(int $job_id): array
 	{
 		$sql = 'SELECT *
@@ -482,6 +555,7 @@ class phpbb_messenger_job_queue_test_handler implements handler_interface
 	public $jobs = [];
 	public $sent_count = 0;
 	public $throw = false;
+	public $fail_after = null;
 
 	public function send(array $job, array $recipients): array
 	{
@@ -490,9 +564,19 @@ class phpbb_messenger_job_queue_test_handler implements handler_interface
 			throw new \RuntimeException('Handler failure.');
 		}
 
+		$recipient_ids = array_map('intval', array_column($recipients, 'recipient_id'));
+
+		if ($this->fail_after !== null)
+		{
+			$processed = array_slice($recipient_ids, 0, $this->fail_after);
+			$this->sent_count += count($processed);
+
+			throw new handler_exception('Handler partial failure.', $processed);
+		}
+
 		$this->jobs[] = $job;
 		$this->sent_count += count($recipients);
 
-		return array_map('intval', array_column($recipients, 'recipient_id'));
+		return $recipient_ids;
 	}
 }

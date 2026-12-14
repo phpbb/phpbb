@@ -13,6 +13,7 @@
 
 namespace phpbb\messenger\job\handler;
 
+use phpbb\messenger\job\handler_exception;
 use phpbb\messenger\job\handler_interface;
 use phpbb\messenger\method\email;
 use phpbb\user_loader;
@@ -83,14 +84,13 @@ class email_notification implements handler_interface
 				break;
 			}
 
-			$consumed[] = (int) $recipient['recipient_id'];
-			$sent++;
-
 			// The user data is loaded again, so changed or removed email
 			// addresses are not used for queued notifications.
 			$user = $this->user_loader->get_user((int) $recipient['user_id']);
 			if (!is_array($user) || empty($user['user_email']))
 			{
+				$consumed[] = (int) $recipient['recipient_id'];
+				$sent++;
 				continue;
 			}
 
@@ -106,15 +106,19 @@ class email_notification implements handler_interface
 				], $template_vars));
 
 				$email = $this->email_method->prepare_email();
-				if ($email !== null)
-				{
-					$this->email_method->send_prepared_email($email);
-				}
 			}
 			catch (\Throwable $e)
 			{
-				$this->email_method->error($e->getMessage());
+				throw new handler_exception($e->getMessage(), $consumed, $e);
 			}
+
+			if ($email !== null && !$this->email_method->send_prepared_email($email, false))
+			{
+				throw new handler_exception('Failed to send notification email message.', $consumed);
+			}
+
+			$consumed[] = (int) $recipient['recipient_id'];
+			$sent++;
 		}
 
 		return $consumed;
