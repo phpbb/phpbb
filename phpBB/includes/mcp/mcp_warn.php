@@ -353,7 +353,6 @@ class mcp_warn
 
 		$avatar = $avatar_helper->get_user_avatar($user_row);
 		$template->assign_vars($avatar_helper->get_template_vars($avatar, 'USER_'));
-		$avatar_img = $avatar['html'];
 
 		/**
 		* Modify user data before it is assigned to the template on the MCP warn-post page
@@ -526,7 +525,6 @@ class mcp_warn
 
 		$avatar = $avatar_helper->get_user_avatar($user_row);
 		$template->assign_vars($avatar_helper->get_template_vars($avatar, 'USER_'));
-		$avatar_img = $avatar['html'];
 
 		/**
 		* Modify user data before it is assigned to the template on the MCP warn-user page
@@ -534,10 +532,11 @@ class mcp_warn
 		* @event core.mcp_warn_user_modify_template_vars
 		* @var	array	user_row		The entire user row
 		* @var	array	user_rank_data	Array with rank title/img for this user
-		* @var	string	avatar_img		Rendered avatar HTML for this user
+		* @var	array	avatar			User avatar data
 		* @since 3.3.20-RC1
+		* @changed 4.0.0-b1 Replaced avatar_img with avatar (avatar data)
 		*/
-		$vars = array('user_row', 'user_rank_data', 'avatar_img');
+		$vars = array('user_row', 'user_rank_data', 'avatar');
 		extract($phpbb_dispatcher->trigger_event('core.mcp_warn_user_modify_template_vars', compact($vars)));
 
 		// OK, they didn't submit a warning so lets build the page for them to do so

@@ -237,7 +237,6 @@ class mcp_notes
 
 		$avatar = $avatar_helper->get_user_avatar($userrow);
 		$template->assign_vars($avatar_helper->get_template_vars($avatar, 'USER_'));
-		$avatar_img = $avatar['html'];
 
 		/**
 		* Modify user data before it is assigned to the template on the MCP user-notes page
@@ -245,10 +244,11 @@ class mcp_notes
 		* @event core.mcp_notes_user_modify_template_vars
 		* @var	array	userrow		The entire user row
 		* @var	array	rank_data	Array with rank title/img for this user
-		* @var	string	avatar_img	Rendered avatar HTML for this user
+		* @var	array	avatar		User avatar data
 		* @since 3.3.20-RC1
+		* @changed 4.0.0-b1 Replaced avatar_img with avatar (avatar data)
 		*/
-		$vars = array('userrow', 'rank_data', 'avatar_img');
+		$vars = array('userrow', 'rank_data', 'avatar');
 		extract($phpbb_dispatcher->trigger_event('core.mcp_notes_user_modify_template_vars', compact($vars)));
 
 		$template->assign_vars(array(

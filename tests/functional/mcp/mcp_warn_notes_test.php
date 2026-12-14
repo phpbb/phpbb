@@ -18,7 +18,7 @@ class phpbb_functional_mcp_warn_notes_test extends phpbb_functional_test_case
 {
 	/**
 	* The MCP warn-user, warn-post and user-notes pages load without PHP
-	* notices. Their template events pass avatar_img, which must be set.
+	* notices. Their template events pass avatar, which must be set.
 	*/
 	public function test_warn_and_notes_pages()
 	{
