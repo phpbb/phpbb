@@ -328,6 +328,40 @@ class queue
 	}
 
 	/**
+	 * Process one batch of a single job.
+	 *
+	 * The job is claimed with the same lease rules as the cron batch and is
+	 * processed by its handler. If the job cannot be claimed, is not pending
+	 * or is not available yet, false is returned.
+	 *
+	 * @param int $job_id Job ID
+	 * @return bool Whether the job batch was processed successfully
+	 */
+	public function process_job(int $job_id): bool
+	{
+		$sql = 'SELECT *
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$job = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$job || (int) $job['job_status'] !== self::JOB_STATUS_PENDING || !$this->claim_job($job_id))
+		{
+			return false;
+		}
+
+		$processed = $this->process_claimed_job($job);
+
+		if (!$this->has_pending_jobs())
+		{
+			$this->config->set('messenger_jobs_pending', 0, false);
+		}
+
+		return $processed > 0;
+	}
+
+	/**
 	 * Whether there are pending jobs.
 	 *
 	 * @return bool
@@ -613,8 +647,25 @@ class queue
 			$excluded_ids[] = $job_id;
 		}
 
-		$priority = (int) $job['job_priority'];
+		$processed = $this->process_claimed_job($job);
 
+		if ($processed)
+		{
+			$priority = (int) $job['job_priority'];
+			$priority_counts[$priority] = ($priority_counts[$priority] ?? 0) + 1;
+		}
+
+		return $processed;
+	}
+
+	/**
+	 * Process a job claimed by this worker.
+	 *
+	 * @param array $job Job row
+	 * @return int Number of processed batches (0 or 1)
+	 */
+	protected function process_claimed_job(array $job): int
+	{
 		$metadata = $this->handler_collection->get_metadata($job['job_type']);
 
 		if ($metadata === null)
@@ -643,7 +694,6 @@ class queue
 		if (!count($recipients))
 		{
 			$this->delete_job((int) $job['job_id']);
-			$priority_counts[$priority] = ($priority_counts[$priority] ?? 0) + 1;
 			return 1;
 		}
 
@@ -689,8 +739,6 @@ class queue
 		{
 			$this->delete_job((int) $job['job_id']);
 		}
-
-		$priority_counts[$priority] = ($priority_counts[$priority] ?? 0) + 1;
 
 		return 1;
 	}

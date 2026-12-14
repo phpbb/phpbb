@@ -695,6 +695,7 @@ $lang = array_merge($lang, array(
 	'LOG_MASS_EMAIL'		=> '<strong>Sent mass email</strong><br />» %s',
 	'LOG_MESSENGER_JOB_DELETED'	=> '<strong>Deleted messenger job</strong><br />» %s',
 	'LOG_MESSENGER_JOB_RETRY'	=> '<strong>Retried messenger job</strong><br />» %s',
+	'LOG_MESSENGER_JOB_RUN'		=> '<strong>Processed messenger job</strong><br />» %s',
 
 	'LOG_MCP_CHANGE_POSTER'	=> '<strong>Changed poster in topic “%1$s”</strong><br />» from %2$s to %3$s',
 

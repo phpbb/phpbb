@@ -82,10 +82,10 @@ class acp_messenger_jobs
 	}
 
 	/**
-	 * Handle a retry or delete action on a single job.
+	 * Handle a run, retry or delete action on a single job.
 	 *
-	 * The action links are protected by a link hash. Deletion additionally
-	 * requires a confirmation.
+	 * The action links are protected by a link hash. Running and deletion
+	 * additionally require a confirmation.
 	 *
 	 * @param string $action Action name
 	 * @param int $job_id Job ID
@@ -100,6 +100,26 @@ class acp_messenger_jobs
 
 		switch ($action)
 		{
+			case 'run':
+				if (confirm_box(true))
+				{
+					if (!$this->queue->process_job($job_id))
+					{
+						trigger_error($this->lang->lang('ACP_MESSENGER_JOB_RUN_ERROR') . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)), E_USER_WARNING);
+					}
+
+					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_MESSENGER_JOB_RUN', false, [$job_id]);
+
+					trigger_error($this->lang->lang('ACP_MESSENGER_JOB_RUN_SUCCESS') . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)));
+				}
+
+				confirm_box(false, $this->lang->lang('ACP_MESSENGER_JOB_RUN_CONFIRM'), build_hidden_fields([
+					'action'	=> 'run',
+					'job_id'	=> $job_id,
+					'hash'		=> generate_link_hash('acp_messenger_jobs'),
+				]));
+			break;
+
 			case 'retry':
 				if (!$this->queue->retry($job_id))
 				{
@@ -175,6 +195,9 @@ class acp_messenger_jobs
 				'updated'		=> $this->user->format_date((int) $job['job_updated']),
 				'attempts'		=> (int) $job['job_attempts'],
 				'last_error'	=> $job['job_last_error'],
+				'u_run'			=> (int) $job['job_status'] === queue::JOB_STATUS_PENDING
+					? $this->get_action_url('run', $job_id, $status)
+					: '',
 				'u_retry'		=> (int) $job['job_status'] === queue::JOB_STATUS_FAILED
 					? $this->get_action_url('retry', $job_id, $status)
 					: '',

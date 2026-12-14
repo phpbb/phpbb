@@ -390,6 +390,109 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertFalse($this->job_queue->retry(0));
 	}
 
+	public function test_process_job_processes_only_selected_job_batch()
+	{
+		$selected_job = $this->job_queue->enqueue('test.job', ['name' => 'selected'], $this->get_recipients(3));
+		$other_job = $this->job_queue->enqueue('test.job', ['name' => 'other'], $this->get_recipients(1));
+
+		$this->assertTrue($this->job_queue->process_job($selected_job));
+		$this->assertSame('selected', $this->handler->jobs[0]['data']['name']);
+		$this->assertSame(2, $this->handler->sent_count);
+		$this->assertSame(1, $this->count_job_rows($other_job));
+		$this->assertSame(1, count($this->get_recipient_ids($other_job)));
+
+		$job = $this->get_job($selected_job);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame(2, (int) $job['job_sent']);
+		$this->assertSame(0, (int) $job['job_attempts']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
+		$this->assertSame(1, count($this->get_recipient_ids($selected_job)));
+		$this->assertSame(1, $this->config['messenger_jobs_pending']);
+
+		// The next batch finishes the selected job without touching the other one.
+		$this->assertTrue($this->job_queue->process_job($selected_job));
+		$this->assertSame(0, $this->count_job_rows($selected_job));
+		$this->assertSame(3, $this->handler->sent_count);
+		$this->assertSame(1, $this->count_job_rows($other_job));
+		$this->assertSame(1, $this->config['messenger_jobs_pending']);
+
+		$this->assertTrue($this->job_queue->process_job($other_job));
+		$this->assertSame(0, $this->count_rows($this->jobs_table));
+		$this->assertSame(0, $this->count_rows($this->recipients_table));
+		$this->assertSame(0, $this->config['messenger_jobs_pending']);
+	}
+
+	public function test_process_job_rejects_unavailable_and_failed_jobs()
+	{
+		$failed_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->mark_job($failed_job, queue::JOB_STATUS_FAILED);
+
+		$future_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->set_job_available_at($future_job, time() + 600);
+
+		$locked_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->set_job_lock($locked_job, 'other-worker', time() + 600);
+
+		$this->assertFalse($this->job_queue->process_job($failed_job));
+		$this->assertFalse($this->job_queue->process_job($future_job));
+		$this->assertFalse($this->job_queue->process_job($locked_job));
+		$this->assertFalse($this->job_queue->process_job(0));
+		$this->assertSame(0, $this->handler->sent_count);
+
+		// An expired lease can be reclaimed.
+		$this->set_job_lock($locked_job, 'other-worker', time() - 1);
+		$this->assertTrue($this->job_queue->process_job($locked_job));
+		$this->assertSame(1, $this->handler->sent_count);
+		$this->assertSame(0, $this->count_job_rows($locked_job));
+	}
+
+	public function test_process_job_failure_follows_retry_rules()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(3));
+		$recipient_ids = $this->get_recipient_ids($job_id);
+		$this->handler->fail_after = 1;
+
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Handler partial failure.']
+			);
+
+		$this->assertFalse($this->job_queue->process_job($job_id));
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame(1, (int) $job['job_attempts']);
+		$this->assertSame(1, (int) $job['job_sent']);
+		$this->assertSame('Handler partial failure.', $job['job_last_error']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
+		$this->assertSame([$recipient_ids[1], $recipient_ids[2]], $this->get_recipient_ids($job_id));
+		$this->assertSame(1, $this->config['messenger_jobs_pending']);
+	}
+
+	public function test_process_job_releases_lock_for_disabled_handler()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->config['test_enabled'] = 0;
+
+		$this->assertFalse($this->job_queue->process_job($job_id));
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame(0, (int) $job['job_attempts']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
+		$this->assertSame(1, count($this->get_recipient_ids($job_id)));
+		$this->assertSame(0, $this->handler->sent_count);
+	}
+
 	public function test_count_and_get_jobs_by_status()
 	{
 		$normal_job = $this->job_queue->enqueue('test.job', ['name' => 'normal'], $this->get_recipients(1), handler_interface::PRIORITY_NORMAL);
@@ -494,6 +597,16 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 			SET ' . $this->db->sql_build_array('UPDATE', [
 				'job_worker'		=> $worker,
 				'job_locked_until'	=> $locked_until,
+			]) . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
+	}
+
+	protected function set_job_available_at(int $job_id, int $available_at): void
+	{
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_available_at'	=> $available_at,
 			]) . '
 			WHERE job_id = ' . $job_id;
 		$this->db->sql_query($sql);

@@ -50,6 +50,8 @@
 					<td>{{ job.attempts }}</td>
 					<td>{{ job.last_error }}</td>
 					<td>
+						{% if job.u_run %}<a href="{{ job.u_run }}">{{ lang('ACP_MESSENGER_JOB_RUN') }}</a>{% endif %}
+						{% if job.u_run %} | {% endif %}
 						{% if job.u_retry %}<a href="{{ job.u_retry }}">{{ lang('ACP_MESSENGER_JOB_RETRY') }}</a>{% endif %}
 						{% if job.u_retry %} | {% endif %}
 						<a href="{{ job.u_delete }}">{{ lang('ACP_MESSENGER_JOB_DELETE') }}</a>
