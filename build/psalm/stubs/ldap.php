@@ -14,3 +14,4 @@
 /** @link https://www.php.net/manual/en/ldap.constants.php */
 define('LDAP_OPT_PROTOCOL_VERSION', 17);
 define('LDAP_OPT_REFERRALS', 8);
+define('LDAP_ESCAPE_FILTER', 1);

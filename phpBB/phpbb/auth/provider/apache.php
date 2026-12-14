@@ -16,6 +16,7 @@ namespace phpbb\auth\provider;
 use phpbb\config\config;
 use phpbb\db\driver\driver_interface;
 use phpbb\language\language;
+use phpbb\request\request;
 use phpbb\request\request_interface;
 use phpbb\user;
 
@@ -33,7 +34,7 @@ class apache extends base
 	/** @var language Language object */
 	protected $language;
 
-	/** @var request_interface Request object */
+	/** @var request Request object */
 	protected $request;
 
 	/** @var user User object */
@@ -51,12 +52,12 @@ class apache extends base
 	 * @param	config 				$config		Config object
 	 * @param	driver_interface 	$db		Database object
 	 * @param	language			$language Language object
-	 * @param	request_interface 	$request		Request object
+	 * @param	request 	$request		Request object
 	 * @param	user 				$user		User object
 	 * @param	string 				$phpbb_root_path		Relative path to phpBB root
 	 * @param	string 				$php_ext		PHP file extension
 	 */
-	public function __construct(config $config, driver_interface $db, language $language, request_interface $request, user $user, $phpbb_root_path, $php_ext)
+	public function __construct(config $config, driver_interface $db, language $language, request $request, user $user, $phpbb_root_path, $php_ext)
 	{
 		$this->config = $config;
 		$this->db = $db;
