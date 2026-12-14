@@ -218,7 +218,7 @@ class webpush extends base implements extended_method_interface
 			],
 		];
 
-		$web_push = new \Minishlink\WebPush\WebPush($auth);
+		$web_push = new \Minishlink\WebPush\WebPush($auth, [], new \GuzzleHttp\Client(['timeout' => 30]));
 
 		$number_of_notifications = 0;
 		$remove_subscriptions = [];
@@ -296,7 +296,9 @@ class webpush extends base implements extended_method_interface
 					else
 					{
 						$report_data = \phpbb\json\sanitizer::sanitize($report->jsonSerialize());
-						$this->log->add('admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, [$report_data['reason']]);
+						$response = $report->getResponse();
+						$reason = $response ? $response->getStatusCode() . ' ' . $report_data['reason'] : $report_data['reason'];
+						$this->log->add('admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, [$reason]);
 					}
 				}
 			}
