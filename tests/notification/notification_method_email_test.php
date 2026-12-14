@@ -347,8 +347,8 @@ class notification_method_email_test extends phpbb_tests_notification_base
 				$this->callback(function (array $data) {
 					return $data['type_name'] === 'notification.type.post'
 						&& $data['template'] === 'topic_notify'
-						&& $data['item_id'] === 2
-						&& $data['item_parent_id'] === 1;
+						&& is_array($data['template_vars'])
+						&& isset($data['template_vars']['TOPIC_TITLE'], $data['template_vars']['U_VIEW_POST']);
 				}),
 				$this->callback(function (array $recipients) {
 					return count($recipients) === 5 && $recipients[0]['user_id'] === 2;
@@ -373,5 +373,48 @@ class notification_method_email_test extends phpbb_tests_notification_base
 			$this->notifications->get_notification_type_id('notification.type.post'),
 			['item_id' => 2]
 		)));
+	}
+
+	public function test_notification_job_is_skipped_when_template_variables_fail()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_notification_emails');
+
+		$this->config['email_enable'] = 1;
+		$this->config['email_package_size'] = 2;
+
+		$user_loader = $this->createMock(\phpbb\user_loader::class);
+		$user_loader->method('get_user')
+			->willReturn([
+				'user_id'		=> 2,
+				'user_email'	=> 'user2@example.com',
+				'username'		=> 'User 2',
+				'user_lang'		=> 'en',
+				'user_type'		=> USER_NORMAL,
+			]);
+
+		$user_loader_property = new \ReflectionProperty(\phpbb\notification\method\messenger_base::class, 'user_loader');
+		$user_loader_property->setValue($this->notification_method_email, $user_loader);
+
+		/** @var \phpbb\notification\type\post|\PHPUnit\Framework\MockObject\MockObject $notification */
+		$notification = $this->getMockBuilder(\phpbb\notification\type\post::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['get_email_template_variables'])
+			->getMock();
+		$notification->method('get_email_template_variables')
+			->willThrowException(new \RuntimeException('Template variables failure'));
+		$notification->set_initial_data([
+			'notification_type_id'	=> 1,
+			'item_id'				=> 2,
+			'item_parent_id'		=> 1,
+			'user_id'				=> 2,
+			'notification_time'		=> 1349413322,
+			'notification_data'		=> serialize([]),
+		]);
+
+		$this->job_queue->expects($this->never())
+			->method('enqueue');
+
+		$this->notification_method_email->add_to_queue($notification);
+		$this->notification_method_email->notify();
 	}
 }

@@ -13,7 +13,6 @@
 
 namespace phpbb\messenger\job\handler;
 
-use phpbb\config\config;
 use phpbb\messenger\job\handler_interface;
 use phpbb\messenger\method\email;
 
@@ -22,70 +21,17 @@ use phpbb\messenger\method\email;
  */
 class email_mass implements handler_interface
 {
-	/** @var config */
-	protected $config;
-
 	/** @var email */
 	protected $email_method;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param config $config
 	 * @param email $email_method
 	 */
-	public function __construct(config $config, email $email_method)
+	public function __construct(email $email_method)
 	{
-		$this->config = $config;
 		$this->email_method = $email_method;
-	}
-
-	/**
-	 * {@inheritdoc}
-	 */
-	public function get_type(): string
-	{
-		return 'email.mass_email';
-	}
-
-	/**
-	 * {@inheritdoc}
-	 */
-	public function get_method(): string
-	{
-		return $this->email_method->get_queue_object_name();
-	}
-
-	/**
-	 * {@inheritdoc}
-	 */
-	public function is_enabled(): bool
-	{
-		return $this->email_method->is_enabled();
-	}
-
-	/**
-	 * {@inheritdoc}
-	 */
-	public function get_priority(): int
-	{
-		return self::PRIORITY_NORMAL;
-	}
-
-	/**
-	 * {@inheritdoc}
-	 */
-	public function get_package_size(): int
-	{
-		return (int) $this->config['email_package_size'];
-	}
-
-	/**
-	 * {@inheritdoc}
-	 */
-	public function get_chunk_size(): int
-	{
-		return max(1, (int) $this->config['email_max_chunk_size']);
 	}
 
 	/**

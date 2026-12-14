@@ -11,24 +11,17 @@
  *
  */
 
-use phpbb\config\config;
 use phpbb\messenger\job\handler\email_mass;
 use phpbb\messenger\method\email;
 use Symfony\Component\Mime\Email as symfony_email;
 
 class phpbb_messenger_job_email_mass_test extends phpbb_test_case
 {
-	protected $config;
 	protected $email_method;
 	protected $handler;
 
 	protected function setUp(): void
 	{
-		$this->config = new config([
-			'email_package_size'	=> 2,
-			'email_max_chunk_size'	=> 2,
-		]);
-
 		$this->email_method = $this->createMock(email::class);
 		$this->email_method->method('prepare_email')
 			->willReturnCallback(function () {
@@ -37,7 +30,7 @@ class phpbb_messenger_job_email_mass_test extends phpbb_test_case
 		$this->email_method->method('send_prepared_email')
 			->willReturn(true);
 
-		$this->handler = new email_mass($this->config, $this->email_method);
+		$this->handler = new email_mass($this->email_method);
 	}
 
 	public function test_sends_language_aware_chunks_and_respects_package_size()
@@ -74,14 +67,6 @@ class phpbb_messenger_job_email_mass_test extends phpbb_test_case
 			->method('bcc');
 
 		$this->assertSame([1], $this->handler->send($this->get_job(), $recipients));
-	}
-
-	public function test_disabled_handler_reports_disabled()
-	{
-		$this->email_method->method('is_enabled')
-			->willReturn(false);
-
-		$this->assertFalse($this->handler->is_enabled());
 	}
 
 	protected function get_job(): array

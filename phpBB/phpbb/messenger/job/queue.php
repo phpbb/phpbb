@@ -15,7 +15,6 @@ namespace phpbb\messenger\job;
 
 use phpbb\config\config;
 use phpbb\db\driver\driver_interface;
-use phpbb\di\service_collection;
 use phpbb\log\log_interface;
 
 /**
@@ -47,13 +46,10 @@ class queue
 	/** @var driver_interface */
 	protected $db;
 
-	/** @var service_collection */
+	/** @var handler_collection */
 	protected $handler_collection;
 
-	/** @var handler_interface[] */
-	protected $all_handlers = [];
-
-	/** @var handler_interface[] */
+	/** @var handler_interface[] Resolved handlers indexed by job type */
 	protected $handlers = [];
 
 	/** @var string */
@@ -70,7 +66,7 @@ class queue
 	 *
 	 * @param config $config
 	 * @param driver_interface $db
-	 * @param service_collection $handler_collection
+	 * @param handler_collection $handler_collection
 	 * @param string $jobs_table
 	 * @param string $recipients_table
 	 * @param log_interface|null $log
@@ -78,7 +74,7 @@ class queue
 	public function __construct(
 		config $config,
 		driver_interface $db,
-		service_collection $handler_collection,
+		handler_collection $handler_collection,
 		string $jobs_table,
 		string $recipients_table,
 		log_interface|null $log = null
@@ -99,30 +95,30 @@ class queue
 	 * @param array $job_data Job payload
 	 * @param array $recipients Recipient rows. Each row may contain user_id,
 	 *                          address, name, lang and data.
-	 * @param int|null $priority Job priority, defaults to the handler priority
-	 * @return int Job ID, or 0 if the handler is not able to queue messages
+	 * @param int|null $priority Job priority, defaults to the job type priority
+	 * @return int Job ID, or 0 if the job type is not able to queue messages
 	 */
 	public function enqueue(string $job_type, array $job_data, array $recipients, int|null $priority = null): int
 	{
-		$handler = $this->get_handler($job_type);
+		$metadata = $this->handler_collection->get_metadata($job_type);
 
-		if (!$handler || !$handler->is_enabled() || $handler->get_package_size() <= 0 || !count($recipients))
+		if ($metadata === null || !$metadata->is_enabled() || $metadata->get_package_size() <= 0 || !count($recipients))
 		{
 			return 0;
 		}
 
 		$now = time();
 		$job_row = [
-			'job_type'			=> $handler->get_type(),
-			'job_method'		=> $handler->get_method(),
+			'job_type'			=> $metadata->get_type(),
+			'job_method'		=> $metadata->get_method(),
 			'job_created'		=> $now,
 			'job_updated'		=> $now,
 			'job_data'			=> serialize($job_data),
-			'job_chunk_size'	=> max(1, $handler->get_chunk_size()),
-			'job_package_size'	=> $handler->get_package_size(),
+			'job_chunk_size'	=> $metadata->get_chunk_size(),
+			'job_package_size'	=> $metadata->get_package_size(),
 			'job_total'			=> count($recipients),
 			'job_sent'			=> 0,
-			'job_priority'		=> $priority ?? $handler->get_priority(),
+			'job_priority'		=> $priority ?? $metadata->get_priority(),
 			'job_status'		=> self::JOB_STATUS_PENDING,
 			'job_attempts'		=> 0,
 			'job_available_at'	=> $now,
@@ -169,14 +165,9 @@ class queue
 		$this->cleanup();
 
 		$processed = 0;
-		$methods = [];
+		$methods = $this->handler_collection->get_methods();
 
-		foreach ($this->get_handlers() as $handler)
-		{
-			$methods[$handler->get_method()] = true;
-		}
-
-		foreach (array_keys($methods) as $method)
+		foreach ($methods as $method)
 		{
 			$processed += $this->process_method($method);
 		}
@@ -315,16 +306,24 @@ class queue
 			return 0;
 		}
 
-		$handler = $this->get_handler($job['job_type']);
+		$metadata = $this->handler_collection->get_metadata($job['job_type']);
 
-		if (!$handler)
+		if ($metadata === null)
 		{
 			$this->fail_job_permanently($job, 'No handler registered for job type ' . $job['job_type']);
 			return 0;
 		}
 
-		if (!$handler->is_enabled())
+		if (!$metadata->is_enabled())
 		{
+			return 0;
+		}
+
+		$handler = $this->get_handler($job['job_type']);
+
+		if ($handler === null)
+		{
+			$this->fail_job_permanently($job, 'Invalid handler for job type ' . $job['job_type']);
 			return 0;
 		}
 
@@ -531,48 +530,25 @@ class queue
 	/**
 	 * Get a job handler by job type.
 	 *
+	 * The handler service is only created when it is requested.
+	 *
 	 * @param string $job_type Job type
 	 * @return handler_interface|null
 	 */
-	protected function get_handler(string $job_type): ?handler_interface
+	protected function get_handler(string $job_type): handler_interface|null
 	{
-		if (isset($this->handlers[$job_type]))
+		if (!isset($this->handlers[$job_type]))
 		{
-			return $this->handlers[$job_type];
-		}
+			$handler = $this->handler_collection->get_handler($job_type);
 
-		foreach ($this->get_handlers() as $handler)
-		{
-			if ($handler->get_type() === $job_type)
+			if ($handler === null)
 			{
-				$this->handlers[$job_type] = $handler;
-				return $handler;
+				return null;
 			}
+
+			$this->handlers[$job_type] = $handler;
 		}
 
-		return null;
-	}
-
-	/**
-	 * Get all registered job handlers.
-	 *
-	 * @return handler_interface[]
-	 */
-	protected function get_handlers(): array
-	{
-		if (count($this->all_handlers))
-		{
-			return $this->all_handlers;
-		}
-
-		foreach ($this->handler_collection as $handler)
-		{
-			if ($handler instanceof handler_interface)
-			{
-				$this->all_handlers[] = $handler;
-			}
-		}
-
-		return $this->all_handlers;
+		return $this->handlers[$job_type];
 	}
 }

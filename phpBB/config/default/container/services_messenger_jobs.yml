@@ -1,30 +1,29 @@
 services:
     messenger.job_handler_collection:
-        class: phpbb\di\service_collection
+        class: phpbb\messenger\job\handler_collection
         arguments:
             - '@service_container'
+            - '@config'
         tags:
-            - { name: service_collection, tag: messenger.job_handler }
+            - { name: service_collection, tag: messenger.job_handler, attributes: true }
 
     messenger.job.handler.email_mass:
         class: phpbb\messenger\job\handler\email_mass
         shared: false
         arguments:
-            - '@config'
             - '@messenger.method.email'
         tags:
-            - { name: messenger.job_handler }
+            - { name: messenger.job_handler, type: 'email.mass_email', method: 'email', priority: 50, enabled_key: 'email_enable', package_size: 'email_package_size', chunk_size: 'email_max_chunk_size' }
 
     messenger.job.handler.email_notification:
         class: phpbb\messenger\job\handler\email_notification
         shared: false
         arguments:
-            - '@config'
-            - '@service_container'
+            - '@user_loader'
             - '@messenger.method.email'
             - '%core.php_ext%'
         tags:
-            - { name: messenger.job_handler }
+            - { name: messenger.job_handler, type: 'email.notification', method: 'email', priority: 10, enabled_key: 'email_enable', package_size: 'email_package_size', chunk_size: 1 }
 
     messenger.job_queue:
         class: phpbb\messenger\job\queue

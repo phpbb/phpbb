@@ -14,20 +14,14 @@
 use phpbb\config\config;
 use phpbb\messenger\job\handler\email_notification;
 use phpbb\messenger\method\email;
-use phpbb\notification\manager as notification_manager;
-use phpbb\notification\type\type_interface;
 use phpbb\user_loader;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Mime\Email as symfony_email;
 
 class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 {
 	protected $config;
-	protected $container;
 	protected $email_method;
 	protected $handler;
-	protected $notification;
-	protected $notification_manager;
 	protected $user_loader;
 
 	protected function setUp(): void
@@ -46,23 +40,8 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 		$config = $this->config;
 		$user = new \phpbb\user(new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx)), '\phpbb\datetime');
 
-		$this->container = $this->createMock(ContainerInterface::class);
 		$this->email_method = $this->createMock(email::class);
-		$this->notification_manager = $this->createMock(notification_manager::class);
-		$this->notification = $this->createMock(type_interface::class);
 		$this->user_loader = $this->createMock(user_loader::class);
-
-		$this->container->method('get')
-			->willReturnCallback(function ($service) {
-				return $service === 'notification_manager' ? $this->notification_manager : $this->user_loader;
-			});
-
-		$this->notification_manager->method('get_item_type_class')
-			->willReturn($this->notification);
-		$this->notification->method('get_email_template')
-			->willReturn('test_template');
-		$this->notification->method('get_email_template_variables')
-			->willReturn(['TEST_VAR' => 'test value']);
 
 		$this->user_loader->method('get_user')
 			->willReturnCallback(function ($user_id) {
@@ -82,8 +61,7 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 			->willReturn(true);
 
 		$this->handler = new email_notification(
-			$this->config,
-			$this->container,
+			$this->user_loader,
 			$this->email_method,
 			'php'
 		);
@@ -124,8 +102,7 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 			]);
 
 		$this->handler = new email_notification(
-			$this->config,
-			$this->container,
+			$this->user_loader,
 			$this->email_method,
 			'php'
 		);
@@ -136,6 +113,17 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 		$this->assertSame([5], $this->handler->send($this->get_job(), $this->get_recipients()));
 	}
 
+	public function test_missing_template_sends_nothing()
+	{
+		$job = $this->get_job();
+		$job['data']['template'] = '';
+
+		$this->email_method->expects($this->never())
+			->method('send_prepared_email');
+
+		$this->assertSame([], $this->handler->send($job, $this->get_recipients()));
+	}
+
 	protected function get_job(): array
 	{
 		return [
@@ -143,14 +131,9 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 			'job_chunk_size'	=> 1,
 			'data'				=> [
 				'type_name'				=> 'notification.type.test',
-				'type_id'				=> 1,
-				'item_id'				=> 10,
-				'item_parent_id'		=> 20,
-				'notification_time'		=> 123,
-				'notification_data'		=> serialize([]),
 				'template'				=> 'test_template',
+				'template_vars'			=> ['TEST_VAR' => 'test value'],
 				'template_dir_prefix'	=> '',
-				'users_to_query'		=> [3],
 			],
 		];
 	}

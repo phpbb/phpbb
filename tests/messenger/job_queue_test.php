@@ -12,6 +12,7 @@
  */
 
 use phpbb\config\config;
+use phpbb\messenger\job\handler_collection;
 use phpbb\messenger\job\handler_interface;
 use phpbb\messenger\job\queue;
 
@@ -40,6 +41,8 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 			'last_messenger_job_run'	=> 0,
 			'messenger_jobs_pending'	=> 0,
 			'queue_interval'			=> 60,
+			'test_enabled'				=> 1,
+			'test_package_size'			=> 2,
 		]);
 
 		$this->jobs_table = $table_prefix . 'messenger_jobs';
@@ -50,8 +53,8 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$container = new phpbb_mock_container_builder();
 		$container->set('test.handler', $this->handler);
 
-		$handler_collection = new \phpbb\di\service_collection($container);
-		$handler_collection->add('test.handler');
+		$handler_collection = new handler_collection($container, $this->config);
+		$handler_collection->add('test.handler', $this->get_handler_attributes());
 
 		$this->job_queue = new queue(
 			$this->config,
@@ -61,6 +64,18 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 			$this->recipients_table,
 			$this->createMock(\phpbb\log\log_interface::class)
 		);
+	}
+
+	protected function get_handler_attributes(): array
+	{
+		return [
+			'type'			=> 'test.job',
+			'method'		=> 'test',
+			'priority'		=> handler_interface::PRIORITY_NORMAL,
+			'enabled_key'	=> 'test_enabled',
+			'package_size'	=> 'test_package_size',
+			'chunk_size'	=> 1,
+		];
 	}
 
 	public function test_enqueue_creates_job_and_recipients()
@@ -103,11 +118,64 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 
 	public function test_disabled_handler_does_not_queue()
 	{
-		$this->handler->enabled = false;
+		$this->config['test_enabled'] = 0;
 
 		$this->assertSame(0, $this->job_queue->enqueue('test.job', [], $this->get_recipients(1)));
 		$this->assertEquals(0, $this->count_rows($this->jobs_table));
 		$this->assertEquals(0, $this->count_rows($this->recipients_table));
+	}
+
+	public function test_enqueue_does_not_create_handler()
+	{
+		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
+		$container->method('get')
+			->willThrowException(new \RuntimeException('Job handlers must not be created on enqueue.'));
+
+		$handler_collection = new handler_collection($container, $this->config);
+		$handler_collection->add('test.handler', $this->get_handler_attributes());
+
+		$job_queue = new queue(
+			$this->config,
+			$this->db,
+			$handler_collection,
+			$this->jobs_table,
+			$this->recipients_table,
+			$this->createMock(\phpbb\log\log_interface::class)
+		);
+
+		$this->assertGreaterThan(0, $job_queue->enqueue('test.job', [], $this->get_recipients(1)));
+	}
+
+	public function test_enqueue_unknown_job_type()
+	{
+		$this->assertSame(0, $this->job_queue->enqueue('unknown.job', [], $this->get_recipients(1)));
+		$this->assertEquals(0, $this->count_rows($this->jobs_table));
+		$this->assertEquals(0, $this->count_rows($this->recipients_table));
+	}
+
+	public function test_process_fails_job_with_unknown_type()
+	{
+		$sql = 'INSERT INTO ' . $this->jobs_table . ' ' . $this->db->sql_build_array('INSERT', [
+			'job_type'			=> 'unknown.job',
+			'job_method'		=> 'test',
+			'job_created'		=> time(),
+			'job_updated'		=> time(),
+			'job_data'			=> '',
+			'job_chunk_size'	=> 1,
+			'job_package_size'	=> 1,
+			'job_total'			=> 1,
+			'job_sent'			=> 0,
+			'job_priority'		=> handler_interface::PRIORITY_NORMAL,
+			'job_status'		=> queue::JOB_STATUS_PENDING,
+			'job_attempts'		=> 0,
+			'job_available_at'	=> 0,
+			'job_last_error'	=> '',
+		]);
+		$this->db->sql_query($sql);
+		$job_id = (int) $this->db->sql_nextid();
+
+		$this->assertSame(0, $this->job_queue->process());
+		$this->assertEquals(queue::JOB_STATUS_FAILED, $this->get_job_status($job_id));
 	}
 
 	public function test_has_failed_jobs()
@@ -156,7 +224,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertFalse($this->job_queue->retry(0));
 	}
 
-	protected function mark_job(int $job_id, int $status, ?int $updated = null): void
+	protected function mark_job(int $job_id, int $status, int|null $updated = null): void
 	{
 		$sql = 'UPDATE ' . $this->jobs_table . '
 			SET ' . $this->db->sql_build_array('UPDATE', [
@@ -233,39 +301,8 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 
 class phpbb_messenger_job_queue_test_handler implements handler_interface
 {
-	public $enabled = true;
 	public $jobs = [];
 	public $sent_count = 0;
-
-	public function get_type(): string
-	{
-		return 'test.job';
-	}
-
-	public function get_method(): string
-	{
-		return 'test';
-	}
-
-	public function is_enabled(): bool
-	{
-		return $this->enabled;
-	}
-
-	public function get_priority(): int
-	{
-		return self::PRIORITY_NORMAL;
-	}
-
-	public function get_package_size(): int
-	{
-		return 2;
-	}
-
-	public function get_chunk_size(): int
-	{
-		return 1;
-	}
 
 	public function send(array $job, array $recipients): array
 	{

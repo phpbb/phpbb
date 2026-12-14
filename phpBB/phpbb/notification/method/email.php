@@ -20,6 +20,7 @@ use phpbb\user_loader;
 use phpbb\config\config;
 use phpbb\db\driver\driver_interface;
 use phpbb\di\service_collection;
+use phpbb\log\log_interface;
 
 /**
 * Email notification method class
@@ -40,6 +41,9 @@ class email extends messenger_base
 	/** @var messenger_job_queue|null */
 	protected $job_queue;
 
+	/** @var log_interface|null */
+	protected $log;
+
 	/** @var string Notification emails table */
 	protected $notification_emails_table;
 
@@ -58,6 +62,7 @@ class email extends messenger_base
 	 * @param string $notification_emails_table
 	 * @param service_collection $messenger
 	 * @param messenger_job_queue|null $job_queue
+	 * @param log_interface|null $log
 	 */
 	public function __construct(
 		user_loader $user_loader,
@@ -68,7 +73,8 @@ class email extends messenger_base
 		$php_ext,
 		$notification_emails_table,
 		service_collection $messenger,
-		messenger_job_queue|null $job_queue = null
+		messenger_job_queue|null $job_queue = null,
+		log_interface|null $log = null
 	)
 	{
 		parent::__construct($messenger, $user_loader, $phpbb_root_path, $php_ext);
@@ -79,6 +85,7 @@ class email extends messenger_base
 		$this->notification_emails_table = $notification_emails_table;
 		$this->messenger = $messenger;
 		$this->job_queue = $job_queue;
+		$this->log = $log;
 	}
 
 	/**
@@ -180,6 +187,9 @@ class email extends messenger_base
 	/**
 	 * Group queued notifications into jobs and add them to the job queue.
 	 *
+	 * The email template and its variables are rendered here, so sending the
+	 * job does not need the notification manager and the notification types.
+	 *
 	 * @return void
 	 */
 	protected function queue_notifications(): void
@@ -232,20 +242,21 @@ class email extends messenger_base
 
 			if (!isset($groups[$group_key]))
 			{
+				$template_vars = $this->get_email_template_variables($notification);
+
+				if ($template_vars === null)
+				{
+					continue;
+				}
+
 				$groups[$group_key] = [
 					'data'		=> [
-						'type_name'			=> $notification->get_type(),
-						'type_id'			=> (int) $data['notification_type_id'],
-						'item_id'			=> (int) $data['item_id'],
-						'item_parent_id'	=> (int) $data['item_parent_id'],
-						'notification_time'	=> (int) $data['notification_time'],
-						'notification_data'	=> $data['notification_data'],
-						'template'			=> $template,
+						'type_name'				=> $notification->get_type(),
+						'template'				=> $template,
+						'template_vars'			=> $template_vars,
 						'template_dir_prefix'	=> '',
-						'users_to_query'	=> [],
 					],
 					'recipients'	=> [],
-					'users'			=> [],
 				];
 			}
 
@@ -255,12 +266,10 @@ class email extends messenger_base
 				'name'		=> $user['username'],
 				'lang'		=> $user['user_lang'],
 			];
-			$groups[$group_key]['users'] = array_merge($groups[$group_key]['users'], $notification->users_to_query());
 		}
 
 		foreach ($groups as $group)
 		{
-			$group['data']['users_to_query'] = array_values(array_unique(array_map('intval', $group['users'])));
 			$this->job_queue->enqueue(
 				'email.notification',
 				$group['data'],
@@ -268,6 +277,32 @@ class email extends messenger_base
 				\phpbb\messenger\job\handler_interface::PRIORITY_HIGH
 			);
 		}
+	}
+
+	/**
+	 * Render the email template variables of a notification.
+	 *
+	 * Rendering failures must not break the request that creates the
+	 * notification, so they are logged and the notification is skipped.
+	 *
+	 * @param type_interface $notification
+	 * @return array|null Template variables, or null if rendering failed
+	 */
+	protected function get_email_template_variables(type_interface $notification): array|null
+	{
+		try
+		{
+			return $notification->get_email_template_variables();
+		}
+		catch (\Throwable $e)
+		{
+			if ($this->log !== null)
+			{
+				$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$e->getMessage()]);
+			}
+		}
+
+		return null;
 	}
 
 	/**

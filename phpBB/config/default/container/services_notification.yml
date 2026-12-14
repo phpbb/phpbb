@@ -240,6 +240,7 @@ services:
             - '%tables.notification_emails%'
             - '@messenger.method_collection'
             - '@?messenger.job_queue'
+            - '@?log'
         tags:
             - { name: notification.method }
 
