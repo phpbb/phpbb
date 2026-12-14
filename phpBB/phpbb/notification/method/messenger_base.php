@@ -128,7 +128,7 @@ abstract class messenger_base extends \phpbb\notification\method\base
 			 * @var	type_interface	notification	The notification being sent (read-only)
 			 * @var	array			user			The recipient's user row (read-only)
 			 * @var	array			template_vars	Template variables about to be assigned to the email
-			 * @since 3.3.20-RC1
+			 * @since 3.3.21-RC1
 			 */
 			$vars = ['notification', 'user', 'template_vars'];
 			extract($phpbb_dispatcher->trigger_event('core.notification_method_messenger_modify_template_vars', compact($vars)));
