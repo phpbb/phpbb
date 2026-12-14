@@ -13,18 +13,11 @@
 
 namespace phpbb\report;
 
-use phpbb\auth\auth;
-use phpbb\config\config;
-use phpbb\content_visibility;
-use phpbb\db\driver\driver_interface;
-use phpbb\event\dispatcher_interface;
-use phpbb\notification\manager;
 use phpbb\report\exception\invalid_report_exception;
 use phpbb\report\exception\empty_report_exception;
 use phpbb\report\exception\already_reported_exception;
 use phpbb\report\exception\entity_not_found_exception;
 use phpbb\report\exception\report_permission_denied_exception;
-use phpbb\user;
 
 class report_handler_post extends report_handler
 {
