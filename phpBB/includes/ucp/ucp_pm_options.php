@@ -24,7 +24,7 @@ if (!defined('IN_PHPBB'))
 */
 function message_options($id, $mode, $global_privmsgs_rules, $global_rule_conditions)
 {
-	global $phpbb_root_path, $phpEx, $user, $template, $config, $db, $request;
+	global $auth, $phpbb_root_path, $phpEx, $user, $template, $config, $db, $request;
 
 	$redirect_url = append_sid("{$phpbb_root_path}ucp.$phpEx", "i=pm&amp;mode=options");
 
@@ -48,6 +48,22 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 
 			case 2:
 				$set_folder_id = $request->variable('full_move_to', PRIVMSGS_INBOX);
+
+				if ($set_folder_id != PRIVMSGS_INBOX)
+				{
+					$sql = 'SELECT folder_name
+						FROM ' . PRIVMSGS_FOLDER_TABLE . "
+						WHERE user_id = {$user->data['user_id']}
+							AND folder_id = {$set_folder_id}";
+					$result = $db->sql_query_limit($sql, 1);
+					$folder_row = $db->sql_fetchrow($result);
+					$db->sql_freeresult($result);
+
+					if (!$folder_row)
+					{
+						trigger_error('UNKNOWN_FOLDER');
+					}
+				}
 			break;
 
 			case 3:
@@ -189,6 +205,22 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 			trigger_error('CANNOT_MOVE_TO_SAME_FOLDER');
 		}
 
+		if ($remove_action == 1 && $move_to != PRIVMSGS_INBOX)
+		{
+			$sql = 'SELECT folder_id
+				FROM ' . PRIVMSGS_FOLDER_TABLE . "
+				WHERE user_id = {$user->data['user_id']}
+					AND folder_id = $move_to";
+			$result = $db->sql_query_limit($sql, 1);
+			$move_to_row = $db->sql_fetchrow($result);
+			$db->sql_freeresult($result);
+
+			if (!$move_to_row)
+			{
+				trigger_error('CANNOT_REMOVE_FOLDER');
+			}
+		}
+
 		// Select custom folder
 		$sql = 'SELECT folder_name, pm_count
 			FROM ' . PRIVMSGS_FOLDER_TABLE . "
@@ -292,16 +324,28 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 		{
 			$check_option	= $request->variable('check_option', 0);
 			$rule_option	= $request->variable('rule_option', 0);
-			$cond_option	= $request->variable('cond_option', '');
+			$cond_option	= $global_rule_conditions[$rule_option] ?? 'none';
 			$action_option	= explode('|', $request->variable('action_option', ''));
 			$rule_string	= ($cond_option != 'none') ? $request->variable('rule_string', '', true) : '';
-			$rule_user_id	= ($cond_option != 'none') ? $request->variable('rule_user_id', 0) : 0;
-			$rule_group_id	= ($cond_option != 'none') ? $request->variable('rule_group_id', 0) : 0;
+			$rule_user_id	= ($cond_option == 'user') ? $request->variable('rule_user_id', 0) : 0;
+			$rule_group_id	= ($cond_option == 'group') ? $request->variable('rule_group_id', 0) : 0;
 
 			$action = (int) $action_option[0];
-			$folder_id = (int) $action_option[1];
+			$folder_id = (int) ($action_option[1] ?? PRIVMSGS_INBOX);
 
-			if (!$action || !$check_option || !$rule_option || !$cond_option || ($cond_option != 'none' && !$rule_string))
+			if (!$action || !$check_option || !$rule_option || ($cond_option != 'none' && !$rule_string))
+			{
+				trigger_error('RULE_NOT_DEFINED');
+			}
+
+			// Check valid actions
+			if (!in_array($action, [ACTION_PLACE_INTO_FOLDER, ACTION_MARK_AS_READ, ACTION_MARK_AS_IMPORTANT, ACTION_DELETE_MESSAGE]))
+			{
+				trigger_error('RULE_NOT_DEFINED');
+			}
+
+			// Check valid check option and rule option
+			if (!isset($global_privmsgs_rules[$check_option][$rule_option]))
 			{
 				trigger_error('RULE_NOT_DEFINED');
 			}
@@ -309,6 +353,42 @@ function message_options($id, $mode, $global_privmsgs_rules, $global_rule_condit
 			if (($cond_option == 'user' && !$rule_user_id) || ($cond_option == 'group' && !$rule_group_id))
 			{
 				trigger_error('RULE_NOT_DEFINED');
+			}
+
+			if ($cond_option == 'group')
+			{
+				$group_data = phpbb_get_group_select_data($auth, $db, $user);
+
+				$group_valid = false;
+				foreach ($group_data as $group)
+				{
+					if ($group['group_id'] == $rule_group_id)
+					{
+						$group_valid = true;
+						break;
+					}
+				}
+
+				if (!$group_valid)
+				{
+					trigger_error('RULE_NOT_DEFINED');
+				}
+			}
+
+			if ($folder_id != PRIVMSGS_INBOX)
+			{
+				$sql = 'SELECT folder_name
+					FROM ' . PRIVMSGS_FOLDER_TABLE . "
+					WHERE user_id = {$user->data['user_id']}
+						AND folder_id = $folder_id";
+				$result = $db->sql_query_limit($sql, 1);
+				$folder_row = $db->sql_fetchrow($result);
+				$db->sql_freeresult($result);
+
+				if (!$folder_row)
+				{
+					trigger_error('UNKNOWN_FOLDER');
+				}
 			}
 
 			$rule_ary = array(
@@ -784,44 +864,21 @@ function define_cond_option($hardcoded, $cond_option, $rule_option, $global_rule
 			$rule_group_id = $request->variable('rule_group_id', 0);
 			$rule_string = $request->variable('rule_string', '', true);
 
-			$sql = 'SELECT g.group_id, g.group_name, g.group_type
-					FROM ' . GROUPS_TABLE . ' g ';
-
-			if (!$auth->acl_gets('a_group', 'a_groupadd', 'a_groupdel'))
-			{
-				$sql .= 'LEFT JOIN ' . USER_GROUP_TABLE . ' ug
-					ON (
-						g.group_id = ug.group_id
-						AND ug.user_id = ' . $user->data['user_id'] . '
-						AND ug.user_pending = 0
-					)
-					WHERE (ug.user_id = ' . $user->data['user_id'] . ' OR g.group_type <> ' . GROUP_HIDDEN . ')
-					AND';
-			}
-			else
-			{
-				$sql .= 'WHERE';
-			}
-
-			$sql .= " (g.group_name NOT IN ('GUESTS', 'BOTS') OR g.group_type <> " . GROUP_SPECIAL . ')
-				ORDER BY g.group_type DESC, g.group_name ASC';
-
-			$result = $db->sql_query($sql);
+			$group_data = phpbb_get_group_select_data($auth, $db, $user);
 
 			$s_group_options = '';
-			while ($row = $db->sql_fetchrow($result))
+			foreach ($group_data as $group_row)
 			{
-				if ($rule_group_id && ($row['group_id'] == $rule_group_id))
+				if ($rule_group_id && ($group_row['group_id'] == $rule_group_id))
 				{
-					$rule_string = $group_helper->get_name($row['group_name']);
+					$rule_string = $group_helper->get_name($group_row['group_name']);
 				}
 
-				$s_class	= ($row['group_type'] == GROUP_SPECIAL) ? ' class="sep"' : '';
-				$s_selected	= ($row['group_id'] == $rule_group_id) ? ' selected="selected"' : '';
+				$s_class	= ($group_row['group_type'] == GROUP_SPECIAL) ? ' class="sep"' : '';
+				$s_selected	= ($group_row['group_id'] == $rule_group_id) ? ' selected="selected"' : '';
 
-				$s_group_options .= '<option value="' . $row['group_id'] . '"' . $s_class . $s_selected . '>' . $group_helper->get_name($row['group_name']) . '</option>';
+				$s_group_options .= '<option value="' . $group_row['group_id'] . '"' . $s_class . $s_selected . '>' . $group_helper->get_name($group_row['group_name']) . '</option>';
 			}
-			$db->sql_freeresult($result);
 
 			$template->assign_vars(array(
 				'S_GROUP_CONDITION'	=> true,
@@ -842,6 +899,45 @@ function define_cond_option($hardcoded, $cond_option, $rule_option, $global_rule
 		'COND_OPTION'	=> $condition,
 		'COND_CURRENT'	=> $current_value)
 	);
+}
+
+/**
+ * Get group select data
+ *
+ * @param \phpbb\auth\auth $auth Auth
+ * @param \phpbb\db\driver\driver_interface $db Dbal
+ * @param \phpbb\user $user User
+ * @return array Group data for select box
+ */
+function phpbb_get_group_select_data(\phpbb\auth\auth $auth, \phpbb\db\driver\driver_interface $db, \phpbb\user $user)
+{
+	$sql = 'SELECT g.group_id, g.group_name, g.group_type
+		FROM ' . GROUPS_TABLE . ' g ';
+
+	if (!$auth->acl_gets('a_group', 'a_groupadd', 'a_groupdel'))
+	{
+		$sql .= 'LEFT JOIN ' . USER_GROUP_TABLE . ' ug
+			ON (
+				g.group_id = ug.group_id
+				AND ug.user_id = ' . $user->data['user_id'] . '
+				AND ug.user_pending = 0
+			)
+			WHERE (ug.user_id = ' . $user->data['user_id'] . ' OR g.group_type <> ' . GROUP_HIDDEN . ')
+				AND';
+	}
+	else
+	{
+		$sql .= 'WHERE';
+	}
+
+	$sql .= " (g.group_name NOT IN ('GUESTS', 'BOTS') OR g.group_type <> " . GROUP_SPECIAL . ')
+		ORDER BY g.group_type DESC, g.group_name ASC';
+
+	$result = $db->sql_query($sql);
+	$group_data = $db->sql_fetchrowset($result);
+	$db->sql_freeresult($result);
+
+	return $group_data;
 }
 
 /**

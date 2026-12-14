@@ -1014,9 +1014,14 @@ function handle_mark_actions($user_id, $mark_action)
 }
 
 /**
-* Delete PM(s)
+ * Delete PM(s)
+ * @param int $user_id User id for which to delete private messages
+ * @param array|int $msg_ids Message ID or array of message IDs to delete
+ * @param int $folder_id Folder ID from which to delete PMs
+ *
+ * @returns bool True if PMs were deleted successfully, false if not
 */
-function delete_pm($user_id, $msg_ids, $folder_id)
+function delete_pm(int $user_id, $msg_ids, int $folder_id): bool
 {
 	global $db, $user, $phpbb_container, $phpbb_dispatcher;
 
@@ -1121,7 +1126,8 @@ function delete_pm($user_id, $msg_ids, $folder_id)
 	{
 		$sql = 'UPDATE ' . PRIVMSGS_FOLDER_TABLE . "
 			SET pm_count = pm_count - $num_deleted
-			WHERE folder_id = $folder_id";
+			WHERE folder_id = $folder_id
+				AND user_id = $user_id";
 		$db->sql_query($sql);
 	}
 
@@ -1632,6 +1638,42 @@ function submit_pm($mode, $subject, &$data_ary, $put_in_outbox = true)
 
 	if ($mode != 'edit')
 	{
+		// Verify groups in address list
+		if (!empty($data_ary['address_list']['g']))
+		{
+			$sql = 'SELECT g.group_id
+				FROM ' . GROUPS_TABLE . ' g';
+
+			if (!$auth->acl_gets('a_group', 'a_groupadd', 'a_groupdel'))
+			{
+				$sql .= ' LEFT JOIN ' . USER_GROUP_TABLE . ' ug
+					ON (
+						g.group_id = ug.group_id
+						AND ug.user_id = ' . (int) $data_ary['from_user_id'] . '
+						AND ug.user_pending = 0
+					)
+					WHERE (g.group_type <> ' . GROUP_HIDDEN . ' OR ug.user_id = ' . (int) $data_ary['from_user_id'] . ')
+						AND ';
+			}
+			else
+			{
+				$sql .= ' WHERE ';
+			}
+
+			$sql .= 'g.group_receive_pm = 1
+				AND ' . $db->sql_in_set('g.group_id', array_keys($data_ary['address_list']['g']));
+			$result = $db->sql_query($sql);
+
+			$allowed_groups = [];
+			while ($row = $db->sql_fetchrow($result))
+			{
+				$allowed_groups[(int) $row['group_id']] = true;
+			}
+			$db->sql_freeresult($result);
+
+			$data_ary['address_list']['g'] = array_intersect_key($data_ary['address_list']['g'], $allowed_groups);
+		}
+
 		// Build Recipient List
 		// u|g => array($user_id => 'to'|'bcc')
 		$_types = array('u', 'g');
@@ -1878,6 +1920,7 @@ function submit_pm($mode, $subject, &$data_ary, $put_in_outbox = true)
 				$attach_sql = array(
 					'post_msg_id'		=> $data_ary['msg_id'],
 					'topic_id'			=> 0,
+					'in_message'		=> 1,
 					'is_orphan'			=> 0,
 					'poster_id'			=> $data_ary['from_user_id'],
 					'attach_comment'	=> $attach_row['attach_comment'],

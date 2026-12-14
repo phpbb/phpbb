@@ -98,16 +98,18 @@ class mcp_logs
 					FROM ' . TOPICS_TABLE . '
 					WHERE topic_id = ' . $topic_id;
 				$result = $db->sql_query($sql);
-				$forum_id = (int) $db->sql_fetchfield('forum_id');
+				$forum_id = $db->sql_fetchfield('forum_id');
 				$db->sql_freeresult($result);
 
-				if (!in_array($forum_id, $forum_list))
+				// Topic needs to exist in a forum the user can moderate
+				if ($forum_id === false || !in_array($forum_id, $forum_list))
 				{
 					send_status_line(403, 'Forbidden');
 					trigger_error('NOT_AUTHORISED');
 				}
 
-				$forum_list = array($forum_id);
+				$forum_id = (int) $forum_id;
+				$forum_list = [$forum_id];
 			break;
 		}
 

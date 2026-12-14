@@ -179,4 +179,15 @@ class phpbb_functional_registration_test extends phpbb_functional_test_case
 
 		$this->assertContainsLang('ACCOUNT_ADDED', $crawler->filter('#message')->text());
 	}
+
+	public function test_register_login_link_requires_oauth()
+	{
+		// Login link data must be rejected if the board does not use oauth
+		self::request('POST', 'ucp.php?mode=register', [
+			'login_link_link_method'	=> 'auth_link',
+			'login_link_oauth_service'	=> 'google',
+		], false);
+
+		$this->assertContainsLang('NO_AUTH_OPERATION', $this->get_content());
+	}
 }

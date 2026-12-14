@@ -82,37 +82,33 @@ class acp_inactive
 				case 'activate':
 				case 'delete':
 
-					$sql = 'SELECT user_id, username
+					$sql = 'SELECT user_id, username, user_email, user_lang
 						FROM ' . USERS_TABLE . '
-						WHERE ' . $db->sql_in_set('user_id', $mark);
+						WHERE ' . $db->sql_in_set('user_id', $mark) . '
+							AND user_type = ' . USER_INACTIVE;
 					$result = $db->sql_query($sql);
 
-					$user_affected = array();
+					$users_affected = [];
 					while ($row = $db->sql_fetchrow($result))
 					{
-						$user_affected[$row['user_id']] = $row['username'];
+						$users_affected[$row['user_id']] = $row;
 					}
 					$db->sql_freeresult($result);
 
+					// Return early if no valid user was selected
+					if (!count($users_affected))
+					{
+						trigger_error($user->lang['NO_USERS'] . adm_back_link($this->u_action), E_USER_WARNING);
+					}
+
+					$usernames_affected = array_column($users_affected, 'username');
+					$user_ids_affected = array_keys($users_affected);
+
 					if ($action == 'activate')
 					{
-						// Get those 'being activated'...
-						$sql = 'SELECT user_id, username' . (($config['require_activation'] == USER_ACTIVATION_ADMIN) ? ', user_email, user_lang' : '') . '
-							FROM ' . USERS_TABLE . '
-							WHERE ' . $db->sql_in_set('user_id', $mark) . '
-								AND user_type = ' . USER_INACTIVE;
-						$result = $db->sql_query($sql);
+						user_active_flip('activate', $user_ids_affected);
 
-						$inactive_users = array();
-						while ($row = $db->sql_fetchrow($result))
-						{
-							$inactive_users[] = $row;
-						}
-						$db->sql_freeresult($result);
-
-						user_active_flip('activate', $mark);
-
-						if ($config['require_activation'] == USER_ACTIVATION_ADMIN && !empty($inactive_users))
+						if ($config['require_activation'] == USER_ACTIVATION_ADMIN)
 						{
 							if (!class_exists('messenger'))
 							{
@@ -121,7 +117,7 @@ class acp_inactive
 
 							$messenger = new messenger(false);
 
-							foreach ($inactive_users as $row)
+							foreach ($users_affected as $row)
 							{
 								$messenger->template('admin_welcome_activated', $row['user_lang']);
 
@@ -139,24 +135,15 @@ class acp_inactive
 							$messenger->save_queue();
 						}
 
-						if (!empty($inactive_users))
+						foreach ($users_affected as $row)
 						{
-							foreach ($inactive_users as $row)
-							{
-								$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_USER_ACTIVE', false, array($row['username']));
-								$phpbb_log->add('user', $user->data['user_id'], $user->ip, 'LOG_USER_ACTIVE_USER', false, array(
-									'reportee_id' => $row['user_id']
-								));
-							}
-
-							trigger_error(sprintf($user->lang['LOG_INACTIVE_ACTIVATE'], implode($user->lang['COMMA_SEPARATOR'], $user_affected) . ' ' . adm_back_link($this->u_action)));
+							$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_USER_ACTIVE', false, array($row['username']));
+							$phpbb_log->add('user', $user->data['user_id'], $user->ip, 'LOG_USER_ACTIVE_USER', false, array(
+								'reportee_id' => $row['user_id']
+							));
 						}
 
-						// For activate we really need to redirect, else a refresh can result in users being deactivated again
-						$u_action = $this->u_action . "&amp;$u_sort_param&amp;start=$start";
-						$u_action .= ($per_page != $config['topics_per_page']) ? "&amp;users_per_page=$per_page" : '';
-
-						redirect($u_action);
+						trigger_error(sprintf($user->lang['LOG_INACTIVE_ACTIVATE'], implode($user->lang['COMMA_SEPARATOR'], $usernames_affected) . ' ' . adm_back_link($this->u_action)));
 					}
 					else if ($action == 'delete')
 					{
@@ -168,18 +155,18 @@ class acp_inactive
 								trigger_error($user->lang['NO_AUTH_OPERATION'] . adm_back_link($this->u_action), E_USER_WARNING);
 							}
 
-							user_delete('retain', $mark, true);
+							user_delete('retain', $user_ids_affected, true);
 
-							$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_INACTIVE_' . strtoupper($action), false, array(implode(', ', $user_affected)));
+							$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_INACTIVE_' . strtoupper($action), false, array(implode(', ', $usernames_affected)));
 
-							trigger_error(sprintf($user->lang['LOG_INACTIVE_DELETE'], implode($user->lang['COMMA_SEPARATOR'], $user_affected) . ' ' . adm_back_link($this->u_action)));
+							trigger_error(sprintf($user->lang['LOG_INACTIVE_DELETE'], implode($user->lang['COMMA_SEPARATOR'], $usernames_affected) . ' ' . adm_back_link($this->u_action)));
 						}
 						else
 						{
 							$s_hidden_fields = array(
 								'mode'			=> $mode,
 								'action'		=> $action,
-								'mark'			=> $mark,
+								'mark'			=> $user_ids_affected,
 								'submit'		=> 1,
 								'start'			=> $start,
 							);
@@ -198,6 +185,7 @@ class acp_inactive
 					$sql = 'SELECT user_id, username, user_email, user_lang, user_jabber, user_notify_type, user_regdate, user_actkey
 						FROM ' . USERS_TABLE . '
 						WHERE ' . $db->sql_in_set('user_id', $mark) . '
+							AND user_type = ' . USER_INACTIVE . '
 							AND user_inactive_reason';
 
 					$sql .= ($config['require_activation'] == USER_ACTIVATION_ADMIN) ? ' = ' . INACTIVE_REMIND : ' <> ' . INACTIVE_MANUAL;

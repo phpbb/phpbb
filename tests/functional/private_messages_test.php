@@ -107,4 +107,36 @@ class phpbb_functional_private_messages_test extends phpbb_functional_test_case
 
 		$this->assertStringContainsString($expected, $crawler->filter('textarea#message')->text());
 	}
+
+	public function test_group_pm_receive_pm_disabled()
+	{
+		$this->login();
+		$this->add_lang(['ucp', 'posting']);
+
+		$db = $this->get_db();
+		$sql = 'SELECT group_id
+			FROM ' . GROUPS_TABLE . "
+			WHERE group_name = 'ADMINISTRATORS'";
+		$result = $db->sql_query($sql);
+		$group_id = (int) $db->sql_fetchfield('group_id');
+		$db->sql_freeresult($result);
+
+		$form_data = [
+			'subject'								=> 'Test group private message',
+			'message'								=> 'This is a test group private message sent by the testing framework.',
+			'post'									=> true,
+			'address_list[g][' . $group_id . ']'	=> 'to',
+		];
+
+		// Group does not receive PMs by default
+		$crawler = self::submit_message("ucp.php?i=pm&mode=compose&sid={$this->sid}", 'POST_NEW_PM', $form_data);
+		$this->assertStringContainsString($this->lang('NO_RECIPIENT'), $crawler->filter('html')->text());
+
+		$db->sql_query('UPDATE ' . GROUPS_TABLE . ' SET group_receive_pm = 1 WHERE group_id = ' . $group_id);
+
+		$crawler = self::submit_message("ucp.php?i=pm&mode=compose&sid={$this->sid}", 'POST_NEW_PM', $form_data);
+		$this->assertStringContainsString($this->lang('MESSAGE_STORED'), $crawler->filter('html')->text());
+
+		$db->sql_query('UPDATE ' . GROUPS_TABLE . ' SET group_receive_pm = 0 WHERE group_id = ' . $group_id);
+	}
 }

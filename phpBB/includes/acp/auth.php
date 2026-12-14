@@ -478,7 +478,7 @@ class auth_admin extends \phpbb\auth\auth
 						$role_options[] = array(
 							'ID'	=> $role_id,
 							'ROLE_NAME'	=> $role_name,
-							'TITLE'		=> $role_description,
+							'TITLE'		=> (!empty($user->lang[$role_row['role_description']])) ? $role_description : nl2br(htmlspecialchars($role_row['role_description'], ENT_COMPAT)),
 							'SELECTED'	=> $role_id == $current_role_id,
 						);
 					}
@@ -572,7 +572,7 @@ class auth_admin extends \phpbb\auth\auth
 						$role_options[] = array(
 							'ID'	=> $role_id,
 							'ROLE_NAME'	=> $role_name,
-							'TITLE'		=> $role_description,
+							'TITLE'		=> (!empty($user->lang[$role_row['role_description']])) ? $role_description : nl2br(htmlspecialchars($role_row['role_description'], ENT_COMPAT)),
 							'SELECTED'	=> $role_id == $current_role_id,
 						);
 					}

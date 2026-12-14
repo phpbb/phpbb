@@ -141,6 +141,9 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$topic_multiple_results_count1 = $this->create_topic(2, 'Test Topic for multiple search results', 'This is a test topic posted to test multiple results count.');
 		$this->create_post(2, $topic_multiple_results_count1['topic_id'], 'Re: Test Topic for multiple search results', 'This is a test post 2 posted to test multiple results count.');
 		$topic_multiple_results_count2 = $this->create_topic(2, 'Test Topic 2 for multiple search results', 'This is a test topic 2 posted to test multiple results count.');
+		$list_topics_forum_id = $this->get_list_topics_forum_id();
+		$topic_list_topics = $this->create_topic($list_topics_forum_id, 'Listtopics foodescription', 'Listtopics bartext message.');
+		$this->create_post($list_topics_forum_id, $topic_list_topics['topic_id'], 'Re: Listtopics foodescription', 'Listtopics bartext reply.');
 		$this->set_flood_interval(15);
 
 		$crawler = self::request('GET', 'adm/index.php?i=acp_search&mode=settings&sid=' . $this->sid);
@@ -175,6 +178,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 				$this->delete_topic($topic_by_author['topic_id']);
 				$this->delete_topic($topic_multiple_results_count1['topic_id']);
 				$this->delete_topic($topic_multiple_results_count2['topic_id']);
+				$this->delete_topic($topic_list_topics['topic_id']);
 				$this->markTestSkipped("Search backend is not supported/running");
 			}
 
@@ -212,6 +216,8 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->assert_search_not_found('barsearch+-testing'); // test excluding keyword
 		$this->assert_search_for_author_not_found('authornotexists');
 
+		$this->assert_search_list_topics_permission($list_topics_forum_id, (int) $topic_list_topics['topic_id']);
+
 		$this->login();
 		$this->admin_login();
 		$this->delete_search_index();
@@ -219,6 +225,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->delete_topic($topic_by_author['topic_id']);
 		$this->delete_topic($topic_multiple_results_count1['topic_id']);
 		$this->delete_topic($topic_multiple_results_count2['topic_id']);
+		$this->delete_topic($topic_list_topics['topic_id']);
 	}
 
 	public function test_caching_search_results()
@@ -372,6 +379,129 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$form->setValues($values);
 		$crawler = self::submit($form);
 		$this->assertEquals(1, $crawler->filter('.successbox')->count(), $this->search_backend);
+	}
+
+	protected function assert_search_list_topics_permission($forum_id, $topic_id)
+	{
+		$this->add_lang('acp/permissions');
+
+		if (!$user_id = $this->user_exists('searchlisttopicsuser'))
+		{
+			$user_id = $this->create_user('searchlisttopicsuser');
+		}
+		else
+		{
+			$user_id = key($user_id);
+		}
+		$this->remove_user_group('NEWLY_REGISTERED', ['searchlisttopicsuser']);
+
+		// Users with read permissions find the posts
+		$this->assert_search_found('bartext', 2, 2);
+
+		// Users may see the topics in the forum, but not read them
+		$this->login();
+		$this->admin_login();
+		$this->set_forum_user_permissions($forum_id, $user_id, [
+			'f_list_topics'	=> ACL_YES,
+			'f_read'		=> ACL_NEVER,
+		]);
+		$this->logout();
+
+		$this->login('searchlisttopicsuser');
+
+		// Topic is listed in the forum, quick search shows the topic title without link
+		$crawler = self::request('GET', "viewforum.php?f=$forum_id");
+		$this->assertStringContainsString('Listtopics foodescription', $crawler->filter('.topiclist.topics')->text(), $this->search_backend);
+		$this->assertEquals(0, $crawler->filter('.topiclist.topics a.topictitle')->count(), $this->search_backend);
+
+		$this->purge_cache();
+		$form = $crawler->filter('#forum-search')->form(['keywords' => 'foodescription']);
+		$crawler = self::submit($form);
+		$this->assertEquals(1, $crawler->filter('li.row')->count(), $this->search_backend);
+		$this->assertStringContainsString('Listtopics foodescription', $crawler->filter('li.row')->text(), $this->search_backend);
+		$this->assertEquals(0, $crawler->filter('li.row a.topictitle')->count(), $this->search_backend);
+
+		// Searches must not return any posts from the forum or links to its topics
+		$search_scopes = [
+			'keywords=foodescription',
+			'keywords=bartext',
+			"keywords=foodescription&fid[]=$forum_id",
+			"keywords=foodescription&t=$topic_id",
+			'author_id=2',
+		];
+
+		foreach ($search_scopes as $search_scope)
+		{
+			foreach (['posts', 'topics'] as $show_results)
+			{
+				foreach (['all', 'titleonly', 'msgonly', 'firstpost'] as $search_fields)
+				{
+					$query = "$search_scope&sr=$show_results&sf=$search_fields";
+
+					$this->purge_cache();
+					$crawler = self::request('GET', 'search.php?' . $query);
+
+					$this->assertEquals(0, $crawler->filter('.search.post')->reduce(
+						function ($node) use ($forum_id)
+						{
+							return $node->filter('a[href*="viewforum.php?f=' . $forum_id . '&"], a[href$="viewforum.php?f=' . $forum_id . '"]')->count() > 0;
+						}
+					)->count(), "$query {$this->search_backend}");
+					$this->assertStringNotContainsString('bartext', implode(' ', $crawler->filter('.search.post .content')->each(
+						function ($node)
+						{
+							return $node->text();
+						}
+					)), "$query {$this->search_backend}");
+					$this->assertEquals(0, $crawler->filter('.search.post a, li.row a')->reduce(
+						function ($node) use ($topic_id)
+						{
+							return preg_match('#viewtopic\.php\?(?:.*&)?t=' . $topic_id . '(?:&|$)#', (string) $node->attr('href')) === 1;
+						}
+					)->count(), "$query {$this->search_backend}");
+				}
+			}
+		}
+
+		$this->logout();
+	}
+
+	protected function get_list_topics_forum_id()
+	{
+		$db = $this->get_db();
+		$sql = 'SELECT forum_id
+			FROM ' . FORUMS_TABLE . "
+			WHERE forum_name = 'List topics forum'";
+		$result = $db->sql_query($sql);
+		$forum_id = (int) $db->sql_fetchfield('forum_id');
+		$db->sql_freeresult($result);
+
+		if (!$forum_id)
+		{
+			$crawler = self::request('GET', "adm/index.php?i=acp_forums&mode=manage&sid={$this->sid}");
+			$form = $crawler->selectButton('addforum')->form(['forum_name' => 'List topics forum']);
+			$crawler = self::submit($form);
+			$form = $crawler->selectButton('update')->form(['forum_perm_from' => 2]);
+			self::submit($form);
+
+			return $this->get_list_topics_forum_id();
+		}
+
+		return $forum_id;
+	}
+
+	protected function set_forum_user_permissions($forum_id, $user_id, array $permissions)
+	{
+		$crawler = self::request('GET', "adm/index.php?i=acp_permissions&mode=setting_user_local&user_id[0]=$user_id&forum_id[0]=$forum_id&type=f_&sid={$this->sid}");
+		$form = $crawler->selectButton($this->lang('APPLY_ALL_PERMISSIONS'))->form();
+		$values = [];
+		foreach ($permissions as $permission => $setting)
+		{
+			$values["setting[$user_id][$forum_id][$permission]"] = $setting;
+		}
+		$form->setValues($values);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('AUTH_UPDATED', $crawler->text());
 	}
 
 	protected function create_search_index($backend = null)

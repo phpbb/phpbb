@@ -355,7 +355,8 @@ $lang = array_merge($lang, array(
 	'COOKIE_DOMAIN'					=> 'Cookie domain',
 	'COOKIE_DOMAIN_EXPLAIN'			=> 'In most cases the cookie domain is optional. Leave it blank if you are unsure.<br><br> In the case where you have a board integrated with other software or have multiple domains, then to determine the cookie domain you need to do the following. If you have something like <i>example.com</i> and <i>forums.example.com</i>, or perhaps <i>forums.example.com</i> and <i>blog.example.com</i>. Remove the subdomains until you find the common domain, <i>example.com</i>. Now add a dot in front of the common domain and you would enter .example.com (note the dot at the beginning).',
 	'COOKIE_NAME'					=> 'Cookie name',
-	'COOKIE_NAME_EXPLAIN'			=> 'This can be anything what you want, make it original. Whenever the cookie settings are changed the name of the cookie should be changed.',
+	'COOKIE_NAME_EXPLAIN'			=> 'This can be anything what you want, make it original. It may only contain alphanumeric characters, underscores and hyphens. Whenever the cookie settings are changed the name of the cookie should be changed.',
+	'COOKIE_NAME_INVALID'			=> 'The cookie name may only contain alphanumeric characters, underscores and hyphens.',
 	'COOKIE_NOTICE'					=> 'Cookie notice',
 	'COOKIE_NOTICE_EXPLAIN'			=> 'If enabled a cookie notice will be displayed to users when visiting your board. This might be required by law depending on the content of your board and enabled extensions.',
 	'COOKIE_PATH'					=> 'Cookie path',
@@ -445,7 +446,7 @@ $lang = array_merge($lang, array(
 	'AUTH_PROVIDER_OAUTH_TITLE'					=> 'OAuth',
 	'AUTH_PROVIDER_OAUTH_SECRET'				=> 'Secret',
 
-	'APACHE_SETUP_BEFORE_USE'	=> 'You have to setup apache authentication before you switch phpBB to this authentication method. Keep in mind that the username you use for apache authentication has to be the same as your phpBB username. Apache authentication can only be used with mod_php (not with a CGI version).',
+	'APACHE_SETUP_BEFORE_USE'	=> 'You have to set up web server authentication before you switch phpBB to this authentication method. The web server has to provide the authenticated username in REMOTE_USER and the whole board has to be protected by it. Keep in mind that the username you use for web server authentication has to be the same as your phpBB username.',
 
 	'LDAP'							=> 'LDAP',
 	'LDAP_DN'						=> 'LDAP base <var>dn</var>',

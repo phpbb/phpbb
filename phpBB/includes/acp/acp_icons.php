@@ -24,6 +24,9 @@ if (!defined('IN_PHPBB'))
   */
 class acp_icons
 {
+	/** @var int Max icon size in px */
+	private const ICON_MAX_SIZE = 127;
+
 	var $u_action;
 
 	function main($id, $mode)
@@ -40,7 +43,6 @@ class acp_icons
 		$action = (isset($_POST['edit'])) ? 'edit' : $action;
 		$action = (isset($_POST['import'])) ? 'import' : $action;
 		$icon_id = $request->variable('id', 0);
-		$submit = $request->is_set_post('submit', false);
 
 		$form_key = 'acp_icons';
 		add_form_key($form_key);
@@ -74,7 +76,7 @@ class acp_icons
 		$notice = '';
 
 		// Grab file list of paks and images
-		if ($action == 'edit' || $action == 'add' || $action == 'import')
+		if (in_array($action, ['edit', 'add', 'import', 'create', 'modify']))
 		{
 			$imglist = filelist($phpbb_root_path . $img_path, '');
 
@@ -98,18 +100,18 @@ class acp_icons
 							continue;
 						}
 
-						// adjust the width and height to be lower than 128px while perserving the aspect ratio (for icons)
+						// adjust the width and height to be lower than 128px while preserving the aspect ratio (for icons)
 						if ($mode == 'icons')
 						{
-							if ($img_size[0] > 127 && $img_size[0] > $img_size[1])
+							if ($img_size[0] > self::ICON_MAX_SIZE && $img_size[0] > $img_size[1])
 							{
-								$img_size[1] = (int) ($img_size[1] * (127 / $img_size[0]));
-								$img_size[0] = 127;
+								$img_size[1] = (int) ($img_size[1] * (self::ICON_MAX_SIZE / $img_size[0]));
+								$img_size[0] = self::ICON_MAX_SIZE;
 							}
-							else if ($img_size[1] > 127)
+							else if ($img_size[1] > self::ICON_MAX_SIZE)
 							{
-								$img_size[0] = (int) ($img_size[0] * (127 / $img_size[1]));
-								$img_size[1] = 127;
+								$img_size[0] = (int) ($img_size[0] * (self::ICON_MAX_SIZE / $img_size[1]));
+								$img_size[1] = self::ICON_MAX_SIZE;
 							}
 						}
 					}
@@ -123,11 +125,12 @@ class acp_icons
 						$svg_height = intval($xml_get['height']);
 					}
 
-					$_images[$path . $img]['file'] = $path . $img;
+					$img_key = htmlspecialchars($path . $img, ENT_COMPAT);
+					$_images[$img_key]['file'] = $img_key;
 
 					// Give SVG a fallback on failure
-					$_images[$path . $img]['width'] = $img_size ? $img_size[0] : ($svg_width ?: 32);
-					$_images[$path . $img]['height'] = $img_size ? $img_size[1] : ($svg_height ?: 32);
+					$_images[$img_key]['width'] = $img_size ? $img_size[0] : ($svg_width ?: 32);
+					$_images[$img_key]['height'] = $img_size ? $img_size[1] : ($svg_height ?: 32);
 				}
 			}
 			unset($imglist);
@@ -138,7 +141,7 @@ class acp_icons
 				{
 					if (is_file($phpbb_root_path . $img_path . '/' . $file) && preg_match('#\.pak$#i', $file))
 					{
-						$_paks[] = $file;
+						$_paks[] = htmlspecialchars($file, ENT_COMPAT);
 					}
 				}
 				closedir($dir);
@@ -308,8 +311,8 @@ class acp_icons
 						'ID'				=> (isset($img_row[$fields . '_id'])) ? $img_row[$fields . '_id'] : 0,
 						'WIDTH'				=> (!empty($img_row[$fields .'_width'])) ? $img_row[$fields .'_width'] : $img_row['width'],
 						'HEIGHT'			=> (!empty($img_row[$fields .'_height'])) ? $img_row[$fields .'_height'] : $img_row['height'],
-						'TEXT_ALT'		    => ($mode == 'icons' && !empty($img_row['icons_alt'])) ? $img_row['icons_alt'] : $img,
-						'ALT'			    => ($mode == 'icons' && !empty($img_row['icons_alt'])) ? $img_row['icons_alt'] : '',
+						'TEXT_ALT'			=> ($mode == 'icons' && !empty($img_row['icons_alt'])) ? $img_row['icons_alt'] : $img,
+						'ALT'				=> ($mode == 'icons' && !empty($img_row['icons_alt'])) ? $img_row['icons_alt'] : '',
 						'POSTING_CHECKED'	=> (!empty($img_row['display_on_posting']) || $action == 'add') ? ' checked="checked"' : '',
 					));
 				}
@@ -419,7 +422,7 @@ class acp_icons
 					{
 						// skip images where add wasn't checked
 					}
-					else if (!file_exists($phpbb_root_path . $img_path . '/' . $image))
+					else if (!isset($_images[$image]) || !is_file($phpbb_root_path . $img_path . '/' . htmlspecialchars_decode($image, ENT_COMPAT)))
 					{
 						$errors[$image] = 'SMILIE_NO_FILE';
 					}
@@ -427,7 +430,7 @@ class acp_icons
 					{
 						if ($image_width[$image] == 0 || $image_height[$image] == 0)
 						{
-							$img_size = getimagesize($phpbb_root_path . $img_path . '/' . $image);
+							$img_size = getimagesize($phpbb_root_path . $img_path . '/' . htmlspecialchars_decode($image, ENT_COMPAT));
 							$image_width[$image] = $img_size[0];
 							$image_height[$image] = $img_size[1];
 						}
@@ -435,15 +438,15 @@ class acp_icons
 						// Adjust image width/height for icons
 						if ($mode == 'icons')
 						{
-							if ($image_width[$image] > 127 && $image_width[$image] > $image_height[$image])
+							if ($image_width[$image] > self::ICON_MAX_SIZE && $image_width[$image] > $image_height[$image])
 							{
-								$image_height[$image] = (int) ($image_height[$image] * (127 / $image_width[$image]));
-								$image_width[$image] = 127;
+								$image_height[$image] = (int) ($image_height[$image] * (self::ICON_MAX_SIZE / $image_width[$image]));
+								$image_width[$image] = self::ICON_MAX_SIZE;
 							}
-							else if ($image_height[$image] > 127)
+							else if ($image_height[$image] > self::ICON_MAX_SIZE)
 							{
-								$image_width[$image] = (int) ($image_width[$image] * (127 / $image_height[$image]));
-								$image_height[$image] = 127;
+								$image_width[$image] = (int) ($image_width[$image] * (self::ICON_MAX_SIZE / $image_height[$image]));
+								$image_height[$image] = self::ICON_MAX_SIZE;
 							}
 						}
 
@@ -550,7 +553,12 @@ class acp_icons
 						trigger_error($user->lang['FORM_INVALID'] . adm_back_link($this->u_action), E_USER_WARNING);
 					}
 
-					if (!($pak_ary = @file($phpbb_root_path . $img_path . '/' . utf8_basename($pak))))
+					if (!in_array($pak, $_paks))
+					{
+						trigger_error($user->lang['PAK_FILE_NOT_READABLE'] . adm_back_link($this->u_action), E_USER_WARNING);
+					}
+
+					if (!($pak_ary = @file($phpbb_root_path . $img_path . '/' . utf8_basename(htmlspecialchars_decode($pak, ENT_COMPAT)))))
 					{
 						trigger_error($user->lang['PAK_FILE_NOT_READABLE'] . adm_back_link($this->u_action), E_USER_WARNING);
 					}
@@ -637,15 +645,34 @@ class acp_icons
 							}
 
 							// Stripslash here because it got addslashed before... (on export)
-							$img = stripslashes($data[1][0]);
+							$img = htmlspecialchars(stripslashes($data[1][0]), ENT_COMPAT, 'UTF-8', false);
 							$width = stripslashes($data[1][1]);
 							$height = stripslashes($data[1][2]);
 							$display_on_posting = stripslashes($data[1][3]);
 
 							if (isset($data[1][4]) && isset($data[1][5]))
 							{
-								$emotion = stripslashes($data[1][4]);
-								$code = stripslashes($data[1][5]);
+								$emotion = htmlspecialchars(stripslashes($data[1][4]), ENT_COMPAT, 'UTF-8', false);
+								$code = htmlspecialchars(stripslashes($data[1][5]), ENT_COMPAT, 'UTF-8', false);
+							}
+
+							// Skip if file is not known
+							if (!isset($_images[$img]))
+							{
+								continue;
+							}
+
+							// Skip if url exceeds column limit for icons
+							if ($mode == 'icons' && strlen($img) > 255)
+							{
+								continue;
+							}
+
+							// Skip if url, emotion, or code exceeds column limit for smilies or are not defined
+							if ($mode == 'smilies' &&
+								(strlen($img) > 50 || utf8_strlen($emotion) > 255 || utf8_strlen($code) > 50))
+							{
+								continue;
 							}
 
 							if ($current == 'replace' &&
@@ -654,7 +681,7 @@ class acp_icons
 							{
 								$replace_sql = ($mode == 'smilies') ? $code : $img;
 								$sql = array(
-									$fields . '_url'		=> utf8_substr(rawurlencode($img), 0, 50),
+									$fields . '_url'		=> $img,
 									$fields . '_height'		=> (int) $height,
 									$fields . '_width'		=> (int) $width,
 									'display_on_posting'	=> (int) $display_on_posting,
@@ -676,7 +703,7 @@ class acp_icons
 								++$order;
 
 								$sql = array(
-									$fields . '_url'	=> utf8_substr(rawurlencode($img), 0, 50),
+									$fields . '_url'	=> $img,
 									$fields . '_height'	=> (int) $height,
 									$fields . '_width'	=> (int) $width,
 									$fields . '_order'	=> (int) $order,
@@ -707,7 +734,7 @@ class acp_icons
 
 					foreach ($_paks as $pak)
 					{
-						$pak_options .= '<option value="' . $pak . '">' . htmlspecialchars($pak, ENT_COMPAT) . '</option>';
+						$pak_options .= '<option value="' . $pak . '">' . $pak . '</option>';
 					}
 
 					$template->assign_vars(array(
@@ -760,15 +787,15 @@ class acp_icons
 				$pak = '';
 				while ($row = $db->sql_fetchrow($result))
 				{
-					$pak .= "'" . addslashes($row[$fields . '_url']) . "', ";
-					$pak .= "'" . addslashes($row[$fields . '_width']) . "', ";
-					$pak .= "'" . addslashes($row[$fields . '_height']) . "', ";
-					$pak .= "'" . addslashes($row['display_on_posting']) . "', ";
+					$pak .= "'" . addslashes(htmlspecialchars_decode($row[$fields . '_url'], ENT_COMPAT)) . "', ";
+					$pak .= "'" . addslashes(htmlspecialchars_decode($row[$fields . '_width'], ENT_COMPAT)) . "', ";
+					$pak .= "'" . addslashes(htmlspecialchars_decode($row[$fields . '_height'], ENT_COMPAT)) . "', ";
+					$pak .= "'" . addslashes(htmlspecialchars_decode($row['display_on_posting'], ENT_COMPAT)) . "', ";
 
 					if ($mode == 'smilies')
 					{
-						$pak .= "'" . addslashes($row['emotion']) . "', ";
-						$pak .= "'" . addslashes($row['code']) . "', ";
+						$pak .= "'" . addslashes(htmlspecialchars_decode($row['emotion'], ENT_COMPAT)) . "', ";
+						$pak .= "'" . addslashes(htmlspecialchars_decode($row['code'], ENT_COMPAT)) . "', ";
 					}
 
 					$pak .= "\n";
@@ -970,12 +997,12 @@ class acp_icons
 
 			$template->assign_block_vars('items', array(
 				'S_SPACER'		=> (!$spacer && !$row['display_on_posting']) ? true : false,
-				'ALT_TEXT'		=> $alt_text,
-				'IMG_SRC'		=> $phpbb_root_path . $img_path . '/' . $row[$fields . '_url'],
+				'ALT_TEXT'		=> htmlspecialchars($alt_text, ENT_COMPAT, 'UTF-8', false),
+				'IMG_SRC'		=> $phpbb_root_path . $img_path . '/' . htmlspecialchars($row[$fields . '_url'], ENT_COMPAT, 'UTF-8', false),
 				'WIDTH'			=> $row[$fields . '_width'],
 				'HEIGHT'		=> $row[$fields . '_height'],
-				'CODE'			=> (isset($row['code'])) ? $row['code'] : '',
-				'EMOTION'		=> (isset($row['emotion'])) ? $row['emotion'] : '',
+				'CODE'			=> (isset($row['code'])) ? htmlspecialchars($row['code'], ENT_COMPAT, 'UTF-8', false) : '',
+				'EMOTION'		=> (isset($row['emotion'])) ? htmlspecialchars($row['emotion'], ENT_COMPAT, 'UTF-8', false) : '',
 				'U_EDIT'		=> $this->u_action . '&amp;action=edit&amp;id=' . $row[$fields . '_id'],
 				'U_DELETE'		=> $this->u_action . '&amp;action=delete&amp;id=' . $row[$fields . '_id'],
 				'U_MOVE_UP'		=> $this->u_action . '&amp;action=move_up&amp;id=' . $row[$fields . '_id'] . '&amp;start=' . $pagination_start . '&amp;hash=' . generate_link_hash('acp_icons'),

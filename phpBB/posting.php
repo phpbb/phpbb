@@ -646,6 +646,9 @@ $plupload = $phpbb_container->get('plupload');
 $mimetype_guesser = $phpbb_container->get('mimetype.guesser');
 $message_parser->set_plupload($plupload);
 
+$form_enctype = (@ini_get('file_uploads') == '0' || strtolower(@ini_get('file_uploads')) == 'off' || !$config['allow_attachments'] || !$auth->acl_get('u_attach') || !$auth->acl_get('f_attach', $forum_id)) ? '' : ' enctype="multipart/form-data"';
+$attachments_allowed = ($auth->acl_get('f_attach', $forum_id) && $auth->acl_get('u_attach') && $config['allow_attachments'] && $form_enctype);
+
 if (isset($post_data['post_text']))
 {
 	$message_parser->message = &$post_data['post_text'];
@@ -680,9 +683,12 @@ unset($uninit);
 
 // Always check if the submitted attachment data is valid and belongs to the user.
 // Further down (especially in submit_post()) we do not check this again.
-$message_parser->get_submitted_attachment_data($post_data['poster_id']);
+if ($attachments_allowed)
+{
+	$message_parser->get_submitted_attachment_data($post_data['poster_id'], ($mode == 'edit') ? (int) $post_id : 0);
+}
 
-if ($post_data['post_attachment'] && !$submit && !$refresh && !$preview && $mode == 'edit')
+if ($post_data['post_attachment'] && $mode == 'edit' && (!$attachments_allowed || (!$submit && !$refresh && !$preview)))
 {
 	// Do not change to SELECT *
 	$sql = 'SELECT attach_id, is_orphan, attach_comment, real_filename, filesize
@@ -943,6 +949,13 @@ $bbcode_utils = $phpbb_container->get('text_formatter.utils');
 
 if ($submit || $preview || $refresh)
 {
+	// check form
+	$form_key_valid = !($submit || $preview) || check_form_key('posting');
+	if (!$form_key_valid)
+	{
+		$error[] = $user->lang['FORM_INVALID'];
+	}
+
 	$post_data['topic_cur_post_id']	= $request->variable('topic_cur_post_id', 0);
 	$post_data['post_subject']		= $request->variable('subject', '', true);
 	$message_parser->message		= $request->variable('message', '', true);
@@ -951,8 +964,14 @@ if ($submit || $preview || $refresh)
 	$post_data['post_edit_reason']	= ($request->variable('edit_reason', false, false, \phpbb\request\request_interface::POST) && $mode == 'edit' && $auth->acl_get('m_edit', $forum_id)) ? $request->variable('edit_reason', '', true) : '';
 
 	$post_data['orig_topic_type']	= $post_data['topic_type'];
-	$post_data['topic_type']		= $request->variable('topic_type', (($mode != 'post') ? (int) $post_data['topic_type'] : POST_NORMAL));
-	$post_data['topic_time_limit']	= $request->variable('topic_time_limit', (($mode != 'post') ? (int) $post_data['topic_time_limit'] : 0));
+	$post_data['orig_topic_time_limit'] = $post_data['topic_time_limit'];
+
+	if ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_id))
+	{
+		$post_data['topic_type'] = $request->variable('topic_type', (($mode != 'post') ? (int) $post_data['topic_type'] : POST_NORMAL));
+		$post_data['topic_time_limit'] = $request->variable('topic_time_limit', (($mode != 'post') ? (int) $post_data['topic_time_limit'] : 0));
+		$post_data['topic_time_limit'] = max($post_data['topic_time_limit'], 0);
+	}
 
 	if ($post_data['enable_icons'] && $auth->acl_get('f_icons', $forum_id))
 	{
@@ -1047,9 +1066,15 @@ if ($submit || $preview || $refresh)
 	}
 
 	// Parse Attachments - before checksum is calculated
-	if ($message_parser->check_attachment_form_token($language, $request, 'posting'))
+	if ($form_key_valid && $attachments_allowed && $message_parser->check_attachment_form_token($language, $request, 'posting'))
 	{
 		$message_parser->parse_attachments('fileupload', $mode, $forum_id, $submit, $preview, $refresh);
+	}
+
+	// Check attachment quota against the actually submitted attachments
+	if ($submit && !phpbb_check_attachment_quota($mode, $message_parser->attachment_data, (int) $post_id, (int) $forum_id))
+	{
+		$error[] = $language->lang('TOO_MANY_ATTACHMENTS', phpbb_get_attachment_quota($config));
 	}
 
 	/**
@@ -1229,12 +1254,6 @@ if ($submit || $preview || $refresh)
 		}
 	}
 
-	// check form
-	if (($submit || $preview) && !check_form_key('posting'))
-	{
-		$error[] = $user->lang['FORM_INVALID'];
-	}
-
 	if ($submit && $mode == 'edit' && $post_data['post_visibility'] == ITEM_DELETED && !$request->is_set_post('delete') && $auth->acl_get('m_approve', $forum_id))
 	{
 		$is_first_post = ($post_id <= $post_data['topic_first_post_id'] || !$post_data['topic_posts_approved']);
@@ -1352,29 +1371,58 @@ if ($submit || $preview || $refresh)
 		$poll = array();
 	}
 
-	// Check topic type
-	if ($post_data['topic_type'] != POST_NORMAL && ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_id)))
+	if (!in_array($post_data['topic_type'], [POST_NORMAL, POST_STICKY, POST_ANNOUNCE, POST_GLOBAL]))
+	{
+		$post_data['topic_type'] = $post_data['orig_topic_type'];
+		$post_data['topic_time_limit'] = $post_data['orig_topic_time_limit'];
+	}
+
+	// Check topic type and time limit if they are changing
+	if (($post_data['topic_type'] != $post_data['orig_topic_type'] || $post_data['topic_time_limit'] != $post_data['orig_topic_time_limit'])
+		&& ($mode == 'post' || ($mode == 'edit' && $post_data['topic_first_post_id'] == $post_id)))
 	{
 		switch ($post_data['topic_type'])
 		{
 			case POST_GLOBAL:
-				$auth_option = 'f_announce_global';
+				$target_auth_option = 'f_announce_global';
 			break;
 
 			case POST_ANNOUNCE:
-				$auth_option = 'f_announce';
+				$target_auth_option = 'f_announce';
 			break;
 
 			case POST_STICKY:
-				$auth_option = 'f_sticky';
+				$target_auth_option = 'f_sticky';
 			break;
 
 			default:
-				$auth_option = '';
+				$target_auth_option = '';
 			break;
 		}
 
-		if ($auth_option != '' && !$auth->acl_get($auth_option, $forum_id))
+		// Changing the topic type for any non-normal topic requires the source permission as well,
+		// e.g. changing a sticky topic to an announcement requires f_sticky and f_announce.
+		switch ($post_data['orig_topic_type'])
+		{
+			case POST_ANNOUNCE:
+				$orig_auth_option = 'f_announce';
+			break;
+
+			case POST_GLOBAL:
+				$orig_auth_option = 'f_announce_global';
+			break;
+
+			case POST_STICKY:
+				$orig_auth_option = 'f_sticky';
+			break;
+
+			default:
+				$orig_auth_option = '';
+			break;
+		}
+
+		if (($target_auth_option != '' && !$auth->acl_get($target_auth_option, $forum_id)) ||
+			($orig_auth_option != '' && !$auth->acl_get($orig_auth_option, $forum_id)))
 		{
 			// There is a special case where a user edits his post whereby the topic type got changed by an admin/mod.
 			// Another case would be a mod not having sticky permissions for example but edit permissions.
@@ -1382,10 +1430,11 @@ if ($submit || $preview || $refresh)
 			{
 				// To prevent non-authed users messing around with the topic type we reset it to the original one.
 				$post_data['topic_type'] = $post_data['orig_topic_type'];
+				$post_data['topic_time_limit'] = $post_data['orig_topic_time_limit'];
 			}
 			else
 			{
-				$error[] = $user->lang['CANNOT_POST_' . str_replace('F_', '', strtoupper($auth_option))];
+				$error[] = $user->lang['CANNOT_POST_' . str_replace('F_', '', strtoupper($target_auth_option))];
 			}
 		}
 	}
@@ -1926,7 +1975,6 @@ if (isset($captcha) && $captcha->is_solved() !== false)
 	$s_hidden_fields .= build_hidden_fields($captcha->get_hidden_fields());
 }
 
-$form_enctype = (@ini_get('file_uploads') == '0' || strtolower(@ini_get('file_uploads')) == 'off' || !$config['allow_attachments'] || !$auth->acl_get('u_attach') || !$auth->acl_get('f_attach', $forum_id)) ? '' : ' enctype="multipart/form-data"';
 add_form_key('posting');
 
 /** @var \phpbb\controller\helper $controller_helper */
@@ -2099,16 +2147,14 @@ extract($phpbb_dispatcher->trigger_event('core.posting_modify_template_vars', co
 $template->assign_vars($page_data);
 
 // Show attachment box for adding attachments if true
-$allowed = ($auth->acl_get('f_attach', $forum_id) && $auth->acl_get('u_attach') && $config['allow_attachments'] && $form_enctype);
-
-if ($allowed)
+if ($attachments_allowed)
 {
 	$max_files = ($auth->acl_get('a_') || $auth->acl_get('m_', $forum_id)) ? 0 : (int) $config['max_attachments'];
 	$plupload->configure($cache, $template, $s_action, $forum_id, $max_files);
 }
 
 // Attachment entry
-posting_gen_attachment_entry($attachment_data, $filename_data, $allowed, $forum_id);
+posting_gen_attachment_entry($attachment_data, $filename_data, $attachments_allowed, $forum_id);
 
 // Output page ...
 page_header($page_title);

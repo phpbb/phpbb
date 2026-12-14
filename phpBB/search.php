@@ -249,7 +249,7 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 
 	// Consider if there are any forums where can read forum = no, can read topics = yes
 	// In these cases, the user should see the topic title in the search results but not the link to the topic (or any posts) because they don't have the permissions
-	if ($request->variable('sr', '') == 'topics' && $search_fields == 'titleonly')
+	if ($show_results == 'topics' && $search_fields == 'titleonly')
 	{
 		// The user could get here from a quick search through the viewforum page, or by doing a main search displayed by topics and searching only the topic titles.
 		// Allow the 'can read topics = yes' forums back in to the search by removing from $ex_fid_ary any of the 'can read topics' forums
@@ -268,12 +268,18 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 
 	$right_id = 0;
 	$reset_search_forum = true;
+	$unlocked_forum_ids = [];
 	while ($row = $db->sql_fetchrow($result))
 	{
-		if ($row['forum_password'] && $row['user_id'] != $user->data['user_id'])
+		if ($row['forum_password'])
 		{
-			$ex_fid_ary[] = (int) $row['forum_id'];
-			continue;
+			if ($row['user_id'] != $user->data['user_id'])
+			{
+				$ex_fid_ary[] = (int) $row['forum_id'];
+				continue;
+			}
+
+			$unlocked_forum_ids[] = (int) $row['forum_id'];
 		}
 
 		// Exclude forums from active topics
@@ -923,14 +929,38 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 			// If we have some shadow topics, update the rowset to reflect their topic information
 			if (count($shadow_topic_list))
 			{
-				$sql = 'SELECT *
-					FROM ' . TOPICS_TABLE . '
-					WHERE ' . $db->sql_in_set('topic_id', array_keys($shadow_topic_list));
+				$sql_array = [
+					'SELECT'	=> 't.*, f.forum_password',
+					'FROM'		=> [
+						TOPICS_TABLE		=> 't'
+					],
+					'LEFT_JOIN'	=> [[
+						'FROM'	=> [FORUMS_TABLE => 'f'],
+						'ON'	=> 'f.forum_id = t.forum_id',
+					]],
+					'WHERE'		=> $db->sql_in_set('t.topic_id', array_keys($shadow_topic_list)),
+				];
+
+				$sql = $db->sql_build_query('SELECT', $sql_array);
 				$result = $db->sql_query($sql);
 
 				while ($row = $db->sql_fetchrow($result))
 				{
 					$orig_topic_id = $shadow_topic_list[$row['topic_id']];
+
+					// Do not include those topics the user has no permission to access
+					if (!$auth->acl_gets('f_read', 'f_list_topics', $row['forum_id']))
+					{
+						unset($rowset[$orig_topic_id]);
+						continue;
+					}
+
+					// Keep the shadow topic data if the moved topic itself is not visible or in a locked password forum
+					if (!$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row) ||
+						(!empty($row['forum_password']) && !in_array((int) $row['forum_id'], $unlocked_forum_ids)))
+					{
+						continue;
+					}
 
 					// We want to retain some values
 					$row = array_merge($row, array(
@@ -938,6 +968,9 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 						'topic_status'		=> $rowset[$orig_topic_id]['topic_status'],
 						'forum_name'		=> $rowset[$orig_topic_id]['forum_name'])
 					);
+
+					// Forum password no longer needed
+					unset($row['forum_password']);
 
 					$rowset[$orig_topic_id] = $row;
 				}

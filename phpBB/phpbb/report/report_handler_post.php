@@ -13,11 +13,18 @@
 
 namespace phpbb\report;
 
+use phpbb\auth\auth;
+use phpbb\config\config;
+use phpbb\content_visibility;
+use phpbb\db\driver\driver_interface;
+use phpbb\event\dispatcher_interface;
+use phpbb\notification\manager;
 use phpbb\report\exception\invalid_report_exception;
 use phpbb\report\exception\empty_report_exception;
 use phpbb\report\exception\already_reported_exception;
 use phpbb\report\exception\entity_not_found_exception;
 use phpbb\report\exception\report_permission_denied_exception;
+use phpbb\user;
 
 class report_handler_post extends report_handler
 {
@@ -110,7 +117,7 @@ class report_handler_post extends report_handler
 		$report_data = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		if (!$report_data)
+		if (!$report_data || !$this->content_visibility->is_visible('post', $report_data['forum_id'], $report_data))
 		{
 			throw new entity_not_found_exception('POST_NOT_EXIST');
 		}
@@ -163,6 +170,16 @@ class report_handler_post extends report_handler
 			}
 		}
 		unset($acl_check_ary);
+
+		if (!$this->content_visibility->is_visible('post', $forum_id, $report_data))
+		{
+			throw new entity_not_found_exception('POST_NOT_EXIST');
+		}
+
+		if ($forum_data['forum_password'])
+		{
+			login_forum_box($forum_data);
+		}
 
 		if ($report_data['post_reported'])
 		{

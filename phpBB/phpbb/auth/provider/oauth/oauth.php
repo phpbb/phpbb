@@ -286,6 +286,16 @@ class oauth extends base
 				];
 			}
 
+			// User inactive
+			if ($row['user_type'] == USER_INACTIVE || $row['user_type'] == USER_IGNORE)
+			{
+				return [
+					'status'		=> LOGIN_ERROR_ACTIVE,
+					'error_msg'		=> 'ACTIVE_ERROR',
+					'user_row'		=> $row,
+				];
+			}
+
 			/**
 			 * Check if the user is banned.
 			 * The fourth parameter (return) has to be true, otherwise the OAuth login is still called and
@@ -633,6 +643,12 @@ class oauth extends base
 	 */
 	protected function link_account_auth_link(array $link_data, $service_name)
 	{
+		// Only registered users can link their account to an external service
+		if (empty($this->user->data['is_registered']) || (int) $this->user->data['user_id'] === ANONYMOUS)
+		{
+			return 'LOGIN_LINK_MISSING_DATA';
+		}
+
 		$storage = new token_storage($this->db, $this->user, $this->oauth_token_table, $this->oauth_state_table);
 		$query = [
 			'oauth_service' => $link_data['oauth_service'],
