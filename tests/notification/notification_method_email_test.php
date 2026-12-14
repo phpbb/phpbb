@@ -375,6 +375,70 @@ class notification_method_email_test extends phpbb_tests_notification_base
 		)));
 	}
 
+	public function test_notification_email_immediate_mode_dispatches_jobs()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_notification_emails');
+
+		$this->config['email_enable'] = 1;
+		$this->config['email_package_size'] = 0;
+
+		$user_loader = $this->createMock(\phpbb\user_loader::class);
+		$user_loader->method('get_user')
+			->willReturnCallback(function ($user_id) {
+				return [
+					'user_id'		=> $user_id,
+					'user_email'	=> 'user' . $user_id . '@example.com',
+					'username'		=> 'User ' . $user_id,
+					'user_lang'		=> 'en',
+					'user_type'		=> USER_NORMAL,
+					'user_inactive_reason'	=> 0,
+				];
+			});
+
+		$user_loader_property = new \ReflectionProperty(\phpbb\notification\method\messenger_base::class, 'user_loader');
+		$user_loader_property->setValue($this->notification_method_email, $user_loader);
+
+		$this->notification_method_email->expects($this->never())
+			->method('notify_using_messenger');
+
+		$this->job_queue->expects($this->never())
+			->method('enqueue');
+
+		$this->job_queue->expects($this->once())
+			->method('dispatch')
+			->with(
+				'email.notification',
+				$this->callback(function (array $data) {
+					return $data['type_name'] === 'notification.type.post'
+						&& $data['template'] === 'topic_notify'
+						&& is_array($data['template_vars'])
+						&& isset($data['template_vars']['TOPIC_TITLE'], $data['template_vars']['U_VIEW_POST']);
+				}),
+				$this->callback(function (array $recipients) {
+					return count($recipients) === 5 && $recipients[0]['user_id'] === 2;
+				}),
+				\phpbb\messenger\job\handler_interface::PRIORITY_HIGH
+			)
+			->willReturn(true);
+
+		$this->notifications->add_notifications('notification.type.post', [
+			'forum_id'		=> '1',
+			'post_id'		=> '2',
+			'topic_id'		=> '1',
+			'post_time'		=> 1349413322,
+			'poster_id'		=> 1,
+			'topic_title'	=> '',
+			'post_subject'	=> '',
+			'post_username'	=> '',
+			'forum_name'	=> '',
+		]);
+
+		$this->assertEquals(5, count($this->notification_method_email->get_notified_users(
+			$this->notifications->get_notification_type_id('notification.type.post'),
+			['item_id' => 2]
+		)));
+	}
+
 	public function test_notification_job_is_skipped_when_template_variables_fail()
 	{
 		$this->db->sql_query('DELETE FROM phpbb_notification_emails');

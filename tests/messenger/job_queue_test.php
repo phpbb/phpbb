@@ -116,6 +116,112 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame('high', $this->handler->jobs[0]['data']['name']);
 	}
 
+	public function test_process_ages_waiting_jobs()
+	{
+		$normal_job = $this->job_queue->enqueue('test.job', ['name' => 'normal'], $this->get_recipients(3), handler_interface::PRIORITY_NORMAL);
+		$this->job_queue->enqueue('test.job', ['name' => 'high'], $this->get_recipients(3), handler_interface::PRIORITY_HIGH);
+
+		$aged_at = time() - queue::PRIORITY_AGING_INTERVAL * 10;
+		$this->db->sql_query('UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_created'	=> $aged_at,
+				'job_aged_at'	=> $aged_at,
+			]) . '
+			WHERE job_id = ' . $normal_job);
+
+		$this->assertSame(1, $this->job_queue->process());
+		$this->assertSame('normal', $this->handler->jobs[0]['data']['name']);
+		$this->assertSame(queue::PRIORITY_MIN, $this->get_job_priority($normal_job));
+	}
+
+	public function test_process_respects_priority_quota()
+	{
+		$other_handler = new phpbb_messenger_job_queue_test_handler();
+		$container = new phpbb_mock_container_builder();
+		$container->set('test.handler', $this->handler);
+		$container->set('other.handler', $other_handler);
+
+		$handler_collection = new handler_collection($container, $this->config);
+		$handler_collection->add('test.handler', $this->get_handler_attributes());
+		$handler_collection->add('other.handler', array_merge($this->get_handler_attributes(), [
+			'type'		=> 'other.job',
+			'method'	=> 'other',
+		]));
+
+		$job_queue = new queue(
+			$this->config,
+			$this->db,
+			$handler_collection,
+			$this->jobs_table,
+			$this->recipients_table,
+			$this->createMock(\phpbb\log\log_interface::class)
+		);
+
+		$job_queue->enqueue('test.job', ['name' => 'high'], $this->get_recipients(1), handler_interface::PRIORITY_HIGH);
+		$job_queue->enqueue('other.job', ['name' => 'high'], $this->get_recipients(1), handler_interface::PRIORITY_HIGH);
+		$normal_job = $job_queue->enqueue('other.job', ['name' => 'normal'], $this->get_recipients(1), handler_interface::PRIORITY_NORMAL);
+
+		$this->assertSame(2, $job_queue->process());
+		$this->assertSame('high', $this->handler->jobs[0]['data']['name']);
+		$this->assertSame('normal', $other_handler->jobs[0]['data']['name']);
+		$this->assertSame(0, $this->count_job_rows($normal_job));
+		$this->assertSame(1, $this->count_rows($this->jobs_table));
+	}
+
+	public function test_dispatch_sends_job_immediately_without_queue()
+	{
+		$this->config['test_package_size'] = 0;
+
+		$this->assertTrue($this->job_queue->dispatch('test.job', ['name' => 'immediate'], $this->get_recipients(3)));
+		$this->assertSame(3, $this->handler->sent_count);
+		$this->assertSame('immediate', $this->handler->jobs[0]['data']['name']);
+		$this->assertSame(3, $this->handler->jobs[0]['job_package_size']);
+		$this->assertSame(0, $this->count_rows($this->jobs_table));
+		$this->assertSame(0, $this->count_rows($this->recipients_table));
+		$this->assertSame(0, $this->config['messenger_jobs_pending']);
+	}
+
+	public function test_dispatch_invalid_handler_or_failure_returns_false()
+	{
+		$this->config['test_enabled'] = 0;
+		$this->assertFalse($this->job_queue->dispatch('test.job', [], $this->get_recipients(1)));
+		$this->assertSame(0, $this->handler->sent_count);
+
+		$this->config['test_enabled'] = 1;
+		$this->handler->throw = true;
+		$this->assertFalse($this->job_queue->dispatch('test.job', [], $this->get_recipients(1)));
+	}
+
+	public function test_process_skips_locked_job_and_reclaims_expired_lock()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->set_job_lock($job_id, 'other-worker', time() + 600);
+
+		$this->assertSame(0, $this->job_queue->process());
+		$this->assertSame(0, $this->handler->sent_count);
+		$this->assertSame(1, $this->count_job_rows($job_id));
+
+		$this->set_job_lock($job_id, 'other-worker', time() - 1);
+
+		$this->assertSame(1, $this->job_queue->process());
+		$this->assertSame(1, $this->handler->sent_count);
+		$this->assertSame(0, $this->count_job_rows($job_id));
+	}
+
+	public function test_process_releases_lock_on_failure()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->handler->throw = true;
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame(1, (int) $job['job_attempts']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
+	}
+
 	public function test_disabled_handler_does_not_queue()
 	{
 		$this->config['test_enabled'] = 0;
@@ -287,16 +393,37 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->db->sql_query($sql);
 	}
 
-	protected function get_job_status(int $job_id): int
+	protected function get_job(int $job_id): array
 	{
-		$sql = 'SELECT job_status
+		$sql = 'SELECT *
 			FROM ' . $this->jobs_table . '
 			WHERE job_id = ' . $job_id;
 		$result = $this->db->sql_query($sql);
-		$status = (int) $this->db->sql_fetchfield('job_status');
+		$job = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		return $status;
+		return $job ?: [];
+	}
+
+	protected function get_job_status(int $job_id): int
+	{
+		return (int) ($this->get_job($job_id)['job_status'] ?? 0);
+	}
+
+	protected function get_job_priority(int $job_id): int
+	{
+		return (int) ($this->get_job($job_id)['job_priority'] ?? 0);
+	}
+
+	protected function set_job_lock(int $job_id, string $worker, int $locked_until): void
+	{
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_worker'		=> $worker,
+				'job_locked_until'	=> $locked_until,
+			]) . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
 	}
 
 	protected function get_job_attempts(int $job_id): int
@@ -354,9 +481,15 @@ class phpbb_messenger_job_queue_test_handler implements handler_interface
 {
 	public $jobs = [];
 	public $sent_count = 0;
+	public $throw = false;
 
 	public function send(array $job, array $recipients): array
 	{
+		if ($this->throw)
+		{
+			throw new \RuntimeException('Handler failure.');
+		}
+
 		$this->jobs[] = $job;
 		$this->sent_count += count($recipients);
 

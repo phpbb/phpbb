@@ -40,6 +40,26 @@ class queue
 	/** @var int Maximum number of failed jobs removed per cleanup run */
 	public const CLEANUP_LIMIT = 1000;
 
+	/** @var int Priority aging interval in seconds */
+	public const PRIORITY_AGING_INTERVAL = 300;
+
+	/** @var int Priority change per aging interval */
+	public const PRIORITY_AGING_STEP = 5;
+
+	/** @var int Lowest priority value reached by aging */
+	public const PRIORITY_MIN = 0;
+
+	/** @var int Job lease time in seconds for parallel workers */
+	public const JOB_LEASE_TIME = 3600;
+
+	/**
+	 * @var array<int,int> Maximum number of jobs of a priority processed per
+	 *                    process() call. Priorities not listed are unlimited.
+	 */
+	public const PRIORITY_QUOTAS = [
+		handler_interface::PRIORITY_HIGH => 1,
+	];
+
 	/** @var config */
 	protected $config;
 
@@ -60,6 +80,9 @@ class queue
 
 	/** @var log_interface|null */
 	protected $log;
+
+	/** @var string Identifier of the current queue worker */
+	protected $worker_id = '';
 
 	/**
 	 * Constructor.
@@ -123,6 +146,9 @@ class queue
 			'job_attempts'		=> 0,
 			'job_available_at'	=> $now,
 			'job_last_error'	=> '',
+			'job_aged_at'		=> $now,
+			'job_worker'		=> '',
+			'job_locked_until'	=> 0,
 		];
 
 		$this->config->set('messenger_jobs_pending', 1, false);
@@ -152,6 +178,103 @@ class queue
 	}
 
 	/**
+	 * Send a job immediately through its handler without storing it in the queue.
+	 *
+	 * This is used for immediate email delivery when queuing is disabled. The
+	 * handler receives the same job structure as a queued job, but all
+	 * recipients are processed in one call.
+	 *
+	 * @param string $job_type Handler job type
+	 * @param array $job_data Job payload
+	 * @param array $recipients Recipient rows
+	 * @param int|null $priority Job priority, defaults to the job type priority
+	 * @return bool Whether the job was handled and all recipients were processed
+	 */
+	public function dispatch(string $job_type, array $job_data, array $recipients, int|null $priority = null): bool
+	{
+		if (!count($recipients))
+		{
+			return true;
+		}
+
+		$metadata = $this->handler_collection->get_metadata($job_type);
+
+		if ($metadata === null || !$metadata->is_enabled())
+		{
+			return false;
+		}
+
+		$handler = $this->get_handler($job_type);
+
+		if ($handler === null)
+		{
+			$error = 'Invalid handler for job type ' . $job_type;
+			if ($this->log)
+			{
+				$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
+			}
+			return false;
+		}
+
+		$now = time();
+		$job = [
+			'job_id'			=> 0,
+			'job_type'			=> $metadata->get_type(),
+			'job_method'		=> $metadata->get_method(),
+			'job_created'		=> $now,
+			'job_updated'		=> $now,
+			'job_data'			=> serialize($job_data),
+			'job_chunk_size'	=> $metadata->get_chunk_size(),
+			'job_package_size'	=> count($recipients),
+			'job_total'			=> count($recipients),
+			'job_sent'			=> 0,
+			'job_priority'		=> $priority ?? $metadata->get_priority(),
+			'job_status'		=> self::JOB_STATUS_PENDING,
+			'job_attempts'		=> 0,
+			'job_available_at'	=> $now,
+			'job_last_error'	=> '',
+			'job_aged_at'		=> $now,
+			'job_worker'		=> '',
+			'job_locked_until'	=> 0,
+			'data'				=> $job_data,
+		];
+
+		$recipient_rows = [];
+		foreach (array_values($recipients) as $index => $recipient)
+		{
+			$recipient_rows[] = [
+				'recipient_id'		=> $index + 1,
+				'job_id'			=> 0,
+				'user_id'			=> (int) ($recipient['user_id'] ?? 0),
+				'address'			=> (string) ($recipient['address'] ?? ''),
+				'name'				=> (string) ($recipient['name'] ?? ''),
+				'lang'				=> (string) ($recipient['lang'] ?? ''),
+				'recipient_data'	=> isset($recipient['data']) ? serialize($recipient['data']) : '',
+			];
+		}
+
+		try
+		{
+			$consumed = $handler->send($job, $recipient_rows);
+		}
+		catch (\Throwable $e)
+		{
+			if ($this->log)
+			{
+				$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$e->getMessage()]);
+			}
+			return false;
+		}
+
+		$consumed = array_values(array_unique(array_map('intval', $consumed)));
+		$expected = array_map('intval', array_column($recipient_rows, 'recipient_id'));
+		sort($consumed);
+		sort($expected);
+
+		return $consumed === $expected;
+	}
+
+	/**
 	 * Process one batch of jobs.
 	 *
 	 * One job per messenger method is processed per call. This keeps email
@@ -163,13 +286,16 @@ class queue
 	public function process(): int
 	{
 		$this->cleanup();
+		$this->age_jobs();
 
+		$this->worker_id = bin2hex(random_bytes(16));
 		$processed = 0;
+		$priority_counts = [];
 		$methods = $this->handler_collection->get_methods();
 
 		foreach ($methods as $method)
 		{
-			$processed += $this->process_method($method);
+			$processed += $this->process_method($method, $priority_counts);
 		}
 
 		$this->config->set('last_messenger_job_run', time(), false);
@@ -363,6 +489,9 @@ class queue
 				'job_available_at'	=> time(),
 				'job_updated'		=> time(),
 				'job_last_error'	=> '',
+				'job_aged_at'		=> time(),
+				'job_worker'		=> '',
+				'job_locked_until'	=> 0,
 			]) . '
 			WHERE job_id = ' . $job_id;
 		$this->db->sql_query($sql);
@@ -373,19 +502,99 @@ class queue
 	}
 
 	/**
+	 * Lower the priority of pending jobs that have been waiting for a while.
+	 *
+	 * Aging keeps lower priority jobs, such as mass email, from being starved
+	 * by a continuous stream of high priority notification jobs.
+	 *
+	 * @return int Number of aged jobs
+	 */
+	protected function age_jobs(): int
+	{
+		$now = time();
+		$threshold = $now - self::PRIORITY_AGING_INTERVAL;
+
+		$sql = 'SELECT job_id, job_priority, job_aged_at, job_created
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . self::JOB_STATUS_PENDING . '
+				AND job_priority > ' . self::PRIORITY_MIN . '
+				AND (
+					(job_aged_at > 0 AND job_aged_at <= ' . $threshold . ')
+					OR (job_aged_at = 0 AND job_created > 0 AND job_created <= ' . $threshold . ')
+				)';
+		$result = $this->db->sql_query($sql);
+		$aged = 0;
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$aged_at = (int) $row['job_aged_at'] ?: (int) $row['job_created'];
+			$steps = intdiv($now - $aged_at, self::PRIORITY_AGING_INTERVAL);
+
+			if ($steps <= 0)
+			{
+				continue;
+			}
+
+			$priority = max(self::PRIORITY_MIN, (int) $row['job_priority'] - $steps * self::PRIORITY_AGING_STEP);
+			$next_aged_at = $aged_at + $steps * self::PRIORITY_AGING_INTERVAL;
+
+			$sql = 'UPDATE ' . $this->jobs_table . '
+				SET ' . $this->db->sql_build_array('UPDATE', [
+					'job_priority'	=> $priority,
+					'job_aged_at'	=> $next_aged_at,
+				]) . '
+				WHERE job_id = ' . (int) $row['job_id'];
+			$this->db->sql_query($sql);
+
+			$aged++;
+		}
+		$this->db->sql_freeresult($result);
+
+		return $aged;
+	}
+
+	/**
 	 * Process one job for the given messenger method.
 	 *
 	 * @param string $method Messenger method
+	 * @param array $priority_counts Processed job counts indexed by priority
 	 * @return int Number of processed jobs
 	 */
-	protected function process_method(string $method): int
+	protected function process_method(string $method, array &$priority_counts): int
 	{
-		$job = $this->get_next_job($method);
-
-		if (!$job)
+		$excluded_priorities = [];
+		foreach (self::PRIORITY_QUOTAS as $priority => $quota)
 		{
-			return 0;
+			if ($quota > 0 && ($priority_counts[$priority] ?? 0) >= $quota)
+			{
+				$excluded_priorities[] = (int) $priority;
+			}
 		}
+
+		$excluded_ids = [];
+		$job = false;
+
+		while (true)
+		{
+			$candidate = $this->get_next_job($method, $excluded_priorities, $excluded_ids);
+
+			if (!$candidate)
+			{
+				return 0;
+			}
+
+			$job_id = (int) $candidate['job_id'];
+			if ($this->claim_job($job_id))
+			{
+				$job = $candidate;
+				break;
+			}
+
+			// Another worker claimed the job between selection and claim.
+			$excluded_ids[] = $job_id;
+		}
+
+		$priority = (int) $job['job_priority'];
 
 		$metadata = $this->handler_collection->get_metadata($job['job_type']);
 
@@ -397,6 +606,7 @@ class queue
 
 		if (!$metadata->is_enabled())
 		{
+			$this->release_job((int) $job['job_id']);
 			return 0;
 		}
 
@@ -414,6 +624,7 @@ class queue
 		if (!count($recipients))
 		{
 			$this->delete_job((int) $job['job_id']);
+			$priority_counts[$priority] = ($priority_counts[$priority] ?? 0) + 1;
 			return 1;
 		}
 
@@ -442,6 +653,8 @@ class queue
 				'job_updated'		=> time(),
 				'job_attempts'		=> 0,
 				'job_last_error'	=> '',
+				'job_worker'		=> '',
+				'job_locked_until'	=> 0,
 			]) . '
 			WHERE job_id = ' . (int) $job['job_id'];
 		$this->db->sql_query($sql);
@@ -451,23 +664,96 @@ class queue
 			$this->delete_job((int) $job['job_id']);
 		}
 
+		$priority_counts[$priority] = ($priority_counts[$priority] ?? 0) + 1;
+
 		return 1;
+	}
+
+	/**
+	 * Claim a job for this worker.
+	 *
+	 * @param int $job_id Job ID
+	 * @return bool Whether the job was claimed
+	 */
+	protected function claim_job(int $job_id): bool
+	{
+		$now = time();
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_worker'		=> $this->get_worker_id(),
+				'job_locked_until'	=> $now + self::JOB_LEASE_TIME,
+			]) . '
+			WHERE job_id = ' . $job_id . '
+				AND job_status = ' . self::JOB_STATUS_PENDING . '
+				AND job_available_at <= ' . $now . '
+				AND (job_locked_until = 0 OR job_locked_until <= ' . $now . ')';
+		$this->db->sql_query($sql);
+
+		return $this->db->sql_affectedrows() === 1;
+	}
+
+	/**
+	 * Release the lock of a job claimed by this worker.
+	 *
+	 * @param int $job_id Job ID
+	 * @return void
+	 */
+	protected function release_job(int $job_id): void
+	{
+		$sql = 'UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_worker'		=> '',
+				'job_locked_until'	=> 0,
+			]) . '
+			WHERE job_id = ' . $job_id . '
+				AND job_worker = \'' . $this->db->sql_escape($this->get_worker_id()) . '\'';
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Get the identifier of the current worker.
+	 *
+	 * @return string
+	 */
+	protected function get_worker_id(): string
+	{
+		if ($this->worker_id === '')
+		{
+			$this->worker_id = bin2hex(random_bytes(16));
+		}
+
+		return $this->worker_id;
 	}
 
 	/**
 	 * Get the next job for a messenger method.
 	 *
 	 * @param string $method Messenger method
+	 * @param int[] $excluded_priorities Priorities to skip
+	 * @param int[] $excluded_ids Job IDs to skip
 	 * @return array|false Job row
 	 */
-	protected function get_next_job(string $method)
+	protected function get_next_job(string $method, array $excluded_priorities = [], array $excluded_ids = [])
 	{
+		$now = time();
 		$sql = 'SELECT *
 			FROM ' . $this->jobs_table . '
 			WHERE job_method = \'' . $this->db->sql_escape($method) . '\'
 				AND job_status = ' . self::JOB_STATUS_PENDING . '
-				AND job_available_at <= ' . time() . '
-			ORDER BY job_priority ASC, job_created ASC, job_id ASC';
+				AND job_available_at <= ' . $now . '
+				AND (job_locked_until = 0 OR job_locked_until <= ' . $now . ')';
+
+		if (count($excluded_priorities))
+		{
+			$sql .= ' AND ' . $this->db->sql_in_set('job_priority', array_map('intval', $excluded_priorities), true);
+		}
+
+		if (count($excluded_ids))
+		{
+			$sql .= ' AND ' . $this->db->sql_in_set('job_id', array_map('intval', $excluded_ids), true);
+		}
+
+		$sql .= ' ORDER BY job_priority ASC, job_created ASC, job_id ASC';
 		$result = $this->db->sql_query_limit($sql, 1);
 		$job = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
@@ -574,6 +860,8 @@ class queue
 				'job_available_at'	=> $failed ? 0 : time() + min(300, 30 * $attempts),
 				'job_updated'		=> time(),
 				'job_last_error'	=> $error,
+				'job_worker'		=> '',
+				'job_locked_until'	=> 0,
 			]) . '
 			WHERE job_id = ' . (int) $job['job_id'];
 		$this->db->sql_query($sql);
@@ -598,6 +886,8 @@ class queue
 				'job_status'		=> self::JOB_STATUS_FAILED,
 				'job_updated'		=> time(),
 				'job_last_error'	=> $error,
+				'job_worker'		=> '',
+				'job_locked_until'	=> 0,
 			]) . '
 			WHERE job_id = ' . (int) $job['job_id'];
 		$this->db->sql_query($sql);

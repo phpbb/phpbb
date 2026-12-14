@@ -17,6 +17,8 @@ use phpbb\config\config;
 
 /**
 * Queue cron task. Sends email queued by other scripts.
+*
+* @deprecated 4.0.0-a1 Use cron.task.core.messenger_jobs instead.
 */
 class queue extends \phpbb\cron\task\base
 {

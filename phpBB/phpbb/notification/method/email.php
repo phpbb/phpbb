@@ -139,7 +139,7 @@ class email extends messenger_base
 	*/
 	public function notify()
 	{
-		$use_jobs = $this->job_queue !== null && !empty($this->config['email_package_size']) && !empty($this->config['email_enable']);
+		$use_jobs = $this->job_queue !== null && !empty($this->config['email_enable']);
 
 		if (!$use_jobs)
 		{
@@ -148,18 +148,31 @@ class email extends messenger_base
 			return;
 		}
 
+		$immediate = empty($this->config['email_package_size']);
+
 		$this->db->sql_transaction('begin');
 
 		try
 		{
 			$this->insert_notification_emails();
-			$this->queue_notifications();
+			$groups = $this->build_notification_groups();
+
+			if (!$immediate)
+			{
+				$this->queue_notification_groups($groups);
+			}
+
 			$this->db->sql_transaction('commit');
 		}
 		catch (\Throwable $e)
 		{
 			$this->db->sql_transaction('rollback');
 			throw $e;
+		}
+
+		if ($immediate)
+		{
+			$this->dispatch_notification_groups($groups);
 		}
 
 		$this->empty_queue();
@@ -185,14 +198,14 @@ class email extends messenger_base
 	}
 
 	/**
-	 * Group queued notifications into jobs and add them to the job queue.
+	 * Group queued notifications into jobs.
 	 *
 	 * The email template and its variables are rendered here, so sending the
 	 * job does not need the notification manager and the notification types.
 	 *
-	 * @return void
+	 * @return array Notification groups
 	 */
-	protected function queue_notifications(): void
+	protected function build_notification_groups(): array
 	{
 		$user_ids = [];
 		foreach ($this->queue as $notification)
@@ -268,9 +281,39 @@ class email extends messenger_base
 			];
 		}
 
+		return $groups;
+	}
+
+	/**
+	 * Add notification groups to the job queue.
+	 *
+	 * @param array $groups Notification groups
+	 * @return void
+	 */
+	protected function queue_notification_groups(array $groups): void
+	{
 		foreach ($groups as $group)
 		{
 			$this->job_queue->enqueue(
+				'email.notification',
+				$group['data'],
+				$group['recipients'],
+				\phpbb\messenger\job\handler_interface::PRIORITY_HIGH
+			);
+		}
+	}
+
+	/**
+	 * Send notification groups immediately through the job handlers.
+	 *
+	 * @param array $groups Notification groups
+	 * @return void
+	 */
+	protected function dispatch_notification_groups(array $groups): void
+	{
+		foreach ($groups as $group)
+		{
+			$this->job_queue->dispatch(
 				'email.notification',
 				$group['data'],
 				$group['recipients'],

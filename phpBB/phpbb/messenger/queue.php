@@ -20,6 +20,8 @@ use phpbb\filesystem\filesystem;
 
 /**
  * Handling messenger file queue
+ *
+ * @deprecated 4.0.0-a1 Use phpbb\messenger\job\queue instead.
  */
 class queue
 {

@@ -135,9 +135,9 @@ class email_mass implements handler_interface
 		}
 
 		$email = $this->email_method->prepare_email();
-		if ($email !== null)
+		if ($email !== null && !$this->email_method->send_prepared_email($email))
 		{
-			$this->email_method->send_prepared_email($email);
+			throw new \RuntimeException('Failed to send mass email message.');
 		}
 	}
 }

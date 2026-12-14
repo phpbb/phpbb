@@ -69,6 +69,22 @@ class phpbb_messenger_job_email_mass_test extends phpbb_test_case
 		$this->assertSame([1], $this->handler->send($this->get_job(), $recipients));
 	}
 
+	public function test_send_failure_throws_exception()
+	{
+		$email_method = $this->createMock(email::class);
+		$email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$email_method->method('send_prepared_email')
+			->willReturn(false);
+
+		$handler = new email_mass($email_method);
+
+		$this->expectException(\RuntimeException::class);
+		$handler->send($this->get_job(), $this->get_recipients([['en', 'one@example.com']]));
+	}
+
 	protected function get_job(): array
 	{
 		return [
