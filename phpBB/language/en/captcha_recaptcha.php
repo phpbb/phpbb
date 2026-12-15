@@ -41,8 +41,8 @@ $lang = array_merge($lang, [
 	// If no code exists for your language you can use "en" or leave the string empty
 	'RECAPTCHA_LANG'				=> 'en-GB',
 
-	'CAPTCHA_RECAPTCHA'				=> 'reCaptcha v2',
-	'CAPTCHA_RECAPTCHA_V3'			=> 'reCaptcha v3',
+	'CAPTCHA_RECAPTCHA'				=> 'reCAPTCHA v2',
+	'CAPTCHA_RECAPTCHA_V3'			=> 'reCAPTCHA v3',
 
 	'RECAPTCHA_INCORRECT'				=> 'The solution you provided was incorrect',
 	'RECAPTCHA_NOSCRIPT'				=> 'Please enable JavaScript in your browser to load the challenge.',

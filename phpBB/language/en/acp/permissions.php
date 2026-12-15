@@ -275,7 +275,7 @@ $lang = array_merge($lang, array(
 
 	'USERS_NOT_ASSIGNED'			=> 'No users are assigned to this role',
 	'USER_IS_MEMBER_OF_DEFAULT'		=> 'is a member of the following pre-defined groups',
-	'USER_IS_MEMBER_OF_CUSTOM'		=> 'is a member of the following user defined groups',
+	'USER_IS_MEMBER_OF_CUSTOM'		=> 'is a member of the following user-defined groups',
 
 	'VIEW_ASSIGNED_ITEMS'	=> 'View assigned items',
 	'VIEW_LOCAL_PERMS'		=> 'Local permissions',

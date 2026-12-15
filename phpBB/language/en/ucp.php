@@ -225,7 +225,7 @@ $lang = array_merge($lang, array(
 	'FIELD_INVALID_CHARS_LETTER_NUM_SPACERS'		=> 'The field “%s” has invalid characters, only letter, number, space or -+_[] characters are allowed.',
 	'FIELD_INVALID_CHARS_LETTER_NUM_UNDERSCORE'		=> 'The field “%s” has invalid characters, only letter, number or _ characters are allowed.',
 	'FIELD_INVALID_DATE'				=> 'The field “%s” has an invalid date.',
-	'FIELD_INVALID_URL'					=> 'The field “%s” has an invalid url.',
+	'FIELD_INVALID_URL'					=> 'The field “%s” has an invalid URL.',
 	'FIELD_INVALID_VALUE'				=> 'The field “%s” has an invalid value.',
 
 	'FOE_MESSAGE'				=> 'Message from foe',
@@ -300,7 +300,7 @@ $lang = array_merge($lang, array(
 
 	'MARK_IMPORTANT'				=> 'Mark/Unmark as important',
 	'MARKED_MESSAGE'				=> 'Marked message',
-	'MAX_FOLDER_REACHED'			=> 'Maximum number of allowed user defined folders reached.',
+	'MAX_FOLDER_REACHED'			=> 'Maximum number of allowed user-defined folders reached.',
 	'MESSAGE_BY_AUTHOR'				=> 'by',
 	'MESSAGE_COLOURS'				=> 'Message colours',
 	'MESSAGE_DELETED'				=> 'Message successfully deleted.',
