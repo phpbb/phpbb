@@ -319,6 +319,7 @@ class queue
 	{
 		$this->cleanup();
 		$this->age_jobs();
+		$this->fail_orphaned_jobs();
 
 		$this->worker_id = bin2hex(random_bytes(16));
 		$processed = 0;
@@ -357,6 +358,13 @@ class queue
 
 		if (!$job || (int) $job['job_status'] !== self::JOB_STATUS_PENDING || !$this->claim_job($job_id))
 		{
+			return false;
+		}
+
+		$job = $this->load_job($job_id);
+		if ($job === false || (int) $job['job_status'] !== self::JOB_STATUS_PENDING)
+		{
+			$this->update_pending_flag();
 			return false;
 		}
 
@@ -470,7 +478,20 @@ class queue
 			return false;
 		}
 
-		$this->delete_job($job_id);
+		$sql = 'DELETE FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id . '
+				AND job_status = ' . (int) $job['job_status'];
+		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() !== 1)
+		{
+			return false;
+		}
+
+		$sql = 'DELETE FROM ' . $this->recipients_table . '
+			WHERE job_id = ' . $job_id;
+		$this->db->sql_query($sql);
+
 		$this->update_pending_flag();
 
 		return true;
@@ -546,8 +567,14 @@ class queue
 				'job_worker'		=> '',
 				'job_locked_until'	=> 0,
 			]) . '
-			WHERE job_id = ' . $job_id;
+			WHERE job_id = ' . $job_id . '
+				AND job_status = ' . self::JOB_STATUS_FAILED;
 		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() !== 1)
+		{
+			return false;
+		}
 
 		$this->update_pending_flag();
 
@@ -649,11 +676,14 @@ class queue
 			$job_id = (int) $candidate['job_id'];
 			if ($this->claim_job($job_id))
 			{
-				$job = $candidate;
-				break;
+				$job = $this->load_job($job_id);
+				if ($job !== false)
+				{
+					break;
+				}
 			}
 
-			// Another worker claimed the job between selection and claim.
+			// Another worker claimed the job or it was removed before we could claim it.
 			$excluded_ids[] = $job_id;
 		}
 
@@ -748,8 +778,15 @@ class queue
 				'job_worker'		=> '',
 				'job_locked_until'	=> 0,
 			]) . '
-			WHERE job_id = ' . (int) $job['job_id'];
+			WHERE job_id = ' . (int) $job['job_id'] . '
+				AND job_worker = \'' . $this->db->sql_escape($this->get_worker_id()) . '\'';
 		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() !== 1)
+		{
+			$this->log_lost_lease((int) $job['job_id']);
+			return 0;
+		}
 
 		if (!$this->has_recipients((int) $job['job_id']))
 		{
@@ -798,6 +835,29 @@ class queue
 			WHERE job_id = ' . $job_id . '
 				AND job_worker = \'' . $this->db->sql_escape($this->get_worker_id()) . '\'';
 		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() !== 1)
+		{
+			$this->log_lost_lease($job_id);
+		}
+	}
+
+	/**
+	 * Load a job row.
+	 *
+	 * @param int $job_id Job ID
+	 * @return array|false Job row, or false if the job does not exist
+	 */
+	protected function load_job(int $job_id)
+	{
+		$sql = 'SELECT *
+			FROM ' . $this->jobs_table . '
+			WHERE job_id = ' . $job_id;
+		$result = $this->db->sql_query($sql);
+		$job = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $job;
 	}
 
 	/**
@@ -955,13 +1015,17 @@ class queue
 				'job_worker'		=> '',
 				'job_locked_until'	=> 0,
 			]) . '
-			WHERE job_id = ' . (int) $job['job_id'];
+			WHERE job_id = ' . (int) $job['job_id'] . '
+				AND job_worker = \'' . $this->db->sql_escape($this->get_worker_id()) . '\'';
 		$this->db->sql_query($sql);
 
-		if ($this->log)
+		if ($this->db->sql_affectedrows() !== 1)
 		{
-			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
+			$this->log_lost_lease((int) $job['job_id']);
+			return;
 		}
+
+		$this->log_error($error);
 	}
 
 	/**
@@ -981,13 +1045,81 @@ class queue
 				'job_worker'		=> '',
 				'job_locked_until'	=> 0,
 			]) . '
-			WHERE job_id = ' . (int) $job['job_id'];
+			WHERE job_id = ' . (int) $job['job_id'] . '
+				AND job_worker = \'' . $this->db->sql_escape($this->get_worker_id()) . '\'';
 		$this->db->sql_query($sql);
 
-		if ($this->log)
+		if ($this->db->sql_affectedrows() !== 1)
 		{
-			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$error]);
+			$this->log_lost_lease((int) $job['job_id']);
+			return;
 		}
+
+		$this->log_error($error);
+	}
+
+	/**
+	 * Fail pending jobs whose job type or method has no registered handler.
+	 *
+	 * Disabled handlers still have metadata, so their jobs stay pending.
+	 *
+	 * @return void
+	 */
+	protected function fail_orphaned_jobs(): void
+	{
+		$sql = 'SELECT job_id, job_type, job_method
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . self::JOB_STATUS_PENDING;
+		$result = $this->db->sql_query($sql);
+
+		$orphaned_jobs = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$metadata = $this->handler_collection->get_metadata($row['job_type']);
+			if ($metadata !== null && $metadata->get_method() === $row['job_method'])
+			{
+				continue;
+			}
+
+			$orphaned_jobs[] = [
+				'job_id'	=> (int) $row['job_id'],
+				'error'		=> $metadata === null
+					? 'No handler registered for job type ' . $row['job_type']
+					: 'No handler registered for job method ' . $row['job_method'] . ' for job type ' . $row['job_type'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+
+		foreach ($orphaned_jobs as $orphaned_job)
+		{
+			$sql = 'UPDATE ' . $this->jobs_table . '
+				SET ' . $this->db->sql_build_array('UPDATE', [
+					'job_status'		=> self::JOB_STATUS_FAILED,
+					'job_updated'		=> time(),
+					'job_last_error'	=> $orphaned_job['error'],
+					'job_worker'		=> '',
+					'job_locked_until'	=> 0,
+				]) . '
+				WHERE job_id = ' . $orphaned_job['job_id'] . '
+					AND job_status = ' . self::JOB_STATUS_PENDING;
+			$this->db->sql_query($sql);
+
+			if ($this->db->sql_affectedrows() === 1)
+			{
+				$this->log_error($orphaned_job['error']);
+			}
+		}
+	}
+
+	/**
+	 * Log a lost job lease.
+	 *
+	 * @param int $job_id Job ID
+	 * @return void
+	 */
+	protected function log_lost_lease(int $job_id): void
+	{
+		$this->log_error('Lease lost for job #' . $job_id . '.');
 	}
 
 	/**

@@ -309,6 +309,92 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(0, (int) $job['job_locked_until']);
 	}
 
+	public function test_process_does_not_overwrite_job_after_losing_lease()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(3));
+		$locked_until = time() + 600;
+		$job_updated = time() - 100;
+		$db = $this->db;
+		$jobs_table = $this->jobs_table;
+		$this->handler->send_callback = function (array $job) use ($db, $jobs_table, $locked_until, $job_updated) {
+			$sql = 'UPDATE ' . $jobs_table . '
+				SET ' . $db->sql_build_array('UPDATE', [
+					'job_worker'		=> 'other-worker',
+					'job_locked_until'	=> $locked_until,
+					'job_sent'			=> 4,
+					'job_attempts'		=> 2,
+					'job_last_error'	=> 'other owner error',
+					'job_updated'		=> $job_updated,
+				]) . '
+				WHERE job_id = ' . (int) $job['job_id'];
+			$db->sql_query($sql);
+		};
+
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Lease lost for job #' . $job_id . '.']
+			);
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame('other-worker', $job['job_worker']);
+		$this->assertSame($locked_until, (int) $job['job_locked_until']);
+		$this->assertSame(4, (int) $job['job_sent']);
+		$this->assertSame(2, (int) $job['job_attempts']);
+		$this->assertSame('other owner error', $job['job_last_error']);
+		$this->assertSame($job_updated, (int) $job['job_updated']);
+		$this->assertSame(1, $this->count_job_rows($job_id));
+	}
+
+	public function test_process_does_not_overwrite_failure_after_losing_lease()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$locked_until = time() + 600;
+		$db = $this->db;
+		$jobs_table = $this->jobs_table;
+		$this->handler->send_callback = function (array $job) use ($db, $jobs_table, $locked_until) {
+			$sql = 'UPDATE ' . $jobs_table . '
+				SET ' . $db->sql_build_array('UPDATE', [
+					'job_worker'		=> 'other-worker',
+					'job_locked_until'	=> $locked_until,
+					'job_attempts'		=> 3,
+					'job_last_error'	=> 'other failure',
+				]) . '
+				WHERE job_id = ' . (int) $job['job_id'];
+			$db->sql_query($sql);
+		};
+		$this->handler->throw = true;
+
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Lease lost for job #' . $job_id . '.']
+			);
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame('other-worker', $job['job_worker']);
+		$this->assertSame($locked_until, (int) $job['job_locked_until']);
+		$this->assertSame(3, (int) $job['job_attempts']);
+		$this->assertSame('other failure', $job['job_last_error']);
+		$this->assertSame(1, $this->count_job_rows($job_id));
+	}
+
 	public function test_process_removes_partially_processed_recipients_on_failure()
 	{
 		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(3));
@@ -473,6 +559,72 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(0, (int) $job['job_attempts']);
 		$this->assertSame('Invalid job data for job type test.job.', $job['job_last_error']);
 		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
+		$this->assertSame(0, $this->handler->sent_count);
+	}
+
+	public function test_process_fails_orphaned_job_with_unknown_method()
+	{
+		$sql = 'INSERT INTO ' . $this->jobs_table . ' ' . $this->db->sql_build_array('INSERT', [
+			'job_type'			=> 'test.job',
+			'job_method'		=> 'removed.method',
+			'job_created'		=> time(),
+			'job_updated'		=> time(),
+			'job_data'			=> serialize([]),
+			'job_chunk_size'	=> 1,
+			'job_package_size'	=> 1,
+			'job_total'			=> 1,
+			'job_sent'			=> 0,
+			'job_priority'		=> handler_interface::PRIORITY_NORMAL,
+			'job_status'		=> queue::JOB_STATUS_PENDING,
+			'job_attempts'		=> 0,
+			'job_available_at'	=> 0,
+			'job_last_error'	=> '',
+			'job_aged_at'		=> time(),
+			'job_worker'		=> 'old-worker',
+			'job_locked_until'	=> time() + 600,
+		]);
+		$this->db->sql_query($sql);
+		$job_id = (int) $this->db->sql_nextid();
+		$this->config['messenger_jobs_pending'] = 1;
+
+		$error = 'No handler registered for job method removed.method for job type test.job';
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				[$error]
+			);
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_FAILED, (int) $job['job_status']);
+		$this->assertSame(0, (int) $job['job_attempts']);
+		$this->assertSame($error, $job['job_last_error']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
+		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
+		$this->assertSame(0, $this->handler->sent_count);
+	}
+
+	public function test_process_keeps_disabled_job_pending_and_releases_lock()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->config['test_enabled'] = 0;
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_PENDING, (int) $job['job_status']);
+		$this->assertSame(0, (int) $job['job_attempts']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
+		$this->assertSame(1, count($this->get_recipient_ids($job_id)));
+		$this->assertSame(1, (int) $this->config['messenger_jobs_pending']);
 		$this->assertSame(0, $this->handler->sent_count);
 	}
 
@@ -687,6 +839,52 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(1, $this->count_job_rows($job_id));
 	}
 
+	public function test_retry_does_nothing_when_job_status_changes_before_update()
+	{
+		$queries = [];
+		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
+		$db->method('sql_query')
+			->willReturnCallback(function ($query = '', $cache_ttl = 0) use (&$queries) {
+				$queries[] = $query;
+				return 'result';
+			});
+		$db->method('sql_fetchrow')
+			->willReturn(['job_id' => 42, 'job_status' => queue::JOB_STATUS_FAILED]);
+		$db->method('sql_build_array')
+			->willReturn('job_status = ' . queue::JOB_STATUS_PENDING);
+		$db->method('sql_affectedrows')
+			->willReturn(0);
+
+		$job_queue = $this->create_job_queue_with_db($db);
+		$this->config['messenger_jobs_pending'] = 0;
+
+		$this->assertFalse($job_queue->retry(42));
+		$this->assertStringContainsString('AND job_status = ' . queue::JOB_STATUS_FAILED, $queries[1]);
+		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
+	}
+
+	public function test_delete_does_nothing_when_job_status_changes_before_delete()
+	{
+		$queries = [];
+		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
+		$db->method('sql_query')
+			->willReturnCallback(function ($query = '', $cache_ttl = 0) use (&$queries) {
+				$queries[] = $query;
+				return 'result';
+			});
+		$db->method('sql_fetchrow')
+			->willReturn(['job_id' => 42, 'job_status' => queue::JOB_STATUS_PENDING]);
+		$db->method('sql_affectedrows')
+			->willReturn(0);
+
+		$job_queue = $this->create_job_queue_with_db($db);
+
+		$this->assertFalse($job_queue->delete(42));
+		$this->assertCount(2, $queries);
+		$this->assertStringContainsString('DELETE FROM ' . $this->jobs_table, $queries[1]);
+		$this->assertStringContainsString('AND job_status = ' . queue::JOB_STATUS_PENDING, $queries[1]);
+	}
+
 	public function test_cron_task_runs_pending_job_without_pending_flag()
 	{
 		$this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
@@ -699,6 +897,23 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 
 		$this->assertSame(0, $this->count_rows($this->jobs_table));
 		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
+	}
+
+	protected function create_job_queue_with_db(\phpbb\db\driver\driver_interface $db): queue
+	{
+		$container = new phpbb_mock_container_builder();
+		$container->set('test.handler', $this->handler);
+		$handler_collection = new handler_collection($container, $this->config);
+		$handler_collection->add('test.handler', $this->get_handler_attributes());
+
+		return new queue(
+			$this->config,
+			$db,
+			$handler_collection,
+			$this->jobs_table,
+			$this->recipients_table,
+			$this->createMock(\phpbb\log\log_interface::class)
+		);
 	}
 
 	protected function mark_job(int $job_id, int $status, int|null $updated = null): void
@@ -826,9 +1041,15 @@ class phpbb_messenger_job_queue_test_handler implements handler_interface
 	public $sent_count = 0;
 	public $throw = false;
 	public $fail_after = null;
+	public $send_callback = null;
 
 	public function send(array $job, array $recipients): array
 	{
+		if ($this->send_callback !== null)
+		{
+			($this->send_callback)($job, $recipients);
+		}
+
 		if ($this->throw)
 		{
 			throw new \RuntimeException('Handler failure.');
