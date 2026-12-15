@@ -146,13 +146,75 @@ class phpbb_functional_acp_messenger_jobs_test extends phpbb_functional_test_cas
 		$locked_row = $crawler->filter('table.table1 tbody tr')->reduce(function ($node) {
 			return trim($node->filter('td')->first()->text()) === (string) $this->job_ids['run_locked'];
 		});
-		$crawler = self::$client->click($locked_row->selectLink($this->lang('ACP_MESSENGER_JOB_RUN'))->link());
+		$locked_link = $locked_row->selectLink($this->lang('ACP_MESSENGER_JOB_RUN'))->link();
+		$locked_url = $locked_link->getUri();
+		$crawler = self::$client->click($locked_link);
 		$form = $crawler->selectButton('confirm')->form();
 		$crawler = self::submit($form);
-		$this->assertContainsLang('ACP_MESSENGER_JOB_RUN_ERROR', $crawler->filter('.errorbox')->text());
+		$this->assertContainsLang('ACP_MESSENGER_JOB_RUN_ERROR_LOCKED', $crawler->filter('.errorbox')->text());
 		$this->assertSame(1, $this->count_jobs($this->job_ids['run_locked']));
 		$this->assertSame(0, $this->get_job_attempts($this->job_ids['run_locked']));
 		$this->assertSame([$this->job_ids['run']], $this->get_last_admin_log('LOG_MESSENGER_JOB_RUN'));
+
+		// A failed job cannot be run even with a valid action link.
+		parse_str(parse_url($locked_url, PHP_URL_QUERY), $link_params);
+		$crawler = self::request('GET', 'adm/index.php?i=acp_messenger_jobs&mode=queue&action=run&job_id='
+			. $this->job_ids['run_failed'] . '&hash=' . urlencode($link_params['hash']) . '&sid=' . $this->sid);
+		$form = $crawler->selectButton('confirm')->form();
+		$crawler = self::submit($form);
+		$this->assertContainsLang('ACP_MESSENGER_JOB_RUN_ERROR_NOT_PENDING', $crawler->filter('.errorbox')->text());
+		$this->assertSame(1, $this->count_jobs($this->job_ids['run_failed']));
+		$this->assertSame([$this->job_ids['run']], $this->get_last_admin_log('LOG_MESSENGER_JOB_RUN'));
+	}
+
+	public function test_run_partial_job_batch_action()
+	{
+		$this->login();
+		$this->admin_login();
+		$this->add_lang(['acp/messenger_jobs']);
+
+		$this->set_config('last_messenger_job_run', time() + 3600);
+		$this->set_config('email_enable', 1);
+
+		$job_data = serialize([
+			'type_name'				=> 'notification.type.post',
+			'template'				=> 'admin_send_email',
+			'template_vars'			=> [],
+			'template_dir_prefix'	=> '',
+		]);
+
+		$this->job_ids['partial'] = $this->create_job('email.notification', queue::JOB_STATUS_PENDING, [
+			'job_data'			=> $job_data,
+			'job_package_size'	=> 1,
+			'job_total'			=> 2,
+			'job_available_at'	=> 0,
+		]);
+		$this->create_recipient($this->job_ids['partial'], 999999);
+		$this->create_recipient($this->job_ids['partial'], 999999);
+
+		$crawler = self::request('GET', 'adm/index.php?i=acp_messenger_jobs&mode=queue&sid=' . $this->sid);
+		$row = $crawler->filter('table.table1 tbody tr')->reduce(function ($node) {
+			return trim($node->filter('td')->first()->text()) === (string) $this->job_ids['partial'];
+		});
+		$crawler = self::$client->click($row->selectLink($this->lang('ACP_MESSENGER_JOB_RUN'))->link());
+		$form = $crawler->selectButton('confirm')->form();
+		$crawler = self::submit($form);
+		$this->assertContainsLang('ACP_MESSENGER_JOB_RUN_SUCCESS_PARTIAL', $crawler->text());
+		$this->assertSame(1, $this->count_jobs($this->job_ids['partial']));
+		$this->assertSame(queue::JOB_STATUS_PENDING, $this->get_job_status($this->job_ids['partial']));
+		$this->assertSame(1, $this->get_job_sent($this->job_ids['partial']));
+		$this->assertSame([$this->job_ids['partial']], $this->get_last_admin_log('LOG_MESSENGER_JOB_RUN'));
+
+		$crawler = self::request('GET', 'adm/index.php?i=acp_messenger_jobs&mode=queue&sid=' . $this->sid);
+		$row = $crawler->filter('table.table1 tbody tr')->reduce(function ($node) {
+			return trim($node->filter('td')->first()->text()) === (string) $this->job_ids['partial'];
+		});
+		$crawler = self::$client->click($row->selectLink($this->lang('ACP_MESSENGER_JOB_RUN'))->link());
+		$form = $crawler->selectButton('confirm')->form();
+		$crawler = self::submit($form);
+		$this->assertContainsLang('ACP_MESSENGER_JOB_RUN_SUCCESS', $crawler->text());
+		$this->assertSame(0, $this->count_jobs($this->job_ids['partial']));
+		$this->assertSame([$this->job_ids['partial']], $this->get_last_admin_log('LOG_MESSENGER_JOB_RUN'));
 	}
 
 	public function tearDown(): void
@@ -260,6 +322,20 @@ class phpbb_functional_acp_messenger_jobs_test extends phpbb_functional_test_cas
 		$db->sql_freeresult($result);
 
 		return $attempts;
+	}
+
+	protected function get_job_sent(int $job_id): int
+	{
+		$db = $this->get_db();
+
+		$sql = 'SELECT job_sent
+			FROM ' . $this->get_table_name('messenger_jobs') . '
+			WHERE job_id = ' . $job_id;
+		$result = $db->sql_query($sql);
+		$sent = (int) $db->sql_fetchfield('job_sent');
+		$db->sql_freeresult($result);
+
+		return $sent;
 	}
 
 	protected function count_jobs(int $job_id): int

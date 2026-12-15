@@ -367,7 +367,7 @@ class queue
 			return false;
 		}
 
-		$job = $this->load_job($job_id);
+		$job = $this->get_job($job_id);
 		if ($job === false || (int) $job['job_status'] !== self::JOB_STATUS_PENDING)
 		{
 			$this->update_pending_flag();
@@ -692,7 +692,7 @@ class queue
 				$job_id = (int) $candidate['job_id'];
 				if ($this->claim_job($job_id))
 				{
-					$job = $this->load_job($job_id);
+					$job = $this->get_job($job_id);
 					if ($job !== false)
 					{
 						break;
@@ -716,7 +716,7 @@ class queue
 
 			// A partially processed job keeps its recipients; stop this method
 			// for the current run.
-			if ($this->load_job((int) $job['job_id']) !== false)
+			if ($this->get_job((int) $job['job_id']) !== false)
 			{
 				return $processed_jobs;
 			}
@@ -783,7 +783,15 @@ class queue
 				$this->delete_recipients((int) $job['job_id'], $processed);
 			}
 
-			$this->fail_job($job, $e->getMessage(), count($processed));
+			if ($e instanceof handler_exception && $e->is_permanent())
+			{
+				$this->fail_job_permanently($job, $e->getMessage());
+			}
+			else
+			{
+				$this->fail_job($job, $e->getMessage(), count($processed));
+			}
+
 			return 0;
 		}
 
@@ -870,12 +878,12 @@ class queue
 	}
 
 	/**
-	 * Load a job row.
+	 * Get a job row.
 	 *
 	 * @param int $job_id Job ID
 	 * @return array|false Job row, or false if the job does not exist
 	 */
-	protected function load_job(int $job_id)
+	public function get_job(int $job_id): array|false
 	{
 		$sql = 'SELECT *
 			FROM ' . $this->jobs_table . '
@@ -1052,7 +1060,7 @@ class queue
 			return;
 		}
 
-		$this->log_error($error);
+		$this->log_error($this->format_job_error($job, $error));
 	}
 
 	/**
@@ -1082,7 +1090,7 @@ class queue
 			return;
 		}
 
-		$this->log_error($error);
+		$this->log_error($this->format_job_error($job, $error));
 	}
 
 	/**
@@ -1110,6 +1118,7 @@ class queue
 
 			$orphaned_jobs[] = [
 				'job_id'	=> (int) $row['job_id'],
+				'job_type'	=> $row['job_type'],
 				'error'		=> $metadata === null
 					? 'No handler registered for job type ' . $row['job_type']
 					: 'No handler registered for job method ' . $row['job_method'] . ' for job type ' . $row['job_type'],
@@ -1133,9 +1142,21 @@ class queue
 
 			if ($this->db->sql_affectedrows() === 1)
 			{
-				$this->log_error($orphaned_job['error']);
+				$this->log_error($this->format_job_error($orphaned_job, $orphaned_job['error']));
 			}
 		}
+	}
+
+	/**
+	 * Format a job error with the job identifier and type.
+	 *
+	 * @param array $job Job row with job_id and job_type
+	 * @param string $error Error message
+	 * @return string
+	 */
+	protected function format_job_error(array $job, string $error): string
+	{
+		return 'Job #' . (int) $job['job_id'] . ' (' . $job['job_type'] . '): ' . $error;
 	}
 
 	/**

@@ -83,7 +83,6 @@ class email extends messenger_base
 		$this->config = $config;
 		$this->db = $db;
 		$this->notification_emails_table = $notification_emails_table;
-		$this->messenger = $messenger;
 		$this->job_queue = $job_queue;
 		$this->log = $log;
 	}
@@ -150,12 +149,13 @@ class email extends messenger_base
 
 		$immediate = empty($this->config['email_package_size']);
 
+		$groups = $this->build_notification_groups();
+
 		$this->db->sql_transaction('begin');
 
 		try
 		{
 			$this->insert_notification_emails();
-			$groups = $this->build_notification_groups();
 
 			if (!$immediate)
 			{

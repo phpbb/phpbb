@@ -114,7 +114,7 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 		$this->assertSame([5], $this->handler->send($this->get_job(), $this->get_recipients()));
 	}
 
-	public function test_missing_template_sends_nothing()
+	public function test_missing_template_throws_permanent_exception()
 	{
 		$job = $this->get_job();
 		$job['data']['template'] = '';
@@ -122,7 +122,17 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 		$this->email_method->expects($this->never())
 			->method('send_prepared_email');
 
-		$this->assertSame([], $this->handler->send($job, $this->get_recipients()));
+		try
+		{
+			$this->handler->send($job, $this->get_recipients());
+			$this->fail('Expected a handler exception.');
+		}
+		catch (handler_exception $e)
+		{
+			$this->assertSame('Email notification template is missing.', $e->getMessage());
+			$this->assertSame([], $e->get_processed_recipients());
+			$this->assertTrue($e->is_permanent());
+		}
 	}
 
 	public function test_send_failure_throws_exception()

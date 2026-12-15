@@ -24,18 +24,23 @@ class handler_exception extends \RuntimeException
 	/** @var int[] */
 	protected $processed_recipients = [];
 
+	/** @var bool Whether the failure is permanent and must not be retried */
+	protected $permanent;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param string $message Error message
 	 * @param int[] $processed_recipients IDs of recipients processed in the batch
 	 * @param \Throwable|null $previous Previous exception
+	 * @param bool $permanent Whether the failure is permanent and must not be retried
 	 */
-	public function __construct(string $message = '', array $processed_recipients = [], \Throwable|null $previous = null)
+	public function __construct(string $message = '', array $processed_recipients = [], \Throwable|null $previous = null, bool $permanent = false)
 	{
 		parent::__construct($message, 0, $previous);
 
 		$this->processed_recipients = array_values(array_unique(array_map('intval', $processed_recipients)));
+		$this->permanent = $permanent;
 	}
 
 	/**
@@ -46,5 +51,15 @@ class handler_exception extends \RuntimeException
 	public function get_processed_recipients(): array
 	{
 		return $this->processed_recipients;
+	}
+
+	/**
+	 * Whether the failure is permanent and the job must not be retried.
+	 *
+	 * @return bool
+	 */
+	public function is_permanent(): bool
+	{
+		return $this->permanent;
 	}
 }

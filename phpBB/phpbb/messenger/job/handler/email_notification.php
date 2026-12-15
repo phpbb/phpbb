@@ -72,7 +72,7 @@ class email_notification implements handler_interface
 
 		if ($template === '')
 		{
-			return $consumed;
+			throw new handler_exception('Email notification template is missing.', $consumed, null, true);
 		}
 
 		$user_ids = [];

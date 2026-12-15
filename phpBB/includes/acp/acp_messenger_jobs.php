@@ -103,14 +103,29 @@ class acp_messenger_jobs
 			case 'run':
 				if (confirm_box(true))
 				{
+					$job = $this->queue->get_job($job_id);
+					if ($job === false)
+					{
+						trigger_error($this->lang->lang('ACP_MESSENGER_JOB_RUN_ERROR_NOT_FOUND') . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)), E_USER_WARNING);
+					}
+
+					if ((int) $job['job_status'] !== queue::JOB_STATUS_PENDING)
+					{
+						trigger_error($this->lang->lang('ACP_MESSENGER_JOB_RUN_ERROR_NOT_PENDING') . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)), E_USER_WARNING);
+					}
+
 					if (!$this->queue->process_job($job_id))
 					{
-						trigger_error($this->lang->lang('ACP_MESSENGER_JOB_RUN_ERROR') . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)), E_USER_WARNING);
+						trigger_error($this->lang->lang($this->get_run_error_lang_key($job_id)) . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)), E_USER_WARNING);
 					}
 
 					$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_MESSENGER_JOB_RUN', false, [$job_id]);
 
-					trigger_error($this->lang->lang('ACP_MESSENGER_JOB_RUN_SUCCESS') . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)));
+					$message_key = $this->queue->get_job($job_id) === false
+						? 'ACP_MESSENGER_JOB_RUN_SUCCESS'
+						: 'ACP_MESSENGER_JOB_RUN_SUCCESS_PARTIAL';
+
+					trigger_error($this->lang->lang($message_key) . adm_back_link($this->get_jobs_url(queue::JOB_STATUS_PENDING)));
 				}
 
 				confirm_box(false, $this->lang->lang('ACP_MESSENGER_JOB_RUN_CONFIRM'), build_hidden_fields([
@@ -154,6 +169,40 @@ class acp_messenger_jobs
 	}
 
 	/**
+	 * Get the language key describing why a job could not be run.
+	 *
+	 * @param int $job_id Job ID
+	 * @return string Language key
+	 */
+	protected function get_run_error_lang_key(int $job_id): string
+	{
+		$job = $this->queue->get_job($job_id);
+
+		if ($job === false)
+		{
+			return 'ACP_MESSENGER_JOB_RUN_ERROR_NOT_FOUND';
+		}
+
+		if ((int) $job['job_status'] === queue::JOB_STATUS_FAILED)
+		{
+			return 'ACP_MESSENGER_JOB_RUN_ERROR_FAILED';
+		}
+
+		$now = time();
+		if ((int) $job['job_locked_until'] > $now && $job['job_worker'] !== '')
+		{
+			return 'ACP_MESSENGER_JOB_RUN_ERROR_LOCKED';
+		}
+
+		if ((int) $job['job_available_at'] > $now)
+		{
+			return 'ACP_MESSENGER_JOB_RUN_ERROR_NOT_AVAILABLE';
+		}
+
+		return 'ACP_MESSENGER_JOB_RUN_ERROR';
+	}
+
+	/**
 	 * Display the jobs of the selected status.
 	 *
 	 * @return void
@@ -167,7 +216,7 @@ class acp_messenger_jobs
 			$status = queue::JOB_STATUS_PENDING;
 		}
 
-		$start = $this->request->variable('start', 0);
+		$start = max(0, $this->request->variable('start', 0));
 		$per_page = 50;
 		$total = $this->queue->count_jobs($status);
 		$jobs = $this->queue->get_jobs($status, $per_page, $start);

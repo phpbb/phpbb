@@ -502,7 +502,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 				'',
 				'LOG_ERROR_EMAIL',
 				false,
-				['Handler partial failure.']
+				['Job #' . $job_id . ' (test.job): Handler partial failure.']
 			);
 
 		$this->assertSame(0, $this->job_queue->process());
@@ -642,7 +642,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 				'',
 				'LOG_ERROR_EMAIL',
 				false,
-				['Invalid job data for job type test.job.']
+				['Job #' . $job_id . ' (test.job): Invalid job data for job type test.job.']
 			);
 
 		$this->assertSame(0, $this->job_queue->process());
@@ -651,6 +651,34 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(queue::JOB_STATUS_FAILED, (int) $job['job_status']);
 		$this->assertSame(0, (int) $job['job_attempts']);
 		$this->assertSame('Invalid job data for job type test.job.', $job['job_last_error']);
+		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
+		$this->assertSame(0, $this->handler->sent_count);
+	}
+
+	public function test_process_permanently_fails_job_on_permanent_handler_exception()
+	{
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->handler->permanent_failure = 'Email notification template is missing.';
+
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				['Job #' . $job_id . ' (test.job): Email notification template is missing.']
+			);
+
+		$this->assertSame(0, $this->job_queue->process());
+
+		$job = $this->get_job($job_id);
+		$this->assertSame(queue::JOB_STATUS_FAILED, (int) $job['job_status']);
+		$this->assertSame(0, (int) $job['job_attempts']);
+		$this->assertSame('Email notification template is missing.', $job['job_last_error']);
+		$this->assertSame('', $job['job_worker']);
+		$this->assertSame(0, (int) $job['job_locked_until']);
 		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
 		$this->assertSame(0, $this->handler->sent_count);
 	}
@@ -689,7 +717,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 				'',
 				'LOG_ERROR_EMAIL',
 				false,
-				[$error]
+				['Job #' . $job_id . ' (test.job): ' . $error]
 			);
 
 		$this->assertSame(0, $this->job_queue->process());
@@ -839,7 +867,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 				'',
 				'LOG_ERROR_EMAIL',
 				false,
-				['Handler partial failure.']
+				['Job #' . $job_id . ' (test.job): Handler partial failure.']
 			);
 
 		$this->assertFalse($this->job_queue->process_job($job_id));
@@ -890,6 +918,9 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		// Limit and offset
 		$jobs = $this->job_queue->get_jobs(queue::JOB_STATUS_PENDING, 1, 1);
 		$this->assertSame([$normal_job], array_map('intval', array_column($jobs, 'job_id')));
+
+		$this->assertSame($normal_job, (int) $this->job_queue->get_job($normal_job)['job_id']);
+		$this->assertFalse($this->job_queue->get_job(0));
 	}
 
 	public function test_delete_removes_job_and_recipients()
@@ -1134,6 +1165,7 @@ class phpbb_messenger_job_queue_test_handler implements handler_interface
 	public $sent_count = 0;
 	public $throw = false;
 	public $fail_after = null;
+	public $permanent_failure = null;
 	public $send_callback = null;
 
 	public function send(array $job, array $recipients): array
@@ -1141,6 +1173,11 @@ class phpbb_messenger_job_queue_test_handler implements handler_interface
 		if ($this->send_callback !== null)
 		{
 			($this->send_callback)($job, $recipients);
+		}
+
+		if ($this->permanent_failure !== null)
+		{
+			throw new handler_exception($this->permanent_failure, [], null, true);
 		}
 
 		if ($this->throw)
