@@ -415,6 +415,25 @@ class queue
 	}
 
 	/**
+	 * Whether there are failed jobs due for cleanup.
+	 *
+	 * @param int $retention Retention period in seconds
+	 * @return bool
+	 */
+	public function has_failed_jobs_due_cleanup(int $retention = self::FAILED_JOB_RETENTION): bool
+	{
+		$sql = 'SELECT job_id
+			FROM ' . $this->jobs_table . '
+			WHERE job_status = ' . self::JOB_STATUS_FAILED . '
+				AND job_updated < ' . (time() - $retention);
+		$result = $this->db->sql_query_limit($sql, 1);
+		$due = (bool) $this->db->sql_fetchfield('job_id');
+		$this->db->sql_freeresult($result);
+
+		return $due;
+	}
+
+	/**
 	 * Get jobs with the given status.
 	 *
 	 * Pending jobs are returned in the order they are processed, failed

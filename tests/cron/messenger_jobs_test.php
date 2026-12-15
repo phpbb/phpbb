@@ -37,7 +37,7 @@ class phpbb_cron_messenger_jobs_test extends phpbb_test_case
 	{
 		$this->job_queue->method('has_pending_jobs')
 			->willReturn(false);
-		$this->job_queue->method('has_failed_jobs')
+		$this->job_queue->method('has_failed_jobs_due_cleanup')
 			->willReturn(false);
 
 		$this->assertFalse($this->task->is_runnable());
@@ -51,20 +51,30 @@ class phpbb_cron_messenger_jobs_test extends phpbb_test_case
 	{
 		$this->job_queue->method('has_pending_jobs')
 			->willReturn(true);
-		$this->job_queue->method('has_failed_jobs')
+		$this->job_queue->method('has_failed_jobs_due_cleanup')
 			->willReturn(false);
 
 		$this->assertTrue($this->task->is_runnable());
 	}
 
-	public function test_is_runnable_with_failed_jobs()
+	public function test_is_runnable_with_failed_jobs_due_cleanup()
 	{
 		$this->job_queue->method('has_pending_jobs')
 			->willReturn(false);
-		$this->job_queue->method('has_failed_jobs')
+		$this->job_queue->method('has_failed_jobs_due_cleanup')
 			->willReturn(true);
 
 		$this->assertTrue($this->task->is_runnable());
+	}
+
+	public function test_is_not_runnable_with_failed_jobs_not_due_cleanup()
+	{
+		$this->job_queue->method('has_pending_jobs')
+			->willReturn(false);
+		$this->job_queue->method('has_failed_jobs_due_cleanup')
+			->willReturn(false);
+
+		$this->assertFalse($this->task->is_runnable());
 	}
 
 	public function test_should_run()

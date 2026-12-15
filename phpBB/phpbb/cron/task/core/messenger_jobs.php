@@ -54,7 +54,7 @@ class messenger_jobs extends \phpbb\cron\task\base
 	{
 		return (bool) $this->config['messenger_jobs_pending']
 			|| $this->job_queue->has_pending_jobs()
-			|| $this->job_queue->has_failed_jobs();
+			|| $this->job_queue->has_failed_jobs_due_cleanup();
 	}
 
 	/**

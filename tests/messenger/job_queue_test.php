@@ -761,6 +761,21 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertTrue($this->job_queue->has_failed_jobs());
 	}
 
+	public function test_has_failed_jobs_due_cleanup_respects_retention()
+	{
+		$this->assertFalse($this->job_queue->has_failed_jobs_due_cleanup());
+
+		$job_id = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
+		$this->mark_job($job_id, queue::JOB_STATUS_FAILED);
+		$this->assertFalse($this->job_queue->has_failed_jobs_due_cleanup());
+
+		$this->mark_job($job_id, queue::JOB_STATUS_FAILED, time() - queue::FAILED_JOB_RETENTION - 1);
+		$this->assertTrue($this->job_queue->has_failed_jobs_due_cleanup());
+
+		$this->assertSame(1, $this->job_queue->cleanup());
+		$this->assertFalse($this->job_queue->has_failed_jobs_due_cleanup());
+	}
+
 	public function test_cleanup_removes_only_expired_failed_jobs()
 	{
 		$expired_job = $this->job_queue->enqueue('test.job', [], $this->get_recipients(1));
