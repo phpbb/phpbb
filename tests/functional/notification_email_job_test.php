@@ -147,6 +147,99 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 		$this->assertGreaterThan(0, $user_id);
 	}
 
+	public function test_reply_groups_notifications_with_personal_template_vars()
+	{
+		$this->set_config('email_enable', 1);
+		$this->set_config('email_package_size', 2);
+
+		// Keep the cron task from consuming the job before it is inspected.
+		$this->set_config('last_messenger_job_run', time() + 3600);
+
+		$this->delete_jobs();
+
+		$watcher1 = $this->create_user('notificationwatcher1');
+		$this->add_user_group('REGISTERED', ['notificationwatcher1']);
+		$watcher2 = $this->create_user('notificationwatcher2');
+		$this->add_user_group('REGISTERED', ['notificationwatcher2']);
+
+		$this->login();
+		$post = $this->create_topic(2, 'Notification personal vars test', 'This topic tests personal template variables.');
+		$topic_id = (int) $post['topic_id'];
+
+		$db = $this->get_db();
+		$watch_table = $this->get_table_name('topics_watch');
+		$user_notifications_table = $this->get_table_name('user_notifications');
+		foreach ([$watcher1, $watcher2] as $watcher_id)
+		{
+			$sql = 'INSERT INTO ' . $watch_table . ' ' . $db->sql_build_array('INSERT', [
+				'topic_id'		=> $topic_id,
+				'user_id'		=> $watcher_id,
+				'notify_status'	=> NOTIFY_YES,
+			]);
+			$db->sql_query($sql);
+
+			$sql = 'INSERT INTO ' . $user_notifications_table . ' ' . $db->sql_build_array('INSERT', [
+				'item_type'	=> 'notification.type.post',
+				'item_id'	=> 0,
+				'user_id'	=> $watcher_id,
+				'method'	=> 'notification.method.email',
+				'notify'	=> 1,
+			]);
+			$db->sql_query($sql);
+		}
+
+		// The admin replies, so only the two watchers are notified.
+		$this->create_post(2, $topic_id, 'Re: Notification personal vars test', 'This reply notifies both watchers.');
+		$this->logout();
+
+		$jobs_table = $this->get_table_name('messenger_jobs');
+		$recipients_table = $this->get_table_name('messenger_job_recipients');
+
+		$sql = 'SELECT job_id, job_total, job_data
+			FROM ' . $jobs_table . "
+			WHERE job_type = 'email.notification'";
+		$result = $db->sql_query($sql);
+		$jobs = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		$this->assertCount(1, $jobs, 'Both watchers should share a single notification job.');
+		$this->assertEquals(2, (int) $jobs[0]['job_total']);
+
+		$job_data = unserialize($jobs[0]['job_data'], ['allowed_classes' => false]);
+		$this->assertIsArray($job_data);
+		$this->assertArrayHasKey('TOPIC_TITLE', $job_data['template_vars']);
+		$this->assertArrayNotHasKey('U_STOP_WATCHING_TOPIC', $job_data['template_vars']);
+
+		$sql = 'SELECT user_id, recipient_data
+			FROM ' . $recipients_table . '
+			WHERE job_id = ' . (int) $jobs[0]['job_id'] . '
+			ORDER BY user_id ASC';
+		$result = $db->sql_query($sql);
+		$recipients = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		$this->assertCount(2, $recipients);
+		foreach ($recipients as $recipient)
+		{
+			$overrides = unserialize($recipient['recipient_data'], ['allowed_classes' => false]);
+			$this->assertIsArray($overrides);
+			$this->assertArrayNotHasKey('TOPIC_TITLE', $overrides);
+			$this->assertStringContainsString(
+				'uid=' . $recipient['user_id'] . '&t=' . $topic_id . '&unwatch=topic',
+				$overrides['U_STOP_WATCHING_TOPIC']
+			);
+		}
+
+		$sql = 'DELETE FROM ' . $watch_table . '
+			WHERE topic_id = ' . $topic_id;
+		$db->sql_query($sql);
+
+		$sql = 'DELETE FROM ' . $user_notifications_table . '
+			WHERE ' . $db->sql_in_set('user_id', [$watcher1, $watcher2]) . "
+				AND item_type = 'notification.type.post'";
+		$db->sql_query($sql);
+	}
+
 	public function test_queued_notification_job_failure_is_retried()
 	{
 		$this->set_config('email_enable', 1);

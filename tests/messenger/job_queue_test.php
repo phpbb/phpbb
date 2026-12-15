@@ -251,6 +251,13 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(1, (int) $job['job_sent']);
 		$this->assertSame('Handler partial failure.', $job['job_last_error']);
 		$this->assertSame([$recipient_ids[1], $recipient_ids[2]], $this->get_recipient_ids($job_id));
+
+		// The next attempt only processes the recipients that were not sent yet.
+		$this->handler->fail_after = null;
+		$this->set_job_available_at($job_id, 0);
+		$this->assertSame(1, $this->job_queue->process());
+		$this->assertSame(3, $this->handler->sent_count);
+		$this->assertSame(0, $this->count_rows($this->jobs_table));
 	}
 
 	public function test_disabled_handler_does_not_queue()

@@ -253,20 +253,20 @@ class email extends messenger_base
 				$template,
 			]);
 
+			$template_vars = $this->get_email_template_variables($notification);
+
+			if ($template_vars === null)
+			{
+				continue;
+			}
+
 			if (!isset($groups[$group_key]))
 			{
-				$template_vars = $this->get_email_template_variables($notification);
-
-				if ($template_vars === null)
-				{
-					continue;
-				}
-
 				$groups[$group_key] = [
 					'data'		=> [
 						'type_name'				=> $notification->get_type(),
 						'template'				=> $template,
-						'template_vars'			=> $template_vars,
+						'template_vars'			=> [],
 						'template_dir_prefix'	=> '',
 					],
 					'recipients'	=> [],
@@ -274,14 +274,66 @@ class email extends messenger_base
 			}
 
 			$groups[$group_key]['recipients'][] = [
-				'user_id'	=> (int) $notification->user_id,
-				'address'	=> $user['user_email'],
-				'name'		=> $user['username'],
-				'lang'		=> $user['user_lang'],
+				'user_id'		=> (int) $notification->user_id,
+				'address'		=> $user['user_email'],
+				'name'			=> $user['username'],
+				'lang'			=> $user['user_lang'],
+				'template_vars'	=> $template_vars,
 			];
 		}
 
+		foreach ($groups as &$group)
+		{
+			$group = $this->split_notification_template_vars($group);
+		}
+		unset($group);
+
 		return $groups;
+	}
+
+	/**
+	 * Move template variables that differ between recipients out of the shared
+	 * job payload and into the recipient data, so personal links such as
+	 * unsubscribe URLs are rendered correctly for each recipient.
+	 *
+	 * @param array $group Notification group
+	 * @return array Notification group
+	 */
+	protected function split_notification_template_vars(array $group): array
+	{
+		$recipients = $group['recipients'];
+		$base_template_vars = $recipients[0]['template_vars'];
+
+		foreach ($recipients as $recipient)
+		{
+			foreach (array_keys($base_template_vars) as $key)
+			{
+				if (!array_key_exists($key, $recipient['template_vars']) || $recipient['template_vars'][$key] !== $base_template_vars[$key])
+				{
+					unset($base_template_vars[$key]);
+				}
+			}
+		}
+
+		foreach ($recipients as &$recipient)
+		{
+			$overrides = [];
+			foreach ($recipient['template_vars'] as $key => $value)
+			{
+				if (!array_key_exists($key, $base_template_vars) || $base_template_vars[$key] !== $value)
+				{
+					$overrides[$key] = $value;
+				}
+			}
+			unset($recipient['template_vars']);
+			$recipient['data'] = $overrides;
+		}
+		unset($recipient);
+
+		$group['data']['template_vars'] = $base_template_vars;
+		$group['recipients'] = $recipients;
+
+		return $group;
 	}
 
 	/**

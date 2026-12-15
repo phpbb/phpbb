@@ -60,7 +60,11 @@ class email_notification implements handler_interface
 	{
 		$data = $job['data'];
 		$template = (string) ($data['template'] ?? '');
-		$template_vars = $data['template_vars'] ?? [];
+		$base_template_vars = $data['template_vars'] ?? [];
+		if (!is_array($base_template_vars))
+		{
+			$base_template_vars = [];
+		}
 		$package_size = max(1, (int) $job['job_package_size']);
 		$consumed = [];
 		$sent = 0;
@@ -94,6 +98,17 @@ class email_notification implements handler_interface
 				continue;
 			}
 
+			$recipient_data = $recipient['recipient_data'] ?? [];
+			if (is_string($recipient_data))
+			{
+				$recipient_data = $recipient_data !== '' ? @unserialize($recipient_data, ['allowed_classes' => false]) : [];
+			}
+			if (!is_array($recipient_data))
+			{
+				$recipient_data = [];
+			}
+			$template_vars = array_merge($base_template_vars, $recipient_data);
+
 			try
 			{
 				$this->email_method->init();
@@ -112,9 +127,21 @@ class email_notification implements handler_interface
 				throw new handler_exception($e->getMessage(), $consumed, $e);
 			}
 
-			if ($email !== null && !$this->email_method->send_prepared_email($email, false))
+			if ($email !== null)
 			{
-				throw new handler_exception('Failed to send notification email message.', $consumed);
+				try
+				{
+					$email_sent = $this->email_method->send_prepared_email($email, false);
+				}
+				catch (\Throwable $e)
+				{
+					throw new handler_exception($e->getMessage(), $consumed, $e);
+				}
+
+				if (!$email_sent)
+				{
+					throw new handler_exception('Failed to send notification email message.', $consumed);
+				}
 			}
 
 			$consumed[] = (int) $recipient['recipient_id'];

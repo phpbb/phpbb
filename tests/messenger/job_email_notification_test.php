@@ -194,6 +194,105 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 		}
 	}
 
+	public function test_merges_recipient_template_var_overrides()
+	{
+		$assigned_vars = [];
+		$this->email_method->expects($this->exactly(2))
+			->method('assign_vars')
+			->willReturnCallback(function ($vars) use (&$assigned_vars) {
+				$assigned_vars[] = $vars;
+			});
+
+		$job = $this->get_job();
+		$job['data']['template_vars'] = [
+			'SHARED_VAR'	=> 'shared value',
+			'TEST_VAR'		=> 'base value',
+		];
+
+		$recipients = [
+			[
+				'recipient_id'		=> 5,
+				'user_id'			=> 2,
+				'address'			=> 'user2@example.com',
+				'name'				=> 'User 2',
+				'lang'				=> 'en',
+				'recipient_data'	=> serialize([
+					'TEST_VAR'		=> 'user 2 value',
+					'PERSONAL_VAR'	=> 'only user 2',
+				]),
+			],
+			[
+				'recipient_id'		=> 6,
+				'user_id'			=> 3,
+				'address'			=> 'user3@example.com',
+				'name'				=> 'User 3',
+				'lang'				=> 'en',
+				'recipient_data'	=> serialize([
+					'TEST_VAR'	=> 'user 3 value',
+				]),
+			],
+		];
+
+		$this->assertSame([5, 6], $this->handler->send($job, $recipients));
+		$this->assertSame('shared value', $assigned_vars[0]['SHARED_VAR']);
+		$this->assertSame('user 2 value', $assigned_vars[0]['TEST_VAR']);
+		$this->assertSame('only user 2', $assigned_vars[0]['PERSONAL_VAR']);
+		$this->assertSame('User 2', $assigned_vars[0]['USERNAME']);
+		$this->assertSame('shared value', $assigned_vars[1]['SHARED_VAR']);
+		$this->assertSame('user 3 value', $assigned_vars[1]['TEST_VAR']);
+		$this->assertArrayNotHasKey('PERSONAL_VAR', $assigned_vars[1]);
+		$this->assertSame('User 3', $assigned_vars[1]['USERNAME']);
+	}
+
+	public function test_unexpected_send_exception_reports_processed_recipients()
+	{
+		$failure = new \RuntimeException('Unexpected mailer failure.');
+		$this->email_method = $this->createMock(email::class);
+		$this->email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$calls = 0;
+		$this->email_method->expects($this->exactly(2))
+			->method('send_prepared_email')
+			->with($this->isInstanceOf(symfony_email::class), false)
+			->willReturnCallback(function () use (&$calls, $failure) {
+				$calls++;
+				if ($calls === 2)
+				{
+					throw $failure;
+				}
+
+				return true;
+			});
+
+		$this->handler = new email_notification(
+			$this->user_loader,
+			$this->email_method,
+			'php'
+		);
+
+		$recipients = array_merge($this->get_recipients(), [[
+			'recipient_id'	=> 6,
+			'user_id'		=> 3,
+			'address'		=> 'user3@example.com',
+			'name'			=> 'User 3',
+			'lang'			=> 'en',
+		]]);
+
+		try
+		{
+			$this->handler->send($this->get_job(), $recipients);
+			$this->fail('Expected a handler exception.');
+		}
+		catch (handler_exception $e)
+		{
+			$this->assertSame('Unexpected mailer failure.', $e->getMessage());
+			$this->assertSame([5], $e->get_processed_recipients());
+			$this->assertSame($failure, $e->getPrevious());
+		}
+	}
+
 	protected function get_job(): array
 	{
 		return [
