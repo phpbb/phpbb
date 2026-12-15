@@ -181,16 +181,32 @@ class ucp_profile
 
 							$user_actkey = gen_rand_string(mt_rand(6, 10));
 
-							$email_method = $phpbb_container->get('messenger.method.email');
 							$template_file = ($config['require_activation'] == USER_ACTIVATION_ADMIN) ? 'user_activate_inactive' : 'user_activate';
-							$email_method->template($template_file, $user->data['user_lang']);
-							$email_method->to($data['email'], $sql_ary['username']);
-							$email_method->anti_abuse_headers($config, $user);
-							$email_method->assign_vars([
-								'USERNAME'		=> html_entity_decode($sql_ary['username'], ENT_COMPAT),
-								'U_ACTIVATE'	=> "$server_url/ucp.$phpEx?mode=activate&u={$user->data['user_id']}&k=$user_actkey",
+
+							/** @var \phpbb\messenger\job\queue $job_queue */
+							$job_queue = $phpbb_container->get('messenger.job_queue');
+							$job_queue->dispatch('email.mass_email', [
+								'template'		=> $template_file,
+								'subject'		=> '',
+								'template_data'	=> [
+									'USERNAME'		=> html_entity_decode($sql_ary['username'], ENT_COMPAT),
+									'U_ACTIVATE'	=> "$server_url/ucp.$phpEx?mode=activate&u={$user->data['user_id']}&k=$user_actkey",
+								],
+								'priority'		=> \Symfony\Component\Mime\Email::PRIORITY_NORMAL,
+								'anti_abuse'	=> [
+									'server_name'	=> $config['server_name'],
+									'user_id'		=> $user->data['user_id'],
+									'username'		=> $user->data['username'],
+									'user_ip'		=> $user->ip,
+								],
+							], [
+								[
+									'user_id'	=> (int) $user->data['user_id'],
+									'address'	=> $data['email'],
+									'name'		=> $sql_ary['username'],
+									'lang'		=> $user->data['user_lang'],
+								],
 							]);
-							$email_method->send();
 
 							if ($config['require_activation'] == USER_ACTIVATION_ADMIN)
 							{

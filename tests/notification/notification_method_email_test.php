@@ -117,6 +117,7 @@ class notification_method_email_test extends phpbb_tests_notification_base
 		$messenger_method_collection = new \phpbb\di\service_collection($phpbb_container);
 		$messenger_method_collection->add('messenger.method.email');
 		$phpbb_container->set('messenger.method_collection', $messenger_method_collection);
+		$phpbb_container->set('messenger.job_queue', $this->job_queue = $this->createMock(\phpbb\messenger\job\queue::class));
 
 		$this->notification_method_email = $this->getMockBuilder('\phpbb\notification\method\email')
 			->setConstructorArgs([
@@ -547,6 +548,64 @@ class notification_method_email_test extends phpbb_tests_notification_base
 			$this->notifications->get_notification_type_id('notification.type.post'),
 			['item_id' => 2]
 		)));
+	}
+
+	public function test_notify_without_job_queue_logs_error_and_skips_legacy_messenger()
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$this->db->sql_query('DELETE FROM phpbb_notification_emails');
+
+		$this->config['email_enable'] = 1;
+		$this->config['email_package_size'] = 2;
+
+		$log = $this->createMock(\phpbb\log\log_interface::class);
+		$log->expects($this->once())
+			->method('add')
+			->with('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, ['Email notification job queue is not available.']);
+
+		$method = $this->getMockBuilder(\phpbb\notification\method\email::class)
+			->setConstructorArgs([
+				$this->container->get('user_loader'),
+				$this->container->get('user'),
+				$this->config,
+				$this->db,
+				$phpbb_root_path,
+				$phpEx,
+				'phpbb_notification_emails',
+				$this->container->get('messenger.method_collection'),
+				null,
+				$log,
+			])
+			->onlyMethods(['notify_using_messenger'])
+			->getMock();
+		$method->expects($this->never())
+			->method('notify_using_messenger');
+
+		/** @var \phpbb\notification\type\test|\PHPUnit\Framework\MockObject\MockObject $notification */
+		$notification = $this->getMockBuilder(\phpbb\notification\type\test::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['get_type', 'get_email_template', 'get_email_template_variables'])
+			->getMock();
+		$notification->method('get_type')
+			->willReturn('custom.notification');
+		$notification->method('get_email_template')
+			->willReturn('custom_template');
+		$notification->method('get_email_template_variables')
+			->willReturn([]);
+		$notification->set_initial_data([
+			'notification_type_id'	=> 42,
+			'item_id'				=> 10,
+			'item_parent_id'		=> 20,
+			'user_id'				=> 2,
+			'notification_time'		=> 1349413322,
+			'notification_data'		=> serialize([]),
+		]);
+
+		$method->add_to_queue($notification);
+		$method->notify();
+
+		$this->assertEquals(1, count($method->get_notified_users(42, [])));
 	}
 
 	public function test_notification_job_is_skipped_when_template_variables_fail()

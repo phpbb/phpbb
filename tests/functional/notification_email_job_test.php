@@ -58,13 +58,6 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 
 		$this->delete_jobs();
 
-		// Remove any file based queue left over by other tests.
-		$queue_file = $this->get_messenger_queue_file();
-		if (file_exists($queue_file))
-		{
-			@unlink($queue_file);
-		}
-
 		// Reply as another user so the admin is notified.
 		$user_id = $this->create_user('notificationjobuser');
 		$this->add_user_group('REGISTERED', ['notificationjobuser']);
@@ -375,20 +368,6 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 		$db = $this->get_db();
 		$db->sql_query('DELETE FROM ' . $this->get_table_name('messenger_job_recipients'));
 		$db->sql_query('DELETE FROM ' . $this->get_table_name('messenger_jobs'));
-	}
-
-	protected function get_messenger_queue_file(): string
-	{
-		global $phpEx;
-
-		return $this->get_cache_dir() . 'queue.' . $phpEx;
-	}
-
-	protected function get_cache_dir(): string
-	{
-		global $phpbb_root_path;
-
-		return $phpbb_root_path . 'cache/' . PHPBB_ENVIRONMENT . '/';
 	}
 
 	protected function get_table_name(string $name): string

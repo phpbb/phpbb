@@ -25,6 +25,22 @@ services:
         tags:
             - { name: messenger.job_handler, type: 'email.notification', method: 'email', priority: 10, enabled_key: 'email_enable', package_size: 'email_package_size', chunk_size: 1 }
 
+    messenger.job.handler.email_activation_remind:
+        class: phpbb\messenger\job\handler\email_activation_remind
+        shared: false
+        arguments:
+            - '@messenger.method.email'
+        tags:
+            - { name: messenger.job_handler, type: 'email.activation_remind', method: 'email', priority: 50, enabled_key: 'email_enable', package_size: 'email_package_size', chunk_size: 1 }
+
+    messenger.job.handler.email_legacy:
+        class: phpbb\messenger\job\handler\email_legacy
+        shared: false
+        arguments:
+            - '@messenger.method.email'
+        tags:
+            - { name: messenger.job_handler, type: 'email.legacy', method: 'email', priority: 50, enabled_key: 'email_enable', package_size: 'email_package_size', chunk_size: 1 }
+
     messenger.job_queue:
         class: phpbb\messenger\job\queue
         arguments:

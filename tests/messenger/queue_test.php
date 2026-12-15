@@ -11,310 +11,237 @@
  *
  */
 
-use phpbb\config\config;
-use phpbb\filesystem\exception\filesystem_exception;
+use phpbb\log\log_interface;
+use phpbb\messenger\job\handler\email_legacy;
+use phpbb\messenger\job\queue as job_queue;
 use phpbb\messenger\queue;
+use Symfony\Component\Mime\Email as symfony_email;
 
 class phpbb_messenger_queue_test extends phpbb_test_case
 {
-	protected $config;
-	protected $cache_file;
-	protected $dispatcher;
-	protected $service_collection;
+	/** @var job_queue|\PHPUnit\Framework\MockObject\MockObject */
+	protected $job_queue;
+
+	/** @var log_interface|\PHPUnit\Framework\MockObject\MockObject */
+	protected $log;
 
 	/** @var queue */
 	protected $messenger_queue;
 
-	/**
-	 * Set up the test case
-	 */
 	protected function setUp(): void
 	{
-		$this->config = new config([
-				'last_queue_run'	=> time() - 30,
-				'queue_interval'	=> 600,
-			]);
-		$this->dispatcher = $this->getMockBuilder('phpbb\event\dispatcher')
-			->disableOriginalConstructor()
-			->getMock();
-		$this->service_collection = $this->getMockBuilder('phpbb\di\service_collection')
-			->disableOriginalConstructor()
-			->onlyMethods(['getIterator', 'add_service_class'])
-			->getMock();
-
-		$this->cache_file = __DIR__ . '/../tmp/queue_test';
-
-		if (file_exists($this->cache_file))
-		{
-			@unlink($this->cache_file);
-		}
-
-		$this->messenger_queue = $this->getMockBuilder('phpbb\messenger\queue')
-			->setConstructorArgs([
-				$this->config,
-				$this->dispatcher,
-				$this->service_collection,
-				$this->cache_file
-			])
-			->addMethods(['get_data'])
-			->getMock();
-
-		$this->messenger_queue->method('get_data')
-			->willReturnCallback(function(){
-				$data_reflection = new \ReflectionProperty(queue::class, 'data');
-				return $data_reflection->getValue($this->messenger_queue);
-			});
+		$this->job_queue = $this->createMock(job_queue::class);
+		$this->log = $this->createMock(log_interface::class);
+		$this->messenger_queue = new queue($this->job_queue, $this->log);
 	}
 
-	public function test_init()
+	public function test_init_and_put()
 	{
 		$this->messenger_queue->init('email', 5);
 		$this->assertEquals([
 			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->init('jabber', 9);
-
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
+				'package_size'	=> 5,
+				'data'			=> [],
 			],
-			'jabber' => [
-				'package_size' => 9,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-	}
+		], $this->get_data());
 
-	public function test_put()
-	{
-		$this->messenger_queue->init('email', 5);
+		$this->messenger_queue->put('email', ['email' => new symfony_email()]);
+		$this->assertCount(1, $this->get_data()['email']['data']);
+
+		$this->messenger_queue->init('email', 9);
 		$this->assertEquals([
 			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->put('email', ['data1']);
-
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [
-					['data1'],
-				],
+				'package_size'	=> 9,
+				'data'			=> [],
 			],
-		], $this->messenger_queue->get_data());
-	}
-
-	public function test_process_no_cache_file()
-	{
-		$this->assertFileDoesNotExist($this->cache_file);
-		$this->assertGreaterThan(5, time() - $this->config['last_queue_run']);
-		$this->messenger_queue->init('email', 5);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->process();
-		$this->assertFileDoesNotExist($this->cache_file);
-		$this->assertLessThan(5, time() - $this->config['last_queue_run']);
-	}
-
-	public function test_process_no_queue_handling()
-	{
-		// First save queue data
-		$this->assertFileDoesNotExist($this->cache_file);
-		$this->messenger_queue->init('email', 5);
-		$this->messenger_queue->init('jabber', 10);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			],
-			'jabber' => [
-				'package_size' => 10,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->put('email', ['data1']);
-		$this->messenger_queue->put('jabber', ['data2']);
-		$this->messenger_queue->save();
-		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
-
-		$this->config['last_queue_run'] = time() - 1000;
-
-		// Process the queue
-		$this->messenger_queue->process();
-	}
-
-	public function test_process_no_queue_handling_chmod_exception()
-	{
-		// First save queue data
-		$this->assertFileDoesNotExist($this->cache_file);
-		$this->messenger_queue->init('email', 5);
-		$this->messenger_queue->init('jabber', 10);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			],
-			'jabber' => [
-				'package_size' => 10,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->put('email', ['data1']);
-		$this->messenger_queue->put('jabber', ['data2']);
-		$this->messenger_queue->save();
-		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
-
-		$this->config['last_queue_run'] = time() - 1000;
-
-		// Override the filesystem to simulate a chmod failure
-		$filesystem = $this->getMockBuilder('phpbb\filesystem\filesystem')
-			->disableOriginalConstructor()
-			->onlyMethods(['phpbb_chmod'])
-			->getMock();
-		$filesystem->method('phpbb_chmod')
-			->will($this->throwException(new filesystem_exception('Chmod failed')));
-		$filesystem_reflection = new \ReflectionProperty(queue::class, 'filesystem');
-		$filesystem_reflection->setValue($this->messenger_queue, $filesystem);
-
-		// Process the queue
-		$this->messenger_queue->process();
-	}
-
-	public function test_process_complete()
-	{
-		// First save queue data
-		$this->assertFileDoesNotExist($this->cache_file);
-		$this->messenger_queue->init('email', 5);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			],
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->put('email', ['data1']);
-		$this->messenger_queue->save();
-		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
-
-		$this->config['last_queue_run'] = time() - 1000;
-
-		// Prepare service iterator and messenger methods
-		$email_method = $this->getMockBuilder('phpbb\messenger\method\email')
-			->disableOriginalConstructor()
-			->onlyMethods(['get_queue_object_name', 'process_queue'])
-			->getMock();
-		$email_method->method('get_queue_object_name')
-			->willReturn('email');
-		$email_method->method('process_queue')
-			->willReturnCallback(function(array &$queue_data) {
-				$this->assertEquals([
-					'package_size' => 5,
-					'data' => [
-						['data1'],
-					],
-				], $queue_data['email']);
-				unset($queue_data['email']);
-			});
-
-		$this->service_collection->method('getIterator')
-			->willReturn(new \ArrayIterator([
-				'email' => $email_method,
-			]));
-
-		// Process the queue
-		$this->messenger_queue->process();
-		$this->assertFileDoesNotExist($this->cache_file);
+		], $this->get_data());
 	}
 
 	public function test_save_no_data()
 	{
-		$this->assertFileDoesNotExist($this->cache_file);
+		$this->job_queue->expects($this->never())
+			->method('enqueue');
+
 		$this->messenger_queue->save();
-		$this->assertFileDoesNotExist($this->cache_file);
+		$this->assertEquals([], $this->get_data());
 	}
 
-	public function test_save()
+	public function test_save_empty_email_data()
 	{
-		$this->assertFileDoesNotExist($this->cache_file);
-		$this->messenger_queue->init('email', 5);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
+		$this->job_queue->expects($this->never())
+			->method('enqueue');
 
-		$this->messenger_queue->put('email', ['data1']);
+		$this->messenger_queue->init('email', 5);
+		$this->messenger_queue->init('jabber', 10);
 		$this->messenger_queue->save();
-		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+
+		$this->assertEquals([], $this->get_data());
 	}
 
-	public function test_save_twice()
+	public function test_save_enqueues_legacy_email_job()
 	{
-		$this->assertFileDoesNotExist($this->cache_file);
+		$email = (new symfony_email())
+			->from('sender@example.com')
+			->to(new \Symfony\Component\Mime\Address('user@example.com', 'User Name'))
+			->subject('Legacy subject')
+			->text('Legacy body');
+
+		$this->job_queue->expects($this->once())
+			->method('enqueue')
+			->with(
+				email_legacy::TYPE,
+				[],
+				$this->callback(function (array $recipients) {
+					if (count($recipients) !== 1)
+					{
+						return false;
+					}
+
+					$recipient = $recipients[0];
+					$decoded = email_legacy::decode_email($recipient['data']['email'] ?? '');
+
+					return $recipient['user_id'] === 0
+						&& $recipient['address'] === 'user@example.com'
+						&& $recipient['name'] === 'User Name'
+						&& $recipient['lang'] === ''
+						&& $decoded instanceof symfony_email
+						&& $decoded->getSubject() === 'Legacy subject'
+						&& $decoded->getTextBody() === 'Legacy body';
+				})
+			)
+			->willReturn(42);
+
 		$this->messenger_queue->init('email', 5);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
-
-		$this->messenger_queue->put('email', ['data1']);
-		$this->messenger_queue->put('jabber', ['data2']);
+		$this->messenger_queue->put('email', ['email' => $email]);
 		$this->messenger_queue->save();
-		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
 
-		$this->messenger_queue->put('email', ['data3']);
-		$this->messenger_queue->save();
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_data());
 	}
 
-	public function test_save_chmod_fail()
+	public function test_save_twice_enqueues_new_jobs()
 	{
-		$this->assertFileDoesNotExist($this->cache_file);
+		$this->job_queue->expects($this->exactly(2))
+			->method('enqueue')
+			->willReturnOnConsecutiveCalls(1, 2);
+
+		$email = (new symfony_email())->to('user@example.com')->text('Body');
+
 		$this->messenger_queue->init('email', 5);
-		$this->assertEquals([
-			'email' => [
-				'package_size' => 5,
-				'data' => [],
-			]
-		], $this->messenger_queue->get_data());
+		$this->messenger_queue->put('email', ['email' => $email]);
+		$this->messenger_queue->save();
+		$this->assertEquals([], $this->get_data());
 
-		$this->messenger_queue->put('email', ['data1']);
+		$this->messenger_queue->put('email', ['email' => $email]);
+		$this->messenger_queue->save();
+		$this->assertEquals([], $this->get_data());
+	}
 
-		// Override the filesystem to simulate a chmod failure
-		$filesystem = $this->getMockBuilder('phpbb\filesystem\filesystem')
-			->disableOriginalConstructor()
-			->onlyMethods(['phpbb_chmod'])
-			->getMock();
-		$filesystem->method('phpbb_chmod')
-			->will($this->throwException(new filesystem_exception('Chmod failed')));
-		$filesystem_reflection = new \ReflectionProperty(queue::class, 'filesystem');
-		$filesystem_reflection->setValue($this->messenger_queue, $filesystem);
+	public function test_save_unsupported_object_throws_and_keeps_data()
+	{
+		$this->job_queue->expects($this->never())
+			->method('enqueue');
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				$this->callback(function (array $data) {
+					return count($data) === 1 && str_contains($data[0], 'jabber');
+				})
+			);
+
+		$this->messenger_queue->init('jabber', 10);
+		$this->messenger_queue->put('jabber', ['data' => 'value']);
+
+		try
+		{
+			$this->messenger_queue->save();
+			$this->fail('Expected an exception for an unsupported legacy queue object.');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertStringContainsString('jabber', $e->getMessage());
+		}
+
+		$this->assertCount(1, $this->get_data()['jabber']['data']);
+	}
+
+	public function test_save_unsupported_email_message_throws()
+	{
+		$this->job_queue->expects($this->never())
+			->method('enqueue');
+		$this->log->expects($this->once())
+			->method('add')
+			->with(
+				'critical',
+				ANONYMOUS,
+				'',
+				'LOG_ERROR_EMAIL',
+				false,
+				$this->callback(function (array $data) {
+					return count($data) === 1 && str_contains($data[0], 'prepared email');
+				})
+			);
+
+		$this->messenger_queue->init('email', 5);
+		$this->messenger_queue->put('email', ['email' => 'not an email object']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Legacy messenger queue only supports prepared email messages.');
 
 		$this->messenger_queue->save();
-		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+	}
+
+	public function test_save_enqueue_failure_throws_and_keeps_data()
+	{
+		$this->job_queue->expects($this->once())
+			->method('enqueue')
+			->willReturn(0);
+		$this->log->expects($this->once())
+			->method('add')
+			->with('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, ['Failed to queue legacy email messages.']);
+
+		$this->messenger_queue->init('email', 5);
+		$this->messenger_queue->put('email', ['email' => new symfony_email()]);
+
+		try
+		{
+			$this->messenger_queue->save();
+			$this->fail('Expected an exception when the job cannot be queued.');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertSame('Failed to queue legacy email messages.', $e->getMessage());
+		}
+
+		$this->assertCount(1, $this->get_data()['email']['data']);
+	}
+
+	public function test_process_delegates_to_job_queue()
+	{
+		$this->job_queue->expects($this->once())
+			->method('process');
+
+		$this->messenger_queue->process();
+	}
+
+	public function test_missing_job_queue_throws()
+	{
+		$queue = new queue();
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Messenger job queue is not available.');
+
+		$queue->process();
+	}
+
+	protected function get_data(): array
+	{
+		$data_reflection = new \ReflectionProperty(queue::class, 'data');
+
+		return $data_reflection->getValue($this->messenger_queue);
 	}
 }

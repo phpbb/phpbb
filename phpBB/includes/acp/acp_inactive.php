@@ -184,34 +184,49 @@ class acp_inactive
 
 					$result = $db->sql_query($sql);
 
-					/** @var \phpbb\di\service_collection $messenger_collection */
-					$messenger_collection = $phpbb_container->get('messenger.method_collection');
-					/** @var \phpbb\messenger\method\messenger_interface $messenger_method */
-					$messenger_method = $messenger_collection->offsetGet('messenger.method.email');
-
-					if ($row = $db->sql_fetchrow($result))
+					$usernames = $user_ids = $recipients = array();
+					while ($row = $db->sql_fetchrow($result))
 					{
-						// Send the messages
-						$usernames = $user_ids = array();
-
-						do
-						{
-							$messenger_method->template('user_remind_inactive', $row['user_lang']);
-							$messenger_method->set_addresses($row);
-							$messenger_method->anti_abuse_headers($config, $user);
-							$messenger_method->assign_vars([
+						$recipients[] = [
+							'user_id'	=> (int) $row['user_id'],
+							'address'	=> $row['user_email'],
+							'name'		=> $row['username'],
+							'lang'		=> $row['user_lang'],
+							'data'		=> [
 								'USERNAME'		=> html_entity_decode($row['username'], ENT_COMPAT),
 								'REGISTER_DATE'	=> $user->format_date($row['user_regdate'], false, true),
 								'U_ACTIVATE'	=> generate_board_url() . "/ucp.$phpEx?mode=activate&u=" . $row['user_id'] . '&k=' . $row['user_actkey'],
-							]);
+							],
+						];
 
-							$messenger_method->send();
-							$messenger_method->save_queue();
+						$usernames[] = $row['username'];
+						$user_ids[] = (int) $row['user_id'];
+					}
+					$db->sql_freeresult($result);
 
-							$usernames[] = $row['username'];
-							$user_ids[] = (int) $row['user_id'];
+					if (count($recipients))
+					{
+						$job_data = [
+							'template'		=> 'user_remind_inactive',
+							'anti_abuse'	=> [
+								'server_name'	=> $config['server_name'],
+								'user_id'		=> $user->data['user_id'],
+								'username'		=> $user->data['username'],
+								'user_ip'		=> $user->ip,
+							],
+						];
+
+						/** @var \phpbb\messenger\job\queue $job_queue */
+						$job_queue = $phpbb_container->get('messenger.job_queue');
+
+						if (empty($config['email_package_size']))
+						{
+							$job_queue->dispatch('email.activation_remind', $job_data, $recipients);
 						}
-						while ($row = $db->sql_fetchrow($result));
+						else
+						{
+							$job_queue->enqueue('email.activation_remind', $job_data, $recipients);
+						}
 
 						// Add the remind state to the database and increase activation expiration by one day
 						$sql = 'UPDATE ' . USERS_TABLE . '
@@ -225,7 +240,6 @@ class acp_inactive
 
 						trigger_error(sprintf($user->lang['LOG_INACTIVE_REMIND'], implode($user->lang['COMMA_SEPARATOR'], $usernames) . ' ' . adm_back_link($this->u_action)));
 					}
-					$db->sql_freeresult($result);
 
 					// For remind we really need to redirect, else a refresh can result in more than one reminder
 					$u_action = $this->u_action . "&amp;$u_sort_param&amp;start=$start";

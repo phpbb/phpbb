@@ -407,6 +407,8 @@ class email extends base
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @deprecated 4.0.0-a1 Use phpbb\messenger\job\queue instead.
 	 */
 	public function process_queue(array &$queue_data): void
 	{

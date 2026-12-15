@@ -5,6 +5,9 @@ services:
     notification_manager:
         synthetic: true
 
+    messenger.job_queue:
+        synthetic: true
+
     user_loader:
         synthetic: true
 

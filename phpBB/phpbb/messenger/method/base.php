@@ -434,7 +434,10 @@ abstract class base implements messenger_interface
 	}
 
 	/**
-	 * Save message data to the messenger file queue
+	 * Save message data to the messenger queue
+	 *
+	 * This is a thin wrapper over the messenger job queue kept for backward
+	 * compatibility.
 	 *
 	 * @deprecated 4.0.0-a1 Use phpbb\messenger\job\queue instead.
 	 * @return void

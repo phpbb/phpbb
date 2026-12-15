@@ -135,18 +135,21 @@ class email extends messenger_base
 	*/
 	public function notify()
 	{
-		$use_jobs = $this->job_queue !== null && !empty($this->config['email_enable']);
-
-		if (!$use_jobs)
+		if ($this->job_queue === null)
 		{
+			if ($this->log !== null)
+			{
+				$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, ['Email notification job queue is not available.']);
+			}
+
 			$this->insert_notification_emails();
-			$this->notify_using_messenger('messenger.method.email');
+			$this->empty_queue();
 			return;
 		}
 
+		$send_enabled = !empty($this->config['email_enable']);
 		$immediate = empty($this->config['email_package_size']);
-
-		$groups = $this->build_notification_groups();
+		$groups = $send_enabled ? $this->build_notification_groups() : [];
 
 		$this->db->sql_transaction('begin');
 
@@ -154,7 +157,7 @@ class email extends messenger_base
 		{
 			$this->insert_notification_emails();
 
-			if (!$immediate)
+			if ($send_enabled && !$immediate)
 			{
 				$this->queue_notification_groups($groups);
 			}
@@ -167,7 +170,7 @@ class email extends messenger_base
 			throw $e;
 		}
 
-		if ($immediate)
+		if ($send_enabled && $immediate)
 		{
 			$this->dispatch_notification_groups($groups);
 		}
