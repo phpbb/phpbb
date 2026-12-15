@@ -26,7 +26,15 @@ class add_messenger_jobs_indexes extends migration
 
 	public function effectively_installed(): bool
 	{
-		return $this->db_tools->sql_index_exists($this->table_prefix . 'messenger_jobs', 'status_updated');
+		// Index names are prefixed with the shortened table name by the DB
+		// tools, e.g. "msngrjbs_status_updated", so the existence check must
+		// use the same prefixed name that sql_create_index() produces.
+		$short_table_name = \phpbb\db\doctrine\table_helper::generate_shortname('messenger_jobs');
+
+		return $this->db_tools->sql_index_exists(
+			$this->table_prefix . 'messenger_jobs',
+			$short_table_name . '_status_updated'
+		);
 	}
 
 	public function update_schema(): array

@@ -47,9 +47,6 @@ class email extends messenger_base
 	/** @var string Notification emails table */
 	protected $notification_emails_table;
 
-	/** @var service_collection */
-	protected $messenger;
-
 	/**
 	 * Notification Method email Constructor
 	 *

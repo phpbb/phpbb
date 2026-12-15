@@ -289,6 +289,53 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(1, $this->handler->sent_count + $other_handler->sent_count);
 	}
 
+	public function test_aged_normal_job_at_high_priority_respects_quota()
+	{
+		$other_handler = new phpbb_messenger_job_queue_test_handler();
+		$container = new phpbb_mock_container_builder();
+		$container->set('test.handler', $this->handler);
+		$container->set('other.handler', $other_handler);
+
+		$handler_collection = new handler_collection($container, $this->config);
+		$handler_collection->add('test.handler', $this->get_handler_attributes());
+		$handler_collection->add('other.handler', array_merge($this->get_handler_attributes(), [
+			'type'		=> 'other.job',
+			'method'	=> 'other',
+		]));
+
+		$job_queue = new queue(
+			$this->config,
+			$this->db,
+			$handler_collection,
+			$this->jobs_table,
+			$this->recipients_table,
+			$this->createMock(\phpbb\log\log_interface::class)
+		);
+
+		$normal_job = $job_queue->enqueue('test.job', ['name' => 'aged-normal'], $this->get_recipients(1), handler_interface::PRIORITY_NORMAL);
+		$high_job = $job_queue->enqueue('other.job', ['name' => 'high'], $this->get_recipients(1), handler_interface::PRIORITY_HIGH);
+
+		// Age the normal job down to exactly PRIORITY_HIGH (50 - 8 * 5).
+		$aged_at = time() - queue::PRIORITY_AGING_INTERVAL * 8;
+		$this->db->sql_query('UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_created'	=> $aged_at,
+				'job_aged_at'	=> $aged_at,
+			]) . '
+			WHERE job_id = ' . $normal_job);
+
+		// The aged normal job now shares the high priority value, so it counts
+		// towards the single high priority quota: after it is processed, the
+		// high job of the other method is deferred to the next run.
+		$this->assertSame(1, $job_queue->process());
+
+		$pending_jobs = $job_queue->get_jobs(queue::JOB_STATUS_PENDING);
+		$this->assertCount(1, $pending_jobs);
+		$this->assertSame($high_job, (int) $pending_jobs[0]['job_id']);
+		$this->assertSame(handler_interface::PRIORITY_HIGH, (int) $pending_jobs[0]['job_priority']);
+		$this->assertSame(1, $this->handler->sent_count + $other_handler->sent_count);
+	}
+
 	public function test_process_processes_multiple_small_jobs_in_one_call()
 	{
 		$this->job_queue->enqueue('test.job', ['name' => 'one'], $this->get_recipients(1));

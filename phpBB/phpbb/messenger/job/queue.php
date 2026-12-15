@@ -58,6 +58,11 @@ class queue
 	/**
 	 * @var array<int,int> Maximum number of jobs of a priority processed per
 	 *                    process() call. Priorities not listed are unlimited.
+	 *
+	 *                    The quota is keyed by the numeric priority value, so a
+	 *                    normal priority job that has aged down to exactly
+	 *                    PRIORITY_HIGH also counts towards the high priority
+	 *                    quota for that run.
 	 */
 	public const PRIORITY_QUOTAS = [
 		handler_interface::PRIORITY_HIGH => 1,
@@ -624,6 +629,10 @@ class queue
 	 * below PRIORITY_HIGH are not aged, so that high priority jobs keep their
 	 * priority and remain subject to the high priority quota.
 	 *
+	 * A normal priority job ages in PRIORITY_AGING_STEP increments and can
+	 * land exactly on PRIORITY_HIGH, where it shares the high priority value
+	 * and is counted by the high priority quota (see PRIORITY_QUOTAS).
+	 *
 	 * @return int Number of aged jobs
 	 */
 	protected function age_jobs(): int
@@ -1030,6 +1039,13 @@ class queue
 
 	/**
 	 * Delete a job and any remaining recipients.
+	 *
+	 * Callers only invoke this once the job has no recipients left, so it can
+	 * never discard recipients that were not yet sent. Workers remove a
+	 * recipient only after sending it, and the lease is released before this
+	 * call, so a concurrent worker that claims the same job either finds the
+	 * remaining recipients and processes them, or finds none and repeats this
+	 * cleanup — the extra DELETE is a harmless no-op.
 	 *
 	 * @param int $job_id Job ID
 	 * @return void
