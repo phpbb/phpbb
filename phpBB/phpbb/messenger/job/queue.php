@@ -52,6 +52,9 @@ class queue
 	/** @var int Job lease time in seconds for parallel workers */
 	public const JOB_LEASE_TIME = 3600;
 
+	/** @var int Maximum number of jobs processed per messenger method in one process() call */
+	public const MAX_JOBS_PER_METHOD = 50;
+
 	/**
 	 * @var array<int,int> Maximum number of jobs of a priority processed per
 	 *                    process() call. Priorities not listed are unlimited.
@@ -309,9 +312,11 @@ class queue
 	/**
 	 * Process one batch of jobs.
 	 *
-	 * One job per messenger method is processed per call. This keeps email
-	 * and other providers progressing independently while bounding the work
-	 * done in a single cron run.
+	 * Each messenger method is processed independently. Small jobs are
+	 * processed until the per-method limit or priority quota is reached, and
+	 * processing of a method stops after a partially processed job. This keeps
+	 * email and other providers progressing independently while bounding the
+	 * work done in a single cron run.
 	 *
 	 * @return int Number of jobs that were processed
 	 */
@@ -595,7 +600,9 @@ class queue
 	 * Lower the priority of pending jobs that have been waiting for a while.
 	 *
 	 * Aging keeps lower priority jobs, such as mass email, from being starved
-	 * by a continuous stream of high priority notification jobs.
+	 * by a continuous stream of high priority notification jobs. Jobs at or
+	 * below PRIORITY_HIGH are not aged, so that high priority jobs keep their
+	 * priority and remain subject to the high priority quota.
 	 *
 	 * @return int Number of aged jobs
 	 */
@@ -607,7 +614,7 @@ class queue
 		$sql = 'SELECT job_id, job_priority, job_aged_at, job_created
 			FROM ' . $this->jobs_table . '
 			WHERE job_status = ' . self::JOB_STATUS_PENDING . '
-				AND job_priority > ' . self::PRIORITY_MIN . '
+				AND job_priority > ' . handler_interface::PRIORITY_HIGH . '
 				AND (
 					(job_aged_at > 0 AND job_aged_at <= ' . $threshold . ')
 					OR (job_aged_at = 0 AND job_created > 0 AND job_created <= ' . $threshold . ')
@@ -644,7 +651,11 @@ class queue
 	}
 
 	/**
-	 * Process one job for the given messenger method.
+	 * Process jobs for the given messenger method.
+	 *
+	 * Small jobs are processed until the per-method limit is reached or the
+	 * priority quota is exhausted. Processing stops after a partially
+	 * processed job, so a large job does not monopolize the cron run.
 	 *
 	 * @param string $method Messenger method
 	 * @param array $priority_counts Processed job counts indexed by priority
@@ -652,50 +663,65 @@ class queue
 	 */
 	protected function process_method(string $method, array &$priority_counts): int
 	{
-		$excluded_priorities = [];
-		foreach (self::PRIORITY_QUOTAS as $priority => $quota)
-		{
-			if ($quota > 0 && ($priority_counts[$priority] ?? 0) >= $quota)
-			{
-				$excluded_priorities[] = (int) $priority;
-			}
-		}
-
+		$processed_jobs = 0;
 		$excluded_ids = [];
-		$job = false;
 
-		while (true)
+		while ($processed_jobs < self::MAX_JOBS_PER_METHOD)
 		{
-			$candidate = $this->get_next_job($method, $excluded_priorities, $excluded_ids);
-
-			if (!$candidate)
+			$excluded_priorities = [];
+			foreach (self::PRIORITY_QUOTAS as $priority => $quota)
 			{
-				return 0;
-			}
-
-			$job_id = (int) $candidate['job_id'];
-			if ($this->claim_job($job_id))
-			{
-				$job = $this->load_job($job_id);
-				if ($job !== false)
+				if ($quota > 0 && ($priority_counts[$priority] ?? 0) >= $quota)
 				{
-					break;
+					$excluded_priorities[] = (int) $priority;
 				}
 			}
 
-			// Another worker claimed the job or it was removed before we could claim it.
-			$excluded_ids[] = $job_id;
-		}
+			$job = false;
 
-		$processed = $this->process_claimed_job($job);
+			while (true)
+			{
+				$candidate = $this->get_next_job($method, $excluded_priorities, $excluded_ids);
 
-		if ($processed)
-		{
+				if (!$candidate)
+				{
+					return $processed_jobs;
+				}
+
+				$job_id = (int) $candidate['job_id'];
+				if ($this->claim_job($job_id))
+				{
+					$job = $this->load_job($job_id);
+					if ($job !== false)
+					{
+						break;
+					}
+				}
+
+				// Another worker claimed the job or it was removed before we could claim it.
+				$excluded_ids[] = $job_id;
+			}
+
+			$processed = $this->process_claimed_job($job);
+
+			if (!$processed)
+			{
+				return $processed_jobs;
+			}
+
+			$processed_jobs++;
 			$priority = (int) $job['job_priority'];
 			$priority_counts[$priority] = ($priority_counts[$priority] ?? 0) + 1;
+
+			// A partially processed job keeps its recipients; stop this method
+			// for the current run.
+			if ($this->load_job((int) $job['job_id']) !== false)
+			{
+				return $processed_jobs;
+			}
 		}
 
-		return $processed;
+		return $processed_jobs;
 	}
 
 	/**

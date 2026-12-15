@@ -228,6 +228,97 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertSame(1, $this->count_rows($this->jobs_table));
 	}
 
+	public function test_process_ages_normal_but_not_high_priority_jobs()
+	{
+		$normal_job = $this->job_queue->enqueue('test.job', ['name' => 'normal'], $this->get_recipients(3), handler_interface::PRIORITY_NORMAL);
+		$high_job = $this->job_queue->enqueue('test.job', ['name' => 'high'], $this->get_recipients(3), handler_interface::PRIORITY_HIGH);
+
+		$aged_at = time() - queue::PRIORITY_AGING_INTERVAL * 10;
+		$this->db->sql_query('UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_created'	=> $aged_at,
+				'job_aged_at'	=> $aged_at,
+			]) . '
+			WHERE job_id IN (' . $normal_job . ', ' . $high_job . ')');
+
+		$this->assertSame(1, $this->job_queue->process());
+		$this->assertSame(queue::PRIORITY_MIN, $this->get_job_priority($normal_job));
+		$this->assertSame(handler_interface::PRIORITY_HIGH, $this->get_job_priority($high_job));
+		$this->assertSame('normal', $this->handler->jobs[0]['data']['name']);
+	}
+
+	public function test_aged_high_job_does_not_bypass_priority_quota()
+	{
+		$other_handler = new phpbb_messenger_job_queue_test_handler();
+		$container = new phpbb_mock_container_builder();
+		$container->set('test.handler', $this->handler);
+		$container->set('other.handler', $other_handler);
+
+		$handler_collection = new handler_collection($container, $this->config);
+		$handler_collection->add('test.handler', $this->get_handler_attributes());
+		$handler_collection->add('other.handler', array_merge($this->get_handler_attributes(), [
+			'type'		=> 'other.job',
+			'method'	=> 'other',
+		]));
+
+		$job_queue = new queue(
+			$this->config,
+			$this->db,
+			$handler_collection,
+			$this->jobs_table,
+			$this->recipients_table,
+			$this->createMock(\phpbb\log\log_interface::class)
+		);
+
+		$test_job = $job_queue->enqueue('test.job', ['name' => 'high'], $this->get_recipients(1), handler_interface::PRIORITY_HIGH);
+		$other_job = $job_queue->enqueue('other.job', ['name' => 'high'], $this->get_recipients(1), handler_interface::PRIORITY_HIGH);
+
+		$aged_at = time() - queue::PRIORITY_AGING_INTERVAL * 10;
+		$this->db->sql_query('UPDATE ' . $this->jobs_table . '
+			SET ' . $this->db->sql_build_array('UPDATE', [
+				'job_created'	=> $aged_at,
+				'job_aged_at'	=> $aged_at,
+			]) . '
+			WHERE job_id IN (' . $test_job . ', ' . $other_job . ')');
+
+		$this->assertSame(1, $job_queue->process());
+		$pending_jobs = $job_queue->get_jobs(queue::JOB_STATUS_PENDING);
+		$this->assertCount(1, $pending_jobs);
+		$this->assertSame(handler_interface::PRIORITY_HIGH, (int) $pending_jobs[0]['job_priority']);
+		$this->assertSame(1, $this->handler->sent_count + $other_handler->sent_count);
+	}
+
+	public function test_process_processes_multiple_small_jobs_in_one_call()
+	{
+		$this->job_queue->enqueue('test.job', ['name' => 'one'], $this->get_recipients(1));
+		$this->job_queue->enqueue('test.job', ['name' => 'two'], $this->get_recipients(1));
+		$this->job_queue->enqueue('test.job', ['name' => 'three'], $this->get_recipients(1));
+
+		$this->assertSame(3, $this->job_queue->process());
+		$this->assertSame(0, $this->count_rows($this->jobs_table));
+		$this->assertSame(0, $this->count_rows($this->recipients_table));
+		$this->assertSame(3, $this->handler->sent_count);
+		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
+	}
+
+	public function test_process_stops_method_after_partial_job()
+	{
+		$partial_job = $this->job_queue->enqueue('test.job', ['name' => 'partial'], $this->get_recipients(3));
+		$next_job = $this->job_queue->enqueue('test.job', ['name' => 'next'], $this->get_recipients(1));
+
+		$this->assertSame(1, $this->job_queue->process());
+		$this->assertSame(2, $this->handler->sent_count);
+		$this->assertSame(1, $this->count_job_rows($partial_job));
+		$this->assertSame(1, count($this->get_recipient_ids($partial_job)));
+		$this->assertSame(1, $this->count_job_rows($next_job));
+		$this->assertSame(1, count($this->get_recipient_ids($next_job)));
+
+		$this->assertSame(2, $this->job_queue->process());
+		$this->assertSame(4, $this->handler->sent_count);
+		$this->assertSame(0, $this->count_rows($this->jobs_table));
+		$this->assertSame(0, $this->count_rows($this->recipients_table));
+	}
+
 	public function test_dispatch_sends_job_immediately_without_queue()
 	{
 		$this->config['test_package_size'] = 0;
