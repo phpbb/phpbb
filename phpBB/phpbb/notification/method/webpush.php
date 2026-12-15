@@ -609,14 +609,16 @@ class webpush extends base implements extended_method_interface
 	protected function add_delivery_failure(array &$failures, MessageSentReport $report): void
 	{
 		$response = $report->getResponse();
-		$category = $response ? 'http:' . $response->getStatusCode() : 'network';
+		$status_code = $response?->getStatusCode();
+		$category = $status_code === null ? 'network' : 'http:' . $status_code;
 
 		if (!isset($failures[$category]))
 		{
 			$report_data = sanitizer::sanitize(['reason' => $report->getReason()]);
+			$reason = (string) ($report_data['reason'] ?? '');
 			$failures[$category] = [
 				'count' => 0,
-				'reason' => (string) ($report_data['reason'] ?? ''),
+				'reason' => $status_code === null ? $reason : $status_code . ' ' . $reason,
 			];
 		}
 

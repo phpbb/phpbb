@@ -94,8 +94,8 @@ namespace
 				$this->create_failed_report(null, 'DNS failure two'),
 			]);
 			self::assertSame([
-				['admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['3 × Unauthorized']],
-				['admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['2 × Forbidden']],
+				['admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['3 × 401 Unauthorized']],
+				['admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['2 × 403 Forbidden']],
 				['admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['2 × DNS failure one']],
 			], $entries);
 		}
@@ -104,7 +104,7 @@ namespace
 		{
 			$log = $this->createMock(\phpbb\log\log_interface::class);
 			$log->expects(self::once())->method('add')->with(
-				'admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['Too Many Requests &lt;retry&gt;']
+				'admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, ['429 Too Many Requests &lt;retry&gt;']
 			);
 			$this->create_method($log, $this->createMock(\phpbb\user_loader::class))->log_delivery_failures_for_test([
 				$this->create_failed_report(429, 'Too Many Requests <retry>'),
