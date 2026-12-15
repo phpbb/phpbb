@@ -556,6 +556,125 @@ class phpbb_messenger_method_email_test extends \phpbb_test_case
 		$this->assertEquals(['<strong>EMAIL</strong><br><em></em><br><br><br>'], $errors);
 	}
 
+	public function test_immediate_dispatch_and_queued_job_events(): void
+	{
+		global $phpbb_root_path;
+
+		$this->config->set('email_enable', true);
+		$this->config->set('email_package_size', 0);
+		$this->config->set('default_lang', 'en');
+		$this->config->set('board_email', 'admin@yourdomain.com');
+		$this->config->set('board_contact', 'admin@yourdomain.com');
+		$this->config->set('board_contact_name', 'Admin');
+		$this->config->set('board_email_sig', '');
+		$this->config->set('sitename', 'Test');
+		$this->user->data['user_id'] = 2;
+		$this->user->session_id = 'abcdef';
+
+		$method_email = $this->getMockBuilder($this->method_email::class)
+			->setConstructorArgs([
+				$this->assets_bag,
+				$this->config,
+				$this->dispatcher,
+				$this->language,
+				$this->queue,
+				$this->path_helper,
+				$this->request,
+				$this->twig_extensions_collection,
+				$this->twig_lexer,
+				$this->user,
+				$phpbb_root_path,
+				$this->cache_path,
+				$this->extension_manager,
+				$this->log,
+			])
+			->onlyMethods(['get_mailer'])
+			->getMock();
+
+		$mailer_mock = $this->createMock(\Symfony\Component\Mailer\MailerInterface::class);
+		$sent_emails = 0;
+		$mailer_mock->method('send')
+			->willReturnCallback(function (RawMessage $mail) use (&$sent_emails) {
+				$sent_emails++;
+			});
+		$method_email->method('get_mailer')->willReturn($mailer_mock);
+
+		$events = [];
+		$this->dispatcher->expects($this->atLeastOnce())
+			->method('trigger_event')
+			->willReturnCallback(function ($event_name, $value_array) use (&$events) {
+				$events[] = $event_name;
+				return $value_array;
+			});
+
+		$handler = new \phpbb\messenger\job\handler\email_mass($method_email);
+		$container = new phpbb_mock_container_builder();
+		$container->set('test.email.handler', $handler);
+		$handler_collection = new \phpbb\messenger\job\handler_collection($container, $this->config);
+		$handler_collection->add('test.email.handler', [
+			'type'			=> 'email.mass_email',
+			'method'		=> 'email',
+			'priority'		=> \phpbb\messenger\job\handler_interface::PRIORITY_NORMAL,
+			'enabled_key'	=> 'email_enable',
+			'package_size'	=> 1,
+			'chunk_size'	=> 1,
+		]);
+		$job_queue = new \phpbb\messenger\job\queue(
+			$this->config,
+			$this->createMock(\phpbb\db\driver\driver_interface::class),
+			$handler_collection,
+			'phpbb_messenger_jobs',
+			'phpbb_messenger_job_recipients',
+			$this->createMock(\phpbb\log\log_interface::class)
+		);
+
+		$job_data = [
+			'template'		=> 'test',
+			'subject'		=> 'Test subject',
+			'template_data'	=> [],
+			'priority'		=> \Symfony\Component\Mime\Email::PRIORITY_NORMAL,
+			'anti_abuse'	=> [],
+		];
+		$recipients = [
+			[
+				'user_id'	=> 2,
+				'address'	=> 'foo@bar.com',
+				'name'		=> 'Foo',
+				'lang'		=> 'en',
+			],
+		];
+
+		$this->assertTrue($job_queue->dispatch('email.mass_email', $job_data, $recipients));
+		$this->assertSame(1, $sent_emails);
+		$this->assertContains('core.phpbb_mail_before', $events);
+		$this->assertContains('core.phpbb_mail_after', $events);
+		$this->assertNotContains('core.notification_message_process', $events);
+
+		$events = [];
+		$consumed = $handler->send([
+			'job_id'			=> 1,
+			'job_type'			=> 'email.mass_email',
+			'job_method'		=> 'email',
+			'job_package_size'	=> 1,
+			'job_chunk_size'	=> 1,
+			'data'				=> $job_data,
+		], [
+			[
+				'recipient_id'	=> 1,
+				'user_id'		=> 2,
+				'address'		=> 'foo@bar.com',
+				'name'			=> 'Foo',
+				'lang'			=> 'en',
+			],
+		]);
+
+		$this->assertSame([1], $consumed);
+		$this->assertSame(2, $sent_emails);
+		$this->assertContains('core.notification_message_process', $events);
+		$this->assertNotContains('core.phpbb_mail_before', $events);
+		$this->assertNotContains('core.phpbb_mail_after', $events);
+	}
+
 	public function test_send_break()
 	{
 		$this->dispatcher

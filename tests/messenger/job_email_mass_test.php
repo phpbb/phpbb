@@ -96,6 +96,27 @@ class phpbb_messenger_job_email_mass_test extends phpbb_test_case
 		}
 	}
 
+	public function test_immediate_job_uses_immediate_send_path()
+	{
+		$email_method = $this->createMock(email::class);
+		$email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$email_method->expects($this->never())
+			->method('send_prepared_email');
+		$email_method->expects($this->once())
+			->method('send_prepared_email_immediate')
+			->with($this->isInstanceOf(symfony_email::class), false)
+			->willReturn(true);
+
+		$handler = new email_mass($email_method);
+		$job = $this->get_job();
+		$job['job_immediate'] = true;
+
+		$this->assertSame([1], $handler->send($job, $this->get_recipients([['en', 'one@example.com']])));
+	}
+
 	public function test_partial_chunk_failure_reports_processed_recipients()
 	{
 		$email_method = $this->createMock(email::class);

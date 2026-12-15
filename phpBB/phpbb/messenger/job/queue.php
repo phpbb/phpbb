@@ -274,6 +274,7 @@ class queue
 			'job_aged_at'		=> $now,
 			'job_worker'		=> '',
 			'job_locked_until'	=> 0,
+			'job_immediate'		=> true,
 			'data'				=> $job_data,
 		];
 

@@ -194,6 +194,32 @@ class phpbb_messenger_job_email_notification_test extends phpbb_test_case
 		}
 	}
 
+	public function test_immediate_job_uses_immediate_send_path()
+	{
+		$this->email_method = $this->createMock(email::class);
+		$this->email_method->method('prepare_email')
+			->willReturnCallback(function () {
+				return new symfony_email();
+			});
+		$this->email_method->expects($this->never())
+			->method('send_prepared_email');
+		$this->email_method->expects($this->once())
+			->method('send_prepared_email_immediate')
+			->with($this->isInstanceOf(symfony_email::class), false)
+			->willReturn(true);
+
+		$this->handler = new email_notification(
+			$this->user_loader,
+			$this->email_method,
+			'php'
+		);
+
+		$job = $this->get_job();
+		$job['job_immediate'] = true;
+
+		$this->assertSame([5], $this->handler->send($job, $this->get_recipients()));
+	}
+
 	public function test_merges_recipient_template_var_overrides()
 	{
 		$assigned_vars = [];

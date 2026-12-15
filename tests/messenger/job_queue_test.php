@@ -164,6 +164,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertEquals(0, $this->config['messenger_jobs_pending']);
 
 		$this->assertEquals($job_id, $this->handler->jobs[0]['job_id']);
+		$this->assertArrayNotHasKey('job_immediate', $this->handler->jobs[0]);
 	}
 
 	public function test_process_respects_priority()
@@ -326,6 +327,7 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		$this->assertTrue($this->job_queue->dispatch('test.job', ['name' => 'immediate'], $this->get_recipients(3)));
 		$this->assertSame(3, $this->handler->sent_count);
 		$this->assertSame('immediate', $this->handler->jobs[0]['data']['name']);
+		$this->assertTrue($this->handler->jobs[0]['job_immediate']);
 		$this->assertSame(3, $this->handler->jobs[0]['job_package_size']);
 		$this->assertSame(0, $this->count_rows($this->jobs_table));
 		$this->assertSame(0, $this->count_rows($this->recipients_table));

@@ -46,6 +46,8 @@ class email_mass implements handler_interface
 		$consumed = [];
 		$emails_sent = 0;
 
+		$immediate = !empty($job['job_immediate']);
+
 		$chunks = $this->get_chunks($recipients, $chunk_size);
 		foreach ($chunks as $chunk)
 		{
@@ -56,7 +58,7 @@ class email_mass implements handler_interface
 
 			try
 			{
-				$this->send_chunk($data, $chunk);
+				$this->send_chunk($data, $chunk, $immediate);
 			}
 			catch (\Throwable $e)
 			{
@@ -117,9 +119,10 @@ class email_mass implements handler_interface
 	 *
 	 * @param array $data Job payload
 	 * @param array $recipients Recipient rows
+	 * @param bool $immediate Whether to use the immediate delivery path
 	 * @return void
 	 */
-	protected function send_chunk(array $data, array $recipients): void
+	protected function send_chunk(array $data, array $recipients, bool $immediate = false): void
 	{
 		$this->email_method->init();
 		$this->email_method->set_use_queue(false);
@@ -143,9 +146,16 @@ class email_mass implements handler_interface
 		}
 
 		$email = $this->email_method->prepare_email();
-		if ($email !== null && !$this->email_method->send_prepared_email($email, false))
+		if ($email !== null)
 		{
-			throw new \RuntimeException('Failed to send mass email message.');
+			$email_sent = $immediate
+				? $this->email_method->send_prepared_email_immediate($email, false)
+				: $this->email_method->send_prepared_email($email, false);
+
+			if (!$email_sent)
+			{
+				throw new \RuntimeException('Failed to send mass email message.');
+			}
 		}
 	}
 }

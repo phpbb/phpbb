@@ -60,6 +60,7 @@ class email_notification implements handler_interface
 	{
 		$data = $job['data'];
 		$template = (string) ($data['template'] ?? '');
+		$immediate = !empty($job['job_immediate']);
 		$base_template_vars = $data['template_vars'] ?? [];
 		if (!is_array($base_template_vars))
 		{
@@ -131,7 +132,9 @@ class email_notification implements handler_interface
 			{
 				try
 				{
-					$email_sent = $this->email_method->send_prepared_email($email, false);
+					$email_sent = $immediate
+						? $this->email_method->send_prepared_email_immediate($email, false)
+						: $this->email_method->send_prepared_email($email, false);
 				}
 				catch (\Throwable $e)
 				{
