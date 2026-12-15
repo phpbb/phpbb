@@ -170,28 +170,40 @@ class queue
 			'job_locked_until'	=> 0,
 		];
 
-		$this->config->set('messenger_jobs_pending', 1, false);
+		$this->db->sql_transaction('begin');
 
-		$this->db->sql_query('INSERT INTO ' . $this->jobs_table . ' ' . $this->db->sql_build_array('INSERT', $job_row));
-		$job_id = (int) $this->db->sql_nextid();
-
-		$recipient_rows = [];
-		foreach ($recipients as $recipient)
+		try
 		{
-			$recipient_rows[] = [
-				'job_id'			=> $job_id,
-				'user_id'			=> (int) ($recipient['user_id'] ?? 0),
-				'address'			=> (string) ($recipient['address'] ?? ''),
-				'name'				=> (string) ($recipient['name'] ?? ''),
-				'lang'				=> (string) ($recipient['lang'] ?? ''),
-				'recipient_data'	=> isset($recipient['data']) ? serialize($recipient['data']) : '',
-			];
+			$this->db->sql_query('INSERT INTO ' . $this->jobs_table . ' ' . $this->db->sql_build_array('INSERT', $job_row));
+			$job_id = (int) $this->db->sql_nextid();
+
+			$recipient_rows = [];
+			foreach ($recipients as $recipient)
+			{
+				$recipient_rows[] = [
+					'job_id'			=> $job_id,
+					'user_id'			=> (int) ($recipient['user_id'] ?? 0),
+					'address'			=> (string) ($recipient['address'] ?? ''),
+					'name'				=> (string) ($recipient['name'] ?? ''),
+					'lang'				=> (string) ($recipient['lang'] ?? ''),
+					'recipient_data'	=> isset($recipient['data']) ? serialize($recipient['data']) : '',
+				];
+			}
+
+			foreach (array_chunk($recipient_rows, 500) as $chunk)
+			{
+				$this->db->sql_multi_insert($this->recipients_table, $chunk);
+			}
+
+			$this->db->sql_transaction('commit');
+		}
+		catch (\Throwable $e)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $e;
 		}
 
-		foreach (array_chunk($recipient_rows, 500) as $chunk)
-		{
-			$this->db->sql_multi_insert($this->recipients_table, $chunk);
-		}
+		$this->update_pending_flag();
 
 		return $job_id;
 	}
@@ -211,11 +223,6 @@ class queue
 	 */
 	public function dispatch(string $job_type, array $job_data, array $recipients, int|null $priority = null): bool
 	{
-		if (!count($recipients))
-		{
-			return true;
-		}
-
 		$metadata = $this->handler_collection->get_metadata($job_type);
 
 		if ($metadata === null)
@@ -227,6 +234,12 @@ class queue
 		if (!$metadata->is_enabled())
 		{
 			$this->log_error('Job type ' . $job_type . ' is disabled.');
+			return false;
+		}
+
+		if (!count($recipients))
+		{
+			$this->log_error('Job type ' . $job_type . ' has no recipients.');
 			return false;
 		}
 
@@ -318,11 +331,7 @@ class queue
 		}
 
 		$this->config->set('last_messenger_job_run', time(), false);
-
-		if (!$this->has_pending_jobs())
-		{
-			$this->config->set('messenger_jobs_pending', 0, false);
-		}
+		$this->update_pending_flag();
 
 		return $processed;
 	}
@@ -352,11 +361,7 @@ class queue
 		}
 
 		$processed = $this->process_claimed_job($job);
-
-		if (!$this->has_pending_jobs())
-		{
-			$this->config->set('messenger_jobs_pending', 0, false);
-		}
+		$this->update_pending_flag();
 
 		return $processed > 0;
 	}
@@ -466,12 +471,7 @@ class queue
 		}
 
 		$this->delete_job($job_id);
-
-		// The cron task does not need to run for deleted pending jobs.
-		if ((int) $job['job_status'] === self::JOB_STATUS_PENDING && !$this->has_pending_jobs())
-		{
-			$this->config->set('messenger_jobs_pending', 0, false);
-		}
+		$this->update_pending_flag();
 
 		return true;
 	}
@@ -549,9 +549,19 @@ class queue
 			WHERE job_id = ' . $job_id;
 		$this->db->sql_query($sql);
 
-		$this->config->set('messenger_jobs_pending', 1, false);
+		$this->update_pending_flag();
 
 		return true;
+	}
+
+	/**
+	 * Update the pending jobs flag from the current queue state.
+	 *
+	 * @return void
+	 */
+	protected function update_pending_flag(): void
+	{
+		$this->config->set('messenger_jobs_pending', $this->has_pending_jobs() ? 1 : 0, false);
 	}
 
 	/**
@@ -688,7 +698,13 @@ class queue
 			return 0;
 		}
 
-		$job['data'] = $job['job_data'] ? unserialize($job['job_data'], ['allowed_classes' => false]) : [];
+		$job_data = $job['job_data'] ? @unserialize($job['job_data'], ['allowed_classes' => false]) : [];
+		if (!is_array($job_data))
+		{
+			$this->fail_job_permanently($job, 'Invalid job data for job type ' . $job['job_type'] . '.');
+			return 0;
+		}
+		$job['data'] = $job_data;
 		$recipients = $this->get_recipients($job);
 
 		if (!count($recipients))

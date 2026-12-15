@@ -35,6 +35,11 @@ class phpbb_cron_messenger_jobs_test extends phpbb_test_case
 
 	public function test_is_runnable()
 	{
+		$this->job_queue->method('has_pending_jobs')
+			->willReturn(false);
+		$this->job_queue->method('has_failed_jobs')
+			->willReturn(false);
+
 		$this->assertFalse($this->task->is_runnable());
 
 		$this->config['messenger_jobs_pending'] = 1;
@@ -42,8 +47,20 @@ class phpbb_cron_messenger_jobs_test extends phpbb_test_case
 		$this->assertTrue($this->task->is_runnable());
 	}
 
+	public function test_is_runnable_with_pending_jobs_when_flag_is_missing()
+	{
+		$this->job_queue->method('has_pending_jobs')
+			->willReturn(true);
+		$this->job_queue->method('has_failed_jobs')
+			->willReturn(false);
+
+		$this->assertTrue($this->task->is_runnable());
+	}
+
 	public function test_is_runnable_with_failed_jobs()
 	{
+		$this->job_queue->method('has_pending_jobs')
+			->willReturn(false);
 		$this->job_queue->method('has_failed_jobs')
 			->willReturn(true);
 
