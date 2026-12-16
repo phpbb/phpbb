@@ -18,9 +18,27 @@ use phpbb\messenger\job\handler_interface;
 use phpbb\messenger\method\email;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email as symfony_email;
-use Symfony\Component\Mime\Header;
+use Symfony\Component\Mime\Header\AbstractHeader;
+use Symfony\Component\Mime\Header\DateHeader;
+use Symfony\Component\Mime\Header\Headers;
+use Symfony\Component\Mime\Header\IdentificationHeader;
+use Symfony\Component\Mime\Header\MailboxHeader;
+use Symfony\Component\Mime\Header\MailboxListHeader;
+use Symfony\Component\Mime\Header\ParameterizedHeader;
+use Symfony\Component\Mime\Header\PathHeader;
+use Symfony\Component\Mime\Header\UnstructuredHeader;
 use Symfony\Component\Mime\Message;
-use Symfony\Component\Mime\Part;
+use Symfony\Component\Mime\Part\AbstractMultipartPart;
+use Symfony\Component\Mime\Part\AbstractPart;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\File;
+use Symfony\Component\Mime\Part\MessagePart;
+use Symfony\Component\Mime\Part\Multipart\AlternativePart;
+use Symfony\Component\Mime\Part\Multipart\DigestPart;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
+use Symfony\Component\Mime\Part\Multipart\MixedPart;
+use Symfony\Component\Mime\Part\Multipart\RelatedPart;
+use Symfony\Component\Mime\Part\TextPart;
 use Symfony\Component\Mime\RawMessage;
 
 /**
@@ -47,26 +65,26 @@ class email_legacy implements handler_interface
 		Message::class,
 		RawMessage::class,
 		Address::class,
-		Header\Headers::class,
-		Header\AbstractHeader::class,
-		Header\DateHeader::class,
-		Header\IdentificationHeader::class,
-		Header\MailboxHeader::class,
-		Header\MailboxListHeader::class,
-		Header\ParameterizedHeader::class,
-		Header\PathHeader::class,
-		Header\UnstructuredHeader::class,
-		Part\AbstractPart::class,
-		Part\AbstractMultipartPart::class,
-		Part\TextPart::class,
-		Part\DataPart::class,
-		Part\File::class,
-		Part\MessagePart::class,
-		Part\Multipart\AlternativePart::class,
-		Part\Multipart\DigestPart::class,
-		Part\Multipart\FormDataPart::class,
-		Part\Multipart\MixedPart::class,
-		Part\Multipart\RelatedPart::class,
+		Headers::class,
+		AbstractHeader::class,
+		DateHeader::class,
+		IdentificationHeader::class,
+		MailboxHeader::class,
+		MailboxListHeader::class,
+		ParameterizedHeader::class,
+		PathHeader::class,
+		UnstructuredHeader::class,
+		AbstractPart::class,
+		AbstractMultipartPart::class,
+		TextPart::class,
+		DataPart::class,
+		File::class,
+		MessagePart::class,
+		AlternativePart::class,
+		DigestPart::class,
+		FormDataPart::class,
+		MixedPart::class,
+		RelatedPart::class,
 	];
 
 	/** @var email */
@@ -99,7 +117,7 @@ class email_legacy implements handler_interface
 	 * @param string $encoded Encoded email
 	 * @return symfony_email|null
 	 */
-	public static function decode_email(string $encoded): ?symfony_email
+	public static function decode_email(string $encoded): symfony_email|null
 	{
 		$serialized = base64_decode($encoded, true);
 		if ($serialized === false)
@@ -171,7 +189,7 @@ class email_legacy implements handler_interface
 	 * @param array $recipient Recipient row
 	 * @return symfony_email|null
 	 */
-	protected function get_recipient_email(array $recipient): ?symfony_email
+	protected function get_recipient_email(array $recipient): symfony_email|null
 	{
 		$recipient_data = $recipient['recipient_data'] ?? [];
 		if (is_string($recipient_data))

@@ -118,7 +118,7 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 		$this->assertEquals($admin_email, $recipients[0]['address']);
 
 		// The legacy file based queue must not be used for this notification.
-		$this->assertFalse(file_exists($queue_file), 'The legacy file based messenger queue should not be used.');
+		$this->assertFileDoesNotExist($this->get_legacy_queue_file(), 'The legacy file based messenger queue should not be used.');
 
 		// The deduplication ledger still contains the notified user.
 		$sql = 'SELECT COUNT(*) AS num_notified
@@ -373,5 +373,10 @@ class phpbb_functional_notification_email_job_test extends phpbb_functional_test
 	protected function get_table_name(string $name): string
 	{
 		return self::$config['table_prefix'] . $name;
+	}
+
+	protected function get_legacy_queue_file(): string
+	{
+		return dirname(__DIR__, 2) . '/phpBB/cache/' . PHPBB_ENVIRONMENT . '/queue.php';
 	}
 }

@@ -73,7 +73,7 @@ class email extends base
 	protected Address $reply_to;
 
 	/** @var MailerInterface|null */
-	protected ?MailerInterface $mailer = null;
+	protected MailerInterface|null $mailer = null;
 
 	/** @var AbstractTransport */
 	protected AbstractTransport $transport;
@@ -449,7 +449,7 @@ class email extends base
 	 *
 	 * @return symfony_email|null The prepared email, or null if sending was cancelled by an event
 	 */
-	public function prepare_email(): ?symfony_email
+	public function prepare_email(): symfony_email|null
 	{
 		$this->prepare_message();
 
