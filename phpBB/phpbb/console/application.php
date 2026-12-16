@@ -13,6 +13,7 @@
 
 namespace phpbb\console;
 
+use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Shell;
 use Symfony\Component\Console\Input\InputInterface;
@@ -48,6 +49,15 @@ class application extends \Symfony\Component\Console\Application
 		$this->config = $config;
 
 		parent::__construct($name, $version);
+	}
+
+	/**
+	 * Set the dispatcher and run pending cache purges after each command.
+	 */
+	public function set_dispatcher_with_cache_purge(\phpbb\event\dispatcher $dispatcher, \phpbb\cache\service $cache): void
+	{
+		$dispatcher->addListener(ConsoleEvents::TERMINATE, [$cache, 'purge_deferred'], PHP_INT_MIN);
+		$this->setDispatcher($dispatcher);
 	}
 
 	/**
