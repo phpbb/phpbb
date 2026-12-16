@@ -101,13 +101,13 @@ jobs:
                     - php: '7.2'
                       db: "mariadb:10.1"
                     - php: '7.2'
-                      db: "mariadb:10.2"
+                      db: "mariadb:10.6"
                     - php: '7.2'
-                      db: "mariadb:10.3"
+                      db: "mariadb:11.4"
                     - php: '7.2'
-                      db: "mariadb:10.4"
+                      db: "mariadb:11.8"
                     - php: '7.2'
-                      db: "mariadb:10.5"
+                      db: "mariadb:12.3"
                     - php: '7.2'
                       db: "mysql:5.6"
                       db_alias: "MySQL Slow Tests"
@@ -118,11 +118,7 @@ jobs:
                       MYISAM: 1
                     - php: '7.2'
                       db: "mysql:5.6"
-                    - php: '7.2'
-                      db: "mysql:5.7"
                     - php: '7.3'
-                      db: "mysql:5.7"
-                    - php: '7.4'
                       db: "mysql:5.7"
                     - php: '7.4'
                       db: "mysql:8.0"
@@ -136,6 +132,10 @@ jobs:
                       db: "mysql:5.7"
                     - php: '8.4'
                       db: "mysql:5.7"
+                    - php: '8.5'
+                      db: "mysql:8.4"
+                    - php: '8.6'
+                      db: "mysql:8.4"
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -258,23 +258,11 @@ jobs:
             matrix:
                 include:
                     - php: '7.2'
-                      db: "postgres:9.3"
-                    - php: '7.2'
-                      db: "postgres:9.5"
-                    - php: '7.2'
                       db: "postgres:9.6"
-                    - php: '7.2'
-                      db: "postgres:10"
-                    - php: '7.2'
-                      db: "postgres:11"
-                    - php: '7.2'
-                      db: "postgres:12"
-                    - php: '7.2'
-                      db: "postgres:13"
                     - php: '7.3'
-                      db: "postgres:13"
+                      db: "postgres:10"
                     - php: '7.4'
-                      db: "postgres:13"
+                      db: "postgres:11"
                     - php: '8.0'
                       db: "postgres:12"
                     - php: '8.0'
@@ -282,11 +270,15 @@ jobs:
                     - php: '8.1'
                       db: "postgres:14"
                     - php: '8.2'
-                      db: "postgres:14"
+                      db: "postgres:15"
                     - php: '8.3'
-                      db: "postgres:14"
+                      db: "postgres:16"
                     - php: '8.4'
-                      db: "postgres:14"
+                      db: "postgres:17"
+                    - php: '8.5'
+                      db: "postgres:17"
+                    - php: '8.6'
+                      db: "postgres:18"
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db }}
 
