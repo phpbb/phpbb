@@ -94,13 +94,17 @@
 		<dt><label for="group_max_recipients">{L_GROUP_MAX_RECIPIENTS}{L_COLON}</label><br /><span>{L_GROUP_MAX_RECIPIENTS_EXPLAIN}</span></dt>
 		<dd><input name="group_max_recipients" type="number" id="group_max_recipients" min="0" max="9999" value="{GROUP_MAX_RECIPIENTS}" /></dd>
 	</dl>
-	<dl>
+	<dl class="colour-palette-field">
 		<dt><label for="group_colour">{L_GROUP_COLOR}{L_COLON}</label><br /><span>{L_GROUP_COLOR_EXPLAIN}</span></dt>
 		<dd>
 			<input name="group_colour" type="text" id="group_colour" value="{GROUP_COLOUR}" size="6" maxlength="6" />
-			<!-- IF GROUP_COLOUR -->&nbsp;<span style="background-color: #{GROUP_COLOUR}">&nbsp; &nbsp;</span><!-- ENDIF -->&nbsp;&nbsp;<span>
-			[ <a href="#" id="color_palette_toggle">{L_COLOUR_SWATCH}</a> ]</span>
-			<div id="color_palette_placeholder" style="display: none;" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour"></div>
+			&nbsp;<span class="colour-palette-preview"<!-- IF GROUP_COLOUR --> style="background-color: #{GROUP_COLOUR}"<!-- ENDIF -->>&nbsp; &nbsp;</span>
+			<span class="colour-palette-control">
+				[ <a href="#" id="color_palette_toggle" class="colour-palette-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="color_palette_placeholder">{L_COLOUR_SWATCH}</a> ]
+				<div id="color_palette_placeholder" class="color_palette_placeholder colour-palette-popover" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour" data-color-palette-label="{L_GROUP_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}" hidden>
+					{% include 'colour_palette.html' with { colour_palette_label: lang('GROUP_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON'), colour_palette_current: GROUP_COLOUR|default('16a34a') } %}
+				</div>
+			</span>
 		</dd>
 	</dl>
 	<dl>

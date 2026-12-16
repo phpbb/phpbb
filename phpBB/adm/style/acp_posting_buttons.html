@@ -28,6 +28,14 @@
 	<!-- IF S_LINKS_ALLOWED -->
 		<input type="button" class="button2" accesskey="w" name="addbbcode16" value="URL" style="text-decoration: underline; width: 40px" onclick="bbstyle(16)" title="{L_BBCODE_W_HELP}" />
 	<!-- ENDIF -->
+	{% if S_COLOUR_PALETTE %}
+		<span class="colour-palette-control" data-colour-palette-toolbar="true">
+			<input type="button" class="button2 colour-palette-toggle" id="color_palette_toggle" value="{L_FONT_COLOR}" aria-haspopup="true" aria-expanded="false" aria-controls="color_palette_placeholder" />
+			<div id="color_palette_placeholder" class="color_palette_placeholder colour-palette-popover" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true" data-color-palette-label="{L_FONT_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}" hidden>
+				{% include 'colour_palette.html' with { colour_palette_label: lang('FONT_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON') } %}
+			</div>
+		</span>
+	{% endif %}
 	<select name="addbbcode18" onchange="bbfontstyle('[size=' + this.form.addbbcode18.options[this.form.addbbcode18.selectedIndex].value + ']', '[/size]');this.form.addbbcode18.selectedIndex = 2;" title="{L_BBCODE_F_HELP}">
 		<option value="50">{L_FONT_TINY}</option>
 		<option value="85">{L_FONT_SMALL}</option>

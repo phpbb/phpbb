@@ -1531,7 +1531,23 @@ phpbb.registerDropdown = function(toggle, dropdown, options) {
 };
 
 /**
+* Colours used by the compact colour palette.
+*/
+var colourPaletteColors = [
+	[ 'ef4444', 'f97316', 'f59e0b', '84cc16', '22c55e', '14b8a6', '06b6d4', '3b82f6', '8b5cf6', 'ec4899' ],
+	[ 'dc2626', 'ea580c', 'd97706', '65a30d', '16a34a', '0d9488', '0891b2', '2563eb', '7c3aed', 'db2777' ],
+	[ 'b91c1c', 'c2410c', 'b45309', '4d7c0f', '15803d', '0f766e', '0e7490', '1d4ed8', '6d28d9', 'be185d' ],
+	[ '991b1b', '9a3412', '92400e', '3f6212', '166534', '115e59', '155e75', '1e40af', '5b21b6', '9d174d' ],
+	[ 'ffffff', 'd1d5db', '6b7280', '374151', '111827' ],
+];
+
+var colourPaletteCounter = 0;
+
+/**
 * Get the HTML for a color palette table.
+*
+* Kept for backwards compatibility with extensions. New palettes rendered by
+* registerPalette() use the compact swatch grid instead.
 *
 * @param {string} dir Palette direction - either v or h
 * @param {int} width Palette cell width.
@@ -1589,32 +1605,295 @@ phpbb.colorPalette = function(dir, width, height) {
 * @param {jQuery} el jQuery object for the palette container.
 */
 phpbb.registerPalette = function(el) {
-	var	orientation	= el.attr('data-color-palette') || el.attr('data-orientation'), // data-orientation kept for backwards compat.
-		height		= el.attr('data-height'),
-		width		= el.attr('data-width'),
-		target		= el.attr('data-target'),
-		bbcode		= el.attr('data-bbcode');
+	if (!el || !el.length || el.data('colourPaletteRegistered')) {
+		return;
+	}
+	el.data('colourPaletteRegistered', true);
 
-	// Insert the palette HTML into the container.
-	el.html(phpbb.colorPalette(orientation, width, height));
+	var target = el.attr('data-target'),
+		bbcode = el.attr('data-bbcode'),
+		panel = el.closest('.colour-palette-popover, #colour_palette'),
+		control = el.closest('.colour-palette-control'),
+		trigger = $(),
+		preview = $(),
+		open = false,
+		panelId,
+		grid = el.find('.colour-palette-grid').first(),
+		fragment,
+		custom = el.find('.colour-palette-custom').first(),
+		customInput = custom.find('input[type="color"]').first(),
+		customLabel,
+		customId,
+		color,
+		swatch,
+		r,
+		c,
+		targetValue,
+		controller;
 
-	// Add toggle control.
-	$('#color_palette_toggle').click(function(e) {
-		el.toggle();
-		e.preventDefault();
-	});
+	if (!panel.length) {
+		panel = el;
+	}
 
-	// Attach event handler when a palette cell is clicked.
-	$(el).on('click', 'a', function(e) {
-		var color = $(this).attr('data-color');
+	if (!panel.hasClass('colour-palette-popover')) {
+		el.addClass('colour-palette-legacy');
+	}
+
+	// Move ACP toolbar controls into the format button row.
+	if (control.length && control.attr('data-colour-palette-toolbar') !== undefined) {
+		var formatButtons = $('#format-buttons');
+		if (formatButtons.length) {
+			var sizeSelect = formatButtons.find('select[name="addbbcode18"]');
+			if (sizeSelect.length) {
+				control.insertBefore(sizeSelect);
+			} else {
+				formatButtons.append(control);
+			}
+		}
+	}
+
+	if (control.length) {
+		trigger = control.find('.colour-palette-toggle').first();
+	}
+	if (!trigger.length && el.attr('data-color-palette-toggle')) {
+		trigger = $(el.attr('data-color-palette-toggle')).first();
+	}
+	if (!trigger.length && $('#bbpalette').length) {
+		trigger = $('#bbpalette').first();
+	}
+	if (!trigger.length && $('#color_palette_toggle').length) {
+		trigger = $('#color_palette_toggle').first();
+	}
+
+	panelId = panel.attr('id');
+	if (!panelId) {
+		panelId = 'colour_palette_popover_' + (++colourPaletteCounter);
+		panel.attr('id', panelId);
+	}
+
+	if (trigger.length) {
+		trigger.addClass('colour-palette-toggle');
+		trigger.attr({
+			'aria-haspopup': 'true',
+			'aria-expanded': 'false',
+			'aria-controls': panelId,
+		});
+
+		// The legacy inline handler toggled the old table directly.
+		if (trigger.attr('onclick') && trigger.attr('onclick').indexOf('change_palette') !== -1) {
+			trigger.removeAttr('onclick');
+		}
+
+		panel.removeClass('hidden').css('display', '');
+		panel.prop('hidden', true);
+	}
+
+	if (!grid.length || !custom.length || !customInput.length) {
+		grid = $('<div class="colour-palette-grid"></div>');
+		if (el.attr('data-color-palette-label')) {
+			grid.attr({
+				role: 'group',
+				'aria-label': el.attr('data-color-palette-label'),
+			});
+		}
+		fragment = document.createDocumentFragment();
+		for (r = 0; r < colourPaletteColors.length; r++) {
+			for (c = 0; c < colourPaletteColors[r].length; c++) {
+				color = colourPaletteColors[r][c];
+				swatch = document.createElement('button');
+				swatch.type = 'button';
+				swatch.className = 'colour-palette-swatch';
+				swatch.title = '#' + color;
+				swatch.setAttribute('aria-label', '#' + color);
+				swatch.setAttribute('data-color', color);
+				swatch.style.backgroundColor = '#' + color;
+				fragment.appendChild(swatch);
+			}
+		}
+		grid.append(fragment);
+
+		customId = 'colour_palette_custom_' + (++colourPaletteCounter);
+		custom = $('<p class="colour-palette-custom"></p>');
+		customLabel = $('<label></label>').attr('for', customId).text(el.attr('data-color-custom-label') || 'Other colour:');
+		customInput = $('<input type="color" />').attr('id', customId).val('#16a34a');
+		custom.append(customLabel).append(customInput);
+
+		el.empty().append(grid).append(custom);
+	}
+
+	if (target) {
+		targetValue = $(target).val();
+		if (typeof targetValue === 'string' && /^#?[0-9a-f]{6}$/i.test(targetValue)) {
+			customInput.val('#' + targetValue.replace('#', '').toLowerCase());
+		}
+		preview = $(target).closest('dd').find('.colour-palette-preview').first();
+	}
+
+	function normaliseColor(value) {
+		value = (value || '').replace('#', '').toLowerCase();
+		return /^[0-9a-f]{6}$/.test(value) ? value : null;
+	}
+
+	function adjustPosition() {
+		if (!trigger.length || !panel.hasClass('colour-palette-popover')) {
+			return;
+		}
+
+		panel.removeClass('colour-palette-popover-down colour-palette-popover-end');
+		panel.css('transform', '');
+
+		var triggerRect = trigger[0].getBoundingClientRect(),
+			panelRect = panel[0].getBoundingClientRect(),
+			viewportWidth = document.documentElement.clientWidth || window.innerWidth,
+			viewportHeight = document.documentElement.clientHeight || window.innerHeight,
+			defaultOverflow,
+			endOverflow,
+			shift;
+
+		if (triggerRect.top < panelRect.height + 8 && (viewportHeight - triggerRect.bottom) > triggerRect.top) {
+			panel.addClass('colour-palette-popover-down');
+		}
+
+		defaultOverflow = Math.max(0, -panelRect.left) + Math.max(0, panelRect.right - viewportWidth);
+
+		if (defaultOverflow > 0) {
+			panel.addClass('colour-palette-popover-end');
+			panelRect = panel[0].getBoundingClientRect();
+			endOverflow = Math.max(0, -panelRect.left) + Math.max(0, panelRect.right - viewportWidth);
+
+			if (endOverflow >= defaultOverflow) {
+				panel.removeClass('colour-palette-popover-end');
+				panelRect = panel[0].getBoundingClientRect();
+			}
+		}
+
+		shift = 0;
+		if (panelRect.left < 0) {
+			shift = -panelRect.left;
+		} else if (panelRect.right > viewportWidth) {
+			shift = Math.max(-panelRect.left, viewportWidth - panelRect.right);
+		}
+
+		if (shift !== 0) {
+			panel.css('transform', 'translateX(' + shift + 'px)');
+		}
+	}
+
+	function setOpen(state) {
+		if (!trigger.length) {
+			return;
+		}
+
+		open = state;
+		panel.prop('hidden', !open);
+		trigger.attr('aria-expanded', open ? 'true' : 'false');
+
+		if (open) {
+			adjustPosition();
+		} else {
+			panel.removeClass('colour-palette-popover-down colour-palette-popover-end').css('transform', '');
+		}
+	}
+
+	function insertColor(value) {
+		color = normaliseColor(value);
+		if (!color) {
+			return;
+		}
 
 		if (bbcode) {
-			bbfontstyle('[color=#' + color + ']', '[/color]');
-		} else {
+			if (typeof bbfontstyle === 'function') {
+				bbfontstyle('[color=#' + color + ']', '[/color]');
+			}
+		} else if (target) {
 			$(target).val(color);
+			if (preview.length) {
+				preview.css('background-color', '#' + color);
+			}
 		}
+
+		if (trigger.length) {
+			setOpen(false);
+			if (!bbcode) {
+				trigger.focus();
+			}
+		}
+	}
+
+	if (trigger.length) {
+		trigger.on('click.colourPalette', function(e) {
+			e.preventDefault();
+			setOpen(!open);
+		});
+	}
+
+	grid.on('click.colourPalette', '.colour-palette-swatch', function(e) {
 		e.preventDefault();
+		insertColor($(this).attr('data-color'));
 	});
+
+	customInput.on('change.colourPalette', function() {
+		insertColor(this.value);
+	});
+
+	$(document).on('click.colourPalette', function(event) {
+		if (!open) {
+			return;
+		}
+
+		if (trigger.length && (trigger[0] === event.target || $.contains(trigger[0], event.target))) {
+			return;
+		}
+		if (panel[0] === event.target || $.contains(panel[0], event.target)) {
+			return;
+		}
+
+		setOpen(false);
+	});
+
+	$(document).on('keydown.colourPalette', function(event) {
+		if (!open) {
+			return;
+		}
+
+		if (event.key === 'Escape' || event.key === 'Esc' || event.which === 27) {
+			setOpen(false);
+			if (trigger.length) {
+				trigger.focus();
+			}
+		}
+	});
+
+	controller = {
+		toggle: function() {
+			if (!trigger.length) {
+				return null;
+			}
+			setOpen(!open);
+			return open;
+		},
+	};
+
+	panel.data('colourPaletteController', controller);
+	el.data('colourPaletteController', controller);
+
+	if (trigger.length) {
+		trigger.data('colourPaletteController', controller);
+	}
+};
+
+/**
+* Toggle a registered color palette.
+*
+* @param {string} id The ID of the palette container.
+* @returns {boolean|null} The new open state, or null if the palette is not registered.
+*/
+phpbb.togglePalette = function(id) {
+	var controller = $('#' + id).data('colourPaletteController');
+	if (!controller) {
+		return null;
+	}
+	return controller.toggle();
 };
 
 /**
