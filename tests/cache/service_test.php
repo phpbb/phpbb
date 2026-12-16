@@ -11,12 +11,12 @@
 *
 */
 
-use Symfony\Component\Console\ConsoleEvents;
-use Symfony\Contracts\EventDispatcher\Event;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\NullOutput;
 
 class phpbb_cache_service_test extends phpbb_test_case
 {
-	public function test_deferred_purge_runs_once_and_can_be_scheduled_again()
+	public function test_deferred_purge_runs_at_cli_termination_and_can_be_scheduled_again()
 	{
 		$purges = 0;
 		$driver = $this->createMock(\phpbb\cache\driver\driver_interface::class);
@@ -24,20 +24,30 @@ class phpbb_cache_service_test extends phpbb_test_case
 			++$purges;
 		});
 		$dispatcher = new \phpbb\event\dispatcher();
+		$config = new \phpbb\config\config([]);
 		$cache = new \phpbb\cache\service(
 			$driver,
-			new \phpbb\config\config([]),
+			$config,
 			$this->createMock(\phpbb\db\driver\driver_interface::class),
 			$dispatcher,
 			'',
 			'php'
 		);
 
-		$cache->deferred_purge();
-		$cache->deferred_purge();
-		$dispatcher->dispatch(new Event(), ConsoleEvents::TERMINATE);
-		$this->assertSame(0, $purges);
-		$cache->purge_deferred();
+		$language = $this->createMock(\phpbb\language\language::class);
+		$language->method('lang')->willReturnArgument(0);
+		$application = new \phpbb\console\application('phpBB Console', 'test', $language, $config);
+		$application->setAutoExit(false);
+		$application->set_dispatcher_with_cache_purge($dispatcher, $cache);
+		$application->register('test:defer-purge')->setCode(static function () use ($cache, &$purges) {
+			$cache->deferred_purge();
+			$cache->deferred_purge();
+			self::assertSame(0, $purges);
+
+			return 0;
+		});
+
+		$this->assertSame(0, $application->run(new ArrayInput(['command' => 'test:defer-purge']), new NullOutput()));
 		$this->assertSame(1, $purges);
 		$dispatcher->trigger_event('core.garbage_collection');
 		$this->assertSame(1, $purges);

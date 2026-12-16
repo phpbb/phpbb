@@ -12,7 +12,6 @@
 *
 */
 
-use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\Console\Input\ArgvInput;
 
 if (php_sapi_name() != 'cli')
@@ -91,9 +90,6 @@ $user->data['user_id'] = ANONYMOUS;
 $user->ip = '127.0.0.1';
 
 $application = new \phpbb\console\application('phpBB Console', PHPBB_VERSION, $language, $config);
-$dispatcher = $phpbb_container->get('event_dispatcher');
-// CLI commands do not run the page cleanup that normally handles deferred cache purges.
-$dispatcher->addListener(ConsoleEvents::TERMINATE, [$phpbb_container->get('cache'), 'purge_deferred'], ~PHP_INT_MAX);
-$application->setDispatcher($dispatcher);
+$application->set_dispatcher_with_cache_purge($phpbb_container->get('event_dispatcher'), $phpbb_container->get('cache'));
 $application->register_container_commands($phpbb_container->get('console.command_collection'));
 $application->run($input);
