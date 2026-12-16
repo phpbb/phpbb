@@ -96,6 +96,16 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 	public function test_enqueue_rolls_back_on_recipient_insert_failure()
 	{
 		$real_db = $this->db;
+		$is_myisam = false;
+		if ($real_db->get_sql_layer() === 'mysqli')
+		{
+			$sql = "SHOW TABLE STATUS LIKE '" . $real_db->sql_escape($this->jobs_table) . "'";
+			$result = $real_db->sql_query($sql);
+			$table_status = $real_db->sql_fetchrow($result);
+			$real_db->sql_freeresult($result);
+			$is_myisam = isset($table_status['Engine']) && $table_status['Engine'] === 'MyISAM';
+		}
+
 		$transactions = [];
 		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
 		$db->method('sql_transaction')
@@ -143,7 +153,15 @@ class phpbb_messenger_job_queue_test extends phpbb_database_test_case
 		}
 
 		$this->assertSame(['begin', 'rollback'], $transactions);
-		$this->assertEquals(0, $this->count_rows($this->jobs_table));
+		if ($is_myisam)
+		{
+			// Rollback does not work on MyISAM, so the job row remains.
+			$this->assertEquals(1, $this->count_rows($this->jobs_table));
+		}
+		else
+		{
+			$this->assertEquals(0, $this->count_rows($this->jobs_table));
+		}
 		$this->assertEquals(0, $this->count_rows($this->recipients_table));
 		$this->assertSame(0, (int) $this->config['messenger_jobs_pending']);
 	}
