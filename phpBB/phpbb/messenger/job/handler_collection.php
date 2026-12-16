@@ -49,22 +49,22 @@ class handler_collection extends service_collection
 	/**
 	 * Add a service to the collection.
 	 *
-	 * @param string $service_id Service id of the job handler
+	 * @param string $name Service id of the job handler
 	 * @param array $attributes Tag attributes
 	 * @return void
 	 */
-	public function add($service_id, array $attributes = []): void
+	public function add($name, array $attributes = []): void
 	{
-		$metadata = new handler_metadata($this->config, $service_id, $attributes);
+		$metadata = new handler_metadata($this->config, $name, $attributes);
 
 		if ($metadata->get_type() === '' || $metadata->get_method() === '')
 		{
 			throw new \InvalidArgumentException(
-				'The messenger.job_handler tag requires "type" and "method" attributes for service ' . $service_id . '.'
+				'The messenger.job_handler tag requires "type" and "method" attributes for service ' . $name . '.'
 			);
 		}
 
-		parent::add($service_id);
+		parent::add($name);
 
 		$this->metadata[$metadata->get_type()] = $metadata;
 	}
