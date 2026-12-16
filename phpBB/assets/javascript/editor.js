@@ -16,6 +16,7 @@ var clientVer = parseInt(navigator.appVersion, 10); // Get browser version
 var is_ie = ((clientPC.indexOf('msie') !== -1) && (clientPC.indexOf('opera') === -1));
 var is_win = ((clientPC.indexOf('win') !== -1) || (clientPC.indexOf('16bit') !== -1));
 var baseHeight;
+var quoteSelection = '';
 
 /**
 * Fix a bug involving the TextRange object. From
@@ -188,6 +189,10 @@ function addquote(post_id, username, l_wrote, attributes) {
 	} else if (document.selection) {
 		theSelection = document.selection.createRange().text;
 	}
+
+	// Some browsers, e.g. on iOS, clear the selection when the quote link is tapped
+	theSelection = theSelection || quoteSelection;
+	quoteSelection = '';
 
 	if (theSelection === '' || typeof theSelection === 'undefined' || theSelection === null) {
 		if (divarea.innerHTML) {
@@ -387,6 +392,11 @@ function getCaretPosition(txtarea) {
 * Keep indentation of last line of code when typing code
 */
 (function($) {
+	// Remember the selected text as soon as a quote link is pressed
+	$(document).on('pointerdown', 'a[onclick^="addquote("]', function() {
+		quoteSelection = window.getSelection().toString();
+	});
+
 	$(document).ready(function() {
 		var doc, textarea;
 
