@@ -1,8 +1,8 @@
 {#
 	Member search form: the counterpart of prosilver's memberlist_search.html. Included by
 	memberlist_body.html, both on the member list ("Find a member") and in the search popup that
-	the PM "Find a member" dialog loads. prosilver's jQuery live search (U_LIVE_SEARCH) is not
-	ported; the form works by submitting.
+	the PM "Find a member" dialog loads. With live searches on (U_LIVE_SEARCH), theme.js suggests
+	usernames under the username field as a combobox; picking one fills the field.
 #}
 {% set search_label = 'block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2' %}
 
@@ -17,7 +17,20 @@
 	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 			<label for="username" class="{{ search_label }}">{{ lang('USERNAME') ~ lang('COLON') }}</label>
-			<input type="text" name="username" id="username" value="{{ USERNAME }}" class="inputbox c-input w-full" autocomplete="off" />
+			{% if U_LIVE_SEARCH %}
+				<div class="relative">
+					<input type="text" name="username" id="username" value="{{ USERNAME }}" class="inputbox c-input w-full" autocomplete="off"
+					       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="user-search"
+					       data-ajax="member_search" data-min-length="3" data-url="{{ U_LIVE_SEARCH }}" data-results="#user-search" />
+					<ul id="user-search" role="listbox" aria-label="{{ lang('USERNAME') }}" hidden
+					    class="search-results absolute start-0 end-0 top-full z-50 mt-1 max-h-72 overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5"></ul>
+					<template data-result-template>
+						<li role="option" aria-selected="false" class="search-result truncate px-3 py-2 [@media(pointer:coarse)]:py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 aria-selected:bg-slate-100 dark:aria-selected:bg-slate-800"></li>
+					</template>
+				</div>
+			{% else %}
+				<input type="text" name="username" id="username" value="{{ USERNAME }}" class="inputbox c-input w-full" autocomplete="off" />
+			{% endif %}
 		</div>
 		{% if S_EMAIL_SEARCH_ALLOWED %}
 			<div>

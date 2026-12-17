@@ -2367,6 +2367,196 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 });
 
+/**
+ * Live member search, the counterpart of core.js's phpbb.search for memberlist_search.html. The
+ * username field (data-ajax="member_search", data-url = U_LIVE_SEARCH) is an ARIA combobox: from
+ * data-min-length characters on, a pause in typing asks memberlist.php?mode=livesearch for up
+ * to 10 names, listed in the listbox named by data-results. Arrow keys move through the list,
+ * Enter or a click puts the name in the field (without submitting), Escape closes the list.
+ * Answers are cached per keyword, and a keyword that only adds letters to one without results
+ * isn't sent. Without JavaScript the field is a plain text field.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+	document.querySelectorAll('input[data-ajax="member_search"][data-url][data-results]').forEach((input) => {
+		const list = document.querySelector(input.dataset.results);
+		const template = input.parentElement.querySelector('template[data-result-template]');
+		if (!list || !template) {
+			return;
+		}
+
+		const minLength = Number(input.dataset.minLength) || 3;
+		const cache = new Map();
+		let timer = null;
+		let lastRequest = 0;
+
+		const options = () => [...list.children];
+		const active = () => list.querySelector('[aria-selected="true"]');
+
+		const close = () => {
+			list.hidden = true;
+			input.setAttribute('aria-expanded', 'false');
+			input.removeAttribute('aria-activedescendant');
+		};
+
+		const highlight = (option) => {
+			options().forEach(element => element.setAttribute('aria-selected', String(element === option)));
+			if (option) {
+				input.setAttribute('aria-activedescendant', option.id);
+				option.scrollIntoView({ block: 'nearest' });
+			} else {
+				input.removeAttribute('aria-activedescendant');
+			}
+		};
+
+		const choose = (option) => {
+			input.value = option.dataset.value;
+			close();
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+		};
+
+		const show = (results) => {
+			list.replaceChildren(...results.map((result, index) => {
+				const option = template.content.firstElementChild.cloneNode(true);
+				option.id = list.id + '-' + index;
+				option.dataset.value = result.result;
+				// get_username_string('no_profile'): the escaped name in a coloured span
+				option.innerHTML = result.display;
+				return option;
+			}));
+			if (results.length && document.activeElement === input) {
+				list.hidden = false;
+				input.setAttribute('aria-expanded', 'true');
+			} else {
+				close();
+			}
+		};
+
+		const search = (keyword) => {
+			if (cache.has(keyword)) {
+				show(cache.get(keyword));
+				return;
+			}
+			// Letters added to a keyword that found nobody can't find anybody either
+			const emptyPrefix = [...cache.keys()].some(key => keyword.startsWith(key) && !cache.get(key).length);
+			if (emptyPrefix) {
+				cache.set(keyword, []);
+				show([]);
+				return;
+			}
+
+			const url = new URL(input.dataset.url, document.baseURI);
+			url.searchParams.set('username', keyword);
+			const request = ++lastRequest;
+			ajaxJson(url.href, {
+				credentials: 'same-origin',
+				headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+			})
+				.then((res) => {
+					const results = Array.isArray(res?.results) ? res.results : [];
+					cache.set(keyword, results);
+					// An older answer that arrives late must not replace the newer list
+					if (request === lastRequest && input.value.trim() === keyword) {
+						show(results);
+					}
+				})
+				// Live search is an extra: when it fails, the form still searches on submit
+				.catch(close);
+		};
+
+		input.addEventListener('input', () => {
+			clearTimeout(timer);
+			const keyword = input.value.trim();
+			if (keyword.length < minLength) {
+				lastRequest++;
+				close();
+				return;
+			}
+			timer = setTimeout(() => search(keyword), 350);
+		});
+
+		input.addEventListener('keydown', (event) => {
+			if (event.isComposing || event.keyCode === 229) {
+				return;
+			}
+			const items = options();
+			const current = active();
+			const open = !list.hidden;
+
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+				if (!items.length) {
+					return;
+				}
+				event.preventDefault();
+				if (!open) {
+					list.hidden = false;
+					input.setAttribute('aria-expanded', 'true');
+				}
+				const step = event.key === 'ArrowDown' ? 1 : -1;
+				const index = current ? items.indexOf(current) + step : (step > 0 ? 0 : items.length - 1);
+				highlight(items[(index + items.length) % items.length]);
+			} else if (event.key === 'Enter' && open && current) {
+				// The name goes in the field; the next Enter submits the form
+				event.preventDefault();
+				choose(current);
+			} else if (event.key === 'Escape' && open) {
+				// Escape here mustn't also close a dialog the form is in
+				event.preventDefault();
+				event.stopPropagation();
+				close();
+			}
+		});
+
+		// mousedown would move the focus out of the field and close the list before the click
+		list.addEventListener('mousedown', event => event.preventDefault());
+		list.addEventListener('click', (event) => {
+			const option = event.target.closest('[role="option"]');
+			if (option) {
+				choose(option);
+				input.focus();
+			}
+		});
+		input.addEventListener('blur', close);
+	});
+});
+
+/**
+ * Textareas grow with their text, as core.js's phpbb.resizeTextArea() does in prosilver: the
+ * message editor up to 500px, others up to 250px, and never past the window height less 200px.
+ * They only grow, so a size the reader dragged stays unless the text needs more, and an emptied
+ * field goes back to its template height (the quick reply's collapsed bar). Off on windows under
+ * 500px tall and for textareas with the class no-auto-resize.
+ */
+(() => {
+	const grow = (textarea) => {
+		if (!(textarea instanceof HTMLTextAreaElement) || textarea.classList.contains('no-auto-resize')) {
+			return;
+		}
+		if (!textarea.value) {
+			textarea.style.height = '';
+			return;
+		}
+		if (window.innerHeight < 500) {
+			return;
+		}
+
+		const isEditor = textarea.hasAttribute('data-editor') || textarea.closest('#message-box');
+		const limit = Math.min(isEditor ? 500 : 250, Math.max(window.innerHeight - 200, isEditor ? 200 : 75));
+		const style = getComputedStyle(textarea);
+		// scrollHeight leaves out the borders; the height includes them (border-box)
+		const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+		const needed = textarea.scrollHeight + borders;
+		const current = textarea.getBoundingClientRect().height;
+
+		if (needed > current + 1 && current < limit) {
+			textarea.style.height = Math.min(needed, limit) + 'px';
+		}
+	};
+
+	document.addEventListener('input', event => grow(event.target));
+	document.addEventListener('focusin', event => grow(event.target));
+	document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('textarea').forEach(grow));
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
 
 	// Reveal a hidden post (ignored foe or soft-deleted) in place; without JavaScript the link
