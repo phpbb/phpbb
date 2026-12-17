@@ -41,7 +41,9 @@
 		<legend>{L_CONTACT_US_INFO}</legend>
 		<p>{L_CONTACT_US_INFO_EXPLAIN}</p>
 
-		{% include 'acp_posting_buttons.html' with { S_COLOUR_PALETTE: true } %}
+		{% include 'acp_posting_buttons.html' %}
+
+		{% include 'acp_colour_palette.html' %}
 
 		<dl>
 			<dd class="full" style="text-align: {S_CONTENT_FLOW_BEGIN};">

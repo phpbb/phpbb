@@ -902,6 +902,11 @@ table.info tbody th {
 	outline-offset: 1px;
 }
 
+.colour-palette-swatch-empty {
+	width: 22px;
+	height: 22px;
+}
+
 .colour-palette-custom {
 	margin: 0;
 }

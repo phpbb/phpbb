@@ -1532,6 +1532,10 @@ phpbb.registerDropdown = function(toggle, dropdown, options) {
 
 /**
 * Colours used by the compact colour palette.
+*
+* Keep in sync with the swatches rendered by the Twig template
+* phpBB/styles/all/template/colour_palette.html. The array is only used as a
+* fallback for legacy extension containers that have no server-rendered markup.
 */
 var colourPaletteColors = [
 	[ 'ef4444', 'f97316', 'f59e0b', '84cc16', '22c55e', '14b8a6', '06b6d4', '3b82f6', '8b5cf6', 'ec4899' ],
@@ -1542,6 +1546,8 @@ var colourPaletteColors = [
 ];
 
 var colourPaletteCounter = 0;
+
+var colourPaletteControllers = [];
 
 /**
 * Get the colour palette colours in display order.
@@ -1597,6 +1603,48 @@ function createColourPaletteSwatch(color) {
 	swatch.style.backgroundColor = '#' + color;
 
 	return swatch;
+}
+
+/**
+* Find a palette trigger, preferring one scoped to the palette's own form.
+*
+* @param {jQuery} scope jQuery object to search first.
+* @param {string} selector Selector for the trigger element.
+* @returns {jQuery} The first matching trigger.
+*/
+function findPaletteTrigger(scope, selector) {
+	if (scope && scope.length) {
+		var scoped = scope.find(selector).first();
+		if (scoped.length) {
+			return scoped;
+		}
+	}
+
+	return $(selector).first();
+}
+
+/**
+* Find a visible palette trigger, preferring one scoped to the palette's form.
+*
+* @param {jQuery} scope jQuery object to search first.
+* @param {string} selector Selector for the trigger element.
+* @returns {jQuery} The first visible matching trigger.
+*/
+function findVisiblePaletteTrigger(scope, selector) {
+	var visible = function(candidates) {
+		return candidates.filter(function() {
+			return this.getClientRects().length > 0;
+		}).first();
+	};
+
+	if (scope && scope.length) {
+		var scoped = visible(scope.find(selector));
+		if (scoped.length) {
+			return scoped;
+		}
+	}
+
+	return visible($(selector));
 }
 
 /**
@@ -1720,19 +1768,23 @@ phpbb.registerPalette = function(el) {
 	if (!trigger.length && el.attr('data-color-palette-toggle')) {
 		trigger = $(el.attr('data-color-palette-toggle')).first();
 	}
-	if (!trigger.length && $('#bbpalette').length) {
-		trigger = $('#bbpalette').first();
+
+	// Fall back to the legacy triggers, scoped to the palette's own form first.
+	var triggerScope = el.closest('form');
+	if (!trigger.length) {
+		trigger = findPaletteTrigger(triggerScope, '#bbpalette');
 	}
-	if (!trigger.length && $('#color_palette_toggle').length) {
-		trigger = $('#color_palette_toggle').first();
+	if (!trigger.length) {
+		trigger = findPaletteTrigger(triggerScope, '#color_palette_toggle');
 	}
 
-	var visibleLegacyTrigger = $('[onclick*="change_palette"]').filter(function() {
-		return this.getClientRects().length > 0;
-	}).first();
-
-	if (visibleLegacyTrigger.length && (!trigger.length || !trigger[0].getClientRects().length)) {
-		trigger = visibleLegacyTrigger;
+	// Extensions such as ABBC3 hide the core toolbar and provide their own trigger
+	// with an inline change_palette() handler. Resolve a visible one scoped to the form.
+	if (!trigger.length || !trigger[0].getClientRects().length) {
+		var visibleLegacyTrigger = findVisiblePaletteTrigger(triggerScope, '[onclick*="change_palette"]');
+		if (visibleLegacyTrigger.length) {
+			trigger = visibleLegacyTrigger;
+		}
 	}
 
 	panelId = panel.attr('id');
@@ -1783,20 +1835,10 @@ phpbb.registerPalette = function(el) {
 		customId = 'colour_palette_custom_' + (++colourPaletteCounter);
 		custom = $('<p class="colour-palette-custom"></p>');
 		customLabel = $('<label></label>').attr('for', customId).text(el.attr('data-color-custom-label') || 'Other colour:');
-		customInput = $('<input type="color" />').attr('id', customId).val('#16a34a');
+		customInput = $('<input type="color" />').attr('id', customId).val('#6b7280');
 		custom.append(customLabel).append(customInput);
 
 		el.empty().append(grid).append(custom);
-	}
-
-	if (legacyVertical && grid.length) {
-		var verticalColors = getColourPaletteColors(true);
-		grid.empty();
-		fragment = document.createDocumentFragment();
-		for (r = 0; r < verticalColors.length; r++) {
-			fragment.appendChild(createColourPaletteSwatch(verticalColors[r]));
-		}
-		grid.append(fragment);
 	}
 
 	if (target) {
@@ -1962,37 +2004,6 @@ phpbb.registerPalette = function(el) {
 		insertColor(this.value);
 	});
 
-	$(document).on('click.colourPalette', function(event) {
-		if (!open) {
-			return;
-		}
-
-		if (trigger.length && (trigger[0] === event.target || $.contains(trigger[0], event.target))) {
-			return;
-		}
-		if (panel[0] === event.target || $.contains(panel[0], event.target)) {
-			return;
-		}
-		if ($(event.target).closest('[onclick*="change_palette"]').length) {
-			return;
-		}
-
-		setOpen(false);
-	});
-
-	$(document).on('keydown.colourPalette', function(event) {
-		if (!open) {
-			return;
-		}
-
-		if (event.key === 'Escape' || event.key === 'Esc' || event.which === 27) {
-			setOpen(false);
-			if (trigger.length) {
-				trigger.focus();
-			}
-		}
-	});
-
 	controller = {
 		toggle: function() {
 			if (!trigger.length) {
@@ -2001,7 +2012,35 @@ phpbb.registerPalette = function(el) {
 			setOpen(!open);
 			return open;
 		},
+		isOpen: function() {
+			return open;
+		},
+		isFixed: function() {
+			return panel.hasClass('colour-palette-popover-fixed');
+		},
+		close: function() {
+			setOpen(false);
+		},
+		focus: function() {
+			if (trigger.length) {
+				trigger.focus();
+			}
+		},
+		reposition: function() {
+			adjustPosition();
+		},
+		contains: function(node) {
+			if (trigger.length && (trigger[0] === node || $.contains(trigger[0], node))) {
+				return true;
+			}
+			if (panel[0] === node || $.contains(panel[0], node)) {
+				return true;
+			}
+			return $(node).closest('[onclick*="change_palette"]').length > 0;
+		},
 	};
+
+	colourPaletteControllers.push(controller);
 
 	panel.data('colourPaletteController', controller);
 	el.data('colourPaletteController', controller);
@@ -2024,6 +2063,47 @@ phpbb.togglePalette = function(id) {
 	}
 	return controller.toggle();
 };
+
+/**
+* Close colour palettes when clicking outside them.
+*/
+$(document).on('click.colourPalette', function(event) {
+	for (var i = 0; i < colourPaletteControllers.length; i++) {
+		var controller = colourPaletteControllers[i];
+		if (controller.isOpen() && !controller.contains(event.target)) {
+			controller.close();
+		}
+	}
+});
+
+/**
+* Close the open colour palette and return focus to its trigger on Escape.
+*/
+$(document).on('keydown.colourPalette', function(event) {
+	if (event.key !== 'Escape' && event.key !== 'Esc' && event.which !== 27) {
+		return;
+	}
+
+	for (var i = 0; i < colourPaletteControllers.length; i++) {
+		var controller = colourPaletteControllers[i];
+		if (controller.isOpen()) {
+			controller.close();
+			controller.focus();
+		}
+	}
+});
+
+/**
+* Reposition fixed colour palettes when the viewport scrolls or resizes.
+*/
+$(window).on('scroll.colourPalette resize.colourPalette', function() {
+	for (var i = 0; i < colourPaletteControllers.length; i++) {
+		var controller = colourPaletteControllers[i];
+		if (controller.isOpen() && controller.isFixed()) {
+			controller.reposition();
+		}
+	}
+});
 
 /**
 * Set display of page element
@@ -2300,7 +2380,9 @@ $(function() {
 
 	phpbb.registerPageDropdowns();
 
-	$('[data-color-palette], [data-orientation]').each(function() {
+	// data-orientation is the legacy attribute name; require the placeholder class
+	// so that unrelated elements carrying data-orientation are not treated as palettes.
+	$('[data-color-palette], .color_palette_placeholder[data-orientation]').each(function() {
 		phpbb.registerPalette($(this));
 	});
 

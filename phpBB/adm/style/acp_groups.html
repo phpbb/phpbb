@@ -101,8 +101,8 @@
 			&nbsp;<span class="colour-palette-preview"<!-- IF GROUP_COLOUR --> style="background-color: #{GROUP_COLOUR}"<!-- ENDIF -->>&nbsp; &nbsp;</span>
 			<span class="colour-palette-control">
 				[ <a href="#" id="color_palette_toggle" class="colour-palette-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="color_palette_placeholder">{L_COLOUR_SWATCH}</a> ]
-				<div id="color_palette_placeholder" class="color_palette_placeholder colour-palette-popover" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour" data-color-palette-label="{L_GROUP_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}" hidden>
-					{% include 'colour_palette.html' with { colour_palette_label: lang('GROUP_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON'), colour_palette_current: GROUP_COLOUR|default('16a34a') } %}
+				<div id="color_palette_placeholder" class="color_palette_placeholder colour-palette-popover" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour" data-color-palette-label="{L_GROUP_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}" role="dialog" aria-label="{L_GROUP_COLOR}" hidden>
+					{% include 'colour_palette.html' with { colour_palette_label: lang('GROUP_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON'), colour_palette_current: GROUP_COLOUR|default('6b7280') } %}
 				</div>
 			</span>
 		</dd>

@@ -14,18 +14,19 @@
 
 	function change_palette()
 	{
-		var button = document.getElementById('bbpalette'),
-			open = (window.phpbb && typeof phpbb.togglePalette === 'function') ? phpbb.togglePalette('colour_palette') : null;
+		var open = (window.phpbb && typeof phpbb.togglePalette === 'function') ? phpbb.togglePalette('colour_palette') : null;
 
 		if (open === null)
 		{
+			// Fallback for unregistered palettes, e.g. when registerPalette() did not run.
 			phpbb.toggleDisplay('colour_palette');
 			open = document.getElementById('colour_palette').style.display == 'block';
-		}
 
-		if (button)
-		{
-			button.value = open ? '{LA_FONT_COLOR_HIDE}' : '{LA_FONT_COLOR}';
+			var button = document.getElementById('bbpalette');
+			if (button)
+			{
+				button.value = open ? '{LA_FONT_COLOR_HIDE}' : '{LA_FONT_COLOR}';
+			}
 		}
 	}
 </script>
@@ -79,7 +80,7 @@
 		<button type="button" class="button button-icon-only bbcode-color colour-palette-toggle" name="bbpalette" id="bbpalette" value="{L_FONT_COLOR}" data-colour-palette-show-label="{{ lang('FONT_COLOR') }}" data-colour-palette-hide-label="{{ lang('FONT_COLOR_HIDE') }}" onclick="change_palette();" title="{L_BBCODE_S_HELP}" aria-haspopup="true" aria-expanded="false" aria-controls="colour_palette">
 			{{ Icon('font', 'droplet', '', true, 'fas c-button-icon') }}
 		</button>
-		<div id="colour_palette" class="colour-palette-popover" hidden>
+		<div id="colour_palette" class="colour-palette-popover" role="dialog" aria-label="{L_FONT_COLOR}" hidden>
 			<div id="color_palette_placeholder" class="color_palette_placeholder" data-color-palette="h" data-height="12" data-width="15" data-bbcode="true" data-color-palette-label="{L_FONT_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}">
 				{% include 'colour_palette.html' with { colour_palette_label: lang('FONT_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON') } %}
 			</div>
