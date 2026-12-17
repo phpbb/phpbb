@@ -1665,10 +1665,30 @@ phpbb.registerPalette = function(el) {
 		trigger = $('#color_palette_toggle').first();
 	}
 
+	var visibleLegacyTrigger = $('[onclick*="change_palette"]').filter(function() {
+		return this.getClientRects().length > 0;
+	}).first();
+
+	if (visibleLegacyTrigger.length && (!trigger.length || !trigger[0].getClientRects().length)) {
+		trigger = visibleLegacyTrigger;
+	}
+
 	panelId = panel.attr('id');
 	if (!panelId) {
 		panelId = 'colour_palette_popover_' + (++colourPaletteCounter);
 		panel.attr('id', panelId);
+	}
+
+	// Extensions such as ABBC3 hide the core toolbar and use their own palette trigger.
+	if (trigger.length && panel.hasClass('colour-palette-popover') && (!control.length || !control[0].contains(trigger[0]))) {
+		panel.appendTo(document.body).addClass('colour-palette-popover-fixed').css({
+			position: 'fixed',
+			top: '0px',
+			left: '0px',
+			right: 'auto',
+			bottom: 'auto',
+			margin: '0',
+		});
 	}
 
 	if (trigger.length) {
@@ -1678,11 +1698,6 @@ phpbb.registerPalette = function(el) {
 			'aria-expanded': 'false',
 			'aria-controls': panelId,
 		});
-
-		// The legacy inline handler toggled the old table directly.
-		if (trigger.attr('onclick') && trigger.attr('onclick').indexOf('change_palette') !== -1) {
-			trigger.removeAttr('onclick');
-		}
 
 		panel.removeClass('hidden').css('display', '');
 		panel.prop('hidden', true);
@@ -1743,12 +1758,46 @@ phpbb.registerPalette = function(el) {
 		panel.css('transform', '');
 
 		var triggerRect = trigger[0].getBoundingClientRect(),
-			panelRect = panel[0].getBoundingClientRect(),
+			fixed = panel.hasClass('colour-palette-popover-fixed'),
+			panelRect,
 			viewportWidth = document.documentElement.clientWidth || window.innerWidth,
 			viewportHeight = document.documentElement.clientHeight || window.innerHeight,
 			defaultOverflow,
 			endOverflow,
-			shift;
+			shift,
+			left,
+			top;
+
+		if (fixed) {
+			panel.css({ top: '0px', left: '0px' });
+		}
+
+		panelRect = panel[0].getBoundingClientRect();
+
+		if (fixed) {
+			left = (trigger.css('direction') === 'rtl' || $('body').hasClass('rtl')) ? triggerRect.right - panelRect.width : triggerRect.left;
+			top = triggerRect.top - panelRect.height - 4;
+
+			if (top < 8 && (viewportHeight - triggerRect.bottom) > triggerRect.top) {
+				top = triggerRect.bottom + 4;
+			}
+
+			if (left + panelRect.width > viewportWidth) {
+				left = Math.max(0, viewportWidth - panelRect.width);
+			}
+			if (left < 0) {
+				left = 0;
+			}
+			if (top + panelRect.height > viewportHeight) {
+				top = Math.max(0, viewportHeight - panelRect.height);
+			}
+			if (top < 0) {
+				top = 0;
+			}
+
+			panel.css({ top: top + 'px', left: left + 'px' });
+			return;
+		}
 
 		if (triggerRect.top < panelRect.height + 8 && (viewportHeight - triggerRect.bottom) > triggerRect.top) {
 			panel.addClass('colour-palette-popover-down');
@@ -1788,6 +1837,10 @@ phpbb.registerPalette = function(el) {
 		panel.prop('hidden', !open);
 		trigger.attr('aria-expanded', open ? 'true' : 'false');
 
+		if (trigger.attr('data-colour-palette-show-label') !== undefined) {
+			trigger.attr('value', open ? trigger.attr('data-colour-palette-hide-label') : trigger.attr('data-colour-palette-show-label'));
+		}
+
 		if (open) {
 			adjustPosition();
 		} else {
@@ -1821,10 +1874,20 @@ phpbb.registerPalette = function(el) {
 	}
 
 	if (trigger.length) {
-		trigger.on('click.colourPalette', function(e) {
-			e.preventDefault();
-			setOpen(!open);
-		});
+		// Keep the legacy inline handler as the click trigger when present.
+		var legacyToggle = trigger.attr('onclick') && trigger.attr('onclick').indexOf('change_palette') !== -1;
+
+		if (legacyToggle && typeof window.change_palette !== 'function') {
+			trigger.removeAttr('onclick');
+			legacyToggle = false;
+		}
+
+		if (!legacyToggle) {
+			trigger.on('click.colourPalette', function(e) {
+				e.preventDefault();
+				setOpen(!open);
+			});
+		}
 	}
 
 	grid.on('click.colourPalette', '.colour-palette-swatch', function(e) {
@@ -1845,6 +1908,9 @@ phpbb.registerPalette = function(el) {
 			return;
 		}
 		if (panel[0] === event.target || $.contains(panel[0], event.target)) {
+			return;
+		}
+		if ($(event.target).closest('[onclick*="change_palette"]').length) {
 			return;
 		}
 
