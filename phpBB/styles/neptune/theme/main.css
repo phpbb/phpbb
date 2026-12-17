@@ -3,12 +3,9 @@
 @tailwind utilities;
 
 /**
-* Open Sans
-*
-* Bundled with the style (theme/fonts/open-sans, SIL Open Font License 1.1), so no font is
-* requested from a third party. One variable file per script and style carries every weight
-* from 300 to 800; unicode-range lets the browser fetch only the scripts a page uses.
-* font-black (900) renders at 800, the heaviest weight Open Sans has.
+ * Open Sans, bundled (theme/fonts/open-sans, SIL OFL 1.1) so no font is requested from a third
+ * party. One variable file per script and style covers weights 300 to 800; unicode-range lets the
+ * browser fetch only the scripts a page uses. font-black (900) renders at 800.
  */
 /* cyrillic-ext */
 @font-face {
@@ -153,15 +150,9 @@
 @layer base {
 	:root {
 		/*
-		 * Brand ramp.
-		 *
-		 * The single source of the style's brand colour. Everything brand-coloured resolves
-		 * through these by way of the `brand-*` Tailwind scale, in both the light and the
-		 * dark theme. Neutrals are Tailwind's slate scale; there are no other colour tokens.
-		 *
-		 * Because the scale is indirected through custom properties, redefining --brand-*
-		 * after this stylesheet re-colours the whole style without a Tailwind rebuild.
-		 * Nothing does that today; these values are what the board renders with.
+		 * Brand ramp: the single source of the brand colour, used through the `brand-*` Tailwind
+		 * scale in both themes. Neutrals are Tailwind's slate scale. Redefining --brand-* after
+		 * this stylesheet re-colours the whole style without a Tailwind rebuild.
 		 */
 		--brand-50: 210 66.7% 96.5%;
 		--brand-100: 208.7 65.7% 93.1%;
@@ -178,28 +169,16 @@
 		--radius: 0.5rem;
 
 		/*
-		 * Site hero band.
-		 *
-		 * --header-image is the board's masthead: `none` by default, so a fresh install
-		 * requests no image and the band is just the brand gradient. Redefining it
-		 * anywhere after this stylesheet swaps the masthead with no Tailwind rebuild,
-		 * and the .dark block below takes its own value.
-		 *
-		 * --header-scrim keeps SITE_DESCRIPTION legible over an arbitrary photo. The right
-		 * stop is not slack: against the bare gradient's brand-500 end, white is 3.7:1 without
-		 * it and 4.8:1 with it (light; 5.2:1 dark), and SITE_DESCRIPTION is small text, so it is
-		 * full white -- at white/90 the right end fell to 4.25:1. Lighten the scrim only
-		 * against a known image; do not set it to `none` while an image is set.
+		 * Site hero band. --header-image is the masthead: `none` shows just the brand gradient;
+		 * redefine it after this stylesheet to swap it without a rebuild (.dark has its own
+		 * value). --header-scrim keeps the small SITE_DESCRIPTION text at 4.5:1 over any image,
+		 * so don't set it to `none` while an image is set.
 		 */
 		--header-image: none;
 		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
 	}
 
-	/*
-	 * Native UI follows the theme: scrollbars (the page, the notification list and every other
-	 * scrolling panel), textareas, option lists and spinners. Without this the dark theme
-	 * showed light grey scrollbars. Set here once, so no control needs its own color-scheme.
-	 */
+	/* Native UI (scrollbars, textareas, option lists, spinners) follows the theme. */
 	:root {
 		color-scheme: light;
 	}
@@ -223,27 +202,21 @@
 
 @layer base {
 	/*
-	 * Always reserve the vertical scrollbar's space. Without this, a page short enough
-	 * to need no scrollbar (e.g. a small viewforum) lays out ~15px wider than one that
-	 * scrolls (the index), so centred containers such as the footer change width when
-	 * switching pages. No effect with overlay scrollbars (macOS, mobile).
+	 * Always reserve the vertical scrollbar's space, so centred containers don't change width
+	 * between pages that scroll and pages that don't.
 	 */
 	html {
 		scrollbar-gutter: stable;
 	}
 
-	/*
-	 * The header is sticky (4rem): a control focused with Tab or Shift+Tab, or an anchor jumped
-	 * to, scrolls to the top edge of the viewport and would sit under it (WCAG 2.4.11).
-	 */
+	/* Focused controls and anchor targets stay clear of the sticky header (WCAG 2.4.11). */
 	html {
 		scroll-padding-top: 5rem;
 	}
 
 	/*
-	 * Default border colour: the hairline (DESIGN.md), so a bare `border` needs no colour
-	 * class. At (0,1,0) the dark rule ties with a utility and comes first, so any utility or
-	 * component still overrides it.
+	 * Default border colour, so a bare `border` needs no colour class. At (0,1,0) the dark rule
+	 * ties with a utility and comes first, so utilities and components still override it.
 	 */
 	* {
 		@apply border-slate-200;
@@ -263,13 +236,9 @@
 	}
 
 	/*
-	 * Fallback keyboard focus: a brand outline for any control without a focus style of its
-	 * own (old templates, extension markup). Keyboard only (:focus-visible), so mouse clicks
-	 * show nothing. :where() keeps it at zero specificity: a component's
-	 * focus:outline-none + ring always wins, so nothing gets two indicators. Outlines aren't
-	 * clipped by overflow-hidden parents the way box-shadow rings are offset into them.
-	 * This replaces theme.js's old focus helper, which added ring classes on every focus,
-	 * mouse included, and put two listeners on each control.
+	 * Fallback keyboard focus for controls without a focus style of their own (core and
+	 * extension markup). :where() keeps it at zero specificity, so a component's ring always
+	 * wins and nothing gets two indicators.
 	 */
 	:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
 		outline: 2px solid hsl(var(--brand-500));
@@ -277,20 +246,16 @@
 	}
 
 	/*
-	 * A <dialog> in an engine without the element (Firefox before 98) is an
-	 * ordinary block, so its content would sit open in the page. theme.js feature-tests showModal
-	 * and hides what opens them there.
+	 * Without <dialog> support (Firefox before 98) a dialog's content would show in the page;
+	 * theme.js hides what opens them there.
 	 */
 	dialog:not([open]) {
 		display: none;
 	}
 
 	/*
-	 * Touch: fields and selects grow from 40px to 44px on coarse pointers (DESIGN.md "every
-	 * tap target 44px"; marc, 2026-10-17), so they keep lining up with the buttons, whose
-	 * components carry the same step (.c-button-*, .c-button-sm, and the .button-form alias). Covers every
-	 * text-like <input> and <select>, including core markup no template styles; min-height
-	 * beats a template's fixed h-8/h-10.
+	 * Touch: text fields and selects are 44px tall on coarse pointers, like the buttons. This
+	 * covers core markup too, and min-height beats a template's fixed h-8/h-10.
 	 */
 	@media (pointer: coarse) {
 		select,
@@ -299,13 +264,9 @@
 		}
 
 		/*
-		 * And at least 16px text: iOS Safari zooms the page in when a field under 16px gets
-		 * focus, and stays zoomed. .c-input / .c-select are 14px and a few fields go smaller
-		 * (topic and forum search, page jump, emoji search, profile group select, the
-		 * display-options selects), so this is a floor rather than a component step: it has to
-		 * beat those utilities (hence !important) and also covers core and extension markup.
-		 * Desktop sizes are untouched. Never maximum-scale=1 instead: that blocks pinch zoom
-		 * (WCAG 1.4.4). Thirteenth audit, P2-1; DESIGN.md Inputs.
+		 * At least 16px text, or iOS Safari zooms in when a field gets focus and stays zoomed.
+		 * !important beats the smaller text utilities and covers core and extension markup.
+		 * Never maximum-scale=1 instead: that blocks pinch zoom (WCAG 1.4.4).
 		 */
 		select,
 		textarea,
@@ -324,14 +285,9 @@
 	}
 
 	/*
-	 * Usernames from core's get_username_string(): <a class="username"> for a member without a
-	 * group colour, <a class="username-coloured" style="color: …"> with one. Preflight makes
-	 * links inherit colour and lose their underline, so a name read as the text around it
-	 * (WCAG 1.4.1). Semibold everywhere, brand when there is no group colour, underline on
-	 * hover (marc, 2026-10-18: option A, fifteenth audit P2-1). Set here so core, child-style
-	 * and extension markup is covered; a.username weighs (0,1,1), enough to beat preflight's
-	 * "a { color: inherit }"; core's markup carries no utilities on these links. A name that is the
-	 * title of its row or header keeps that text's ink and weight through .c-username-title.
+	 * Usernames from core's get_username_string(): a.username without a group colour,
+	 * a.username-coloured with an inline one. Preflight would make them read as the text around
+	 * them (WCAG 1.4.1). A name that is the title of its row uses .c-username-title.
 	 */
 	a.username,
 	a.username-coloured {
@@ -356,25 +312,15 @@
 
 @layer components {
 	/**
-	* Error box
-	*
-	* The server-rendered error box (role="alert"): a failed submit reloads the page with it
-	* already in the markup, which a screen reader does not reliably announce, so theme.js
-	* focuses the first one on load (tabindex="-1" is set there) and scroll-mt-24 clears the
-	* sticky header. Nothing inside is operable, hence no focus ring. A notice that is on the
-	* page every visit takes data-no-focus.
+	 * Error box (role="alert"). After a failed submit it is already in the markup, which a screen
+	 * reader may not announce, so theme.js focuses the first one on load; scroll-mt-24 clears the
+	 * sticky header. A notice that shows on every visit takes data-no-focus.
 	 */
 	.c-error-box {
 		@apply flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300 scroll-mt-24 focus:outline-none;
 	}
 
-	/**
-	* Board logo
-	*
-	* logo.svg carries the "forum software" tagline in its own <g class="logo-tagline">.
-	* Below roughly 32px the tagline renders about three pixels tall and reads as noise,
-	* so the compact lockup used in the utility bar drops it; the hero band keeps it.
-	 */
+	/* logo.svg's tagline is unreadable below ~32px, so the compact logo drops it. */
 	.c-logo {
 		@apply block;
 	}
@@ -384,16 +330,9 @@
 	}
 
 	/**
-	* Site hero band
-	*
-	* The band states the board identity below the sticky utility bar. Its image is a single
-	* custom property, so a board swaps its masthead by redefining --header-image (and the
-	* dark-theme value) without a Tailwind rebuild — the successor to prosilver's
-	* `.headerbar { background-image: ... }` override.
-	*
-	* The scrim is not optional: SITE_DESCRIPTION is small text, and an arbitrary photo
-	* cannot be trusted to keep it at 4.5:1. It sits on a negative-z pseudo-element so it
-	* covers the image but stays behind the content.
+	 * Site hero band. A board swaps the masthead by redefining --header-image (the successor to
+	 * prosilver's `.headerbar` background). The scrim sits on a negative-z ::before, over the
+	 * image and behind the content.
 	 */
 	.c-site-hero {
 		@apply relative isolate;
@@ -402,8 +341,7 @@
 		background-size: cover;
 	}
 
-	/* The band mirrors in RTL: the darker brand-700 end and the stronger scrim stop stay
-	   behind SITE_NAME / SITE_DESCRIPTION, which sit at the start (right) edge there. */
+	/* Mirrored in RTL, so the darker end and the scrim stay behind the site name. */
 	[dir="rtl"] .c-site-hero {
 		background-image: var(--header-image), linear-gradient(to left, hsl(var(--brand-700)), hsl(var(--brand-500)));
 	}
@@ -417,16 +355,9 @@
 	}
 
 	/**
-	* Brand block hand-off
-	*
-	* With the band on, the bar carries no brand block until the band scrolls away — the
-	* board name is never stated twice at once. theme.js toggles `hero-out` on <body> and
-	* marks the hidden copy inert; everything else is here.
-	*
-	* visibility: hidden backs up inert where it is unsupported (before Chrome 102, Firefox 112,
-	* Safari 15.5) or the script never ran, so the collapsed link is not a Tab stop. It flips
-	* only after the 0.26s collapse when hiding, so the fade-out still plays, and at once
-	* when showing, so the fade-in is not held back.
+	 * Brand block in the bar: shown only once the hero band scrolls away. theme.js toggles
+	 * `hero-out` on <body> and marks the hidden copy inert. visibility: hidden backs up inert in
+	 * older engines; it flips after the collapse when hiding, so the fade-out still plays.
 	 */
 	.c-bar-brand-reveal {
 		display: grid;
@@ -459,12 +390,8 @@
 	}
 
 	/**
-	* Display and sorting options (display_options.html)
-	*
-	* phpBB renders these <select> elements itself (S_SELECT_SORT_DAYS, S_SELECT_SORT_KEY,
-	* S_SELECT_SORT_DIR, S_SORT_OPTIONS, S_ORDER_SELECT), so the template cannot put classes
-	* on them; they are styled from the fieldset instead. The native arrow is removed and
-	* replaced by the .c-select-caret icon the template places over each select.
+	 * Display and sorting options (display_options.html). Core renders these <select>s itself,
+	 * so they are styled from the fieldset, with .c-select-caret in place of the native arrow.
 	 */
 	.display-options select {
 		@apply block w-full h-8 appearance-none rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-8 text-xs font-medium text-slate-800 cursor-pointer transition-colors;
@@ -477,21 +404,13 @@
 	}
 
 	/**
-	* Form controls
-	*
-	* Filled text fields and selects: no border at rest, a darker fill on hover, and on focus
-	* the card colour with a brand border and a soft halo. Every control is h-10 so it lines
-	* up with .c-button-primary. Width stays in the template (w-full max-w-md, w-28, ...), which
-	* the utilities layer lets override these classes.
-	*
-	* Neptune does not load @tailwindcss/forms, so selects and radios/checkboxes are styled
-	* here: the select's native arrow is replaced by an inline caret, and radios/checkboxes
-	* stay native controls, sized up and coloured through accent-color.
+	 * Form controls: filled text fields and selects, h-10 to line up with the buttons. Width
+	 * stays in the template. @tailwindcss/forms isn't loaded, so the select's arrow is an inline
+	 * caret here.
 	 */
 	.c-input,
 	.c-select {
-		/* max-w-full: a select with long options (the date formats in UCP » Personal settings)
-		   otherwise sizes to its widest option and pushes a 375px page 73px wide. */
+		/* max-w-full: a select with long options would otherwise widen a phone page. */
 		@apply h-10 max-w-full rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-600 transition;
 		@apply hover:bg-slate-200/60 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/20;
 		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-brand-500/35;
@@ -521,27 +440,15 @@
 	}
 
 	/*
-	 * Selected options in multi-select lists: friends, foes, Search in forums, PM compose groups
-	 * and the MCP unban list. The selection is a state, so it clears 3:1 against the list
-	 * (3:1 State Rule): brand-600 is 4.6:1 on the slate-100 field (5.1:1 on white), brand-400 is
-	 * 6.6:1 on the dark field and 7.5:1 on slate-900. The text is solid white on brand-600
-	 * (5.1:1, White-on-Blue Rule) and slate-900 on brand-400 (7.5:1); white on a lighter blue
-	 * would drop to 3.7:1. The colour is !important so it also beats the inline colour core puts
-	 * on group options (ucp_pm_compose.php, S_GROUP_OPTIONS) while the option is selected; the
-	 * group colour (lifted in dark by theme.js) returns on deselect.
-	 * The pale brand-100 / brand-950 tint used before kept the group colour but was 1.1:1
-	 * against the list, so nobody could see what was picked (twelfth audit, P1-1).
+	 * Selected options in multi-select lists: a solid brand fill that clears 3:1 against the list.
+	 * !important beats the inline colour core puts on group options; it returns on deselect.
 	 */
 	.c-input[multiple] option:checked,
 	.c-unban-select option:checked {
 		@apply bg-brand-600 !text-white dark:bg-brand-400 dark:!text-slate-900;
 	}
 
-	/*
-	 * Code stays left-to-right in a right-to-left page, as in prosilver's bidi.css
-	 * (".rtl code { direction: ltr; }"): otherwise a code block is right-aligned and its
-	 * indentation runs the wrong way. The codebox header ("Code:", "Select all") stays RTL.
-	 */
+	/* Code stays left-to-right in RTL pages, as in prosilver's bidi.css. */
 	[dir="rtl"] pre,
 	[dir="rtl"] code {
 		direction: ltr;
@@ -553,10 +460,8 @@
 	}
 
 	/**
-	* Radio (.c-choice): drawn like .c-check, as a circle with a white dot, for the same reason:
-	* the native radio can only be tinted when checked (accent-color), so unchecked it showed
-	* the browser's neutral grey in the dark theme, off the slate palette. Still a real
-	* <input type="radio">. Checkboxes use .c-check, never this.
+	 * Radio (.c-choice): drawn like .c-check, since a native radio can only be tinted when
+	 * checked. Still a real <input type="radio">. Checkboxes use .c-check.
 	 */
 	.c-choice {
 		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-full border-[1.5px] border-slate-500 bg-white align-middle transition;
@@ -577,16 +482,9 @@
 	}
 
 	/**
-	* Checkbox (.c-check): a drawn box instead of the native control, so it looks the same
-	* in every browser. Still a real <input type="checkbox">, so labels, forms, marklist()
-	* and screen readers work unchanged. Brand fill with a masked tick, a dash for
-	* :indeterminate, and the button focus ring (2px brand, offset 2px; DESIGN.md Buttons). The
-	* soft 4px halo .c-input uses was 1.4:1 around a box this small, and the dark/:checked
-	* borders came later in the cascade than the focus border (r4 audit P1, WCAG 2.4.7).
-	* dark:focus-visible:border-brand-500 is there for that specificity, not for the colour.
-	* Radios use .c-choice.
-	* Unchecked border is slate-500 in both themes (4.8:1 on white, 3.8:1 on the dark card):
-	* a control's outline needs 3:1 (WCAG 1.4.11); slate-300 / slate-600 were 1.5:1 / 2.4:1.
+	 * Checkbox (.c-check): a drawn box, so it looks the same in every browser, but still a real
+	 * <input type="checkbox">. The unchecked border is slate-500 for 3:1 (WCAG 1.4.11).
+	 * dark:focus-visible:border-brand-500 is there for specificity, not for the colour.
 	 */
 	.c-check {
 		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-500 bg-white align-middle transition;
@@ -616,21 +514,11 @@
 	}
 
 	/*
-	 * Touch: list mark boxes stand alone in a cell (PM folder, bookmarks, attachments, MCP
-	 * lists…), with no label to tap, and an input's ::after is already the tick. So on coarse
-	 * pointers the input itself becomes the 44px target: a 13px transparent border around the
-	 * same 18px box, pulled back by a -13px margin so the layout doesn't move. The fill is
-	 * clipped to the padding box and the outline is an inset shadow (in --tw-shadow, so the
-	 * focus ring still composes with it). Checked and indeterminate fill the box and need none.
-	 * A box inside a <label> is left alone: the label is the target there, and stacked option
-	 * rows (posting options, ~32px apart) would otherwise get overlapping areas. Instead such a
-	 * label grows to 44px tall, as does one around a .c-choice radio (topic icons, Yes/No).
-	 * A standalone radio (no label, so it carries an aria-label: UCP » Usergroups, default
-	 * group and select) gets the same 44px treatment as a standalone box; radios with a
-	 * <label for> keep the label as their target, and their option rows sit too close.
-	 * :has() is missing before Chrome 105 and Firefox 121; there the label just keeps its height.
+	 * Touch: a box with no label becomes its own 44px target: a 13px transparent border around
+	 * the 18px box, cancelled by a negative margin, with the edge drawn as an inset shadow. A box
+	 * or radio inside a <label> leaves the label as the target, which grows to 44px instead.
+	 * The forced-colours coarse block below must list the same selectors.
 	 */
-	/* Twin: the forced-colours coarse block below must list the same selectors. */
 	@media (pointer: coarse) {
 		label:has(> .c-check, > .c-choice) {
 			min-height: 2.75rem;
@@ -658,11 +546,8 @@
 	}
 
 	/**
-	* Windows High Contrast / forced colours: the fill, tick and dot are backgrounds, which the
-	* browser forces to Canvas, so checked, unchecked and indeterminate looked the same.
-	* Paint them with system colours instead (Highlight fill, HighlightText mark). The border
-	* is forced to CanvasText on its own, and focus still shows: Tailwind's outline-none is a
-	* transparent outline, which forced colours make visible.
+	 * Forced colours: fills, ticks and dots are backgrounds, which the browser forces to Canvas,
+	 * so they are painted with system colours instead.
 	 */
 	@media (forced-colors: active) {
 		/* The font-colour swatches (posting_editor.html) are author backgrounds on buttons, which
@@ -686,18 +571,7 @@
 			background-color: HighlightText;
 		}
 
-		/*
-		* States drawn only with colour, found by the forced-colours check of 2026-10-15
-		* (neptune-high-contrast.md). Selected or current = Highlight fill with HighlightText,
-		* the system's own convention, as on checked boxes above.
-		*   - current page in the UCP/MCP menu (was a brand fill; only 600 vs 500 weight was left)
-		*   - selected tab (every tab's transparent bottom border turned into the same line)
-		*   - checked notification-method chip (on and off looked the same)
-		*   - current letter of the member list's "Username begins with" strip (fifteenth audit)
-		*   - selected options of a multi-select list (friends, foes, PM groups, unban)
-		*   - current page of every pager (pagination.html and the mini pagers in topic rows, the
-		*     UCP front page and MCP post details), keyed on aria-current (2026-10-19)
-		 */
+		/* States shown only by colour: selected or current gets Highlight with HighlightText. */
 		#navigation a[aria-current="page"],
 		.member-search a[aria-current="page"],
 		.c-input[multiple] option:checked,
@@ -728,45 +602,36 @@
 			background-color: Highlight;
 		}
 
-		/* The hero logo is white by design (it sits on a brand gradient, which forced colours remove).
-		   Forced colours keep an SVG's own colour, so on a light palette it was white on white and
-		   gone. It sits in a link beside the site name, so it takes the link colour like the name. */
+		/* The hero logo is white, which vanishes on a light palette; it takes the link colour
+		   like the site name beside it. */
 		.c-site-hero .c-logo {
 			forced-color-adjust: none;
 			color: LinkText;
 		}
 
-		/* Emoji are pictures set as text: forced colours repaint them in the text colour, and most of
-		   the grid turned to white line art. Keep the glyphs as drawn; the picker's own outline,
-		   current-category fill and focus ring stay system colours. */
+		/* Keep emoji as drawn instead of repainting them in the text colour. */
 		.c-emoji,
 		.c-emoji-foot-glyph,
 		.c-emoji-tone {
 			forced-color-adjust: none;
-			/* Forced colours also set font-variant-emoji: text on the page, which only buttons shed (their
-			   UA font reset), so the footer's glyph, a span, drew as flat text. */
+			/* Forced colours also set font-variant-emoji: text, which only buttons reset. */
 			font-variant-emoji: emoji;
 		}
 
-		/* With its colours kept, the cell's own transparent outline no longer shows; the brand ring is
-		   a fixed colour. A system-coloured outline keeps keyboard focus visible on any theme. */
+		/* With its colours kept, the cell needs a system-coloured outline for keyboard focus. */
 		.c-emoji:focus-visible,
 		.c-emoji-tone:focus-visible {
 			outline: 2px solid Highlight !important; /* beats focus:outline-none's transparent outline */
 			outline-offset: -2px;
 		}
 
-		/* Filled buttons (primary, danger) are a background and no border, so the fill goes to
-		   Canvas and the button reads as a bare link. The border colour is forced to ButtonText on its
-		   own; the width has to come from here. Secondary and danger-outline already have one. */
+		/* Filled buttons lose their fill, so they get a border to still read as buttons. */
 		.c-button-primary,
 		.c-button-danger {
 			border: 1px solid ButtonText;
 		}
 
-		/* Progress meters (PM folder usage, attachment upload): a slate track with a brand fill, both
-		   backgrounds, so the whole bar disappeared. The track gets a CanvasText outline, the fill
-		   Highlight; the width still carries the value. */
+		/* Progress meters: an outlined track with a Highlight fill. */
 		.c-meter {
 			border: 1px solid CanvasText;
 		}
@@ -776,10 +641,8 @@
 			background-color: Highlight !important; /* beats bg-brand-* and its dark: twin */
 		}
 
-		/* Poll result bars are a pale fill behind the row text, gone in forced colours. The share shows
-		   as a 4px Highlight line along the row's bottom edge instead, as wide as the fill (the
-		   percentage stays as text). It was a 4px border on the fill's end edge, but the fill is
-		   border-box, so a 0% option still drew a 4px mark; a zero-width line draws nothing. */
+		/* Poll bars: the share shows as a 4px Highlight line along the row's bottom edge, as wide
+		   as the fill, so a 0% option draws nothing. */
 		.poll-fill {
 			top: auto !important; /* beats inset-y-0 */
 			bottom: 0 !important;
@@ -788,8 +651,7 @@
 			background-color: Highlight !important; /* beats the bg-slate / bg-brand fills and their dark: twins */
 		}
 
-		/* The active @mention suggestion (mentions.js) and the current emoji category were
-		   colour-only too: Highlight, like the other current states. */
+		/* The active @mention suggestion and the current emoji category. */
 		.mention-item.is-active,
 		.c-emoji-cats button[aria-current="true"] {
 			forced-color-adjust: none;
@@ -802,8 +664,7 @@
 			color: HighlightText !important;
 		}
 
-		/* Search terms in results: the system's own highlighter colours (Mark/MarkText),
-		   with Highlight as the fallback where Mark isn't supported. */
+		/* Search terms: the system highlighter colours, with Highlight as the fallback. */
 		.posthilit {
 			forced-color-adjust: none;
 			background-color: Highlight !important;
@@ -812,8 +673,7 @@
 			color: MarkText !important;
 		}
 
-		/* Web push switch (notification dropdown): the knob is a background, so on and off
-		   looked the same. Knob in CanvasText; "on" fills the track with Highlight. */
+		/* Web push switch: the knob in CanvasText; "on" fills the track with Highlight. */
 		.notification-subscribe-toggle > span {
 			forced-color-adjust: none;
 			background-color: CanvasText;
@@ -829,14 +689,9 @@
 			background-color: HighlightText;
 		}
 
-		/* Touch .c-check and standalone .c-choice: the 13px border must stay invisible, and the
-		   box edge (an inset shadow, which forced colours drop) comes back as an outline pulled in
-		   onto the 18px box (13px border + 1.5px). Focus can't be a second outline, so it replaces
-		   the edge with a 2px Highlight ring hugging the box; before, the visible focus was
-		   Tailwind's transparent outline, drawn 2px outside the whole 44px area (twelfth audit,
-		   P2-2). These selectors are more specific than :checked above, so a checked box keeps
-		   the Canvas border and only its 18px padding box shows the Highlight fill. The radio
-		   selector must match the coarse 44px rule's (fourteenth audit, P2-3). */
+		/* Touch boxes without a label: the 13px border stays invisible and the box edge comes back
+		   as an outline on the 18px box; focus replaces it with a Highlight ring. The selectors
+		   must match the coarse 44px rule. */
 		@media (pointer: coarse) {
 			.c-check:not(label .c-check),
 			.c-choice[aria-label]:not(label .c-choice) {
@@ -852,8 +707,7 @@
 			}
 		}
 
-		/* Chip check mark: a masked background, which forced colours would turn to Canvas. HighlightText,
-		   as the checked chip's text: it sits on the Highlight fill */
+		/* Chip check mark, on the Highlight fill of the checked chip. */
 		.c-chip-input:checked + .c-chip::before {
 			forced-color-adjust: none;
 			background-color: HighlightText;
@@ -883,9 +737,7 @@
 		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200;
 	}
 
-	/* Checked: the border must stand out at 3:1 (brand-600 is 5.1:1 on white, brand-400 7.6:1 on
-	   slate-900; brand-300 was 1.8:1), and a check mark before the method icon makes the state a
-	   shape, not only a colour (WCAG 1.4.1). */
+	/* Checked: a 3:1 border and a check mark, so the state isn't shown by colour alone (WCAG 1.4.1). */
 	.c-chip-input:checked + .c-chip {
 		@apply border-brand-600 bg-brand-50 text-brand-800;
 		@apply dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-200;
@@ -898,8 +750,7 @@
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 	}
 
-	/* The ring is a box-shadow, which forced colours remove; the transparent outline is forced
-	   visible there, so keyboard focus on the (visually hidden) input still shows on the chip. */
+	/* The transparent outline shows in forced colours, where the box-shadow ring is removed. */
 	.c-chip-input:focus-visible + .c-chip {
 		@apply ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900;
 		outline: 2px solid transparent;
@@ -911,9 +762,8 @@
 	}
 
 	/**
-	* Notification titles. FORMATTED_TITLE arrives as HTML from core:
-	* "<strong>Quoted</strong> by <span class="username">…</span> in:". Bold the type, colour
-	* the user, and turn the type red on the rows core flags through STYLING (as prosilver).
+	 * Notification titles: core's FORMATTED_TITLE HTML. Bold the type, colour the user, and turn
+	 * the type red on the rows core flags through STYLING.
 	 */
 	.c-notification-title strong {
 		@apply font-bold text-slate-900 dark:text-white;
@@ -924,10 +774,8 @@
 	}
 
 	/*
-	 * A username that is the title of its row or header (the poster column, the PM author, the
-	 * member list, team and who-is-online rows, MCP user headers) reads like a topic title: it
-	 * keeps the wrapper's ink and weight instead of the brand semibold of names inside text.
-	 * A group colour still shows, and the hover underline stays.
+	 * A username that is the title of its row or header keeps the wrapper's ink and weight. A
+	 * group colour still shows.
 	 */
 	.c-username-title a.username {
 		color: inherit;
@@ -944,9 +792,7 @@
 	}
 
 	/**
-	* File picker (posting_attach_body.html, ucp_avatar_options_upload.html). The native control,
-	* with its "Browse…" button drawn like .c-button-secondary and the chosen file name beside it.
-	* 44px on touch, as the buttons.
+	 * File picker: the native control, with its button drawn like .c-button-secondary.
 	 */
 	.c-file-input {
 		@apply block w-full rounded-lg text-sm text-slate-700 cursor-pointer;
@@ -956,8 +802,7 @@
 	}
 
 	/**
-	* Square icon button for tool rows (avatar cropper toolbar). Give it an aria-label, as the
-	* icon is its only content.
+	 * Square icon button for tool rows (avatar cropper toolbar). Needs an aria-label.
 	 */
 	.c-tool-button {
 		@apply inline-flex size-9 [@media(pointer:coarse)]:size-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
@@ -967,10 +812,7 @@
 	}
 
 	/**
-	* Avatar cropper (ucp_avatar_options_upload.html, theme/avatars.js)
-	*
-	* assets/css/cropper.min.css draws the crop frame in a fixed #39f. Re-point it at the brand
-	* ramp so it follows --brand-* like the rest of the style.
+	 * Avatar cropper: cropper.min.css draws the frame in a fixed #39f; use the brand ramp.
 	 */
 	.c-avatar-cropper .cropper-view-box {
 		outline: 2px solid hsl(var(--brand-500) / 0.85);
@@ -985,8 +827,7 @@
 		@apply bg-slate-950;
 	}
 
-	/* Forced colours replace the brand fill of the handles with Canvas (white in light), which
-	   leaves them as faint squares on the crop frame; a system colour is kept and draws them solid */
+	/* Forced colours would paint the handles Canvas; CanvasText keeps them visible. */
 	@media (forced-colors: active) {
 		.c-avatar-cropper .cropper-point {
 			background-color: CanvasText;
@@ -994,12 +835,8 @@
 	}
 
 	/**
-	* Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit). White with
-	* a slate-300 border (dark: slate-900 with slate-700). It used to be a slate-100 fill, but that
-	* is only ~1.1:1 against white cards and ~1.05:1 against the slate-50 page, and every one of
-	* the style's 71 secondary buttons sat on one of those, so 41 had a .c-button-on-card modifier
-	* and three sweeps kept missing twins (2026-10-18 evening). The modifier is gone; the look
-	* marc chose for it (2026-10-17, 2026-10-18) is now the button itself.
+	 * Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit): white with
+	 * a border, so it stands out on white cards and the slate-50 page alike.
 	 */
 	.c-button-secondary {
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
@@ -1009,11 +846,8 @@
 	}
 
 	/**
-	* Primary button: Neptune Blue (brand-600, 5.1:1 with white) that darkens one step to
-	* brand-700 (7.2:1) on hover. Lightening to brand-500 dropped the bold 14px label to 3.7:1,
-	* below the 4.5:1 normal text needs (full audit 2026-10-15). Same shape and focus ring as
-	* .c-button-secondary; add .c-button-sm for the 32px size. Every
-	* primary action uses this class (2026-10-17: the hand-styled copies were folded in).
+	 * Primary button: brand-600, darkening to brand-700 on hover (lightening would drop the label
+	 * below 4.5:1). Add .c-button-sm for the 32px size.
 	 */
 	.c-button-primary {
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
@@ -1023,10 +857,9 @@
 	}
 
 	/**
-	* Destructive button (Delete, Disapprove, Remove): danger red fill, same shape as
-	* .c-button-primary. Hover darkens to red-700 (6.5:1 with white) -- lightening to red-500 would
-	* drop the bold 14px label to 3.8:1. Add .c-button-sm for the 32px size.
-	* Don't combine with .button-form / .button-form-bold: they are unlayered and would win.
+	 * Destructive button (Delete, Disapprove, Remove). Hover darkens, as on the primary button.
+	 * Add .c-button-sm for the 32px size. Don't combine with .button-form / .button-form-bold:
+	 * they are unlayered and would win.
 	 */
 	.c-button-danger {
 		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
@@ -1057,12 +890,9 @@
 	}
 
 	/**
-	* BBCode output in messages: posts, PMs, previews, topic review, MCP post details and
-	* signatures, plus forum rules and forum descriptions (.forum-rules, .forum-desc), which core
-	* also renders from BBCode. Neptune's bbcode.html covers quote, code, list, url and attachment; every other
-	* tag still comes from core's s9e defaults, so the shared look lives here. Preflight strips it all otherwise: links
-	* looked like body text, lists lost their bullets, quotes and code had no box at all.
-	* The rules target descendants of the panel, so a utility on the .content element itself is unaffected.
+	 * BBCode output: posts, PMs, previews, signatures, forum rules and forum descriptions.
+	 * bbcode.html covers quote, code, list, url and attachment; other tags come from core's
+	 * defaults, so their look lives here, since preflight strips it.
 	 */
 	.content a.postlink,
 	.content a[href^="mailto:"],
@@ -1204,11 +1034,8 @@
 	}
 
 	/*
-	 * Current sort column of a sortable table (member list, UCP attachments): theme.js sets
-	 * data-sort-current="ascending|descending" on the header link and aria-sort on its <th>.
-	 * The label turns body ink and a chevron shows the direction (marc, 2026-10-17: option A;
-	 * a brand label was rejected because the other headers turn brand on hover). The chevron is
-	 * a span that theme.js appends, not ::after, which belongs to the link's c-hit touch area.
+	 * Current sort column: theme.js sets data-sort-current on the header link and aria-sort on
+	 * its <th>, and appends the chevron as a span, since ::after is the link's touch area.
 	 */
 	a[data-sort-current] {
 		@apply text-slate-800 dark:text-slate-100;
@@ -1238,11 +1065,8 @@
 	}
 
 	/**
-	* Text action: a button that reads as a link (Mark all / Unmark all at the foot of every
-	* UCP, MCP and memberlist list). Brand text, underline on hover, ring on keyboard focus.
-	* It sits in 12px text, about 16px tall; on touch screens an invisible hit area grows it
-	* to 44px tall (16 + 2 × 14) and 4px wider each side, which stays clear of its neighbour
-	* across the 8px gap and the bullet between them.
+	 * Text action: a button that reads as a link (Mark all / Unmark all). On touch screens an
+	 * invisible area grows it to 44px tall, clear of its neighbour across the 8px gap.
 	 */
 	.c-text-action {
 		@apply relative cursor-pointer rounded-sm font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
@@ -1258,10 +1082,8 @@
 	}
 
 	/*
-	 * Hit area for a small text link on touch screens (mark read, Find a member, More smilies,
-	 * Topic review…): 14px above and below and 4px to the sides, so a 16px line becomes a 44px
-	 * target, as .c-text-action. No visual change. Rows that stack such links need ~28px between
-	 * lines, or the areas overlap.
+	 * Touch hit area for a small text link: 14px above and below and 4px to the sides, so a 16px
+	 * line becomes a 44px target. Rows that stack such links need ~28px between lines.
 	 */
 	.c-hit {
 		position: relative;
@@ -1276,11 +1098,8 @@
 	}
 
 	/*
-	 * A mouse has no 44px rule, but WCAG 2.5.8 wants 24px: 5px above and below turns a 15px line
-	 * into a 25px target. The text links that are the content of a list row (topic titles, names)
-	 * get the same area, since stacked lines 4px apart are one pixel short of the spacing
-	 * exception. The areas of stacked lines overlap by 6px at most. .c-hit-fine is the same area for
-	 * a link that needs no touch area (its row already is one, or a stacked line would clash).
+	 * Mouse: a 24px target (WCAG 2.5.8) for small links and for list-row titles and names.
+	 * .c-hit-fine is this area alone, for a link that must not get the touch area.
 	 */
 	@media (pointer: fine) {
 		.c-hit,
@@ -1310,22 +1129,17 @@
 	}
 
 	/*
-	 * The floating back-to-top button (back_to_top.html) sits 24px from the bottom edge and is 44px
-	 * tall. On a page that has it, the footer ends 5rem short of the edge so that its last line
-	 * (copyright, debug row) scrolls clear of the button instead of ending underneath it.
-	 * back_to_top.html DEFINEs HAS_BACK_TO_TOP and footer.html adds the class, rather than
-	 * body:has([data-back-to-top]): :has() is missing before Chrome 105 and Firefox 121.
+	 * On pages with the floating back-to-top button the footer ends 5rem short, so its last line
+	 * scrolls clear of it. footer.html adds the class rather than relying on :has().
 	 */
 	#page-footer.c-footer-back-to-top {
 		padding-bottom: 5rem;
 	}
 
 	/*
-	 * The same hit area for every link inside a wrapper whose links core writes as HTML and no
-	 * template can class: message pages (MESSAGE_TEXT), the MCP return-link line, log details.
-	 * The quote header's "view quoted post" arrow comes from bbcode.html, compiled into core's
-	 * renderer, so it is reached here too. Wrapping rows of such links need
-	 * [@media(pointer:coarse)]:gap-y-7, as with .c-hit.
+	 * The same hit area for links core writes as HTML that no template can class: message pages,
+	 * the MCP return links, log details and the quote header. Wrapping rows of such links need
+	 * [@media(pointer:coarse)]:gap-y-7.
 	 */
 	.c-hit-links a,
 	.content blockquote cite a,
@@ -1359,9 +1173,7 @@
 	}
 
 	/**
-	* Native colour picker shown as a 40px tile, 44px on touch to match the hex field beside it
-	* (Manage groups » group colour, theme.js "Native colour picker"). [data-empty] = the hex
-	* field is blank, so no colour is set.
+	 * Native colour picker as a 40px tile (44px on touch). [data-empty]: the hex field is blank.
 	 */
 	.c-colour-input {
 		@apply size-10 [@media(pointer:coarse)]:size-11 shrink-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-transparent p-0;
@@ -1394,9 +1206,7 @@
 		opacity: 0;
 	}
 
-	/* Same ring as the buttons: brand-500 is 3.7:1 on white and 4.8:1 on slate-900. The old 4px
-	   brand-500/25 halo was 1.33:1. The transparent outline shows in forced colours, where the
-	   box-shadow ring is removed. */
+	/* Same ring as the buttons; the transparent outline shows in forced colours. */
 	.c-colour-input:focus-visible {
 		@apply ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900;
 		outline: 2px solid transparent;
@@ -1404,11 +1214,8 @@
 	}
 
 	/**
-	* Modal dialog (avatar crop dialog, ucp_avatar_options_upload.html)
-	*
-	* A native <dialog> opened with showModal(): top layer, focus trap and Escape come from the
-	* browser. Centred card from sm up; below that it fills the screen, so the crop stage gets
-	* the full width on a phone.
+	 * Avatar crop dialog: a native <dialog> opened with showModal(). A centred card from sm up;
+	 * below that it fills the screen.
 	 */
 	.c-avatar-dialog {
 		@apply m-auto w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
@@ -1445,10 +1252,7 @@
 	}
 
 	/**
-	* Confirm dialog (footer.html #phpbb_confirm, theme.js "Confirm before submitting")
-	*
-	* A centred card from sm up; below that a sheet docked to the bottom of the screen, where the
-	* thumb already is. Same backdrop and entrance as the avatar dialog.
+	 * Confirm dialog (#phpbb_confirm): a centred card from sm up, a bottom sheet below.
 	 */
 	.c-confirm-dialog {
 		@apply m-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
@@ -1478,8 +1282,7 @@
 	}
 
 	/**
-	* phpbb.alert() (#phpbb_alert in footer.html, theme.js). The dialog is only a transparent
-	* frame around .alert_box, which carries the look; theme.js runs the in/out animation.
+	 * phpbb.alert() (#phpbb_alert): the dialog is a transparent frame around .alert_box.
 	 */
 	.c-alert-dialog {
 		@apply m-auto w-[calc(100%-2rem)] max-w-sm overflow-visible border-0 bg-transparent p-0 text-inherit;
@@ -1498,19 +1301,10 @@
 	}
 
 	/**
-	* Emoji picker (posting_editor.html, theme/emoji-picker.js)
-	*
-	* A native popover (popover="auto"): the browser puts it in the top layer and closes it on
-	* an outside click or Escape. From sm up the script places it under the toolbar button;
-	* below sm it is a bottom sheet over a dimmed page.
+	 * Emoji picker: a native popover="auto", placed under its button from sm up and a bottom sheet
+	 * below. Wider on touch tablets for bigger cells and tabs. display: none mirrors the browser's
+	 * rule for a closed popover, for engines without the Popover API (where the button is hidden).
 	 */
-	/* On a touch tablet (coarse pointer, sm and up) the card widens so the eight columns give
-	   59px cells and the ten category tabs (with their 2px gaps) about 45px; at 22rem they were
-	   41px and 33px, and 29.5rem still left the tabs at 43px.
-	   display: none mirrors what the browser's own popover rule does while it is closed. An
-	   engine without the Popover API has no such rule and would show an empty card (a fixed
-	   bottom sheet on phones); emoji-picker.js keeps the button hidden there, so the picker
-	   simply never appears. */
 	.c-emoji-picker {
 		display: none;
 		@apply m-0 w-[22rem] [@media(pointer:coarse)]:w-[31rem] max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl;
@@ -1555,20 +1349,15 @@
 	}
 
 	/*
-	 * Current category: a solid brand segment, the same "selected = filled blue" as selected
-	 * multi-select options. brand-600 is 5.1:1 on the white picker and white on it 5.1:1;
-	 * in dark brand-400 is 7.5:1 on slate-900 with slate-900 on it (White-on-Blue Rule).
-	 * Hover steps darker in light so white keeps 4.5:1. Focus moves out to a 2px offset,
-	 * since a brand ring on a brand fill disappears. The pale brand-50 tint before was
-	 * 1.07:1 against the picker (twelfth audit, P2-3). Forced colours: Highlight, above.
+	 * Current category: a solid brand fill, like selected multi-select options. Focus moves out to
+	 * a 2px offset, since a brand ring on a brand fill disappears.
 	 */
 	.c-emoji-cats button[aria-current="true"] {
 		@apply bg-brand-600 text-white hover:bg-brand-700 hover:text-white focus-visible:ring-offset-2;
 		@apply dark:bg-brand-400 dark:text-slate-900 dark:hover:bg-brand-300 dark:hover:text-slate-900 dark:focus-visible:ring-offset-slate-900;
 	}
 
-	/* scroll-pt-7: an emoji focused with the arrow keys scrolls clear of the sticky section
-	   heading instead of sitting under it (WCAG 2.4.11; thirteenth audit) */
+	/* scroll-pt-7: an emoji focused with the arrow keys scrolls clear of the sticky heading */
 	.c-emoji-scroll {
 		@apply h-64 overflow-y-auto overscroll-contain scroll-pt-7 focus:outline-none;
 	}
@@ -1582,7 +1371,7 @@
 		@apply grid grid-cols-8;
 	}
 
-	/* The Emoji Font of DESIGN.md: the system's colour emoji font, never Open Sans */
+	/* The system's colour emoji font, never Open Sans */
 	.c-emoji,
 	.c-emoji-foot-glyph,
 	.c-emoji-tone {
@@ -1628,11 +1417,8 @@
 		}
 
 		/*
-		 * The handle is a full-width 24px strip at the top of the sheet (pulled up over the
-		 * sheet's top padding), with the 36 x 4px bar drawn in its middle (16px was a thin
-		 * target for a drag; fifteenth audit). Dragging it down
-		 * closes the sheet (emoji-picker.js "Swipe to close"); touch-action: none keeps the
-		 * page from scrolling during the drag.
+		 * The handle: a full-width 24px strip; dragging it down closes the sheet. touch-action:
+		 * none keeps the page from scrolling during the drag.
 		 */
 		.c-emoji-handle {
 			@apply relative -mt-2 block h-6 w-full;
@@ -1650,11 +1436,8 @@
 		}
 
 		/*
-		 * Seven columns: 49px cells on a 375px phone (eight gave 42.9px). The keyboard
-		 * navigation in emoji-picker.js reads the column count from the grid, so it follows.
-		 * The ten category tabs stay in one row at about 32 x 44px: 44px each would need
-		 * 458px, and a scrolling strip hides Objects, Symbols and Flags. A recorded
-		 * exception to the 44px rule (DESIGN.md; marc, 2026-10-18).
+		 * Seven columns; emoji-picker.js reads the count from the grid. The ten category tabs stay
+		 * in one row at about 32 x 44px, a recorded exception to the 44px rule.
 		 */
 		.c-emoji-grid {
 			@apply grid-cols-7;
@@ -1684,10 +1467,9 @@
 }
 
 /**
-* .button-form / .button-form-bold: prosilver's primary button classes, kept only as an alias
-* for templates Neptune doesn't override (prosilver fallback, extensions), so they get the
-* design-system look. Unlayered, so they beat utilities. Neptune's own templates use
-* .c-button-primary (DESIGN.md Buttons); don't add .button-form to a Neptune template.
+ * .button-form / .button-form-bold: prosilver's button classes, kept as an alias for templates
+ * Neptune doesn't override. Unlayered, so they beat utilities. Neptune's own templates use
+ * .c-button-primary.
  */
 .button-form,
 .button-form-bold {
@@ -1712,32 +1494,23 @@
 	background-image: none;
 }
 
-/* Unlayered like .button-form, whose display would otherwise beat the .hidden utility
-   (webpush.js shows and hides the subscribe buttons with that class).
-   Written as [class~="hidden"]: Tailwind rewrites a literal .hidden class selector in
-   this file as if it were the utility, and emits garbage selectors. */
+/* Unlayered, or .button-form's display would beat the .hidden utility webpush.js toggles.
+   [class~="hidden"] because Tailwind rewrites a literal .hidden selector in this file. */
 .button-form[class~="hidden"],
 .button-form-bold[class~="hidden"] {
 	display: none;
 }
 
-/* Icons from Icon('font', …): centre the glyph in whatever box the template gives the icon.
-   Templates size icons with w-4 h-4 and the like, but the glyph is drawn at the line height
-   (12px next to text-xs), so in a taller box it sat in the top and looked 2px high beside its
-   label (Quick-mod tools, Post Reply, Send private message, …).
-   Unlayered on purpose: core writes the o-icon-font class (Icon()), no template does, so
-   Tailwind would drop it from @layer components. Font Awesome's own unlayered stylesheet sets
-   display: var(--fa-display, inline-block), so the variable is what has to change. */
+/* Icons from Icon('font', …): centre the glyph in the box the template gives it. Unlayered,
+   since only core writes o-icon-font; Font Awesome's display comes from --fa-display. */
 .o-icon-font {
 	--fa-display: inline-flex;
 	align-items: center;
 	justify-content: center;
 }
 
-/* Search highlight: core wraps each searched term in <span class="posthilit"> in search
-   results (message and subject) and in viewtopic after a search (?hilit=). Unlayered because
-   only core writes the class. A soft amber marker that keeps the text's own colour readable;
-   clone keeps the padding and rounding when a match wraps across lines. */
+/* Search highlight (core's .posthilit). Unlayered, as only core writes the class. clone keeps
+   the padding and rounding when a match wraps. */
 .posthilit {
 	@apply rounded-sm bg-amber-200/80 px-0.5 text-slate-900;
 	@apply dark:bg-amber-400/25 dark:text-amber-100;
@@ -1745,9 +1518,8 @@
 	box-decoration-break: clone;
 }
 
-/* Mentions: the suggestion list Tribute draws for "@" in the editor (theme/mentions.js), and
-   mentions in posts. Unlayered: core and Tribute write these classes, no template does.
-   The rows' own markup (avatar, name, rank) is in mentions_templates.html. */
+/* Mentions: Tribute's suggestion list (theme/mentions.js) and mentions in posts. Unlayered:
+   core and Tribute write these classes. */
 .mention-container {
 	@apply z-50 min-w-64 max-w-[calc(100vw-2rem)] max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl;
 	@apply dark:border-slate-700 dark:bg-slate-900;
@@ -1761,14 +1533,12 @@
 	@apply flex cursor-pointer items-center rounded-lg px-2.5 py-2 text-sm text-slate-700 dark:text-slate-200;
 }
 
-/* The row Enter will insert. The tint alone was 1.09:1 (1.21:1 dark), so it also gets the
-   focused emoji's inset 2px brand-500 ring: 3.7:1 on white, 4.8:1 on slate-900 (3:1 State
-   Rule; twelfth audit, P2-3). Forced colours: Highlight, in the forced-colours block. */
+/* The row Enter will insert: a tint plus an inset brand ring, so it clears 3:1. */
 .mention-item.is-active {
 	@apply bg-brand-50 text-slate-900 ring-2 ring-inset ring-brand-500 dark:bg-brand-500/15 dark:text-white;
 }
 
-/* slate-500 rank on the brand-50 highlight is 4.37:1; slate-600 is above 4.5:1. */
+/* slate-600 keeps the rank above 4.5:1 on the highlight. */
 .mention-item.is-active .mention-rank {
 	@apply text-slate-600 dark:text-slate-400;
 }
@@ -1787,35 +1557,27 @@
 	@apply underline;
 }
 
-/* The foot-of-list action row (Mark all / Unmark all beside the action buttons). Below sm it
-   stacks with a 12px gap, but a .c-text-action hit area reaches 14px past its text on touch
-   screens and would cover the outer 2px of the buttons next to it. 16px keeps them apart.
-   Unlayered so it beats the row's gap-3 utility. */
+/* Below sm the foot-of-list actions stack; 16px keeps a .c-text-action touch area off the
+   buttons. Unlayered so it beats the row's gap-3. */
 @media (pointer: coarse) {
 	.display-actions {
 		row-gap: 1rem;
 	}
 }
 
-/* Web Push callout: show "Subscribed" while webpush.js shows the unsubscribe button.
-   Unlayered so it beats the .hidden utility the chip starts with. */
+/* Web Push callout: show "Subscribed" while the unsubscribe button shows. */
 .c-webpush:has(#unsubscribe_webpush:not([class~="hidden"])) .c-webpush-on {
 	display: inline-flex;
 }
 
-/* The same, from a class theme.js keeps in step, for engines without :has() (before Chrome 105,
-   Firefox 121). A separate rule: one unsupported selector in a list drops the whole rule. */
+/* The same from a class theme.js sets, for engines without :has(). A separate rule, because
+   one unsupported selector drops the whole list. */
 .c-webpush.is-subscribed .c-webpush-on {
 	display: inline-flex;
 }
 
-/* Printing a normal page (Ctrl+P). The print view (viewtopic_print.html,
-   ucp_pm_viewmessage_print.html with print.css) stays the way to print a topic or PM nicely;
-   this only keeps every other page from printing its chrome, and the dark theme from printing
-   pale text on white paper (browsers don't print backgrounds by default). Unlayered and
-   !important, so it beats every utility, dark: ones included. The site header is hidden
-   through its data-print-hide (header.html): it sits inside the page wrapper, not directly
-   in <body>, so a structural selector would miss it. */
+/* Printing a normal page: no chrome, and dark-theme pages print light. The print views remain
+   the way to print a topic or PM. Unlayered and !important to beat every utility. */
 @media print {
 	html,
 	body {
@@ -1826,8 +1588,7 @@
 		color-scheme: light;
 	}
 
-	/* The brand bars (category and topic-list headings) are white on a gradient: browsers drop the
-	   background by default and the title would print white on white */
+	/* Keep the brand bars' gradient, or their white titles print white on white */
 	[class*="from-brand-"] {
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
@@ -1840,8 +1601,7 @@
 		border-color: #cbd5e1 !important;
 	}
 
-	/* Back to white on the brand bars, which keep their gradient: the rule above would print
-	   slate-900 on brand-600 to 700 (2.46:1) */
+	/* White again on the brand bars */
 	html.dark [class*="from-brand-"],
 	html.dark [class*="from-brand-"] * {
 		color: #fff !important;

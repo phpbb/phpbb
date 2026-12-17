@@ -1,19 +1,13 @@
 /**
- * phpBB Neptune Theme JS
- * Pure vanilla ES6 JavaScript. Framework and library free.
- * Handles: Dark Theme Toggle, Menu Dropdowns, Accessible Keyboard navigations, Hamburger toggling,
- * web push subscribing, and the minimal phpbb helpers required by core scripts.
+ * phpBB Neptune theme script: plain JavaScript, no framework or library. It also provides the phpbb
+ * helpers core scripts expect, since Neptune loads neither jQuery nor core.js.
  */
 
 /**
- * Select the contents of a [code] block.
+ * Select the contents of a [code] block. Core's "Select all" link calls selectCode(), which
+ * prosilver defines in forum_fn.js. Defined only if nothing else did.
  *
- * Core renders the block's "Select all" link as <a href="#" onclick="selectCode(this); return
- * false;">. prosilver defines selectCode() in forum_fn.js, which this style doesn't load; without
- * it the click threw, "return false" never ran, and href="#" jumped to the top of the page.
- * Defined only if nothing else did.
- *
- * @param {HTMLElement} link The "Select all" link inside .codebox
+ * @param {HTMLElement} control The "Select all" control inside .codebox
  */
 if (typeof window.selectCode !== 'function') {
 	window.selectCode = (control) => {
@@ -31,14 +25,12 @@ if (typeof window.selectCode !== 'function') {
 }
 
 /**
- * BBCode output (bbcode.html). Neptune's templates carry data-* hooks instead of prosilver's
- * inline onclick handlers:
+ * BBCode output hooks (bbcode.html):
  *
- * - <button data-select-code hidden> in a .codebox header selects the block's code. It ships
- *   hidden because it does nothing without this script.
- * - <a data-quoted-post href="viewtopic.php?p=12#p12"> in a quote's <cite> jumps within the page
- *   when the quoted post is on it (prosilver: onclick="if(document.getElementById(hash.substr(1)))
- *   href=hash"), and otherwise follows the link to the post's own page.
+ * - [data-select-code] in a .codebox header selects the block's code. It ships hidden, as it does
+ *   nothing without this script.
+ * - a[data-quoted-post] in a quote's <cite> jumps within the page when the quoted post is on it,
+ *   and otherwise follows the link to the post's page.
  */
 document.addEventListener('click', (event) => {
 	const select = event.target.closest?.('[data-select-code]');
@@ -61,12 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Check or uncheck every enabled checkbox in a form whose name starts with a prefix.
- *
- * The "Mark all" / "Unmark all" links in UCP lists and the memberlist call this as
- * marklist('ucp', 'attachment', true). prosilver defines it in forum_fn.js with jQuery;
- * this style loads neither, so it is provided natively here -- unless something else
- * already defined it.
+ * Check or uncheck every enabled checkbox in a form whose name starts with a prefix, as
+ * forum_fn.js's marklist(). Defined only if nothing else did.
  *
  * @param {string} id Id of the element containing the checkboxes (usually the form)
  * @param {string} name Name prefix of the checkboxes to toggle
@@ -90,19 +78,12 @@ if (typeof window.marklist !== 'function') {
 }
 
 /**
- * Declarative replacements for prosilver's inline event handlers.
+ * <button data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1"> checks (1) or
+ * unchecks (0) the boxes of form #ucp whose names start with one of the space-separated prefixes;
+ * an empty name means every box.
  *
- * Neptune templates carry no on*="…" attributes: they mark elements with data-* attributes
- * and the delegated listeners below do the work, so a template never calls a function that
- * the page might not load (the dead popup() / find_username() calls of the 10-11 audit).
- *
- * - <button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1">
- *   checks (state 1) or unchecks (state 0) the boxes of form #ucp whose names start with one
- *   of the space-separated prefixes; an empty name means every box ("Mark all / Unmark all").
- *
- * There is deliberately no submit-on-change hook: a control that reloads the page as soon as
- * it is toggled changes context without warning (WCAG 3.2.2). Give it a Go button instead,
- * as the MCP queue and reports do for "Only this topic".
+ * There is deliberately no submit-on-change hook: reloading the page as soon as a control is
+ * toggled changes context without warning (WCAG 3.2.2). Use a Go button instead.
  */
 document.addEventListener('click', (event) => {
 	const button = event.target.closest?.('[data-marklist]');
@@ -117,14 +98,12 @@ document.addEventListener('click', (event) => {
 	});
 });
 
-/** How long an AJAX action may take before it is aborted (prosilver's core.js also uses 60s) */
+/** How long an AJAX action may take before it is aborted, as in core.js */
 const AJAX_TIMEOUT = 60000;
 
 /**
- * Short spoken announcements (loading, web push subscribed) through one persistent polite
- * status region. It is created empty when the page loads and the text is written a moment
- * later, so screen readers notice the change; a region created with its text already inside
- * is often not read (thirteenth audit).
+ * Short spoken announcements through one polite status region. The region is created empty and
+ * the text written a moment later, as screen readers often skip a region created with its text.
  *
  * @param {string} text Empty clears the region
  */
@@ -169,10 +148,8 @@ function unannounce(text) {
 document.addEventListener('DOMContentLoaded', announcerRegion);
 
 /**
- * Breadcrumb aria-current. header.html marks the last crumb itself on index and viewforum; on
- * other pages whose trail ends at the page you are on (the member list, the UCP front page,
- * extension pages) the last crumb is marked here when its URL is this page's URL, ignoring
- * sid, style and the hash. Trails that end at a parent (a topic's forum) stay unmarked.
+ * Breadcrumb aria-current where header.html doesn't set it: the last crumb is marked when its URL
+ * is this page's (ignoring sid, style and the hash).
  */
 document.addEventListener('DOMContentLoaded', () => {
 	const crumbs = document.querySelectorAll('#nav-breadcrumbs .crumb > a[href]');
@@ -192,15 +169,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * A server-rendered error box (.c-error-box, role="alert"): a failed submit reloads the page with
- * the box already in it, and role="alert" on content present at load is not reliably announced.
- * The first one is focused once (tabindex="-1" is set here), so a screen reader reads it and a
- * keyboard user starts there, and the browser scrolls it into view. Only when nothing else has
- * focus: a field with autofocus (the login form) keeps it and points at the box with
- * aria-describedby instead. A box marked data-no-focus (a notice shown on every visit) is skipped,
- * and so is one that isn't rendered (a closed panel: focus() would do nothing) or a page opened
- * on a #fragment that exists (a deep link such as #p123: focusing the box would scroll away from
- * the post the link points at).
+ * Focus the first server-rendered error box once on load, so a screen reader reads it (role="alert"
+ * present at load isn't reliably announced) and keyboard users start there. Skipped when a field
+ * has autofocus, when the box has data-no-focus or isn't rendered, and when the page was opened on
+ * a #fragment that exists.
  */
 document.addEventListener('DOMContentLoaded', () => {
 	const box = document.querySelector('.c-error-box[role="alert"]:not([data-no-focus])');
@@ -220,10 +192,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /**
  * Keep keyboard focus when a script outside Neptune (core's webpush.js) disables or hides the
- * control that has it: focus would fall to <body>. Focus moves to the first available fallback
- * and returns to the control once it is usable again, if the user hasn't moved on. A fallback
- * that isn't focusable by itself gets tabindex="-1". Neptune's own busy states use aria-disabled
- * instead (attachments.js, avatars.js), so this is only for markup Neptune doesn't drive.
+ * focused control: focus moves to the first usable fallback and returns once the control is
+ * usable again, if the user hasn't moved on.
  *
  * @param {HTMLElement} control
  * @param {HTMLElement[]} fallbacks Tried in order; the first visible, enabled one gets focus
@@ -277,18 +247,13 @@ function showAjaxTimeout() {
 }
 
 /**
- * Message editor bindings (posting_editor.html, the topic review in posting_topic_review.html and the
- * PM history on the compose page). They call the editor functions further down ("Message
- * editor functions", ported from editor.js).
+ * Message editor bindings (posting editor, topic review, PM history), calling the editor functions
+ * further down:
  *
  * - [data-bbcode="0"]          toolbar button: bbstyle(0)
- * - [data-bbcode-size="85"]    font size disclosure: see the font colour section below
- * - [data-insert-smiley=":)"]  smiley box: insert_text(':)', true)
+ * - [data-insert-smiley=":)"]  smiley: insert_text(':)', true)
  * - [data-quote="12"]          quote button: addquote(12, data-quote-author, data-quote-wrote,
  *                              { post_id (if data-quote-post-id), time, user_id })
- *
- * editor.js's storeCaret() and initInsertions() only mattered in Internet Explorer, so the
- * port leaves them out and the textarea needs no handlers for them.
  */
 document.addEventListener('click', (event) => {
 	const bbcode = event.target.closest?.('[data-bbcode]');
@@ -317,13 +282,9 @@ document.addEventListener('click', (event) => {
 });
 
 /**
- * Font size and font colour disclosures (posting_editor.html). A size button
- * [data-bbcode-size="85"] wraps the selection in [size=85]; a swatch [data-bbcode-colour="#hex"]
- * or the custom <input type="color" data-bbcode-colour-custom> wraps it in [color=#hex].
- * The panel then closes and bbfontstyle() puts focus back in the message. The custom picker
- * inserts on "change" (the native picker closing), not on "input", which fires on every drag
- * step. Font size used to be a <select> acting on "change", which on Windows fires for every
- * arrow key on a closed select (thirteenth audit, P2-2).
+ * Font size and colour panels (posting_editor.html): [data-bbcode-size="85"] wraps the selection
+ * in [size=85]; a swatch [data-bbcode-colour="#hex"] or the custom colour input wraps it in
+ * [color=#hex]. The custom picker inserts on "change" (picker closed), not on every "input".
  */
 const insertFontTag = (control, open, close) => {
 	if (typeof window.bbfontstyle !== 'function') {
@@ -364,21 +325,16 @@ document.addEventListener('change', (event) => {
 });
 
 /**
- * Unread notifications (notification_dropdown.html, ucp_notifications.html), the counterpart
- * of prosilver's phpbb.markNotifications() in core.js, which Neptune doesn't load.
+ * Unread notifications (notification dropdown and UCP list), the counterpart of core.js's
+ * phpbb.markNotifications().
  *
- * - <a href="U_MARK_READ" data-real-url="URL">: an unread item. Without JS the link goes
- *   through core's mark-read route, which redirects to URL. With JS the item is marked read in
- *   the background (a keepalive request, so it survives the page unloading) and the link is
- *   pointed at URL before the browser follows it. That also covers middle-click and
- *   Ctrl/Cmd-click, and it avoids core's redirect, which sends URL's "&amp;" into the
- *   Location header unescaped (mcp.php?r=3&amp;i=pm_reports… loses i and mode).
- * - <a class="mark_read" data-ajax="notification.mark_read">: the dot marks the item read
- *   in place instead of navigating (U_MARK_READ would redirect to URL).
+ * - <a href="U_MARK_READ" data-real-url="URL">: an unread item. It is marked read in the background
+ *   (keepalive) and the link pointed straight at URL. That avoids core's redirect, which puts URL's
+ *   "&amp;" into the Location header unescaped.
+ * - <a class="mark_read" data-ajax="notification.mark_read">: the dot marks the item read in place.
  *
- * Either way the dropdown row loses its unread styling (tint, dot, and the title and reference
- * ink, swapped from data-ink-unread to data-ink-read), and the bell's badge and the "(n)" in
- * the page title count down.
+ * Either way the row loses its unread styling, and the bell's badge and the "(n)" in the page
+ * title count down.
  */
 const markNotificationRead = (url) => fetch(url, {
 	credentials: 'same-origin',
@@ -472,11 +428,8 @@ document.addEventListener('input', (event) => {
 });
 
 /**
- * Attachments panel (posting_attach_body.html).
- *
- * <button type="button" class="hidden" data-attach-inline="0" data-attach-filename="a.png">
- * "Place inline": attachInline(0, 'a.png') inserts [attachment=0]a.png[/attachment]. It ships
- * hidden because it does nothing without this file; uploading and deleting are plain submits.
+ * "Place inline" in the attachments panel: [data-attach-inline="0"][data-attach-filename="a.png"]
+ * inserts [attachment=0]a.png[/attachment]. It ships hidden, as it needs this script.
  */
 document.addEventListener('click', (event) => {
 	const button = event.target.closest?.('[data-attach-inline]');
@@ -521,15 +474,9 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
 }));
 
 /**
- * Submit a form as if `submitter` had been pressed, so the button's name/value reach core.
- *
- * Uses form.requestSubmit(submitter) where the browser has it. Safari only gained it in 16,
- * and the browserslist still covers Safari / iOS 15.4, where calling it threw and left
- * the form stuck. There the button's name/value travel in a hidden field and the form goes
- * through HTMLFormElement.prototype.submit (not shadowed by a control named "submit"). That
- * path fires no submit event, so handlers that held the first submit back aren't re-entered.
- * Used by the confirm dialog, the reCAPTCHA handler, the avatar cropper (avatars.js) and the
- * held upload submit (attachments.js).
+ * Submit a form as if `submitter` had been pressed, so its name/value reach core. Safari before 16
+ * has no requestSubmit(): there the name/value go in a hidden field and the form is sent through
+ * HTMLFormElement.prototype.submit, which fires no submit event.
  *
  * @param {HTMLFormElement} form
  * @param {HTMLElement|null} submitter The submit button, or null
@@ -549,19 +496,11 @@ function submitFormWith(form, submitter) {
 }
 
 /**
- * Confirm before submitting.
- *
- * <button type="submit" name="action[del_all]" value="…" data-confirm="Are you sure…?"
- *         [data-confirm-title="…"]>
- * opens the confirm dialog (<template id="phpbb_confirm"> in footer.html) instead of
- * submitting. Its confirm button carries the pressed button's own label, and only "confirm"
- * submits the form, with that button as the submitter so its name/value reach the server.
- * Cancel, Escape and a backdrop click do nothing. For destructive actions that core runs
- * without a confirm_box() of its own (MCP » User notes » Delete all); actions that already
- * get core's confirm page must not add a second one.
- *
- * Listening for 'submit' rather than 'click' also catches Enter in a field when this button
- * is the form's default. Without JavaScript the button submits directly, as in prosilver.
+ * Confirm before submitting: a submit button with data-confirm="Are you sure…?" (and optionally
+ * data-confirm-title) opens the confirm dialog (#phpbb_confirm in footer.html) instead. Only its
+ * confirm button submits, with the pressed button as the submitter. For destructive actions that
+ * core runs without a confirm_box() of its own; don't add a second confirm to those that have one.
+ * Listening for 'submit' also catches Enter in a field when this button is the form's default.
  */
 (() => {
 	let dialog = null;
@@ -637,28 +576,16 @@ function submitFormWith(form, submitter) {
 })();
 
 /**
- * Enter in a form field, handled once for every form (the posting page, PM compose, the UCP,
- * MCP and confirm pages).
- *
- * The browser answers Enter in a field by clicking the form's *first* submit button, and it does
- * so in checkbox, radio, range, number and date fields as well as in text fields: a friend's
- * "Add" in the UCP sidebar, "Save draft" when posting, "Delete rule" in the PM rule wizard, the
- * avatar form uploaded uncropped from the cropper's zoom slider. So:
- *  - a one-line field that names its own button with data-enter-click="selector" (the PM
- *    recipient field: "Add") clicks that one, in any form;
- *  - a one-line field marked data-enter-none swallows plain Enter, where no button of the form
- *    belongs to it (the MCP merge topic ID: the form's Submit applies the action chosen in a
- *    select further down, which may be Delete);
- *  - a form with a .default-submit-action button (the posting forms; prosilver submits with
- *    Ctrl/Cmd+Enter from editor.js, which this style does not load) submits on Ctrl/Cmd+Enter
- *    only, and plain Enter in any of its fields is swallowed;
- *  - in other forms with more than one submit button, plain Enter is swallowed in the controls
- *    where Enter has no typing meaning (checkbox, radio, range), because there the first button
- *    is only an accident of source order. A form whose first button is meant as the default
- *    leaves it alone: the confirm page puts a hidden copy of "Yes" first (data-default-submit) for
- *    exactly that.
- * Text fields in other forms keep the browser's behaviour (a login or search form submits), and
- * Enter on a button, a textarea or a file field is never touched.
+ * Enter in a form field. Browsers click the form's *first* submit button, also from checkboxes,
+ * radios, ranges and number and date fields, which in many forms is the wrong button. So:
+ *  - data-enter-click="selector" on a one-line field clicks that button instead;
+ *  - data-enter-none on a one-line field swallows plain Enter;
+ *  - a form with a .default-submit-action button (the posting forms) submits on Ctrl/Cmd+Enter
+ *    only, and plain Enter is swallowed;
+ *  - in other forms with several submit buttons, plain Enter is swallowed in checkbox, radio and
+ *    range controls, unless the first button is meant as the default (data-default-submit).
+ * Text fields in other forms keep the browser's behaviour; buttons, textareas and file fields
+ * are never touched.
  */
 document.addEventListener('keydown', (event) => {
 	if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || event.defaultPrevented) {
@@ -671,8 +598,7 @@ document.addEventListener('keydown', (event) => {
 		return;
 	}
 
-	// A one-line field that names its own button (data-enter-click="selector") clicks that one
-	// on Enter, in any form (MCP user notes: the keyword search's "Search", not "Submit")
+	// data-enter-click: Enter clicks the named button, in any form
 	if (!isTextarea && field.dataset.enterClick && !event.ctrlKey && !event.metaKey) {
 		event.preventDefault();
 		field.form.querySelector(field.dataset.enterClick)?.click();
@@ -709,12 +635,9 @@ document.addEventListener('keydown', (event) => {
 });
 
 /**
- * Buttons that must not take focus from a field on a mouse press (data-keep-focus on their
- * container). The quick-reply button row only shows while the form has focus
- * (group-focus-within), and Safari doesn't focus a button on press: the textarea blurred, the
- * row collapsed and "Full editor" vanished before the click landed. Cancelling mousedown keeps
- * the focus where it is; the click still fires, and keyboard focus is untouched. A touch tap
- * sends the same mousedown afterwards.
+ * data-keep-focus: a mouse press on its buttons doesn't take focus from the field. The quick-reply
+ * buttons only show while the form has focus, and Safari doesn't focus a button on press, so the
+ * row collapsed before the click landed. Keyboard focus is untouched.
  */
 document.addEventListener('mousedown', (event) => {
 	if (event.target.closest?.('[data-keep-focus]')) {
@@ -723,12 +646,10 @@ document.addEventListener('mousedown', (event) => {
 });
 
 /**
- * reCAPTCHA v2 (invisible) and v3 (captcha_recaptcha.html, captcha_recaptcha_v3.html).
- * A port of phpbb.recaptcha in core.js, which this style does not load. The first submit runs
- * the check instead of submitting; once Google answers, the form is submitted again with the
- * same button, which then goes through. v2 calls window.phpbbRecaptchaOnLoad when its script
- * has loaded and phpbbRecaptchaOnSubmit with the result; v3 is bound straight away and asks
- * for a token on submit.
+ * reCAPTCHA v2 (invisible) and v3, a port of core.js's phpbb.recaptcha. The first submit runs the
+ * check; once Google answers, the form is submitted again with the same button. v2 calls
+ * window.phpbbRecaptchaOnLoad when loaded and phpbbRecaptchaOnSubmit with the result; v3 asks for
+ * a token on submit.
  */
 (() => {
 	const marker = document.querySelector('.g-recaptcha');
@@ -819,16 +740,10 @@ document.addEventListener('mousedown', (event) => {
 })();
 
 /**
- * Code editing in the message textarea (posting_editor.html, textarea[data-editor]): while the
- * caret is inside [code]…[/code], Tab inserts a tab character and Enter keeps the indentation
- * of the line above. Outside a code block both keys behave normally, and Shift+Tab always
- * moves focus, so the textarea is never a keyboard trap.
- *
- * The native counterpart of phpbb.applyCodeEditor() / phpbb.inBBCodeTag() in core.js, which
- * prosilver runs from editor.js's jQuery ready handler. This style loads neither jQuery nor
- * core.js. Unlike core, modified Enter is left alone so Ctrl/Cmd+Enter still submits (posting
- * keys, above); the listener sits on the textarea, so it runs before that document handler.
- * Inserts go through execCommand to stay on the browser's undo stack.
+ * Code editing in the message textarea, as core.js's phpbb.applyCodeEditor(): inside
+ * [code]…[/code], Tab inserts a tab and Enter keeps the indentation of the line above. Shift+Tab
+ * always moves focus, so the textarea is never a keyboard trap, and modified Enter is left alone
+ * so Ctrl/Cmd+Enter still submits. Inserts go through execCommand to stay on the undo stack.
  */
 (() => {
 	const textarea = document.querySelector('textarea[data-editor]');
@@ -895,16 +810,10 @@ document.addEventListener('mousedown', (event) => {
 })();
 
 /**
- * "Find a member" in a dialog instead of a popup window (PM recipients).
- *
- * <a data-member-search href="memberlist.php?mode=searchuser&form=…&field=…"> loads the
- * search into the iframe of <dialog id="member-search-dialog"> (member_search_dialog.html).
- * Without JavaScript, or with a modifier key, the link opens the page as usual. The search
- * page (memberlist_body.html, S_IN_SEARCH_POPUP) writes the chosen names into this page's
- * field and then fires 'phpbb:member-search-done' on this window.
- *
- * Where <dialog> is missing (before Firefox 98) the page opens in a popup window, as in
- * prosilver, rather than in a tab; if the browser blocks the popup the link opens as usual.
+ * "Find a member" in a dialog (PM recipients): a[data-member-search] loads the search into the
+ * iframe of #member-search-dialog. The search page writes the chosen names into this page's field
+ * and fires 'phpbb:member-search-done' on this window. Without JavaScript or with a modifier key
+ * the link opens as usual; without <dialog> (Firefox before 98) it opens in a popup window.
  */
 
 /**
@@ -972,19 +881,15 @@ document.addEventListener('DOMContentLoaded', () => {
 /**
  * A page in a dialog instead of a popup window (posting » More smilies).
  *
- * <a data-frame-dialog="smilies-dialog" href="…"> loads its href into the iframe of the
- * <dialog data-frame-dialog-host> it names. Without JavaScript, or with a modifier key, the
- * link opens the page in a new tab as usual (target="_blank" rel="opener"); where <dialog> is
- * missing (before Firefox 98) it opens in a popup window, as in prosilver. The iframe keeps
- * its page between openings. The framed page closes the dialog by firing
- * 'phpbb:frame-dialog-close' on this window (Escape inside an iframe never reaches the
- * dialog); [data-dialog-close] buttons close it too.
+ * a[data-frame-dialog="smilies-dialog"] loads its href into the iframe of the dialog it names,
+ * which keeps its page between openings. Without JavaScript or with a modifier key the link opens
+ * in a new tab; without <dialog> it opens in a popup window. The framed page closes the dialog by
+ * firing 'phpbb:frame-dialog-close' on this window (Escape inside an iframe never reaches it);
+ * [data-dialog-close] buttons close it too.
  *
- * By default the dialog is modal (backdrop, rest of the page inert, a backdrop click closes).
- * With data-modeless it opens like prosilver's popup window instead: no backdrop, and the page
- * behind stays visible and usable, so the smilies can be watched landing in the textarea.
- * With data-draggable as well, its [data-drag-handle] moves it on devices with a fine pointer
- * (mouse or trackpad) and a viewport of at least 768px; the position is kept until reload.
+ * data-modeless opens it without a backdrop, so the page stays usable and the smilies can be seen
+ * landing in the textarea. data-draggable lets its [data-drag-handle] move it with a fine pointer
+ * from 768px up.
  */
 document.addEventListener('click', (event) => {
 	const link = event.target.closest?.('a[data-frame-dialog]');
@@ -1129,13 +1034,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Native colour picker beside a hex field (Manage groups » group colour).
- *
- * <input type="color" data-colour-for="group_colour"> opens the browser's own picker and is
- * kept in step with the text field it names, which holds the hex without "#" (core's format)
- * and may be empty ("user default"). A colour input can't be empty, so while the field is
- * blank the picker carries data-empty and main.css draws it as an empty tile instead of
- * black. Replaces prosilver's jQuery web-safe palette (core.js phpbb.registerPalette()).
+ * Native colour picker beside a hex field (Manage groups » group colour), in place of core.js's
+ * web-safe palette. input[type="color"][data-colour-for] follows the text field it names, which
+ * holds the hex without "#" and may be empty; while it is, the picker carries data-empty.
  */
 document.addEventListener('DOMContentLoaded', () => {
 	const isHex = (value) => /^[0-9a-f]{6}$/i.test(value);
@@ -1166,14 +1067,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Minimal phpbb global.
- *
- * Core scripts loaded via INCLUDEJS -- webpush.js in particular -- expect a global
- * `phpbb` object offering alert(), closeDarkenWrapper(), loadingIndicator() and alertTime. prosilver gets
- * those from assets/javascript/core.js, which requires jQuery. This style is library
- * free, so only the handful of helpers that are actually needed are implemented
- * natively here. Each one is defined only if it does not exist yet, so additionally
- * loading core.js keeps working.
+ * Minimal phpbb global: core scripts (webpush.js in particular) expect phpbb.alert(),
+ * closeDarkenWrapper(), loadingIndicator() and alertTime, which prosilver gets from core.js.
+ * Each is defined only if it doesn't exist yet, so loading core.js as well keeps working.
  */
 (() => {
 	window.phpbb = window.phpbb || {};
@@ -1215,12 +1111,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		const motion = minimum => (reducedMotion.matches ? 0 : Math.max(phpbb.alertTime, minimum));
 
 		/**
-		 * Display a modal alert box, like prosilver's phpbb.alert() in core.js.
-		 *
-		 * Only one alert is shown at a time; a new one replaces the current one. It closes on
-		 * the close button, a click on the backdrop, Enter or Escape. The markup is the
-		 * #phpbb_alert template in footer.html: a <dialog> opened with showModal(), so the rest
-		 * of the page is inert and Tab stays inside the box.
+		 * Display a modal alert box, like core.js's phpbb.alert(). One at a time; a new one
+		 * replaces the current one. Closes on the close button, a backdrop click, Enter or Escape.
 		 *
 		 * @param {string} title Title of the alert (HTML)
 		 * @param {string} message Message of the alert (HTML)
@@ -1369,14 +1261,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		};
 
 		/**
-		 * Close the current alert after a delay, like prosilver's phpbb.closeDarkenWrapper().
-		 * A bar along the bottom of the box runs down over the delay.
-		 *
-		 * The time limit can be stopped (WCAG 2.2.1): while the pointer is over the box the clock waits,
-		 * and starts again from the full delay when the pointer leaves; and once the reader engages with
-		 * the alert (a tap or click in it, a key press, focus moving to its close button or a link) it
-		 * stays open until they close it. The box's own focus from opening doesn't count: it was set
-		 * before this runs, and the listeners below only hear what happens afterwards.
+		 * Close the current alert after a delay, like core.js's phpbb.closeDarkenWrapper(), with a
+		 * countdown bar. The limit can be stopped (WCAG 2.2.1): hovering the box pauses it, and any
+		 * interaction with the alert keeps it open until closed.
 		 *
 		 * @param {number} delay Delay in milliseconds
 		 */
@@ -1455,11 +1342,9 @@ document.addEventListener('DOMContentLoaded', () => {
 				announce(indicator.loadingText);
 			}
 
-			// Safety net for any caller that never fades the indicator out (a request that hangs
-			// rather than fails, or an extension calling phpbb.loadingIndicator() itself): after
-			// the AJAX timeout plus a margin the scrim goes and "Request timed out." is shown, as
-			// prosilver's core.js does. Neptune's own requests abort first (ajaxJson() below), so
-			// this only fires for others (thirteenth audit, P2-4).
+			// Safety net for callers that never fade the indicator out (a hanging request, or an
+			// extension's own call): after the AJAX timeout plus a margin, remove the scrim and say
+			// the request timed out, as core.js does
 			clearTimeout(indicator.timeoutTimer);
 			indicator.timeoutTimer = setTimeout(() => {
 				// phpbb.alert() can remove the scrim directly (without fadeOut); then there is nothing
@@ -1475,8 +1360,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			return {
 				fadeOut: (duration) => {
 					clearTimeout(indicator.timeoutTimer);
-					// "Loading…" stayed in the status region after the request, where a screen reader
-					// user browsing to it later still found it (fifteenth audit P3)
+					// Clear "Loading…" from the status region, or it stays there to be found later
 					unannounce(indicator.loadingText);
 					fadeOutAndRemove(indicator, duration || phpbb.alertTime);
 				},
@@ -1486,12 +1370,8 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /**
- * Neptune's AJAX actions (mark forums / topics read, poll voting) fetch through ajaxJson(),
- * which aborts the request after AJAX_TIMEOUT. A request that hangs never rejects, so without
- * this the full-screen loading scrim stayed up for good. A timeout is reported with core's
- * TIMEOUT_PROCESSING_REQ ("Request timed out."); other failures keep each action's plain
- * fallback (follow the link, submit the form). AbortSignal.timeout() is not used: Safari only
- * has it from 16.0, and the browserslist still includes Safari 15.4.
+ * fetch() for Neptune's AJAX actions, aborted after AJAX_TIMEOUT: a hanging request never rejects,
+ * so the loading scrim would stay up. Not AbortSignal.timeout(), which Safari has only from 16.0.
  *
  * @param {string} url
  * @param {RequestInit} options
@@ -1536,14 +1416,10 @@ const dropdownWide = window.matchMedia('(min-width: 1024px)');
 const dropdownGutter = 8;
 
 /**
- * Keep an open panel marked data-dropdown-clamp inside the viewport horizontally.
- * Below lg the toolbars stack and start-align their buttons, so a panel pinned to its
- * button's end edge (topic tools, quick-mod, sort options) can run off the start edge of
- * a phone screen, where nothing can scroll to it. The panel is shifted with an inline
- * transform, so it stays attached to its button vertically and scrolls with it.
- * getBoundingClientRect is physical (left/right), so the same arithmetic covers RTL.
- * Any previous shift is cleared first, so a closed or wide-layout panel sits where the
- * template puts it.
+ * Keep an open panel marked data-dropdown-clamp inside the viewport horizontally. Below lg the
+ * toolbars start-align their buttons, so a panel pinned to its button's end edge can run off a
+ * phone screen. The shift is an inline transform, so the panel stays attached to its button.
+ * getBoundingClientRect is physical, so the arithmetic covers RTL too.
  *
  * @param {HTMLElement} menu Dropdown panel
  */
@@ -1593,8 +1469,7 @@ function closeDropdown(entry, refocus = false) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 1. Colour scheme switch, cycling light -> dark -> auto
-	// An explicit choice is stored as 'light' or 'dark'; auto removes the entry, so the
+	// Colour scheme switch, cycling light -> dark -> auto. Auto removes the stored choice, so the
 	// early detection in base.html.twig and the listener below follow the system setting.
 	const themeStorageKey = 'neptune-theme';
 	const themeSwitch = document.getElementById('theme-switch');
@@ -1659,14 +1534,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 2. Generic dropdown controller
-	// Registers a trigger/panel pair: toggling, click-outside dismissal, Escape to
-	// close, closing when keyboard focus leaves the panel, and closing any sibling dropdown
-	// so only one panel is ever open.
-	// These are disclosures, not ARIA menus (marc, 2026-10-16; DESIGN.md "Popups"): the
-	// trigger carries aria-expanded and aria-controls, the panel is a plain list of links or
-	// buttons in normal Tab order. No role="menu"/"menuitem" and no aria-haspopup, which would
-	// promise arrow-key navigation these panels don't have.
+	// Dropdowns: toggling, click-outside dismissal, Escape, closing when focus leaves the panel,
+	// and only one open at a time. These are disclosures, not ARIA menus: aria-expanded and
+	// aria-controls on the trigger, and no role="menu", which would promise arrow-key navigation.
 	function bindDropdown(button, menu, parent) {
 		const entry = { button, menu, parent };
 		dropdowns.push(entry);
@@ -1719,11 +1589,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	registerDropdown('user-menu-button', 'user-menu', 'user-menu-parent');
 	registerDropdown('notification-button', 'notification-menu', 'notification-dropdown-parent');
 
-	// Declarative registration, so a template can add a dropdown without editing this file:
-	// mark the wrapper with data-dropdown and its two parts with data-dropdown-button
-	// and data-dropdown-menu. Everything else (click-outside, Escape, one-open-at-a-time)
-	// is shared with the dropdowns registered by id above. Adding data-dropdown-clamp to the
-	// panel keeps it on screen below lg (clampDropdown).
+	// Declarative dropdowns: a [data-dropdown] wrapper with [data-dropdown-button] and
+	// [data-dropdown-menu]. data-dropdown-clamp on the panel keeps it on screen below lg.
 	document.querySelectorAll('[data-dropdown]').forEach((parent) => {
 		const button = parent.querySelector('[data-dropdown-button]');
 		const menu = parent.querySelector('[data-dropdown-menu]');
@@ -1755,9 +1622,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// Sort menu trigger (display_options.html): with a "Display topics from previous" filter
-	// set, the dot on the button is the only sign of it. Add the chosen period to the name,
-	// e.g. "Sort options, 7 days", from the menu's own select (core's sort-days field is "st").
+	// Sort menu trigger: with a "Display topics from previous" filter set, add the period to the
+	// button's name, e.g. "Sort options, 7 days" (core's sort-days field is "st").
 	document.querySelectorAll('[data-sort-days-active]').forEach((trigger) => {
 		const period = document.getElementById(trigger.getAttribute('aria-controls'))
 			?.querySelector('select[name="st"]')?.selectedOptions[0]?.textContent.trim();
@@ -1771,17 +1637,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// Current sort column of a sortable table (memberlist_body.html, ucp_attachments.html).
-	// Core flips sd only on the current column's link, so the template can't tell which column
-	// is current. The sort is read, in order, from:
-	// 1. the server-rendered sk/sd selects: the member search form and the UCP Display options
-	//    POST their sort, which core reads before the URL, so the URL has no sk after a search.
-	//    option[selected] is the markup's selection, not a value the browser restored;
-	// 2. the URL (header links and pagination carry sk/sd);
-	// 3. the page's default on the table's data-sort-default="key dir".
-	// The header link gets data-sort-current and a .c-sort-chevron span (main.css draws the cue)
-	// and its <th> aria-sort.
-	// An unknown sk (core falls back to its default) marks nothing.
+	// Current sort column of a sortable table. Core flips sd only on the current column's link,
+	// so the template can't tell which column is current. The sort is read from the
+	// server-rendered sk/sd selects first (a search POSTs its sort, so the URL has none), then the
+	// URL, then the table's data-sort-default="key dir". An unknown sk marks nothing.
 	document.querySelectorAll('table[data-sort-default]').forEach((table) => {
 		const [defaultKey, defaultDir] = table.dataset.sortDefault.split(' ');
 		const params = new URLSearchParams(window.location.search);
@@ -1801,9 +1660,8 @@ document.addEventListener('DOMContentLoaded', () => {
 				chevron.className = 'c-sort-chevron';
 				chevron.setAttribute('aria-hidden', 'true');
 				link.append(chevron);
-				// aria-sort names the whole column, so it is set only for the column's own (last)
-				// link. A secondary link sharing the cell (the member list's Rank, beside Username)
-				// is marked aria-current instead; aria-sort there said the names were sorted.
+				// aria-sort names the whole column, so only the column's own (last) link sets it; a
+				// secondary link in the same cell (the member list's Rank) gets aria-current
 				const th = link.closest('th');
 				const links = th ? th.querySelectorAll('a[href]') : [];
 				if (th && links[links.length - 1] === link) {
@@ -1818,7 +1676,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 4. Mobile Hamburger Menu Toggler
+	// Phone menu
 	const mobileMenuBtn = document.getElementById('mobile-menu-button');
 	const mobileMenu = document.getElementById('mobile-menu');
 	const hamburgerIcon = document.getElementById('hamburger-icon');
@@ -1835,10 +1693,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		};
 
-		// Part of the dropdown set (section 2), so the same contract holds: one panel open at
-		// a time (the notifications panel no longer opens over it), a click outside closes it,
-		// and so does Tab leaving it. Button and panel aren't in one wrapper (the panel sits
-		// below the header bar), so the entry says what counts as inside.
+		// Part of the dropdown set: one panel open at a time, and a click outside or Tab leaving
+		// closes it. Button and panel aren't in one wrapper, so the entry says what counts as inside.
 		const mobileEntry = {
 			button: mobileMenuBtn,
 			menu: mobileMenu,
@@ -1880,11 +1736,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 5. Web push subscribe bar in the notifications dropdown
-	// webpush.js only toggles the `hidden` class on the subscribe/unsubscribe buttons.
-	// The dropdown should merely offer subscribing, so the entire bar is hidden as soon
-	// as the subscribe button is, i.e. once the user is subscribed. Unsubscribing stays
-	// available in the UCP notification settings.
+	// Web push bar in the notifications dropdown: it only offers subscribing, so it hides once
+	// webpush.js hides the subscribe button. Unsubscribing is in the UCP.
 	const webpushBar = document.querySelector('.webpush-subscribe');
 	const subscribeButton = document.getElementById('subscribe_webpush');
 
@@ -1931,9 +1784,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (active === pressed || active === document.body || !active) {
 				const shown = pressed === subscribeButton ? unsubscribeButton : subscribeButton;
 				shown.focus();
-				// After subscribing, say so ("Subscribed" chip). After unsubscribing, focus landing on
-				// "Subscribe" already says it, and core has no "unsubscribed" string to add; announcing
-				// the button's name as well only repeated it (fifteenth audit P3).
+				// After subscribing, announce the "Subscribed" chip. After unsubscribing, focus on
+				// "Subscribe" already says it, and core has no "unsubscribed" string.
 				if (shown === unsubscribeButton) {
 					announce(ucpWebpush.querySelector('.c-webpush-on')?.textContent.trim() || '');
 				}
@@ -1941,8 +1793,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			pressed = null;
 		};
 
-		// The "Subscribed" chip shows while the Unsubscribe button does. main.css does that with
-		// :has(); this class does the same where :has() is missing (before Chrome 105, Firefox 121).
+		// The "Subscribed" chip, for engines without :has() (see main.css)
 		const syncSubscribedChip = () => {
 			ucpWebpush.classList.toggle('is-subscribed', !unsubscribeButton.classList.contains('hidden'));
 		};
@@ -1969,9 +1820,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 7. Site hero band -> utility bar hand-off
-	// The band carries the board identity; the bar repeats it only once the band has
-	// scrolled out of view. One class on <body> drives it so the animation stays in CSS.
+	// Site hero band: the bar repeats the board identity only once the band has scrolled out of
+	// view. One class on <body> drives it, so the animation stays in CSS.
 	const siteHero = document.getElementById('site-hero');
 	const barBrand = document.querySelector('.c-bar-brand-reveal');
 
@@ -1996,10 +1846,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 8. Mark forums read without leaving the page
-	// prosilver does this through jQuery and ajax.js (data-ajax="mark_forums_read"). This
-	// style is library free, so the request and the read-state update are done natively.
-	// Without JavaScript the link still works as a plain link to index.php.
+	// Mark forums read without leaving the page (ajax.js's mark_forums_read in prosilver).
+	// Without JavaScript the link works as a plain link.
 	const forumReadClasses = ['bg-slate-100', 'dark:bg-slate-800', 'text-slate-400', 'dark:text-slate-500'];
 	const forumUnreadClasses = ['bg-sky-100', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'font-bold'];
 
@@ -2080,11 +1928,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 9. Mark topics read without leaving the page (viewforum)
-	// prosilver does this through jQuery and ajax.js (data-ajax="mark_topics_read"). The topic
-	// rows carry their read state in the markup (data-read-class, data-read-title and
-	// data-read-href, see viewforum_body.html), so no styling is duplicated here.
-	// Without JavaScript the link still works as a plain link to viewforum.php.
+	// Mark topics read without leaving the page (viewforum). The topic rows carry their read
+	// state in data-read-class, data-read-title and data-read-href (viewforum_body.html).
 	document.addEventListener('click', (event) => {
 		const link = event.target.closest('a[data-ajax="mark_topics_read"]');
 
@@ -2155,12 +2000,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 10. Poll voting without leaving the page (viewtopic)
-	// prosilver does this through jQuery and ajax.js (data-ajax="vote_poll"). The poll markup
-	// carries its state in data attributes (data-results on the form, data-voted and data-most
-	// on each option row, see viewtopic_body.html), so the styling stays in the template and
-	// only the attributes, widths and numbers are updated here. Without JavaScript, or on any
-	// unexpected response, the form is submitted normally.
+	// Poll voting without leaving the page (viewtopic). The markup carries its state in data
+	// attributes (data-results, data-voted, data-most), so only those, the widths and the numbers
+	// change here. On any unexpected response the form is submitted normally.
 	document.addEventListener('submit', (event) => {
 		const form = event.target.closest('form[data-ajax="vote_poll"]');
 
@@ -2291,11 +2133,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 11. Reveal a hidden post (ignored foe or soft-deleted) in place
-	// Without JavaScript the link loads the post with view=show instead.
-	// viewtopic: <a class="display_post" data-post-id="12">, post #p12, strip #post_hidden12.
-	// Topic/post review (posting_topic_review.html): <a class="display_post" data-reveal="pr12">,
-	// post #pr12, strip #post_hidden_pr12. There it keeps a half-written reply on the page.
+	// Reveal a hidden post (ignored foe or soft-deleted) in place; without JavaScript the link
+	// loads it with view=show. viewtopic: data-post-id="12" (#p12, strip #post_hidden12). Topic
+	// review: data-reveal="pr12" (#pr12, strip #post_hidden_pr12), keeping a half-written reply.
 	document.addEventListener('click', (event) => {
 		const link = event.target.closest('a.display_post[data-post-id], a.display_post[data-reveal]');
 
@@ -2313,9 +2153,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		const strip = document.getElementById(link.dataset.reveal ? 'post_hidden_' + postId : 'post_hidden' + link.dataset.postId);
 		post.hidden = false;
 		post.setAttribute('tabindex', '-1');
-		// Focus first, remove the strip after: removing the focused link first made Orca move
-		// its locus to the post silently, so the real focus event that followed announced
-		// nothing (Orca + Firefox, 2026-10-15). Now the post's name (its aria-label) is read.
+		// Focus first, remove the strip after: removing the focused link first made Orca move to
+		// the post silently, so the focus event announced nothing
 		post.focus({ preventScroll: true });
 		post.scrollIntoView({ block: 'nearest', behavior: reducedMotionPref.matches ? 'auto' : 'smooth' });
 		// A timer rather than requestAnimationFrame, which doesn't run in a hidden tab
@@ -2325,8 +2164,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 12. "View first unread post" arrived via view=unread: show the post's own URL instead,
-	// as prosilver's core.js does, so reloading or sharing keeps pointing at that post.
+	// "View first unread post" arrived via view=unread: show the post's own URL instead, as
+	// core.js does, so reloading or sharing keeps pointing at that post.
 	const unreadAnchor = document.querySelector('#unread[data-url]');
 	if (unreadAnchor && window.history.replaceState) {
 		window.history.replaceState(null, document.title, unreadAnchor.dataset.url.replace(/&amp;/g, '&'));
@@ -2335,10 +2174,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 13. Floating back-to-top button (back_to_top.html: viewtopic, PM view, posting and PM compose, search results, help pages)
-	// Shown once the reader has scrolled half a screen, at most 400px: about when the header and
-	// the page title have gone. A full screen (the first version) felt late on tall windows.
-	// Inert while invisible so it is never focused or announced when it can't be seen.
+	// Floating back-to-top button, shown after half a screen of scrolling (at most 400px), and
+	// inert while invisible.
 	const backToTop = document.querySelector('[data-back-to-top]');
 
 	if (backToTop) {
@@ -2379,11 +2216,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 11. Settings switched by a <select data-togglable-settings> (UCP avatar type)
-	// prosilver does this in core.js (phpbb.toggleSelectSettings). Each <option> names the block
-	// it belongs to in data-toggle-setting; only the selected option's block is shown, and the
-	// inputs of the hidden blocks are disabled so they are not submitted. Without JavaScript
-	// every block stays visible, each with its own <noscript> heading.
+	// Settings switched by a <select data-togglable-settings> (UCP avatar type), as core.js's
+	// phpbb.toggleSelectSettings: only the selected option's block (data-toggle-setting) shows,
+	// and the inputs of hidden blocks are disabled so they aren't submitted.
 	document.querySelectorAll('select[data-togglable-settings]').forEach((select) => {
 		const sync = () => {
 			Array.from(select.options).forEach((option) => {
@@ -2405,25 +2240,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
 
-	// 14. Group colours on dark surfaces
-	// Usernames and group names carry the admin's group colour inline (core writes
-	// style="color: #AA0000"). On the dark theme a colour picked for a white page can be
-	// unreadable, so any that falls below 4.5:1 against slate-800 (the lightest dark surface
-	// names sit on) has its OKLCH lightness raised just far enough to reach it. Hue and
-	// saturation are kept, so a red stays red instead of turning pink. Names inserted later
-	// by script are adjusted as they arrive. The light theme keeps the admin's colour untouched.
-	// .forum-mods wraps core's forum-moderator list, whose group links carry an inline colour
-	// but no class (functions_display.php get_forum_moderators()). .core-coloured is the same
-	// hook for any other core fragment like that, such as PM group recipients
-	// (functions_privmsgs.php get_recipient_strings(), printed in the PM folder, the MCP front
-	// page and MCP PM reports). PM compose's group list is a run of <option style="color: …">
-	// from ucp_pm_compose.php that no wrapper can reach, so #group_list is matched directly;
-	// main.css fills its selected options with brand-600 and white text (!important); the group
-	// colour returns on deselect.
-	// [color] BBCode text in posts, PMs, previews, signatures, forum rules and forum descriptions
-	// (.forum-rules, .forum-desc) gets the same treatment
-	// (bbcode.html renders it as <span style="color: …">); the editor's swatches are picked
-	// for the light theme, and a poster's dark red would vanish on slate in dark mode.
+	// Group colours on dark surfaces. A colour core writes inline (group colours, [color] BBCode)
+	// that falls below 4.5:1 against slate-800 has its OKLCH lightness raised just enough, keeping
+	// the hue. The light theme keeps the colour as set. .forum-mods and .core-coloured wrap core
+	// fragments whose coloured links carry no class; PM compose's group options are matched
+	// through #group_list.
 	const groupColourSelector = '.username-coloured, .group-coloured, .forum-mods [style*="color"], .core-coloured [style*="color"], '
 		+ '#group_list option[style*="color"], .content span[style^="color"], .signature span[style^="color"], '
 		+ '.forum-rules span[style^="color"], .forum-desc span[style^="color"]';
@@ -2551,10 +2372,9 @@ document.addEventListener('DOMContentLoaded', () => {
 /* =========================================================================================
  * Page scripts
  *
- * Behaviour that used to live in <script> blocks inside templates. Each section runs only
- * when its markup is on the page; values that came from Twig arrive as data-* attributes.
- * The one inline script left is the dark-mode check in base.html.twig, which must run in
- * <head> before the first paint.
+ * Each section runs only when its markup is on the page; values from Twig arrive as data-*
+ * attributes. The one inline script is the dark-mode check in base.html.twig, which must run
+ * before the first paint.
  * ========================================================================================= */
 
 /**
@@ -2595,15 +2415,10 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /**
- * Message editor functions, ported from assets/javascript/editor.js, which this style doesn't
- * load. Same global names and signatures, because extensions (and core.js's colour palette)
- * call them: bbstyle(), bbfontstyle(), insert_text(), attachInline(), addquote() and
- * generateQuote(). Each is defined only if nothing else has defined it already.
- *
- * Differences from editor.js: no Internet Explorer branches (storeCaret, initInsertions,
- * document.selection); text goes in through execCommand('insertText') so it stays on the
- * browser's undo stack (setRangeText as fallback); the quoted message's HTML entities are all
- * decoded, not only &lt; &gt; &amp; &nbsp;.
+ * Message editor functions, ported from assets/javascript/editor.js with the same global names and
+ * signatures, as extensions call them: bbstyle(), bbfontstyle(), insert_text(), attachInline(),
+ * addquote() and generateQuote(). Each is defined only if nothing else did. Text goes in through
+ * execCommand('insertText') so it stays on the undo stack.
  */
 (() => {
 	const define = (name, fn) => {
@@ -2867,14 +2682,10 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 /**
- * Language switch on registration (ucp_agreement.html, ucp_register.html): the Go button beside
- * the language select (<button data-lang-switch-go>) stores the choice in the language cookie and
- * sets change_lang, so core reloads the form in that language and ignores the rest of the
- * submission. <form data-lang-switch="{cookie name}_lang" data-lang-switch-path="/"
- * data-lang-select="{select id}">. Nothing happens on change: reloading as soon as a select
- * changes is a change of context without warning (WCAG 3.2.2, full audit 2026-10-15 P1 10).
- * Without JavaScript Go still works: core switches when the posted lang differs from the board
- * default (ucp_register.php), only without the cookie.
+ * Language switch on registration: the Go button beside the language select
+ * (data-lang-switch-go) stores the choice in the language cookie and sets change_lang, so core
+ * reloads the form in that language. Nothing happens on change, as that would change context
+ * without warning (WCAG 3.2.2). Without JavaScript Go still works, only without the cookie.
  */
 document.addEventListener('submit', (event) => {
 	const form = event.target;
@@ -2920,18 +2731,13 @@ document.addEventListener('submit', (event) => {
 })();
 
 /**
- * Tabs: the MCP topic view (display options / split / merge, mcp_topic.html) and the posting
- * page's Options / Attachments / Poll (posting_body.html).
- *
- * <div data-tabs data-active="panel-id" data-tab-on="classes" data-tab-off="classes"
- *      [data-tab-field="show_panel"]> holds tabs marked data-tab="panel-id" (buttons, or links
- * to #panel-id that work as jump links without JavaScript), or prosilver's
- * data-subpanel="panel-id" from extensions. A tab only switches which panel is visible: no
- * scrolling, and in the MCP it must not preselect an action, or "Go" in the display panel would
- * also submit a split/merge. data-tab-field names a form field that receives the active panel
- * id, so the page comes back on the same tab after a submit (posting.php's show_panel).
- * Roving tabindex with arrow keys (flipped for right-to-left), Home and End, as WAI-ARIA tabs.
- * The old data-mcp-tabs root still works.
+ * Tabs (MCP topic view, posting page options): <div data-tabs data-active="panel-id"
+ * data-tab-on="classes" data-tab-off="classes" [data-tab-field="show_panel"]> holds tabs marked
+ * data-tab="panel-id" (buttons, or links that work as jump links without JavaScript), or
+ * prosilver's data-subpanel from extensions. A tab only switches the visible panel; it must not
+ * preselect an MCP action. data-tab-field receives the active panel id, so the page comes back
+ * on the same tab after a submit. Arrow keys (flipped in RTL), Home and End, as WAI-ARIA tabs.
+ * data-mcp-tabs still works as the root.
  */
 document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 	const tabs = [...root.querySelectorAll('[data-tab], [data-subpanel]')];
@@ -3027,10 +2833,8 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 });
 
 /**
- * Height-limited scroll boxes (data-scroll-focus: MCP post details, the warn page's post) carry
- * tabindex="0" so keyboard users can scroll them, which is right only while they overflow. A
- * short post made an empty Tab stop (fifteenth audit P3), so the box keeps its tabindex only
- * while its content scrolls; without JavaScript it always stays focusable.
+ * Height-limited scroll boxes (data-scroll-focus) keep tabindex="0" only while their content
+ * scrolls, so a short one isn't an empty Tab stop. Without JavaScript they stay focusable.
  */
 (() => {
 	const boxes = document.querySelectorAll('[data-scroll-focus]');
@@ -3054,11 +2858,8 @@ document.querySelectorAll('[data-tabs], [data-mcp-tabs]').forEach((root) => {
 })();
 
 /**
- * Expand / collapse for height-limited post bodies (mcp_post.html #post_details,
- * posting_topic_review.html #topicreview): <button data-expand-target="id" class="hidden">. The
- * button shows only while the box overflows, re-checked as images load and the box or its
- * contents change size. Its name stays "Expand view": aria-expanded says which state it is in,
- * and a name that also flipped to "Collapse view" read as "Collapse view, expanded".
+ * Expand / collapse for height-limited post bodies: <button data-expand-target="id" class="hidden">
+ * shows only while the box overflows. Its name stays "Expand view"; aria-expanded gives the state.
  */
 (() => {
 	document.querySelectorAll('[data-expand-target]').forEach((button) => {
@@ -3264,12 +3065,9 @@ const framedPage = (() => {
 })();
 
 /**
- * Page jump (pagination.html): the "Jump to page" panel holds a number field and a Go button
- * inside <div data-page-jump data-per-page data-base-url data-start-name data-total-pages>.
- * Go, or Enter in the field, loads that page; prosilver's pageJump() did the same with jQuery.
- * Enter is always caught (and skipped while an IME is composing), because the pager can sit
- * inside a form (the PM folder view), which Enter would otherwise submit. Opening the panel
- * moves focus into the field.
+ * Page jump (pagination.html), as prosilver's pageJump(): Go, or Enter in the field, loads that
+ * page. Enter is always caught, as the pager can sit inside a form. Opening the panel moves focus
+ * into the field.
  */
 (() => {
 	/** The message element under the field (pagination.html), or null in a child style without it */
@@ -3287,9 +3085,8 @@ const framedPage = (() => {
 	};
 
 	/**
-	 * An empty or out-of-range number used to just refocus the field and say nothing. Now it says what
-	 * is wanted, with the valid range, in the board's language (core's JUMP_PAGE instruction, from
-	 * data-l-hint), and marks the field invalid.
+	 * Say what is wanted, with the valid range (core's JUMP_PAGE text from data-l-hint), and mark
+	 * the field invalid.
 	 */
 	const showError = (box, total) => {
 		const input = box.querySelector('input');
@@ -3419,12 +3216,9 @@ const framedPage = (() => {
 })();
 
 /**
- * Profile fields: describe an input by the text and error next to it, and mark it required.
- * Core prints a profile field's input as a ready-made HTML string ({{ profile_fields.FIELD }}), so
- * the template cannot put attributes on it. The template marks the explain text and the error box
- * with data-describes="field id" (and an id of their own), and the <label for> of a required field
- * with data-required; an error box also marks the input invalid. A child style that leaves the
- * markers out loses only these attributes.
+ * Profile fields: core prints their inputs as ready-made HTML, so the template can't add
+ * attributes. Notes marked data-describes="field id" describe the input (an error box also marks
+ * it invalid), and a <label data-required for> marks it required.
  */
 (() => {
 	document.querySelectorAll('[data-describes][id]').forEach((note) => {
