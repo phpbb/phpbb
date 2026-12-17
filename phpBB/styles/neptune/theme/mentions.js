@@ -1,19 +1,15 @@
 /**
- * @mentions in the message editor (posting_editor.html).
- *
- * The vanilla counterpart of assets/javascript/mentions.js, which needs jQuery and core.js
- * (neither is loaded by this style). Same behaviour and the same server side:
- * - typing "@" opens a suggestion list from the mention controller (U_MENTION_URL), queried
- *   with the posting form's form tokens and the forum/topic id; replies are cached per
- *   query prefix, and names are ranked as in core (exact match first, then priority);
+ * @mentions in the message editor: the counterpart of assets/javascript/mentions.js, which needs
+ * jQuery and core.js, with the same server side:
+ * - typing "@" opens a suggestion list from the mention controller (U_MENTION_URL); replies are
+ *   cached per query prefix, and names are ranked as in core;
  * - choosing a name inserts [mention user_id=…]name[/mention] (group_id= for groups).
- * Unlike core, names are decoded once on arrival (phpBB stores them HTML-escaped, so "Tom &amp;
- * Jerry" showed literally and was inserted escaped, then escaped again on submit), and lookups
- * are debounced (200ms) with the request in flight aborted, so answers can't arrive out of order.
- * The list itself is drawn by Tribute (assets/javascript/tribute.min.js), with the item markup
- * cloned from <template>s in mentions_templates.html and styled in main.css ("Mentions").
+ * Unlike core, names are decoded once on arrival (they arrive HTML-escaped), and lookups are
+ * debounced (200ms) with the request in flight aborted, so answers can't arrive out of order.
+ * Tribute (assets/javascript/tribute.min.js) draws the list, with the item markup cloned from
+ * mentions_templates.html.
  *
- * Wiring: the textarea carries data-mention-url, data-mention-names-limit, data-forum-id,
+ * The textarea carries data-mention-url, data-mention-names-limit, data-forum-id,
  * data-topic-id and data-user-id.
  */
 (() => {
@@ -267,10 +263,9 @@
 
 	tribute.search.filter = itemFilter;
 	/*
-	 * Tribute scrolls the window (up to 100px) when the list would end below the viewport,
-	 * before its own check flips the list above the caret; with the textarea near the bottom
-	 * of the window, typing "@" jumped the page (marc, 2026-10-15). The flip alone keeps the
-	 * list in view, so the scroll is switched off.
+	 * Tribute scrolls the window when the list would end below the viewport, which made the page
+	 * jump on "@" near the bottom. Its flip above the caret keeps the list in view, so the scroll
+	 * is switched off.
 	 */
 	if (tribute.range) {
 		tribute.range.scrollIntoView = () => {};
@@ -278,15 +273,13 @@
 	tribute.attach(textarea);
 
 	/*
-	 * Screen reader semantics (WCAG 4.1.2). Tribute writes no ARIA at all, so the list was a
-	 * bare <ul> and the highlighted name was never announced.
-	 * - The textarea keeps its textbox role: ARIA in HTML allows no combobox role on a
-	 *   <textarea>, and aria-expanded isn't valid on a textbox. A textbox can still point at its
-	 *   suggestions with aria-autocomplete, aria-controls and aria-activedescendant, which is
-	 *   what makes screen readers read the highlighted name as it changes.
-	 * - The list becomes a listbox and each row an option, with ids for aria-activedescendant.
-	 * Tribute re-renders the rows on every keystroke and moves .is-active on arrow keys and
-	 * mouse moves without an event, so a MutationObserver on the menu keeps this in step.
+	 * Screen reader semantics (WCAG 4.1.2); Tribute writes no ARIA.
+	 * - The textarea keeps its textbox role (no combobox role is allowed on a <textarea>) and
+	 *   points at its suggestions with aria-autocomplete, aria-controls and
+	 *   aria-activedescendant, so the highlighted name is read as it changes.
+	 * - The list becomes a listbox and each row an option.
+	 * Tribute re-renders the rows on every keystroke and moves .is-active without an event, so a
+	 * MutationObserver on the menu keeps this in step.
 	 */
 	const listId = `${textarea.id || 'message'}-mention-list`;
 	let observer = null;
@@ -340,13 +333,10 @@
 	};
 
 	/*
-	 * Escape, Enter and Tab close the list. Firefox reports the list's removal from the
-	 * accessibility tree before the focus moving back to the textarea, even when
-	 * aria-activedescendant is cleared first, because it sends both in the same frame. Orca
-	 * then moved on to the next object (the Smilies heading in the <aside>) and said "leaving
-	 * complementary content" on the way back (Orca + Firefox, 2026-10-15). So these keys are
-	 * taken from Tribute while the list is open: the active descendant is cleared now, and
-	 * Tribute's own hide or select runs a few frames later, after the focus event went out.
+	 * Escape, Enter and Tab close the list. Firefox reports the list's removal before focus moves
+	 * back to the textarea, so screen readers moved on to the next object. These keys are taken
+	 * from Tribute while the list is open: the active descendant is cleared now, and Tribute's
+	 * own hide or select runs a few frames later, after the focus event.
 	 */
 	const CLOSE_DELAY = 60;
 	textarea.addEventListener('keydown', (event) => {
@@ -361,7 +351,7 @@
 
 		event.preventDefault();
 		event.stopImmediatePropagation();
-		// Insert first, so Orca reads the textarea with the mention in it when focus returns
+		// Insert first, so a screen reader reads the textarea with the mention in it when focus returns
 		if (choose) {
 			tribute.selectItemAtIndex(tribute.menuSelected, event);
 		}
@@ -384,11 +374,9 @@
 		}
 		syncList();
 		/*
-		 * Tribute appends its menu to <body> (its positioning only works there), so in the
-		 * accessibility tree the list sat outside the form and <main>: Orca announced "leaving
-		 * form, leaving main content" every time it opened (Firefox, 2026-10-15). aria-owns on
-		 * the editor's wrapper adopts the listbox there for assistive technology only; the
-		 * menu stays where Tribute draws it.
+		 * Tribute appends its menu to <body>, outside the form and <main>, so screen readers
+		 * announced leaving both whenever it opened. aria-owns on the editor's wrapper adopts the
+		 * listbox there for assistive technology only.
 		 */
 		const owner = textarea.parentElement;
 		if (owner && owner.getAttribute('aria-owns') !== listId) {

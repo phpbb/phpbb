@@ -1,9 +1,8 @@
 /**
- * phpBB Neptune: attachment uploader for the posting form (posting_attach_body.html).
- *
- * The native counterpart of prosilver's plupload.html + assets/javascript/plupload.js, without
- * plupload or jQuery. It talks to core exactly the way plupload does, so nothing changes on the
- * server (phpbb\plupload\plupload, message_parser::parse_attachments()):
+ * Attachment uploader for the posting form (posting_attach_body.html): the counterpart of
+ * prosilver's plupload.html and plupload.js, without plupload or jQuery. It talks to core the way
+ * plupload does, so nothing changes on the server (phpbb\plupload\plupload,
+ * message_parser::parse_attachments()):
  *
  * - Every request is a multipart POST to S_PLUPLOAD_URL with the headers
  *   X-PHPBB-USING-PLUPLOAD: 1 and X-Requested-With: XMLHttpRequest, and carries the current
@@ -17,14 +16,11 @@
  * - Errors come back as {error: {message}}, or as {title, message} from trigger_error().
  *
  * Requests run one at a time, deletes included, because each one sends the list the server
- * has to continue from. [attachment=n] BBCodes in the message are renumbered on every change,
- * as plupload.js does.
- *
+ * continues from. [attachment=n] BBCodes in the message are renumbered on every change.
  * Without this file the panel stays a plain form: one file per submit, deleting by submit.
  *
- * Differences from plupload: images are scaled down (S_RESIZE) through a canvas, which always
- * drops their metadata, even when the board keeps it (img_strip_metadata off); the size limits
- * are checked after scaling, so a large photo that shrinks under the limit is accepted.
+ * Unlike plupload, images scaled down for S_RESIZE always lose their metadata, and the size
+ * limits are checked after scaling, so a large photo that shrinks under the limit is accepted.
  */
 (() => {
 	const panel = document.querySelector('[data-attach-panel]');
@@ -291,11 +287,8 @@
 		xhr.setRequestHeader('X-PHPBB-USING-PLUPLOAD', '1');
 		xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
-		// Stall timer (thirteenth audit, P2-4): a request that hangs would hold up every later
-		// upload and delete in the queue. It is reset by every progress event and once more when
-		// the file has been sent, so a slow upload that keeps moving is never cut off; only 60s
-		// without progress, or 60s waiting for the server's answer, aborts it. The file then gets
-		// the usual error ("Request timed out." from #phpbb_alert, else HTTP_ERROR).
+		// Stall timer: a hanging request would hold up the whole queue. Every progress event and
+		// the end of sending reset it, so only 60s without progress, or without an answer, aborts.
 		let stalled = false;
 		let stallTimer = null;
 		const resetStallTimer = () => {
@@ -459,8 +452,8 @@
 		}
 	};
 
-	// The focused button is only marked aria-disabled (styled like disabled, clicks ignored while
-	// the row is aria-busy): disabling it would drop keyboard focus to <body> (fifteenth audit P2-4)
+	// The focused button is only marked aria-disabled (clicks are ignored while the row is
+	// aria-busy): disabling it would drop keyboard focus to <body>
 	const setBusy = (row, busy) => {
 		if (busy) {
 			row.setAttribute('aria-busy', 'true');
@@ -722,7 +715,7 @@
 	const carriesFiles = (event) => [...(event.dataTransfer?.types || [])].includes('Files');
 	const highlight = (target, on) => {
 		if (target === message) {
-			// A solid 2px ring (3.7:1); the 40% halo it replaces was about 1.6:1 (3:1 State Rule)
+			// A solid 2px ring, for 3:1 against the field
 			['ring-2', 'ring-brand-500'].forEach((name) => message.classList.toggle(name, on));
 		} else {
 			target.toggleAttribute('data-drag-over', on);

@@ -1,20 +1,14 @@
 /**
- * Emoji picker for the message editor (posting_editor.html).
- *
- * A toolbar button opens a native popover (popover="auto": top layer, light dismiss and
- * Escape come from the browser). From sm up it sits under the button; below that, CSS turns
- * it into a bottom sheet. The emoji list is loaded on first use from theme/<language>/emoji.json
- * (the language directory of the board, T_THEME_LANG_NAME, next to the language's
- * stylesheet.css, so a language pack ships its own file), falling back to theme/en/emoji.json
- * (one failed request for a language without a file), so pages that never open the picker pay
- * nothing.
+ * Emoji picker for the message editor (posting_editor.html): a toolbar button opens a native
+ * popover="auto", under the button from sm up and a bottom sheet below. The emoji list is loaded
+ * on first use from theme/<language>/emoji.json (so a language pack ships its own file), falling
+ * back to theme/en/emoji.json.
  *
  * Data file rows: [emoji, label, keywords "a|b|c", group index, skins?]
  * skins is 1 when each tone is the emoji (without U+FE0F) followed by the modifier,
  * otherwise an array of the five toned sequences.
  *
- * Recently used emoji and the chosen skin tone are kept per browser in localStorage.
- * Library free; queued with INCLUDEJS by posting_editor.html.
+ * Recently used emoji and the chosen skin tone are kept in localStorage.
  */
 (() => {
 	'use strict';
@@ -70,10 +64,8 @@
 		}
 	};
 
-	// The language of the emoji names when it is not the page's (the English file stands in for a
-	// language that has none): the names are spoken with a lang attribute so a screen reader uses
-	// the right voice (WCAG 3.1.2). Empty while the names match the page (or are English on an
-	// English page).
+	// The language of the emoji names when it differs from the page's (the English fallback file),
+	// so screen readers use the right voice (WCAG 3.1.2). Empty when they match.
 	let nameLang = '';
 
 	const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
@@ -95,8 +87,7 @@
 		const dir = picker.dataset.langDir || 'en';
 		const files = dir === 'en' ? ['en'] : [dir, 'en'];
 
-		// Aborted after 60s like every other request in the style (theme.js AJAX_TIMEOUT), so a
-		// hanging request ends in the error message instead of an endless empty picker
+		// Aborted after 60s like the style's other requests, so a hanging request shows the error
 		const timeout = new AbortController();
 		const timer = setTimeout(() => timeout.abort(), 60000);
 

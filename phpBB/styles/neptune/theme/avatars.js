@@ -1,18 +1,14 @@
 /**
- * Neptune: crop an uploaded avatar in a dialog, then save it in the same step.
+ * Crop an uploaded avatar in a dialog, then save it in the same step: a library-free replacement
+ * for assets/javascript/phpbb-avatars.js and jquery-cropper.js. Needs Cropper.js (window.Cropper)
+ * and Hermite (window.Hermite_class) from assets/.
  *
- * Library-free replacement for assets/javascript/phpbb-avatars.js and jquery-cropper.js,
- * which both need jQuery. Queued by ucp_avatar_options_upload.html after Cropper.js 1.5
- * (window.Cropper) and Hermite (window.Hermite_class), both plain scripts from assets/.
- *
- * Choosing an image opens the native <dialog id="avatar-cropper">. Its Submit crops and saves:
- * - UCP profile: the cropped image replaces the chosen file as `avatar_upload_file` and the form
- *   is posted as an AJAX request, which ucp_profile answers with JSON. Errors stay in the dialog.
- * - Group avatar (ucp_groups has no AJAX answer): the cropped file is put into the file input and
- *   the group form is submitted normally with its own submit button.
- * Closing the dialog (Cancel, the close button, Escape) discards the chosen file.
- * The upload driver still validates extension, dimensions and file size itself.
- *
+ * Choosing an image opens <dialog id="avatar-cropper">. Its Submit crops and saves:
+ * - UCP profile: the cropped image replaces `avatar_upload_file` and the form is posted with AJAX;
+ *   ucp_profile answers with JSON, and errors stay in the dialog.
+ * - Group avatar (ucp_groups has no AJAX answer): the cropped file goes into the file input and
+ *   the group form is submitted normally.
+ * Closing the dialog discards the chosen file. The upload driver still validates the file.
  * Without JavaScript, <dialog> support or the cropper, the form posts the file as chosen.
  */
 (() => {
@@ -98,9 +94,8 @@
 	}
 
 	/**
-	 * Disable the dialog's controls while the upload runs. The focused one (usually Save) is
-	 * only marked aria-disabled and its clicks are ignored while busy: disabling it would drop
-	 * keyboard focus to <body> (fifteenth audit P3; as attachments.js does for Delete).
+	 * Disable the dialog's controls while the upload runs. The focused one is only marked
+	 * aria-disabled, as disabling it would drop keyboard focus to <body>.
 	 *
 	 * @param {boolean} state
 	 */

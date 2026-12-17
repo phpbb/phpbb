@@ -1,15 +1,10 @@
 /**
- * Timezone selection (timezone_option.html) for Neptune, without jQuery.
+ * Timezone selection (timezone_option.html): a port of prosilver's template/timezone.js plus the
+ * core.js helpers it calls (phpbb.timezoneSwitchDate, phpbb.timezoneEnableDateSelection,
+ * phpbb.timezonePreselectSelect), defined on window.phpbb with the same names for extensions.
  *
- * Vanilla port of prosilver's template/timezone.js plus the three helpers it calls from
- * assets/javascript/core.js (phpbb.timezoneSwitchDate, phpbb.timezoneEnableDateSelection,
- * phpbb.timezonePreselectSelect). Neptune loads neither jQuery nor core.js, so the helpers
- * are defined here on window.phpbb with the same names and behaviour, for any extension
- * that calls them.
- *
- * The page has two selects: #tz_date ("current time", one entry per UTC offset, hidden until
- * JavaScript shows it) and #timezone (all zones, grouped in <optgroup data-tz-value="…">
- * per offset). Picking a time narrows #timezone to that offset's group. The
+ * #tz_date ("current time", one entry per UTC offset, hidden until JavaScript shows it) narrows
+ * #timezone (all zones, in <optgroup data-tz-value="…"> per offset) to that offset's group. The
  * #tz_select_date_suggest button offers the offset the browser reports.
  */
 (() => {
@@ -170,9 +165,8 @@
 			suggest.addEventListener('click', () => {
 				phpbb.timezonePreselectSelect(true);
 
-				// Taking the suggestion hides the button that was just pressed. Move focus to the
-				// zone select it narrowed (its label and value are read on focus) and announce the
-				// chosen time through theme.js's live region (fifteenth audit P2-4).
+				// Taking the suggestion hides the pressed button: move focus to the zone select it
+				// narrowed and announce the chosen time through theme.js's live region.
 				byId('timezone')?.focus();
 				const chosen = tzDate.selectedOptions[0]?.textContent.trim();
 				if (chosen && typeof window.announce === 'function') {
