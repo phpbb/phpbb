@@ -1186,8 +1186,9 @@ function mcp_delete_post($post_ids, $is_soft = false, $soft_delete_reason = '', 
 		'redirect'		=> $redirect,
 	);
 	$success_msg = '';
+	$confirmed = confirm_box(true);
 
-	if (confirm_box(true) && $is_soft)
+	if ($confirmed && $is_soft)
 	{
 		$post_info = phpbb_get_post_data($post_ids);
 
@@ -1260,7 +1261,7 @@ function mcp_delete_post($post_ids, $is_soft = false, $soft_delete_reason = '', 
 		$return_link[] = sprintf($user->lang['RETURN_FORUM'], '<a href="' . append_sid("{$phpbb_root_path}viewforum.$phpEx", 'f=' . $forum_id) . '">', '</a>');
 
 	}
-	else if (confirm_box(true))
+	else if ($confirmed)
 	{
 		if (!function_exists('delete_posts'))
 		{
