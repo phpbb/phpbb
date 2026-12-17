@@ -1544,6 +1544,62 @@ var colourPaletteColors = [
 var colourPaletteCounter = 0;
 
 /**
+* Get the colour palette colours in display order.
+*
+* Vertical legacy palettes are the horizontal palette rotated by 90 degrees.
+*
+* @param {boolean} vertical Whether to rotate the palette.
+* @returns {Array} Flat list of colour values, or null for empty rotated cells.
+*/
+function getColourPaletteColors(vertical) {
+	var colors = [],
+		row,
+		column;
+
+	if (!vertical) {
+		for (row = 0; row < colourPaletteColors.length; row++) {
+			colors = colors.concat(colourPaletteColors[row]);
+		}
+		return colors;
+	}
+
+	for (column = 0; column < colourPaletteColors[0].length; column++) {
+		for (row = colourPaletteColors.length - 1; row >= 0; row--) {
+			colors.push(colourPaletteColors[row][column] || null);
+		}
+	}
+
+	return colors;
+}
+
+/**
+* Create a colour palette swatch or an empty placeholder cell.
+*
+* @param {string|null} color Colour value, or null for an empty cell.
+* @returns {HTMLElement}
+*/
+function createColourPaletteSwatch(color) {
+	var swatch;
+
+	if (!color) {
+		swatch = document.createElement('span');
+		swatch.className = 'colour-palette-swatch-empty';
+		swatch.setAttribute('aria-hidden', 'true');
+		return swatch;
+	}
+
+	swatch = document.createElement('button');
+	swatch.type = 'button';
+	swatch.className = 'colour-palette-swatch';
+	swatch.title = '#' + color;
+	swatch.setAttribute('aria-label', '#' + color);
+	swatch.setAttribute('data-color', color);
+	swatch.style.backgroundColor = '#' + color;
+
+	return swatch;
+}
+
+/**
 * Get the HTML for a color palette table.
 *
 * Kept for backwards compatibility with extensions. New palettes rendered by
@@ -1635,8 +1691,14 @@ phpbb.registerPalette = function(el) {
 		panel = el;
 	}
 
-	if (!panel.hasClass('colour-palette-popover')) {
+	var legacy = !panel.hasClass('colour-palette-popover'),
+		legacyVertical = legacy && (el.attr('data-color-palette') || el.attr('data-orientation')) === 'v';
+
+	if (legacy) {
 		el.addClass('colour-palette-legacy');
+		if (legacyVertical) {
+			el.addClass('colour-palette-legacy-vertical');
+		}
 	}
 
 	// Move ACP toolbar controls into the format button row.
@@ -1712,18 +1774,9 @@ phpbb.registerPalette = function(el) {
 			});
 		}
 		fragment = document.createDocumentFragment();
-		for (r = 0; r < colourPaletteColors.length; r++) {
-			for (c = 0; c < colourPaletteColors[r].length; c++) {
-				color = colourPaletteColors[r][c];
-				swatch = document.createElement('button');
-				swatch.type = 'button';
-				swatch.className = 'colour-palette-swatch';
-				swatch.title = '#' + color;
-				swatch.setAttribute('aria-label', '#' + color);
-				swatch.setAttribute('data-color', color);
-				swatch.style.backgroundColor = '#' + color;
-				fragment.appendChild(swatch);
-			}
+		var paletteColors = getColourPaletteColors(legacyVertical);
+		for (r = 0; r < paletteColors.length; r++) {
+			fragment.appendChild(createColourPaletteSwatch(paletteColors[r]));
 		}
 		grid.append(fragment);
 
@@ -1734,6 +1787,16 @@ phpbb.registerPalette = function(el) {
 		custom.append(customLabel).append(customInput);
 
 		el.empty().append(grid).append(custom);
+	}
+
+	if (legacyVertical && grid.length) {
+		var verticalColors = getColourPaletteColors(true);
+		grid.empty();
+		fragment = document.createDocumentFragment();
+		for (r = 0; r < verticalColors.length; r++) {
+			fragment.appendChild(createColourPaletteSwatch(verticalColors[r]));
+		}
+		grid.append(fragment);
 	}
 
 	if (target) {

@@ -896,8 +896,8 @@ dt#color_palette_placeholder table {
 	max-width: 256px;
 }
 
-.colour-palette-legacy .colour-palette-grid {
-	grid-template-columns: repeat(auto-fill, 22px);
+.colour-palette-legacy-vertical .colour-palette-grid {
+	grid-template-columns: repeat(5, 22px);
 }
 
 .colour-palette-legacy .colour-palette-custom label {
