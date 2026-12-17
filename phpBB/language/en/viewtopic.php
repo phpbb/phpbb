@@ -59,7 +59,7 @@ $lang = array_merge($lang, array(
 		2	=> 'Last edited by %2$s on %3$s, edited %1$d times in total.',
 	),
 	'EMAIL_TOPIC'			=> 'Email topic',
-	'ERROR_NO_ATTACHMENT'	=> 'The selected attachment does not exist anymore.',
+	'ERROR_NO_ATTACHMENT'	=> 'The selected attachment no longer exists.',
 
 	'FILE_NOT_FOUND_404'	=> 'The file <strong>%s</strong> does not exist.',
 	'FORK_TOPIC'			=> 'Copy topic',

@@ -147,7 +147,7 @@ $lang = array_merge($lang, array(
 
 	'CLI_REPARSER_REPARSE_REPARSING'		=> 'Reparsing %1$s (range %2$d..%3$d)',
 	'CLI_REPARSER_REPARSE_REPARSING_START'	=> 'Reparsing %s...',
-	'CLI_REPARSER_REPARSE_SUCCESS'			=> 'Reparsing ended with success',
+	'CLI_REPARSER_REPARSE_SUCCESS'			=> 'Reparsing completed successfully',
 
 	'CLI_ROWS_PER_SECOND'					=> '%s rows/s',
 
