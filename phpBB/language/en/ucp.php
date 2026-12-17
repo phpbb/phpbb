@@ -268,7 +268,7 @@ $lang = array_merge($lang, array(
 	'GRAVATAR_AVATAR_SIZE_EXPLAIN'	=> 'Specify the width and height of the avatar, leave blank to attempt automatic verification.',
 
 	'HIDE_ONLINE'				=> 'Hide my online status',
-	'HIDE_ONLINE_EXPLAIN'		=> 'Changing this setting won’t become effective until your next visit to the board.',
+	'HIDE_ONLINE_EXPLAIN'		=> 'Changing this setting won’t take effect until your next visit to the board.',
 	'HOLD_NEW_MESSAGES'			=> 'Do not accept new messages (New messages will be held back until enough space is available)',
 	'HOLD_NEW_MESSAGES_SHORT'	=> 'New messages will be held back',
 
@@ -324,7 +324,7 @@ $lang = array_merge($lang, array(
 
 	'NEW_FOLDER_NAME'				=> 'New folder name',
 	'NEW_PASSWORD'					=> 'New password',
-	'NEW_PASSWORD_CONFIRM_EMPTY'	=> 'You did not enter a confirm password.',
+	'NEW_PASSWORD_CONFIRM_EMPTY'	=> 'You did not confirm your password.',
 	'NEW_PASSWORD_ERROR'			=> 'The passwords you entered do not match.',
 
 	'NOTIFICATIONS_MARK_ALL_READ'						=> 'Mark all notifications read',
