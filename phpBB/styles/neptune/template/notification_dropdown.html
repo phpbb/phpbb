@@ -8,7 +8,7 @@
 				<a href="{{ U_NOTIFICATION_SETTINGS }}" class="c-hit hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('SETTINGS') }}</a>
 				{% if loops.notifications|length %}
 					<span class="header_separator text-slate-300 dark:text-slate-600" aria-hidden="true">&bull;</span>
-					{# data-ajax: prosilver's hook name, kept for an extension that adds the Ajax back; without it a plain link #}<a href="{{ U_MARK_ALL_NOTIFICATIONS }}" data-ajax="notification.mark_all_read" class="c-hit hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('MARK_ALL_READ') }}</a>
+					{# data-ajax: theme.js marks the list read in place; without JavaScript a plain link #}<a href="{{ U_MARK_ALL_NOTIFICATIONS }}" data-ajax="notification.mark_all_read" class="c-hit hover:underline hover:text-brand-700 dark:hover:text-brand-300">{{ lang('MARK_ALL_READ') }}</a>
 				{% endif %}
 			</div>
 		</div>

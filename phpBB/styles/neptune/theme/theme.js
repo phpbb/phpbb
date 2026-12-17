@@ -2131,6 +2131,242 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 });
 
+/**
+ * data-ajax links that core answers in JSON, the counterpart of core.js's phpbb.ajaxify() for the
+ * callbacks Neptune's templates use (mark_forums_read, mark_topics_read, vote_poll and
+ * notification.mark_read have handlers of their own above):
+ *
+ * - data-ajax="true": the request and core's message only (bump, quickmod actions). With
+ *   data-refresh="true" the page follows core's REFRESH_DATA once the message closes.
+ * - data-ajax="toggle_link": watch / unwatch. Swaps href with data-toggle-url and the label with
+ *   data-toggle-text.
+ * - data-ajax="alt_text": bookmark. Swaps the label with data-alt-text.
+ * - data-ajax="zebra": add or remove a friend or foe; the links give way to core's message.
+ * - data-ajax="notification.mark_all_read": every listed notification shows as read.
+ *
+ * toggle_link and alt_text change every element matching data-update-all (else the link alone),
+ * and toggle the classes in data-toggle-class on it and in data-toggle-icon-class on its icon.
+ *
+ * When core asks for confirmation (confirm_box()), it sends its form (confirm_body.html without
+ * the page around it), which opens in a dialog and is posted from there. Without JavaScript, or
+ * on an answer that isn't JSON, the link works as a plain link.
+ */
+document.addEventListener('DOMContentLoaded', () => {
+	const headers = { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' };
+	const splitClasses = value => (value || '').split(/\s+/).filter(Boolean);
+
+	const updateAll = (link) => {
+		const elements = link.dataset.updateAll ? [...document.querySelectorAll(link.dataset.updateAll)] : [];
+		return elements.includes(link) ? elements : [...elements, link];
+	};
+
+	// The label is the link's title, its icon's title and its sr-only text (Icon() in the template)
+	const relabel = (element, text) => {
+		element.title = text;
+		element.querySelectorAll('[title]').forEach((child) => {
+			child.title = text;
+		});
+		element.querySelectorAll('.sr-only').forEach((child) => {
+			child.textContent = text;
+		});
+	};
+
+	const toggleClasses = (element) => {
+		splitClasses(element.dataset.toggleClass).forEach(name => element.classList.toggle(name));
+		const icon = element.querySelector('.o-icon');
+		splitClasses(element.dataset.toggleIconClass).forEach(name => icon?.classList.toggle(name));
+	};
+
+	const callbacks = {
+		true: () => {},
+
+		toggle_link: (link) => {
+			updateAll(link).forEach((element) => {
+				const text = element.dataset.toggleText;
+				const url = element.dataset.toggleUrl;
+				element.dataset.toggleText = element.title;
+				element.dataset.toggleUrl = element.getAttribute('href');
+				element.setAttribute('href', url);
+				relabel(element, text);
+				toggleClasses(element);
+			});
+		},
+
+		alt_text: (link) => {
+			updateAll(link).forEach((element) => {
+				const text = element.dataset.altText;
+				element.dataset.altText = element.title;
+				relabel(element, text);
+				toggleClasses(element);
+			});
+		},
+
+		zebra: (link, res) => {
+			if (!res.success) {
+				return;
+			}
+			const links = [...document.querySelectorAll('a[data-ajax="zebra"]')];
+			const message = document.createElement('p');
+			message.className = 'self-center text-sm text-slate-600 dark:text-slate-300';
+			message.tabIndex = -1;
+			message.innerHTML = res.MESSAGE_TEXT || '';
+			links[0]?.replaceWith(message);
+			links.slice(1).forEach(element => element.remove());
+			// The link that had the focus is gone; the alert hands it back to the message
+			message.focus({ preventScroll: true });
+		},
+
+		'notification.mark_all_read': (link, res) => {
+			if (!res.success) {
+				return;
+			}
+			document.querySelectorAll('[data-notification-unread]').forEach(showNotificationRead);
+			// The badge counts more than the panel lists, so it goes rather than counting down
+			document.querySelector('#notification-button [data-notification-count]')?.remove();
+			document.title = document.title.replace(/^\(\d+\)\s*/, '');
+		},
+	};
+
+	const showResult = (link, res) => {
+		callbacks[link.dataset.ajax](link, res);
+
+		const refreshUrl = link.dataset.refresh === 'true' && res.REFRESH_DATA?.url
+			? String(res.REFRESH_DATA.url).replace(/&amp;/g, '&')
+			: '';
+		const delay = (Number(res.REFRESH_DATA?.time) || 3) * 1000;
+		const alert = (res.MESSAGE_TITLE || res.MESSAGE_TEXT) ? phpbb.alert(res.MESSAGE_TITLE || '', res.MESSAGE_TEXT || '') : null;
+
+		if (alert) {
+			// An error stays until it is closed
+			if (!res.S_USER_WARNING) {
+				phpbb.closeDarkenWrapper(delay);
+			}
+			if (refreshUrl) {
+				alert.addEventListener('close', () => window.location.assign(refreshUrl), { once: true });
+			}
+		} else if (refreshUrl) {
+			window.location.assign(refreshUrl);
+		}
+	};
+
+	// A JSON error from core (an exception: { message }) in an alert; anything else falls back to
+	// the plain link
+	const showError = (link, error, indicator) => {
+		if (isAjaxTimeout(error)) {
+			ajaxTimedOut(indicator);
+			return;
+		}
+		const fallback = () => window.location.assign(link.href);
+		if (!(error instanceof Response)) {
+			fallback();
+			return;
+		}
+		error.json().then((res) => {
+			if (typeof res?.message !== 'string' || !res.message) {
+				return Promise.reject(res);
+			}
+			indicator.fadeOut(phpbb.alertTime);
+			phpbb.alert(document.getElementById('phpbb_alert')?.dataset.lErr || '', res.message);
+		}).catch(fallback);
+	};
+
+	const send = (link, url, options = {}) => {
+		const indicator = phpbb.loadingIndicator();
+		ajaxJson(url, { credentials: 'same-origin', headers, ...options })
+			.then((res) => {
+				indicator.fadeOut(phpbb.alertTime);
+				if (res.S_CONFIRM_ACTION) {
+					askConfirm(link, res);
+				} else {
+					showResult(link, res);
+				}
+			})
+			.catch(error => showError(link, error, indicator));
+	};
+
+	// confirm_box()'s form in a dialog. "No" just closes it; core needs no answer for that.
+	const askConfirm = (link, res) => {
+		const dialog = document.createElement('dialog');
+		dialog.innerHTML = res.MESSAGE_BODY || '';
+		const form = dialog.querySelector('form');
+		if (!form || typeof dialog.showModal !== 'function') {
+			window.location.assign(link.href);
+			return;
+		}
+
+		dialog.className = 'c-confirm-dialog';
+		dialog.setAttribute('role', 'alertdialog');
+		dialog.setAttribute('aria-modal', 'true');
+		['labelledby', 'describedby'].forEach((relation, index) => {
+			const target = dialog.querySelector(index ? '#confirm_text' : '#confirm_title');
+			if (target) {
+				dialog.setAttribute('aria-' + relation, target.id);
+			}
+		});
+
+		const returnFocus = document.activeElement;
+		dialog.addEventListener('close', () => {
+			dialog.remove();
+			if (returnFocus?.isConnected) {
+				returnFocus.focus({ preventScroll: true });
+			}
+		});
+		// A click on the backdrop lands on the dialog element itself
+		dialog.addEventListener('click', (event) => {
+			if (event.target === dialog) {
+				dialog.close();
+			}
+		});
+
+		// Safari before 15.4 has no event.submitter: remember the button that was clicked
+		let pressed = null;
+		form.addEventListener('click', (event) => {
+			pressed = event.target.closest('button[type="submit"], input[type="submit"]') || pressed;
+		});
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			// Enter in a field submits through the form's first button, the hidden copy of Yes
+			const submitter = event.submitter || pressed || form.querySelector('[name="confirm"]');
+			if (submitter?.name !== 'confirm') {
+				dialog.close();
+				return;
+			}
+			const data = new FormData(form);
+			data.append(submitter.name, submitter.value);
+			dialog.close();
+			send(link, res.S_CONFIRM_ACTION, { method: 'POST', body: data });
+		});
+
+		document.body.append(dialog);
+		dialog.showModal();
+	};
+
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('a[data-ajax]');
+
+		if (!link || !Object.prototype.hasOwnProperty.call(callbacks, link.dataset.ajax) || event.defaultPrevented || event.button !== 0
+			|| event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+
+		event.preventDefault();
+
+		// A request is already running (its scrim is up): a second Enter on the focused link must not repeat it
+		if (document.getElementById('loading_indicator')) {
+			return;
+		}
+
+		// A link in a dropdown: the panel closes once a dialog takes the focus, so the focus goes
+		// back to its button instead of the hidden link
+		const owner = dropdowns.find(entry => entry.menu?.contains(link));
+		if (owner) {
+			closeDropdown(owner, true);
+		}
+
+		send(link, link.href);
+	});
+});
+
 document.addEventListener('DOMContentLoaded', () => {
 
 	// Reveal a hidden post (ignored foe or soft-deleted) in place; without JavaScript the link

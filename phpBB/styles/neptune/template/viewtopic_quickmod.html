@@ -24,9 +24,9 @@
 				   that order, the destructive entries are pulled out and rendered last, below a
 				   rule, so the red item is never adjacent to an everyday one. #}
 				{% set destructive = ['delete_topic', 'delete_post', 'delete_shadow_topic'] %}
-				{# prosilver's core.js runs these eight through Ajax and refreshes in place. Neptune doesn't
-				   load core.js, so here they are plain links to core's confirm page; the data-ajax and
-				   data-refresh attributes stay as hooks for an extension that adds the Ajax back. #}
+				{# These eight run through Ajax as in prosilver: theme.js shows core's confirm form in a
+				   dialog and reloads the page after the result (data-refresh). Without JavaScript they
+				   are plain links to core's confirm page. #}
 				{% set ajax_actions = ['lock', 'unlock', 'delete_topic', 'restore_topic', 'make_normal', 'make_sticky', 'make_announce', 'make_global'] %}
 
 				{% for quickmod in loops.quickmod|filter(qm => qm.VALUE not in destructive) %}

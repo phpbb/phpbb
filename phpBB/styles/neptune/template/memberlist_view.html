@@ -70,15 +70,15 @@
 					{% EVENT memberlist_view_zebra_before %}
 					{% if S_USER_LOGGED_IN and S_ZEBRA %}
 						{% if U_REMOVE_FRIEND %}
-							<a href="{{ U_REMOVE_FRIEND }}" class="c-button-secondary">{{ Icon('font', 'user-minus', '', true, 'w-4') }}{{ lang('REMOVE_FRIEND') }}</a>
+							<a href="{{ U_REMOVE_FRIEND }}" data-ajax="zebra" class="c-button-secondary">{{ Icon('font', 'user-minus', '', true, 'w-4') }}{{ lang('REMOVE_FRIEND') }}</a>
 						{% elseif U_REMOVE_FOE %}
-							<a href="{{ U_REMOVE_FOE }}" class="c-button-secondary">{{ Icon('font', 'user-minus', '', true, 'w-4') }}{{ lang('REMOVE_FOE') }}</a>
+							<a href="{{ U_REMOVE_FOE }}" data-ajax="zebra" class="c-button-secondary">{{ Icon('font', 'user-minus', '', true, 'w-4') }}{{ lang('REMOVE_FOE') }}</a>
 						{% else %}
 							{% if U_ADD_FRIEND %}
-								<a href="{{ U_ADD_FRIEND }}" class="c-button-secondary">{{ Icon('font', 'user-plus', '', true, 'w-4') }}{{ lang('ADD_FRIEND') }}</a>
+								<a href="{{ U_ADD_FRIEND }}" data-ajax="zebra" class="c-button-secondary">{{ Icon('font', 'user-plus', '', true, 'w-4') }}{{ lang('ADD_FRIEND') }}</a>
 							{% endif %}
 							{% if U_ADD_FOE %}
-								<a href="{{ U_ADD_FOE }}" class="c-button-secondary">{{ Icon('font', 'user-slash', '', true, 'w-4') }}{{ lang('ADD_FOE') }}</a>
+								<a href="{{ U_ADD_FOE }}" data-ajax="zebra" class="c-button-secondary">{{ Icon('font', 'user-slash', '', true, 'w-4') }}{{ lang('ADD_FOE') }}</a>
 							{% endif %}
 						{% endif %}
 					{% endif %}
