@@ -11,24 +11,6 @@
 	var imageTag = false;
 
 	var mention_no_match_found = '<li>{{ lang('MENTION_NO_MATCH_FOUND')|e('js') }}</li>';
-
-	function change_palette()
-	{
-		var open = (window.phpbb && typeof phpbb.togglePalette === 'function') ? phpbb.togglePalette('colour_palette') : null;
-
-		if (open === null)
-		{
-			// Fallback for unregistered palettes, e.g. when registerPalette() did not run.
-			phpbb.toggleDisplay('colour_palette');
-			open = document.getElementById('colour_palette').style.display == 'block';
-
-			var button = document.getElementById('bbpalette');
-			if (button)
-			{
-				button.value = open ? '{LA_FONT_COLOR_HIDE}' : '{LA_FONT_COLOR}';
-			}
-		}
-	}
 </script>
 
 {% include 'mentions_templates.html' %}

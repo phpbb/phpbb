@@ -858,9 +858,8 @@ dt#color_palette_placeholder table {
 	display: none;
 }
 
-.nojs .colour-palette-control:hover .colour-palette-popover,
-.nojs .colour-palette-control:focus-within .colour-palette-popover {
-	display: block;
+.nojs .colour-palette-control {
+	display: none;
 }
 
 .rtl .colour-palette-popover {
@@ -883,6 +882,19 @@ dt#color_palette_placeholder table {
 	bottom: auto;
 	margin-top: 4px;
 	margin-bottom: 0;
+}
+
+.colour-palette-popover.colour-palette-popover-flow {
+	position: relative;
+	z-index: 100;
+	top: auto;
+	right: auto;
+	bottom: auto;
+	left: auto;
+	display: inline-block;
+	max-width: 100%;
+	margin: 8px 0;
+	transform: none;
 }
 
 .colour-palette-grid {
@@ -923,9 +935,16 @@ dt#color_palette_placeholder table {
 	outline-offset: 1px;
 }
 
-.colour-palette-swatch-empty {
-	width: 22px;
-	height: 22px;
+.color_palette_placeholder .colour-palette-toggle {
+	line-height: 1.2;
+	vertical-align: middle;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	display: inline-block;
+	overflow: hidden;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 2px 4px;
 }
 
 .colour-palette-custom {
@@ -2403,11 +2422,11 @@ li .pagnation li span,
 	vertical-align: middle;
 }
 
-#format-buttons .colour-palette-control {
+#format-buttons .colour-palette-toggle {
 	margin-right: 4px;
 }
 
-.rtl #format-buttons .colour-palette-control {
+.rtl #format-buttons .colour-palette-toggle {
 	margin-right: 0;
 	margin-left: 4px;
 }
