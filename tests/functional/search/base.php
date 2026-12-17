@@ -345,11 +345,11 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		// Get cached post ids data
 		$cache = $this->get_cache_driver();
 		$post_ids_cached = $cache->get($cache_varname);
-		
+
 		$cached_results_count = count($post_ids_cached) - 2; // Don't count '-1' and '-2' indexes
 
 		$post_ids_cached_backup = $post_ids_cached;
-		
+
 		// Cached data still should have initial 'd' sort direction
 		$this->assertTrue($post_ids_cached[-2] === 'd', $this->search_backend);
 
@@ -502,6 +502,57 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$form->setValues($values);
 		$crawler = self::submit($form);
 		$this->assertContainsLang('AUTH_UPDATED', $crawler->text());
+	}
+
+	public function test_search_result_snippet_with_empty_bbcode_uid()
+	{
+		// Sphinx uses its own index instead of the posts table for author searches
+		if (strpos($this->search_backend, 'fulltext_sphinx') !== false)
+		{
+			$this->markTestSkipped('Sphinx author search uses its own index');
+		}
+
+		global $config, $phpbb_container, $phpbb_dispatcher;
+
+		$this->login();
+
+		$message = '[size=85]Snippettestmarker[/size] ' .
+			str_repeat('Long message for search result snippet test. ', 10);
+		$topic = $this->create_topic(2, 'Test snippet without bbcode_uid', $message);
+
+		// Store the post text the same way extensions
+		// using generate_text_for_storage() do
+		$config = new \phpbb\config\config(array());
+		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+		$phpbb_container = new phpbb_mock_container_builder();
+		$phpbb_container->set('config', $config);
+		$this->get_test_case_helpers()->set_s9e_services($phpbb_container);
+
+		$stored_message = $message;
+		$bbcode_uid = $bbcode_bitfield = '';
+		$bbcode_options = 0;
+		generate_text_for_storage($stored_message, $bbcode_uid, $bbcode_bitfield,
+			$bbcode_options, true, true, true);
+
+		$sql = 'UPDATE ' . POSTS_TABLE . '
+			SET ' . $this->db->sql_build_array('UPDATE', array(
+				'post_text'			=> $stored_message,
+				'bbcode_uid'		=> $bbcode_uid,
+				'bbcode_bitfield'	=> $bbcode_bitfield,
+			)) . '
+			WHERE post_id = ' . (int) $topic['post_id'];
+		$this->db->sql_query($sql);
+
+		$this->purge_cache();
+		$crawler = self::request('GET', 'search.php?author_id=2&sr=posts');
+
+		$page_text = $crawler->filter('#page-body')->text();
+		$this->assertStringContainsString('Snippettestmarker', $page_text);
+		$this->assertStringNotContainsString('[size=85]', $page_text);
+		$post_body_html = $crawler->filter('.postbody')->html();
+		$this->assertStringNotContainsString('<r>', $post_body_html);
+
+		$this->delete_topic($topic['topic_id']);
 	}
 
 	protected function create_search_index($backend = null)
