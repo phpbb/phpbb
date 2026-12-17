@@ -95,7 +95,7 @@ class service
 	/**
 	 * Deferred purge of the cache.
 	 *
-	 * A deferred purge will be executed after rendering a page.
+	 * A deferred purge runs after rendering a page or at the end of a CLI command.
 	 * It is recommended to be used in cases where an instant purge of the cache
 	 * is not required, i.e. when the goal of a cache purge is to start from a
 	 * clear cache at the next page load.
@@ -106,8 +106,23 @@ class service
 	{
 		if (!$this->cache_purge_deferred)
 		{
-			$this->dispatcher->addListener(self::PURGE_DEFERRED_ON_EVENT, [$this, 'purge']);
+			$this->dispatcher->addListener(self::PURGE_DEFERRED_ON_EVENT, [$this, 'purge_deferred']);
 			$this->cache_purge_deferred = true;
+		}
+	}
+
+	/**
+	 * Run a pending cache purge immediately.
+	 *
+	 * @return void
+	 */
+	public function purge_deferred(): void
+	{
+		if ($this->cache_purge_deferred)
+		{
+			$this->driver->purge();
+			$this->dispatcher->removeListener(self::PURGE_DEFERRED_ON_EVENT, [$this, 'purge_deferred']);
+			$this->cache_purge_deferred = false;
 		}
 	}
 
