@@ -6,7 +6,6 @@
 	{% include 'posting_pm_layout.html' %}
 {% else %}
 
-<!-- Posting header summary -->
 {# The title links back to the topic (or, for a new topic, the forum), as in prosilver. No
    "Return to" link and no trail above the title: the breadcrumbs already lead to the board and
    forum, and the form card below names the mode ("Post a reply"). #}
@@ -18,7 +17,6 @@
 	{% endif %}
 </h1>
 
-<!-- Forum rules banner -->
 {% if S_FORUM_RULES %}
 	<div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-sm text-amber-800 dark:text-amber-200">
 		{% if U_FORUM_RULES %}
@@ -32,7 +30,6 @@
 
 <form id="postform" method="post" action="{{ S_POST_ACTION }}"{{ S_FORM_ENCTYPE }}>
 
-	<!-- Draft loaded notice -->
 	{% if S_DRAFT_LOADED %}
 		<div class="mb-6 p-4 rounded-xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/60 text-sm text-brand-800 dark:text-brand-200">
 			<strong class="font-bold">{{ lang('INFORMATION') }}</strong>
@@ -40,7 +37,6 @@
 		</div>
 	{% endif %}
 
-	<!-- Saved drafts list -->
 	{% if S_SHOW_DRAFTS %}
 		{% if loops.draftrow %}
 		<div class="mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
@@ -68,19 +64,17 @@
 		{% endif %}
 	{% endif %}
 
-	<!-- Post review: posts made since the reply was started, to avoid double posting -->
+	{# Post review: posts made since the reply was started #}
 	{% if S_POST_REVIEW %}
 	<div class="mb-6">
 		{% include 'posting_topic_review.html' with {review_kind: 'post', review_heading: 'h2'} %}
 	</div>
 	{% endif %}
 
-	<!-- Message preview -->
 	{% if S_DISPLAY_PREVIEW %}
 	<div class="mb-6">{% include 'posting_preview.html' %}</div>
 	{% endif %}
 
-	<!-- Posting editor panel -->
 	<div id="postingbox" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
 		<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
 			<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ lang('POST_A') }}</h2>
@@ -99,7 +93,6 @@
 	<input type="hidden" name="show_panel" value="options-panel" />
 	{{ S_FORM_TOKEN }}
 
-	<!-- Submit buttons -->
 	{% if not S_SHOW_DRAFTS %}
 	<div class="mt-4">{% include 'posting_submit.html' %}</div>
 	{% endif %}
@@ -131,12 +124,10 @@
 	{% endif %}
 
 	<div class="mt-4 flex flex-col gap-4">
-	<!-- Options panel -->
 	{% if not S_SHOW_DRAFTS %}
 	{% include 'posting_options.html' %}
 	{% endif %}
 
-	<!-- Attachments panel -->
 	{% if S_SHOW_ATTACH_BOX and FILTERS %}
 	<div id="attach-panel" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
 		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ATTACHMENTS') }}</h3>
@@ -146,7 +137,6 @@
 
 	{% EVENT posting_layout_include_panel_body %}
 
-	<!-- Poll panel -->
 	{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
 	<div id="poll-panel" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
 		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ADD_POLL') }}</h3>
@@ -196,7 +186,6 @@
 	</div>
 	</div>
 
-	<!-- Topic review while replying -->
 	{% if S_DISPLAY_REVIEW %}
 	<div class="mt-8">
 		{% include 'posting_topic_review.html' with {review_heading: 'h2'} %}

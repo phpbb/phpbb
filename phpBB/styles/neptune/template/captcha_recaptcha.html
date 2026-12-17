@@ -1,7 +1,6 @@
 {#
-	reCAPTCHA v2, invisible: nothing to fill in. Google's script is queued with INCLUDEJS and
-	calls phpbbRecaptchaOnLoad / phpbbRecaptchaOnSubmit, which theme.js defines ("reCAPTCHA",
-	a port of core.js phpbb.recaptcha, as Neptune does not load core.js).
+	reCAPTCHA v2, invisible: nothing to fill in. Google's script calls phpbbRecaptchaOnLoad /
+	phpbbRecaptchaOnSubmit, which theme.js defines ("reCAPTCHA").
 #}
 {% if S_RECAPTCHA_AVAILABLE %}
 	<noscript>

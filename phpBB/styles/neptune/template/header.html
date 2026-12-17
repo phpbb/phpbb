@@ -1,24 +1,18 @@
 {#
-	Hero band switch.
-
-	true  - the band below the utility bar carries the board identity, and the bar's brand
-	        block is revealed only once the band has scrolled out of view.
-	false - compact-header-only layout: no band, and the brand block stays in the bar.
-
-	An ACP setting replaces this literal later; see neptune-template-conventions.md.
+	Hero band switch. true: the band below the utility bar carries the board identity, and the
+	bar's brand block shows only once the band has scrolled away. false: no band, and the brand
+	block stays in the bar. An ACP setting is meant to replace this literal.
 #}
 {% set S_SITE_HERO = true %}
 
 {% EVENT overall_header_navbar_before %}
 
-<!-- Top Bar Utility Header -->
 <header data-print-hide class="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40 transition-colors">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 		<div class="flex items-center justify-between h-16">
-			<!-- Brand Header Logo -->
 			<div class="flex items-center gap-3 min-w-0">
 				{% EVENT navbar_header_quick_links_before %}
-				<!-- Quick links (desktop only; on mobile the same items live in the header menu) -->
+				{# Quick links (from md; on phones the same items are in the header menu) #}
 				<div class="relative hidden md:block dropdown-container" id="quick-links-parent">
 					<button id="quick-links-button" type="button" aria-expanded="false" aria-controls="quick-links-menu" aria-label="{{ lang('QUICK_LINKS') }}" title="{{ lang('QUICK_LINKS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1 flex items-center p-2 -ms-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-all">
 						{{ Icon('font', 'bars', '', true, 'w-5 h-5') }}
@@ -145,7 +139,7 @@
 				{#- With the hero band the link sits in a wrapper that opens by grid-template-columns (0fr to 1fr), so the reveal animates no width or margin; theme.js toggles inert on the wrapper -#}
 				{% if S_SITE_HERO %}<div class="c-bar-brand-reveal min-w-0">{% endif %}
 				<a href="{{ U_INDEX }}" title="{{ lang('INDEX') }}" class="c-bar-brand flex items-center gap-2.5 min-w-0 [@media(pointer:coarse)]:min-h-11 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-md p-1">
-					<!-- Board logo. Overridden by a child style shipping its own imgs/svg/logo.svg -->
+					{# Board logo. A child style can ship its own imgs/svg/logo.svg #}
 					{{ Icon('svg', 'logo', '', true, 'c-logo c-logo-compact h-6 sm:h-7 w-auto flex-shrink-0 text-brand-600 dark:text-brand-400 group-hover:text-brand-500 dark:group-hover:text-brand-300 transition-colors', {'aria-hidden': 'true'}) }}
 					<span class="text-lg sm:text-xl font-bold tracking-tight text-slate-800 dark:text-white font-sans truncate group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
 						{{ SITENAME }}
@@ -154,7 +148,7 @@
 				{% if S_SITE_HERO %}</div>{% endif %}
 			</div>
 
-			<!-- Quick Search (Accessible and hidden on tiny mobile) -->
+			{# Quick search, hidden on the smallest screens #}
 			{% EVENT overall_header_searchbox_before %}
 			{% if S_DISPLAY_SEARCH and not S_IN_SEARCH %}
 				<div id="search-box" class="hidden md:block flex-1 max-w-sm mx-8">
@@ -173,9 +167,7 @@
 			{% endif %}
 			{% EVENT overall_header_searchbox_after %}
 
-			<!-- Topbar actions & Mobile Menu Trigger -->
 			<div class="flex items-center gap-1 sm:gap-2 [@media(pointer:coarse)]:gap-2 flex-shrink-0">
-				<!-- Notifications Trigger Dropdown (Logged In) -->
 				{% if S_REGISTERED_USER and S_NOTIFICATIONS_DISPLAY %}
 					<div class="relative dropdown-container" id="notification-dropdown-parent">
 						<button id="notification-button" type="button" aria-expanded="false" aria-controls="notification-menu" title="{{ lang('NOTIFICATIONS') }}" class="p-2 relative after:absolute [@media(pointer:coarse)]:after:-inset-1 rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-all">
@@ -194,7 +186,6 @@
 					</div>
 				{% endif %}
 
-				<!-- Private Messages Quick Access (Logged In) -->
 				{% if S_REGISTERED_USER and S_DISPLAY_PM %}
 					<a href="{{ U_PRIVATEMSGS }}" title="{{ lang('PRIVATE_MESSAGES') }}" class="hidden md:block p-2 relative after:absolute [@media(pointer:coarse)]:after:-inset-1 rounded-lg text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-all">
 						{{ Icon('font', 'envelope', '', true, 'w-5 h-5') }}
@@ -207,7 +198,6 @@
 					</a>
 				{% endif %}
 
-				<!-- Logged-in Profile Menu Button OR Login Buttons -->
 				{% if S_REGISTERED_USER %}
 					{% EVENT navbar_header_user_profile_prepend %}
 					<div class="relative ms-2" id="user-menu-parent">
@@ -219,7 +209,6 @@
 							{% if PRIVATE_MESSAGE_COUNT %}<span class="sr-only md:hidden">{{ lang('COMMA_SEPARATOR') }}{{ lang('PRIVATE_MESSAGES') }} {{ PRIVATE_MESSAGE_COUNT }}</span>{% endif %}
 							{% set user_tile = not CURRENT_USER_AVATAR.src and CURRENT_USER_AVATAR.id %}
 							<div class="relative w-8 h-8 rounded-full{% if not user_tile %} bg-brand-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-sm text-brand-700 dark:text-brand-300{% endif %}">
-								<!-- User avatar, or the initial tile tinted by id (avatar.html), as on every page -->
 								{% if user_tile %}
 									{% include 'avatar.html' with {'avatar_data': CURRENT_USER_AVATAR, 'username': CURRENT_USERNAME_SIMPLE, 'avatar_size': 'size-8 text-sm', 'avatar_round': true, 'avatar_alt_empty': true} only %}
 								{% elseif CURRENT_USER_AVATAR.src %}
@@ -228,7 +217,7 @@
 									{{ CURRENT_USERNAME_SIMPLE|striptags|trim|first|upper|default('U') }}
 								{% endif %}
 								{% if PRIVATE_MESSAGE_COUNT %}
-									<!-- Unread PM dot: below md the envelope button is hidden and PMs live in this menu -->
+									{# Unread PM dot: below md the envelope button is hidden and PMs live in this menu #}
 									<span class="absolute -top-0.5 -end-0.5 h-3 w-3 c-status-dot rounded-full bg-red-600 ring-2 ring-white dark:ring-slate-900 md:hidden" aria-hidden="true"></span>
 								{% endif %}
 							</div>
@@ -237,7 +226,6 @@
 							</span>
 							{{ Icon('font', 'chevron-down', '', true, 'w-4 h-4 text-slate-400') }}
 						</button>
-						<!-- Profile Dropdown Panel (Framework-free toggle) -->
 						<div id="user-menu" class="hidden absolute end-0 mt-2 w-56 max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain [&_:focus-visible]:-outline-offset-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl py-1 z-50 duration-150">
 							<div class="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
 								<p class="text-xs text-slate-500 dark:text-slate-400">{{ lang('LOGGED_IN_AS') }}</p>
@@ -268,7 +256,7 @@
 								</a>
 							{% endif %}
 							{% EVENT navbar_header_profile_list_after %}
-							<!-- Colour scheme switch: each click cycles light -> dark -> auto (follows the system setting) -->
+							{# Colour scheme switch: cycles light -> dark -> auto #}
 							<div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
 							{% set colour_schemes = [
 								{'value': 'light', 'icon': 'sun', 'label': lang('COLOUR_SCHEME_LIGHT')},
@@ -296,7 +284,6 @@
 					</div>
 					{% EVENT navbar_header_user_profile_append %}
 				{% elseif not S_IS_BOT %}
-					<!-- Login and Reg Buttons -->
 					<div class="flex items-center gap-2">
 						<a href="{{ U_LOGIN_LOGOUT }}" class="c-button-secondary">
 							{{ lang('LOGIN_LOGOUT') }}
@@ -310,7 +297,6 @@
 					</div>
 				{% endif %}
 
-				<!-- Mobile Main Menu Trigger -->
 				<button id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden p-2 relative after:absolute [@media(pointer:coarse)]:after:-inset-1 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-all">
 					<span class="sr-only">{{ lang('NAVIGATION') }}</span>
 					<span id="hamburger-icon" class="block">{{ Icon('font', 'bars', '', true, 'h-5 w-5') }}</span>
@@ -320,7 +306,7 @@
 		</div>
 	</div>
 
-	<!-- Mobile Menu Panels (Framework-free) -->
+	{# Phone menu #}
 	{#- The header is sticky, so a long menu (quick links, search, user links) would run past the
 	    bottom of a landscape phone with no way to scroll to logout: it scrolls itself instead,
 	    within the viewport below the 4rem header bar. -#}
@@ -336,7 +322,6 @@
 			{% endif %}
 		</div>
 
-		<!-- Mobile Quick Links: same items as the desktop dropdown -->
 		<div class="px-2 py-1.5 border-t border-slate-100 dark:border-slate-800 mt-1">
 			<p class="px-4 pt-1.5 pb-1 text-2xs uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400">{{ lang('QUICK_LINKS') }}</p>
 			<ul class="quick-links-contents">
@@ -345,7 +330,6 @@
 			</ul>
 		</div>
 
-		<!-- Mobile Quick Search -->
 		{% if S_DISPLAY_SEARCH and not S_IN_SEARCH %}
 			<div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 mt-1">
 				<form action="{{ U_SEARCH }}" method="get" role="search" aria-label="{{ lang('SEARCH') }}" class="relative">
@@ -362,7 +346,6 @@
 			</div>
 		{% endif %}
 
-		<!-- Mobile session actions -->
 		<div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 mt-1 space-y-1">
 			{% if S_REGISTERED_USER %}
 				<a href="{{ U_LOGIN_LOGOUT }}" accesskey="x" class="block px-3 py-2.5 rounded-lg text-base font-medium text-red-600 dark:text-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20 dark:hover:text-red-400">
@@ -388,7 +371,7 @@
     puts here sits on the page background, not on the brand band. -#}
 {% EVENT overall_header_headerbar_before %}
 
-<!-- Site Hero Band. Overridable wholesale by a child style; see the S_SITE_HERO note above. -->
+{# Site hero band. A child style can override it wholesale; see S_SITE_HERO above. #}
 {% block site_hero %}
 	{% if S_SITE_HERO %}
 		<div id="site-hero" class="c-site-hero border-b border-slate-200/60 dark:border-slate-800/60">
@@ -408,7 +391,6 @@
 {% endblock site_hero %}
 {% EVENT overall_header_headerbar_after %}
 
-<!-- Navigational Link / Breadcrumb Landmark -->
 {% set MICRODATA = 'itemtype="https://schema.org/ListItem" itemprop="itemListElement" itemscope' %}
 {% set navlink_position = 1 %}
 <nav id="nav-breadcrumbs" aria-label="{{ lang('BREADCRUMBS') }}" class="bg-slate-100/50 dark:bg-slate-900/40 border-b border-slate-200/40 dark:border-slate-800/20 py-3.5 transition-colors">

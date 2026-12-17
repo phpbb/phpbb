@@ -3,7 +3,6 @@
 {% block content %}
 {% set card = 'bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm' %}
 
-<!-- Topic header: title, topic search, moderators, then the forum rules -->
 <div class="mb-6 space-y-4">
 	<div class="p-6 {{ card }}">
 		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -79,7 +78,6 @@
     first unread post): then "First unread post" would jump nowhere and the divider would separate
     nothing, so both are left out; the dots on the unread posts remain. -#}
 {% set unread_from_top = (loops.postrow|first).S_FIRST_UNREAD ?? false %}
-<!-- Top action bar: first unread, post count and pagination; then member tools, moderation and the primary action -->
 <div class="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-4 mb-6">
 	{% if loops.pagination or TOTAL_POSTS %}
 		<div class="flex items-center gap-3 [@media(pointer:coarse)]:gap-y-5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
@@ -186,14 +184,13 @@
 
 {% EVENT viewtopic_body_poll_after %}
 
-<!-- Posts -->
 <div class="space-y-6">
 	{% for postrow in loops.postrow %}
 		{% EVENT viewtopic_body_postrow_post_before %}
 		{% if postrow.S_FIRST_UNREAD %}
-			{# Where reading resumes: one divider above the first unread post (marc chose this, option C,
-			   2026-10-14); each unread post then only carries a dot before its number. It is also the
-			   #unread target of "First unread post" and of view=unread (theme.js reads data-url). #}
+			{# Where reading resumes: one divider above the first unread post; each unread post then only
+			   carries a dot. Also the #unread target of "First unread post" and of view=unread
+			   (theme.js reads data-url). #}
 			{% if loop.first %}
 				{# First post on the page: no divider (see unread_from_top), only the #unread target #}
 				<a id="unread" class="anchor block scroll-mt-24 [&+*]:!mt-0"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
@@ -223,7 +220,6 @@
 			class="post scroll-mt-24 focus:outline-none {{ card }} overflow-hidden transition-shadow duration-200 hover:shadow-md{% if postrow.S_UNREAD_POST %} unreadpost{% endif %}{% if postrow.S_POST_REPORTED %} reported{% endif %}{% if postrow.S_POST_DELETED %} deleted{% endif %}{% if postrow.POSTER_WARNINGS %} warned{% endif %}">
 			<div class="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
-				<!-- Poster profile -->
 				<div id="profile{{ postrow.POST_ID }}" class="w-full md:w-56 p-5 shrink-0 bg-slate-50/50 dark:bg-slate-900/30 flex flex-row md:flex-col items-center md:items-start justify-between md:justify-start gap-4">
 					<div class="flex md:flex-col items-center md:items-start gap-3 w-full">
 						<div class="relative shrink-0">
@@ -234,8 +230,7 @@
 									<img src="{{ postrow.POSTER_AVATAR.src }}" loading="lazy" width="{{ postrow.POSTER_AVATAR.width }}" height="{{ postrow.POSTER_AVATAR.height }}" alt="{{ postrow.POSTER_AVATAR.username }}" class="w-full h-full object-cover" />
 								</span>
 							{% elseif postrow.POSTER_AVATAR.id %}
-								{#- Initial tile tinted by id, as on every page (avatar.html). No frame: the tint already sets it
-								    off the column, and a wrapper border made it 4px larger than an image avatar (fourteenth audit). -#}
+								{#- Initial tile tinted by id (avatar.html). No frame, so it is the same size as an image avatar. -#}
 								{% include 'avatar.html' with {'avatar_data': postrow.POSTER_AVATAR, 'username': postrow.POST_AUTHOR, 'avatar_size': 'w-12 h-12 md:w-16 md:h-16 text-lg md:text-xl', 'avatar_alt_empty': true} only %}
 							{% else %}
 								<span class="w-12 h-12 md:w-16 md:h-16 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center font-bold text-lg md:text-xl text-slate-600 dark:text-slate-300 select-none">
@@ -275,7 +270,7 @@
 						</div>
 					</div>
 
-					<!-- Poster details: posts, joined, warnings, custom profile fields (hidden on phones) -->
+					{# Poster details (hidden on phones) #}
 					<dl class="hidden md:block w-full border-t border-slate-100 dark:border-slate-800/80 pt-4 mt-1 space-y-2 text-xs text-slate-500 dark:text-slate-400">
 						{% if postrow.POSTER_POSTS != '' %}
 							<div class="profile-posts flex items-center justify-between gap-2">
@@ -310,7 +305,6 @@
 						{% EVENT viewtopic_body_postrow_custom_fields_after %}
 					</dl>
 
-					<!-- Contact: PM, email, website and contact profile fields as a row of icon buttons -->
 					{% EVENT viewtopic_body_contact_fields_before %}
 					{% if not S_IS_BOT and postrow.contact|length %}
 						<div class="profile-contact hidden md:flex flex-wrap gap-1.5 [@media(pointer:coarse)]:gap-3 w-full pt-3 border-t border-slate-100 dark:border-slate-800/80" role="group" aria-label="{{ postrow.CONTACT_USER }}">
@@ -343,7 +337,6 @@
 					{% EVENT viewtopic_body_contact_fields_after %}
 				</div>
 
-				<!-- Post content -->
 				<div id="post_content{{ postrow.POST_ID }}" class="flex-1 p-5 md:p-6 flex flex-col justify-between min-w-0">
 					<div>
 						{# Moderation notices sit above everything else in the post, so they can't be missed #}
@@ -390,7 +383,6 @@
 							{% endif %}
 						{% endif %}
 
-						<!-- Post meta: unread dot, number, author, date, then the post buttons -->
 						{% EVENT viewtopic_body_postrow_post_details_before %}
 						{#- The post details and the action buttons share a row; where both don't fit (phones,
 						    where the buttons widen their gaps for touch), the buttons wrap to a row of their
@@ -458,7 +450,6 @@
 							{% EVENT viewtopic_body_post_buttons_list_after %}
 						</div>
 
-						<!-- Post subject, with the post icon in front -->
 						{% EVENT viewtopic_body_post_subject_before %}
 						{#- A post can have no subject (imports, API posts): no heading then, rather than an empty one with an empty link. The article's aria-label already names it. -#}
 						{% if postrow.POST_SUBJECT or postrow.POST_ICON_IMG %}
@@ -476,7 +467,7 @@
 						</div>
 						{% EVENT viewtopic_body_postrow_content_after %}
 
-						<!-- Attachments not placed inline: image tiles first, then files (see attachment.html) -->
+						{# Attachments not placed inline: image tiles first, then files (see attachment.html) #}
 						{% if postrow.S_HAS_ATTACHMENTS %}
 							{#- A labelled group, not a region with a heading: every post has one, which would repeat the landmark, and on a post without a subject an <h3> would follow the <h1> -#}
 							<div class="attachbox mt-6" role="group" aria-labelledby="attachments-{{ postrow.POST_ID }}">
@@ -539,7 +530,7 @@
 	{% endfor %}
 </div>
 
-<!-- Quick reply: one line at rest, grows into the editor on focus or once it holds text -->
+{# Quick reply: one line at rest, grows on focus or once it holds text #}
 {% if S_QUICK_REPLY %}
 	<form method="post" action="{{ U_QR_ACTION }}" id="qr_postform" class="mt-6">
 		{% EVENT quickreply_editor_panel_before %}
@@ -572,7 +563,6 @@
 	</form>
 {% endif %}
 
-<!-- Bottom posting controls -->
 {% EVENT viewtopic_body_topic_actions_before %}
 <div class="flex items-center justify-end gap-2 mt-8 flex-wrap">
 	{% EVENT viewtopic_buttons_bottom_before %}
@@ -580,7 +570,6 @@
 	{% EVENT viewtopic_buttons_bottom_after %}
 </div>
 
-<!-- Lower board navigation: pagination, post count and sort options; back to the forum -->
 <div class="flex items-center justify-between gap-4 [@media(pointer:coarse)]:gap-y-5 mt-4 flex-wrap">
 	{% if loops.pagination or TOTAL_POSTS %}
 		<div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">

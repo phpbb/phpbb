@@ -1,16 +1,9 @@
 {% extends "base.html.twig" %}
 
 {#
-	Help pages: the FAQ (app.php/help/faq) and the BBCode guide (app.php/help/bbcode), plus any
-	help page an extension adds. The counterpart of prosilver's faq_body.html.
-
-	A card with the title and an index of every question, grouped by block; then one card per
-	block with its questions and answers. Anchors keep prosilver's f{block}r{row} ids, so links
-	into the FAQ from elsewhere still land. prosilver splits the index into two columns at
-	SWITCH_COLUMN; here CSS columns balance it instead, so that flag is not used.
-
-	Answers are language strings with HTML (links, <strong>, BBCode examples), and in the
-	BBCode guide rendered quotes and code boxes: they sit in .content so the post styles apply.
+	Help pages: the FAQ, the BBCode guide and any help page an extension adds. Anchors keep
+	prosilver's f{block}r{row} ids, so links into the FAQ still land; CSS columns balance the
+	index, so SWITCH_COLUMN is not used. Answers sit in .content so the post styles apply.
 #}
 {% block content %}
 	{% set card = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm' %}

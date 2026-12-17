@@ -1,14 +1,11 @@
-<!-- Global Board Footer Area -->
 <footer id="page-footer" class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors py-10 mt-auto{% if definition.HAS_BACK_TO_TOP %} c-footer-back-to-top{% endif %}" role="contentinfo">
 	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		{#- prosilver's footer breadcrumb events (navbar_footer.html), which sit around a "Board
-		    index" crumb there. Neptune leaves that crumb out (marc, 2026-10-17: noise next to the
-		    header breadcrumbs), so the row only exists when an extension fills one of the events. -#}
+		{#- prosilver's footer breadcrumb events. Neptune has no footer breadcrumb, so the row only
+		    exists when an extension fills one of the events. -#}
 		{% set footer_crumbs %}{% EVENT overall_footer_breadcrumb_prepend %}{% EVENT overall_footer_breadcrumb_append %}{% endset %}
 		{% if footer_crumbs|trim %}
 			<div class="breadcrumbs flex flex-wrap items-center gap-2 pb-6 mb-8 border-b border-slate-100 dark:border-slate-800/60 text-sm text-slate-500 dark:text-slate-400">{{ footer_crumbs }}</div>
 		{% endif %}
-		<!-- Link Utilities Grid -->
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-slate-100 dark:border-slate-800/60">
 			<div>
 				<ul class="space-y-2 [@media(pointer:coarse)]:space-y-0 text-sm text-slate-500 dark:text-slate-400">
@@ -40,7 +37,6 @@
 			</div>
 		</div>
 
-		<!-- Copyright, legal links and timezone -->
 		<div class="copyright [&_.footer-copyright_a]:font-semibold [&_.footer-copyright_a]:underline [&_.footer-copyright_a]:underline-offset-2 pt-8 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
 			<div class="space-y-1.5 [@media(pointer:coarse)]:space-y-4 text-center sm:text-start leading-relaxed">
 				{% EVENT overall_footer_copyright_prepend %}
@@ -102,12 +98,9 @@
 {% EVENT overall_footer_after %}
 
 {#
-	Markup for phpbb.alert(), cloned by theme.js for every alert. The counterpart of prosilver's
-	#phpbb_alert in overall_footer.html, including its data-l-* strings, so the text is translated
-	and the Tailwind classes live in a template.
-	A <dialog> opened with showModal(), so the page behind it is inert and focus stays inside
-	(main.css .c-alert-dialog draws the backdrop). The dialog has no padding of its own: a click
-	that lands on the dialog element itself is a click on the backdrop.
+	Markup for phpbb.alert(), cloned by theme.js for every alert, with prosilver's data-l-*
+	strings. A <dialog> opened with showModal(); it has no padding, so a click on the dialog
+	element itself is a click on the backdrop.
 #}
 <template id="phpbb_alert" data-l-loading="{{ lang('LOADING')|e('html_attr') }}" data-l-err="{{ lang('ERROR')|e('html_attr') }}" data-l-timeout-processing-req="{{ lang('TIMEOUT_PROCESSING_REQ')|e('html_attr') }}">
 	<dialog class="phpbb-alert c-alert-dialog" role="alertdialog" aria-labelledby="phpbb_alert_title" aria-describedby="phpbb_alert_text">
@@ -149,10 +142,8 @@
 	</dialog>
 </template>
 
-<!-- Load Theme Javascript handling interactivity. This has to stay in front of the
-	 scripts queued via INCLUDEJS as it provides the minimal phpbb helpers that core
-	 scripts such as webpush.js expect to find. webpush.js itself is queued by
-	 ucp_notifications_webpush.html and output with definition.SCRIPTS below. -->
+{# theme.js must come before the scripts queued via INCLUDEJS: it provides the phpbb helpers
+   that core scripts such as webpush.js expect. #}
 <script src="{{ T_THEME_PATH }}/theme.js?assets_version={{ T_ASSETS_VERSION }}"></script>
 
 {{ definition.SCRIPTS }}

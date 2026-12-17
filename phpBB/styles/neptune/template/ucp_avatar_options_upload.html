@@ -1,15 +1,10 @@
 {#
-	Upload driver: file field plus the crop dialog (option B, decided 2026-09-28).
+	Upload driver: file field plus the crop dialog.
 
-	Without JavaScript the file is posted as chosen with the form's Submit, and the server checks
-	its dimensions. With JavaScript, choosing an image opens #avatar-cropper, a native <dialog>
-	(full screen on small screens). Its Submit crops, resamples and saves in one step, so there is
-	no separate "apply, then submit": on the profile page as an AJAX request that ucp_profile
-	answers with JSON, on the group page by handing the cropped file to the group form.
-	Closing the dialog discards the chosen file.
-
-	Cropper.js and Hermite are plain scripts; prosilver's jquery-cropper.js and
-	phpbb-avatars.js need jQuery, which neptune does not load, so theme/avatars.js replaces both.
+	Without JavaScript the file is posted as chosen and the server checks its dimensions. With
+	JavaScript (theme/avatars.js), choosing an image opens #avatar-cropper, whose Submit crops,
+	resamples and saves in one step: on the profile page as an AJAX request, on the group page by
+	handing the cropped file to the group form. Closing the dialog discards the chosen file.
 #}
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
 	<div class="sm:col-span-1">

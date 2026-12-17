@@ -1,11 +1,7 @@
-{# Post list sort controls. Lives next to the pagination rather than with the topic
-   tools, because it describes how the post list is displayed, not the topic itself.
-   Must be rendered inside a <form>, which supplies the submit target.
-
-   The <select> elements come from phpBB fully rendered, so they are styled from main.css
-   (.display-options select); each one is wrapped so a chevron icon can sit on top of it.
-   While a time filter is active (S_SORT_DAYS, set by viewforum) the trigger is marked, so
-   a filtered list is not mistaken for missing topics. #}
+{# Sort controls, next to the pagination. Must be rendered inside a <form>.
+   Core renders the <select>s, so main.css styles them (.display-options select); each is wrapped
+   so a chevron can sit on top. While a time filter is active (S_SORT_DAYS) the trigger is marked,
+   so a filtered list isn't mistaken for missing topics. #}
 {% macro sort_field(label, select) %}
 	<label class="block">
 		<span class="block mb-1 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ label }}</span>

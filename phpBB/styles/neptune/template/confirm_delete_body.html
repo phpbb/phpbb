@@ -1,19 +1,13 @@
 {% extends "confirm_body.html" %}
 
 {#
-	Delete confirm for topics and posts: MCP (mcp_main.php delete topics / posts, mcp_queue.php
-	deleting already soft-deleted items) and the delete button on a post (functions_posting.php
-	phpbb_handle_post_delete()).
+	Delete confirm for topics and posts (MCP, and the delete button on a post).
 
-	- "Delete permanently" checkbox only when the item isn't soft-deleted yet and the user may
-	  do both (S_ALLOWED_DELETE and S_ALLOWED_SOFTDELETE). Otherwise core decides and sends
-	  delete_permanent as a hidden field. Its explain text is a ready template var
-	  (DELETE_TOPIC_PERMANENTLY_EXPLAIN / DELETE_POST_PERMANENTLY_EXPLAIN), not a lang key.
-	  S_CHECKED_PERMANENT is a ready ' checked="checked"' string.
-	  The delete button on a post (posting.php) doesn't set the explain var at all — prosilver
-	  shows an empty line there — so Neptune falls back to the same language string for 1 item.
-	- Reason field (shown on the soft-deleted post) unless S_SHADOW_TOPICS (only shadow topics
-	  selected: nothing to explain).
+	- "Delete permanently" only when the item isn't soft-deleted yet and the user may do both;
+	  otherwise core sends delete_permanent as a hidden field. The explain text is a template var
+	  (DELETE_TOPIC/POST_PERMANENTLY_EXPLAIN); posting.php doesn't set it, so the language string
+	  for one item stands in. S_CHECKED_PERMANENT is a ready ' checked="checked"' string.
+	- Reason field unless S_SHADOW_TOPICS (only shadow topics selected).
 	- The Yes button is red: whatever is chosen, content goes away.
 #}
 {% block confirm_icon %}

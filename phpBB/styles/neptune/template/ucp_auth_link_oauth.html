@@ -1,4 +1,3 @@
-<!-- phpBB Neptune: ucp_auth_link_oauth.html -->
 {% for oauth in loops.oauth %}
 	<form id="ucp_oauth_{{ oauth.SERVICE_ID }}" method="post" action="{{ S_UCP_ACTION }}" class="space-y-3 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
 		<h3 id="oauth-title-{{ oauth.SERVICE_ID }}" class="text-sm font-black text-slate-800 dark:text-white">{{ oauth.SERVICE_NAME }}</h3>

@@ -1,7 +1,5 @@
-{# phpBB 3.3.x / 4.x Modern Tailwind Style: notification_dropdown.html #}
 <div id="notification-menu" class="dropdown dropdown-extended dropdown-up notification-menu fixed start-2 end-2 top-[4.5rem] w-auto max-w-none sm:absolute sm:start-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[380px] sm:max-w-[380px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-50 overflow-hidden leading-normal text-slate-800 dark:text-slate-100 hidden" role="region" aria-label="{{ lang('NOTIFICATIONS') }}">
 	<div class="dropdown-contents relative z-10 flex flex-col max-h-[calc(100vh-5.5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
-		<!-- Notification Header Bar: NOTIFICATIONS (left) & Settings • Mark all read (right) -->
 		<div class="header flex items-center justify-between px-4 py-2.5 bg-slate-100/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 select-none">
 			<h2 class="text-2xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-100 font-sans">
 				{{ lang('NOTIFICATIONS') }}
@@ -15,9 +13,7 @@
 			</div>
 		</div>
 
-		<!-- Web push subscribe bar. Only shown while the user is not subscribed: webpush.js
-			 toggles the "hidden" class on the two buttons, theme.js hides the whole bar as
-			 soon as the subscribe button is hidden. -->
+		{# Web push subscribe bar, only while not subscribed: theme.js hides it with the subscribe button #}
 		{% if NOTIFICATIONS_WEBPUSH_ENABLE and notification_types is not defined %}
 			<div class="webpush-subscribe px-3.5 py-2.5 bg-brand-50/60 dark:bg-brand-500/[0.07] border-b border-brand-200 dark:border-brand-500/30 flex items-center justify-between gap-2.5">
 				<div class="flex items-center gap-2.5 min-w-0">
@@ -34,9 +30,8 @@
 					</div>
 				</div>
 
-				<!-- Accessible Switch Toggle Buttons. Tracks clear 3:1 against the bar: off is slate-500
-				     (4.5:1 on the brand-50/60 tint over white; dark measured live), on is brand-600 / brand-500 in dark (4.8 / 4.0:1).
-				     On touch screens the 36x20 switch grows a 60x44 hit area. -->
+				{# Switch: the track clears 3:1 against the bar in both states. On touch screens the 36x20
+				   switch grows a 60x44 hit area. #}
 				<button type="button" role="switch" aria-checked="false" id="subscribe_webpush" name="subscribe_webpush"
 						class="notification-subscribe-toggle relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-500 after:absolute [@media(pointer:coarse)]:after:-inset-3 transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
 						title="{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE') }}" aria-label="{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE') }}"
@@ -53,7 +48,6 @@
 			</div>
 		{% endif %}
 
-		<!-- Notification Items List with Avatar, Subject, Forum, and Timestamp -->
 		<ul class="notification-list divide-y divide-slate-100 dark:divide-slate-800 max-h-80 min-h-0 flex-auto overflow-y-auto overscroll-contain list-none p-0 m-0">
 			{% if not loops.notifications|length %}
 				<li class="no_notifications p-6 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -63,7 +57,6 @@
 
 			{% for notification in loops.notifications %}
 				<li{% if notification.UNREAD %} data-notification-unread{% endif %} class="relative transition-colors duration-150 flex items-start gap-3 p-3.5 hover:bg-sky-100/40 dark:hover:bg-slate-800/70{% if notification.URL %} cursor-pointer{% endif %} {% if notification.UNREAD %}bg-sky-50/70 dark:bg-sky-950/25{% else %}bg-white dark:bg-slate-900{% endif %}{% if notification.STYLING %} {{ notification.STYLING }}{% endif %}">
-					<!-- Circular Avatar with User Initial or Avatar Image -->
 					<div class="flex-shrink-0 mt-0.5">
 						{% if notification.AVATAR.src %}
 							<img src="{{ notification.AVATAR.src }}" width="{{ notification.AVATAR.width }}" height="{{ notification.AVATAR.height }}" alt="" loading="lazy" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover">
@@ -77,15 +70,11 @@
 						{% endif %}
 					</div>
 
-					{#- Notification text, as core prepares it (notification/type/base.php prepare_for_display()):
-					    FORMATTED_TITLE, then REFERENCE (already quoted, usually the subject), FORUM and REASON
-					    (both arrive with their own "<em>Forum:</em>" / "<em>Reason:</em>" label), then TIME.
-					    The title and reference are one link, stretched over the whole row like prosilver's
-					    notification-block. An unread item links to U_MARK_READ, which marks it read and then
-					    redirects to URL; linking to URL directly left types whose target page doesn't mark
-					    them read (group requests, reports, update notices) unread for good. With JS, theme.js
-					    marks it read in the background and follows data-real-url instead, as prosilver
-					    does: core's redirect sends URL's "&amp;" unescaped into the Location header. -#}
+					{#- Notification text as core prepares it (prepare_for_display()): FORMATTED_TITLE, then
+					    REFERENCE, FORUM and REASON (with their own labels), then TIME. Title and reference are one
+					    link, stretched over the whole row. An unread item links to U_MARK_READ, which marks it
+					    read and redirects to URL, since some target pages don't mark it read themselves; theme.js
+					    marks it read in the background and follows data-real-url instead. -#}
 					<div class="notification-text flex-1 min-w-0 text-xs leading-snug">
 						{% if notification.URL %}
 						<a href="{{ notification.UNREAD ? notification.U_MARK_READ : notification.URL }}"{% if notification.UNREAD %} data-real-url="{{ notification.URL }}"{% endif %} class="group block focus:outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-500">
@@ -110,7 +99,6 @@
 						</p>
 					</div>
 
-					<!-- Unread Indicator & Mark Read Button -->
 					{% if notification.UNREAD %}
 						<a href="{{ notification.U_MARK_READ }}" class="mark_read relative z-10 flex-shrink-0 flex items-center justify-center w-11 h-11 -my-3 -me-2.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors" title="{{ lang('MARK_READ') }}" aria-label="{{ lang('MARK_READ') }}" data-ajax="notification.mark_read">
 							<span class="c-status-dot w-2 h-2 rounded-full bg-brand-600 block"></span>
@@ -121,7 +109,6 @@
 		</ul>
 
 		{% EVENT notification_dropdown_footer_before %}
-		<!-- Notification Footer Bar: See All Link -->
 		<div class="footer px-4 py-2.5 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 text-center">
 			<a href="{{ U_VIEW_ALL_NOTIFICATIONS }}" class="c-hit text-xs font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 hover:underline transition-colors">
 				{{ lang('SEE_ALL') }}

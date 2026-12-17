@@ -26,7 +26,6 @@
 <article id="post-{{ MESSAGE_ID }}" class="post pm has-profile bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden mt-4">
 	<div class="inner flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x rtl:divide-x-reverse divide-slate-100 dark:divide-slate-800">
 
-		<!-- Author panel -->
 		<aside class="postprofile w-full md:w-56 flex-shrink-0 p-5 bg-slate-50/50 dark:bg-slate-900/30 space-y-4" id="profile{{ MESSAGE_ID }}">
 			<div class="{% if RANK_TITLE or RANK_IMG %}has-profile-rank{% else %}no-profile-rank{% endif %} has-avatar flex flex-row md:flex-col items-center md:items-start gap-3">
 				<div class="avatar-container relative flex-shrink-0">
@@ -137,7 +136,6 @@
 			</dl>
 		</aside>
 
-		<!-- Message column -->
 		<div class="postbody flex-1 min-w-0 p-5 md:p-6 space-y-4">
 			<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
 				<h3 class="first text-base sm:text-lg font-black text-slate-800 dark:text-white tracking-tight break-words">{{ SUBJECT }}</h3>

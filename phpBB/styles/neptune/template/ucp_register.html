@@ -1,7 +1,6 @@
 {% extends "base.html.twig" %}
 
 {% block content %}
-	<!-- phpBB Neptune: ucp_register.html -->
 	<div class="max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
 
 
@@ -15,9 +14,9 @@
 		{% endif %}
 
 		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }}{% if LANG_OPTIONS %} data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}"{% endif %} class="space-y-6">
-			{#- The form's first submit button is what Enter clicks without JavaScript. The language Go
-			    button now comes before Submit, so a hidden copy of Submit goes first. Submit has no
-			    .default-submit-action: that class makes theme.js swallow plain Enter, for posting forms. -#}
+			{#- Enter without JavaScript clicks the form's first submit button, and the language Go button
+			    comes before Submit, so a hidden copy of Submit goes first. No .default-submit-action:
+			    that class makes theme.js swallow plain Enter, for posting forms. -#}
 			{% if LANG_OPTIONS %}<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="sr-only" tabindex="-1" aria-hidden="true" />{% endif %}
 
 			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">

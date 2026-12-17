@@ -1,12 +1,8 @@
 {#
-	External-account login (OAuth), included by login_body.html below the password form when
-	an OAuth provider has a key and secret in the ACP. The counterpart of prosilver's
-	login_body_oauth.html; marc chose "B, compact row" on 2026-10-14.
-
-	A label, then one small button per service: the logo and the service name. The logo comes
-	from the service id at the end of LOGIN_URL (…/user/oauth/login/google); a service without
-	a Font Awesome logo (Bitly, or one an extension adds) gets a plain sign-in icon.
-	LOGIN_EXTERNAL_ACCOUNT is a new string in language/en/common.php (see the project note neptune-core-changes.md).
+	External-account login (OAuth), below the password form when a provider is configured in the
+	ACP. One small button per service; the logo comes from the service id at the end of LOGIN_URL,
+	and a service without a Font Awesome logo gets a plain sign-in icon.
+	LOGIN_EXTERNAL_ACCOUNT is a new string in language/en/common.php.
 #}
 {% set brand_icons = {
 	'google':   {icon: 'google', classes: 'fab text-[#4285F4]'},

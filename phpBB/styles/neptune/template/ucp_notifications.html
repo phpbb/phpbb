@@ -56,9 +56,8 @@
 											</div>
 										</td>
 										<td class="mark p-3.5 pe-4 w-20 text-end align-middle">
-											{#- Read rows leave the cell empty: a tick under "Mark read" looked like a checked box
-											    (2026-10-18, marc). Unread rows carry the tint, the avatar dot, the darker title
-											    and this checkbox, whose name says what it marks. -#}
+											{#- Read rows leave the cell empty, as a tick under "Mark read" looks like a checked box. Unread
+											    rows carry this checkbox, whose name says what it marks. -#}
 											{% if notification_list.UNREAD %}
 												<input type="checkbox" name="mark[]" value="{{ notification_list.NOTIFICATION_ID }}" class="c-check" aria-label="{{ lang('MARK_READ') ~ lang('COLON') }} {{ notification_list.FORMATTED_TITLE|striptags|replace({'"': '&quot;'}) }}" />
 											{% endif %}

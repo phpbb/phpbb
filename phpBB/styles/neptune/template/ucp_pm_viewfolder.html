@@ -1,8 +1,7 @@
 {% extends "base.html.twig" %}
 
-{#- PM folder view, ported from prosilver's ucp_pm_viewfolder.html (2026-10-16, full audit P0).
-    Layout B (marc, 2026-10-16): the topic rows of viewforum. A read/unread tile, the subject with
-    its status tag, a "by … » time" line (outbox and sent: "To …"), and the mark box at the end.
+{#- PM folder view, in the topic-row layout of viewforum: a read/unread tile, the subject with its
+    status tag, a "by … » time" line (outbox and sent: "To …"), and the mark box at the end.
     ucp_pm_message_header.html opens <form id="viewfolder"> and the panel; the panel is closed
     here, the form by ucp_pm_message_footer.html. The CSV options page (PROMPT) has its own form. -#}
 {% block content %}

@@ -1,11 +1,7 @@
-{# One attachment, rendered by core through parse_attachments() for both places a file shows up:
-   inline in the message ([attachment] BBCode) and in the attachment box under a post.
-
-   In the box (viewtopic_body.html, `.c-attachbox`) the wrapper around each file uses
-   `display: contents`, so the root elements below are grid items there: images become
-   tiles in the grid, while files, audio and video span the full width and are ordered
-   after the images (`col-span-full order-last`). Both utilities are inert outside a grid,
-   so the same markup works inline in the message. #}
+{# One attachment, from core's parse_attachments(): inline in the message and in the attachment
+   box under a post. In the box (`.c-attachbox`) the wrapper uses `display: contents`, so these
+   elements are grid items: images become tiles, while files, audio and video span the full width
+   after them (`col-span-full order-last`). Both utilities are inert outside a grid. #}
 {% EVENT attachment_file_before %}
 
 {% for file in loops._file %}

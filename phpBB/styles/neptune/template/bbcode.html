@@ -1,17 +1,12 @@
 <!--
-	phpBB Neptune: bbcode.html
-
 	Read by core's text formatter (phpbb/textformatter/s9e/factory.php), not by Twig: only the
-	BEGIN/END blocks below are used. Without this file Neptune fell back to the shared default
-	(prosilver's markup), which carries inline onclick handlers. Here every behaviour is a data-*
-	hook handled by theme.js ("BBCode output"), and the look lives in main.css under
-	":where(.content, .signature)", so the classes below stay semantic.
+	BEGIN/END blocks are used. Behaviour comes from data-* hooks handled by theme.js ("BBCode
+	output") and the look from main.css, so the classes stay semantic.
 
-	Which blocks core actually uses depends on the style's bbcode_bitfield: with the default
-	bitfield that is quote, url, code, list and attachment; the others fall back to core's own
-	templates. They are kept here in case a board enables them.
+	With the default bbcode_bitfield core uses quote, url, code, list and attachment; the other
+	blocks are kept in case a board enables them.
 
-	After changing this file, purge the cache (ACP or cache/) so the renderer is rebuilt.
+	After changing this file, purge the cache so the renderer is rebuilt.
 -->
 <!-- BEGIN ulist_open --><ul style="list-style-type: {LIST_TYPE}"><!-- END ulist_open -->
 <!-- BEGIN ulist_open_default --><ul><!-- END ulist_open_default -->

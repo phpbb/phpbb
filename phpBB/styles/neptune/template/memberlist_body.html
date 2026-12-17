@@ -9,7 +9,6 @@
 {% endblock %}
 
 {% block content %}
-	<!-- phpBB Neptune: memberlist_body.html -->
 	<div class="space-y-6">
 		{% if S_IN_SEARCH_POPUP %}
 		<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm">
@@ -26,7 +25,6 @@
 				{% EVENT memberlist_body_page_header_after %}
 
 				{% if S_SHOW_GROUP %}
-					<!-- Group Information Header Banner -->
 					<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
 						<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 							<div class="space-y-2">
@@ -74,7 +72,6 @@
 						</div>
 					</div>
 				{% else %}
-					<!-- Standard Memberlist Page Header & Controls -->
 					{% EVENT memberlist_body_page_title_before %}
 					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 						<div>
@@ -102,10 +99,8 @@
 						</div>
 					</div>
 
-					<!-- Action Bar Top: Alphabetical Jump Index & Pagination Summary -->
-					{#- Always stacked: the letter strip and a one-line pager need more than the 1216px content
-					    width, so side by side one of them wrapped. The pager sat in ~300px and broke over
-					    two lines (2026-10-19, marc); from xl the letters did instead. -#}
+					{#- Always stacked: side by side, the letter strip and a one-line pager don't both fit, so one
+					    of them wrapped. -#}
 					<div class="action-bar bar-top flex flex-col justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
 						<div class="member-search flex items-center gap-1 flex-wrap text-xs">
 							{#- On touch every letter becomes a 44px box and the row wraps; on a mouse the compact strip stays. -#}
@@ -130,7 +125,6 @@
 				{% endif %}
 
 				{% if S_LEADERS_SET or not S_SHOW_GROUP or not loops.memberrow %}
-				<!-- Memberlist Directory Table -->
 				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 					<div class="inner overflow-x-auto">
 						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
@@ -160,11 +154,9 @@
 							{% endif %}
 
 							{% for memberrow in loops.memberrow %}
-							{#- Group view: members after the leaders get their own table. The leaders table is only
-							    open when the group has leaders (S_LEADERS_SET); closing it unconditionally broke the
-							    page for groups without leaders (full audit 2026-10-15, P1 2). As in prosilver: without
-							    leaders this is the only table and gets the sortable header; after leaders it gets a
-							    plain one, because the sort links are already in the leaders table. -#}
+							{#- Group view: members after the leaders get their own table. The leaders table is only open
+							    when the group has leaders (S_LEADERS_SET). As in prosilver: without leaders this is the
+							    only table and gets the sortable header; after leaders it gets a plain one. -#}
 							{% if S_SHOW_GROUP and not memberrow.S_GROUP_LEADER and not member_header_rendered %}
 							{% if S_LEADERS_SET %}
 							</tbody>
@@ -173,7 +165,6 @@
 				</div>
 				{% endif %}
 
-			<!-- Table for the group's members -->
 				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 					<div class="inner overflow-x-auto">
 						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
@@ -295,7 +286,6 @@
 				</div>
 
 				{% if S_IN_SEARCH_POPUP and not S_SELECT_SINGLE %}
-					<!-- Popup Bulk Selection Controls -->
 					<fieldset class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800">
 						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button c-button-primary c-button-sm" />
 						<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -312,7 +302,6 @@
 				{% endif %}
 
 				{% if S_IN_SEARCH_POPUP and not S_SEARCH_USER %}
-					<!-- Popup Display & Sorting Options -->
 					<fieldset class="display-options flex flex-wrap items-center justify-end gap-x-3 gap-y-2 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
 						<label for="sort_sk" class="text-slate-600 dark:text-slate-400 font-medium">
 							{{ lang('SELECT_SORT_METHOD') ~ lang('COLON') }}
@@ -332,7 +321,6 @@
 
 			</form>
 
-			<!-- Action Bar Bottom: Total Users & Pagination -->
 			<div class="action-bar bar-bottom flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
 				<div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
 					{{ TOTAL_USERS }}

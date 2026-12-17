@@ -26,12 +26,10 @@
 			<link rel="canonical" href="{{ U_CANONICAL }}">
 		{% endif %}
 
-		<!-- Font Awesome icons -->
 		<link id="font-awesome" href="{{ T_FONT_AWESOME_LINK }}" rel="stylesheet"{% if S_ALLOW_CDN %} data-fallback="{{ T_ASSETS_PATH ~ '/css/font-awesome.min.css' }}"{% endif %}>
 
-		<!-- Early dark theme detection to avoid FOUC (Flash of Unstyled Content). The only inline
-		     script in the style: it has to run before the first paint. It also flags the page for
-		     the phone menu collapse in theme.js (.js-nav-pending, see main.css). -->
+		{# Early dark theme detection, before the first paint. It also flags the page for the
+		   phone menu collapse in theme.js (.js-nav-pending, see main.css). #}
 		<script>
 			(function () {
 				document.documentElement.classList.add('js-nav-pending');
@@ -98,7 +96,6 @@
 
 <a id="top" class="top-anchor" accesskey="t"></a>
 
-<!-- Accessibility: Skip to Main Content Link -->
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400">
 	{{ lang('SKIP') }}
 </a>
@@ -108,12 +105,10 @@
 		{% include 'header.html' %}
 	{% endblock %}
 
-	{#- The four overall_* page-body events stay off simple pages (member-search popup, smilies,
-	    simple message), as in prosilver's simple_header/simple_footer, so an extension's banner
-	    never lands inside a popup (thirteenth audit). -#}
+	{#- The overall_* page-body events stay off simple pages, as in prosilver's simple_header /
+	    simple_footer, so an extension's banner never lands inside a popup. -#}
 	{% if not simple_page %}{% EVENT overall_header_page_body_before %}{% endif %}
 
-	<!-- Main Content Landmark -->
 	<main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 focus:outline-none">
 		{% if S_BOARD_DISABLED and S_USER_LOGGED_IN and (U_MCP or U_ACP) %}
 			<div id="information" class="rules mb-6 p-4 flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 text-sm text-amber-800 dark:text-amber-300">

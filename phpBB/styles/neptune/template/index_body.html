@@ -1,7 +1,6 @@
 {% extends "base.html.twig" %}
 
 {% block content %}
-	<!-- phpBB Neptune: index_body.html -->
 
 	{# The index has no visible page title, so the board name is its top-level heading #}
 	<h1 class="sr-only">{{ SITENAME }}</h1>
@@ -22,13 +21,12 @@
 
 	{% EVENT index_body_forumlist_body_before %}
 
-	<!-- Board Index Main Forum Categories -->
 	{% include 'forumlist_body.html' %}
 
 	{% EVENT index_body_forumlist_body_after %}
 
 	{% if not S_USER_LOGGED_IN and not S_IS_BOT %}
-		<!-- Quick Login Panel (guests only) -->
+		{# Quick login (guests only) #}
 		<div class="quick-login-block mt-6 p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm transition-colors duration-200">
 			<div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
 				<div class="flex items-center gap-2">
@@ -50,7 +48,6 @@
 					<legend class="sr-only">{{ lang('LOGIN_LOGOUT') }}</legend>
 
 					<div class="flex flex-col md:flex-row md:items-end gap-3 md:gap-4">
-						<!-- Username -->
 						<div class="flex-1 min-w-0">
 							<label for="username" class="block text-2xs uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
 								{{ lang('USERNAME') }}
@@ -64,7 +61,6 @@
 							</div>
 						</div>
 
-						<!-- Password -->
 						<div class="flex-1 min-w-0">
 							<label for="password" class="block text-2xs uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
 								{{ lang('PASSWORD') }}
@@ -78,7 +74,6 @@
 							</div>
 						</div>
 
-						<!-- Submit -->
 						<div class="md:flex-shrink-0">
 							<button type="submit" name="login" value="{{ lang('LOGIN') }}"
 								class="c-button-primary w-full md:w-auto">
@@ -112,7 +107,6 @@
 	{% EVENT index_body_stat_blocks_before %}
 
 	{% if S_DISPLAY_ONLINE_LIST %}
-		<!-- Active Bottom Session Panel: Who is Online -->
 		<div class="stat-block online-list p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-3.5 mt-6 transition-colors duration-200">
 			<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
 				{{ Icon('font', 'users', '', true, 'w-4 h-4 text-brand-500') }}

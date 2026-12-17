@@ -1,29 +1,18 @@
 {#
-	Avatar image, or an initial tile when the user has none.
-
-	Neptune counterpart of prosilver's avatar.html with the same parameters, so the core
-	includes keep working (UCP avatar page, group avatar, PM view):
+	Avatar image, or an initial tile when the user has none. Same parameters as prosilver's
+	avatar.html, so core's includes keep working:
 	  avatar_data  avatar array from the avatar helper (src, width, height, id, username)
 	  avatar_link  optional URL to wrap the avatar in
 	  username     optional name for the initial, defaults to avatar_data.username
 	  avatar_size  optional size and text classes for the initial tile, default 'size-16 text-xl'
 	  avatar_round optional, true for a round tile (header, notification dropdown)
-	  avatar_alt_empty optional, a Neptune extension (not a phpBB parameter). Screen readers only,
-	               no visual change. Set it where the user's name is already beside the avatar:
-	               an image gets alt="" and an initial tile is aria-hidden, instead of being
-	               labelled "User avatar", so the name is not read twice. Core's avatar() ignores
-	               its alt argument and always prints the data's own title, so the alt is
-	               emptied in its output. Do not combine it with avatar_link unless the link
-	               has other text: an image then has no name, and only a tile keeps its label
-	               in a link.
+	  avatar_alt_empty optional, Neptune only: where the name is already beside the avatar, an
+	               image gets alt="" and an initial tile is aria-hidden, so the name isn't read
+	               twice. Don't combine it with avatar_link unless the link has other text.
 
-	The image keeps its own width/height and is only capped by its container. The class
-	names .avatar and .avatar-placeholder are hooks for extensions and child styles; neither
-	theme/avatars.js nor main.css uses them.
-
-	Initial tiles are tinted by id like prosilver (id % 5, avatar-color-0 … 4, kept as a
-	hook class); group avatars (id "g…") stay neutral. Each tint pair clears 4.5:1. Every
-	initial tile in Neptune comes from here, so a member has one colour on every page.
+	.avatar and .avatar-placeholder are hooks for extensions and child styles. Initial tiles are
+	tinted by id as in prosilver (id % 5, avatar-color-0 … 4); group avatars (id "g…") stay
+	neutral. Each tint pair clears 4.5:1.
 #}
 {% set avatar_tag = avatar_link ? 'a' : 'span' %}
 {% if avatar_data.src %}

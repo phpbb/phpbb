@@ -1,10 +1,8 @@
 {% extends "base.html.twig" %}
 
-{#- Member profile, rebuilt from prosilver's memberlist_view.html (2026-10-16, full audit P1 1).
-    Layout A (marc, 2026-10-16): banner card. The avatar overlaps the banner; name, rank, group
-    switch and the contact actions sit below it. Then About, Contact and Activity sections, the
-    signature, and one Moderation strip for moderators and admins. All 16 of prosilver's
-    template events are kept. -#}
+{#- Member profile: a banner card with the avatar overlapping it; name, rank, group switch and
+    the contact actions below. Then About, Contact and Activity, the signature, and one
+    Moderation strip for moderators and admins. All of prosilver's template events are kept. -#}
 {% block content %}
 {% set section = 'rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-4 min-w-0' %}
 {% set section_title = 'text-sm font-bold text-slate-800 dark:text-white mb-3' %}
@@ -177,8 +175,7 @@
 
 			{#- Moderation: only for moderators and admins, kept apart from the member's own profile -#}
 			{% if has_moderation %}
-				{#- Bordered buttons: the default slate-100 fill was ~1.05:1 on this slate-50 section, so the
-				    buttons barely read as buttons (night audit P3, marc picked A). -#}
+				{#- Bordered buttons: a slate-100 fill barely reads on this slate-50 section. -#}
 				{% set mod_btn = 'c-button-secondary c-button-sm' %}
 				<section class="{{ section }} mt-4" aria-labelledby="profile-moderation">
 					<h2 id="profile-moderation" class="{{ section_title }}">{{ lang('MODERATE') }}</h2>

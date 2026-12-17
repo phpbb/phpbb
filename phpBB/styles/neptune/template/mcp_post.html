@@ -314,8 +314,7 @@
 				<section id="ip" class="space-y-4">
 					{{ ip_line(lang('THIS_POST_IP') ~ lang('COLON'), POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lang('LOOKUP_IP'), link) }}
 
-					{#- Side by side from xl: at lg each table is ~240px and "IP addresses this user has posted
-					    from" wrapped, so the two headers no longer lined up (2026-10-19). -#}
+					{#- Side by side from xl: at lg each table is too narrow and the two headers don't line up. -#}
 					<div class="grid gap-4 xl:grid-cols-2 items-start">
 						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
 							<div class="overflow-x-auto rounded-xl">

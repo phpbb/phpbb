@@ -1,4 +1,3 @@
-<!-- Loop over phpBB category partitions -->
 {% for forumrow in loops.forumrow %}
 	{% if (forumrow.S_IS_CAT and not forumrow.S_FIRST_ROW) or forumrow.S_NO_CAT %}
 		</div>
@@ -8,7 +7,6 @@
 	{% EVENT forumlist_body_category_header_before %}
 	{% if forumrow.S_IS_CAT or forumrow.S_FIRST_ROW or forumrow.S_NO_CAT %}
 		<div class="mb-6 overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors duration-200">
-		<!-- Category Title bar -->
 		<div class="p-4 sm:px-5 text-white flex items-center justify-between gap-4 bg-gradient-to-r rtl:bg-gradient-to-l from-brand-700 to-brand-600">
 			{% EVENT forumlist_body_category_header_row_prepend %}
 			<h2 class="text-sm sm:text-base font-black tracking-wider uppercase flex items-center gap-2.5 min-w-0">
@@ -24,7 +22,7 @@
 				{% endif %}
 			</h2>
 
-			<!-- Column headings, aligned with the stat columns of each forum row -->
+			{# Column headings, aligned with the stat columns of each forum row #}
 			<div class="hidden md:flex items-center gap-6 flex-shrink-0 text-2xs font-extrabold uppercase tracking-wider text-white">
 				<div class="flex items-center gap-6 text-center">
 					<div class="w-14">{{ lang('TOPICS') }}</div>
@@ -35,7 +33,6 @@
 			{% EVENT forumlist_body_category_header_row_append %}
 		</div>
 
-		<!-- Forums row listing container -->
 		<div class="divide-y divide-slate-100 dark:divide-slate-800/80">
 	{% endif %}
 	{% EVENT forumlist_body_category_header_after %}
@@ -43,11 +40,10 @@
 	{% if not forumrow.S_IS_CAT %}
 		{% EVENT forumlist_body_forum_row_before %}
 		{% if forumrow.S_IS_LINK %}
-			<!-- Redirect / External Link Forum Row -->
+			{# Redirect / external link forum #}
 			<div class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 p-4 sm:p-5 flex items-center justify-between gap-4 transition-colors duration-150">
 				{% EVENT forumlist_body_forum_row_prepend %}
 				<div class="flex items-start gap-3.5 flex-1 min-w-0">
-					<!-- Link Icon -->
 					<div class="w-11 h-11 rounded-lg flex items-center justify-center bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 flex-shrink-0" title="{{ lang('FORUM_LINK') }}">
 						{{ Icon('font', 'arrow-up-right-from-square', '', true, 'w-5 h-5') }}<span class="sr-only">{{ lang('FORUM_LINK') }}</span>
 					</div>
@@ -82,28 +78,23 @@
 				{% EVENT forumlist_body_forum_row_append %}
 			</div>
 		{% else %}
-			<!-- Standard Forum Row -->
+			{# Standard forum #}
 			<div class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4 transition-colors duration-150">
 				{% EVENT forumlist_body_forum_row_prepend %}
 				<div class="flex items-start gap-3.5 flex-1 min-w-0">
-					<!-- Speech / Status Icon with unread dot -->
 					<a href="{{ forumrow.U_VIEWFORUM }}" id="forum-status-{{ forumrow.FORUM_ID }}" aria-labelledby="forum-status-{{ forumrow.FORUM_ID }} forum-title-{{ forumrow.FORUM_ID }}" title="{{ forumrow.FORUM_FOLDER_IMG_ALT }}" tabindex="-1"
 						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
 						{% if forumrow.S_LOCKED_FORUM %}
-							<!-- Locked Icon -->
 							{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
 						{% elseif forumrow.S_SUBFORUMS %}
-							<!-- Has subforums Icon -->
 							{{ Icon('font', 'comments', '', true, 'w-5 h-5') }}
 						{% else %}
-							<!-- Forum Speech Bubble Icon -->
 							{{ Icon('font', 'comment', '', true, 'w-5 h-5') }}
 						{% endif %}
 
 						<span class="sr-only" data-folder-label>{{ forumrow.FORUM_FOLDER_IMG_ALT }}</span>
 
 						{% if forumrow.S_UNREAD_FORUM %}
-							<!-- Unread Dot Badge Indicator -->
 							<span class="absolute -top-1 -end-1 flex h-2.5 w-2.5" data-unread-dot>
 								<span class="c-status-dot relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500"></span>
 							</span>
@@ -143,7 +134,6 @@
 							</p>
 						{% endif %}
 
-						<!-- Subforums inline list -->
 						{% if forumrow.subforum and forumrow.S_LIST_SUBFORUMS %}
 							{% EVENT forumlist_body_subforums_before %}
 							<div class="forum-subs flex items-center gap-2 mt-1.5 [@media(pointer:coarse)]:mt-3.5 [@media(pointer:coarse)]:gap-y-7 flex-wrap">
@@ -167,7 +157,7 @@
 							{% EVENT forumlist_body_subforums_after %}
 						{% endif %}
 
-						<!-- Topic and post counts as one line on phones; from md they are the stat columns -->
+						{# Topic and post counts as one line on phones; from md they are the stat columns #}
 						<p class="md:hidden text-xs text-slate-500 dark:text-slate-400 mt-1">
 							{{ lang('TOPICS') ~ lang('COLON') }} <span class="font-bold text-slate-700 dark:text-slate-200">{{ forumrow.TOPICS }}</span>
 							<span aria-hidden="true">&bull;</span>
@@ -176,7 +166,6 @@
 					</div>
 				</div>
 
-				<!-- Stats and Last Post -->
 				{# On phones the strip only carries the last post (or the unapproved-topics note), so a forum without either gets no strip #}
 				{% set has_strip = forumrow.LAST_POST_TIME_RFC3339 or forumrow.U_UNAPPROVED_TOPICS %}
 				<div class="{% if has_strip %}flex{% else %}hidden md:flex{% endif %} items-center gap-6 md:justify-end border-t border-slate-100 dark:border-slate-800/40 pt-2.5 md:border-none md:pt-0 w-full md:w-auto">
@@ -248,7 +237,6 @@
 	{% endif %}
 
 {% else %}
-	<!-- Fallback: No forums configured -->
 	<div class="text-center py-12 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800">
 		{{ Icon('font', 'ban', '', true, 'w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3') }}
 		<p class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">{{ lang('NO_FORUMS') }}</p>
