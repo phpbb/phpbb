@@ -2339,6 +2339,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		document.body.append(dialog);
 		dialog.showModal();
+		// A destructive question starts on "No", not on an option core puts before the buttons
+		// (Delete topic's "Delete permanently")
+		dialog.querySelector('button[name="cancel"]')?.focus();
 	};
 
 	document.addEventListener('click', (event) => {
