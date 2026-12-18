@@ -280,7 +280,7 @@ class manager
 			return false;
 		}
 
-		$old_state = unserialize($this->extensions[$name]['ext_state']);
+		$old_state = !empty($this->extensions[$name]['ext_state'])? unserialize($this->extensions[$name]['ext_state']) : false;
 
 		$extension = $this->get_extension($name);
 		$state = $extension->disable_step($old_state);
@@ -332,7 +332,7 @@ class manager
 			$this->disable($name);
 		}
 
-		$old_state = unserialize($this->extensions[$name]['ext_state']);
+		$old_state = !empty($this->extensions[$name]['ext_state']) ? unserialize($this->extensions[$name]['ext_state']) : false;
 
 		$extension = $this->get_extension($name);
 		$state = $extension->purge_step($old_state);
