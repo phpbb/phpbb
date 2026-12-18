@@ -1,0 +1,282 @@
+<?php
+/**
+*
+* This file is part of the phpBB Forum Software package.
+*
+* @copyright (c) phpBB Limited <https://www.phpbb.com>
+* @license GNU General Public License, version 2 (GPL-2.0)
+*
+* For full copyright and license information, please see
+* the docs/CREDITS.txt file.
+*
+*/
+
+/**
+* @group functional
+*/
+class phpbb_functional_schema_org_test extends phpbb_functional_test_case
+{
+	protected function get_json_ld($crawler): array
+	{
+		$nodes = $crawler->filter('script[type="application/ld+json"]');
+		$this->assertCount(1, $nodes, 'Expected exactly one JSON-LD block');
+
+		return json_decode($nodes->text(), true, 512, JSON_THROW_ON_ERROR);
+	}
+
+	protected function assert_no_json_ld($crawler): void
+	{
+		$this->assertCount(0, $crawler->filter('script[type="application/ld+json"]'));
+	}
+
+	protected function update_config_value(string $name, $value): void
+	{
+		$sql = 'UPDATE ' . CONFIG_TABLE . "
+			SET config_value = '" . $this->db->sql_escape((string) $value) . "'
+			WHERE config_name = '" . $this->db->sql_escape($name) . "'";
+		$this->db->sql_query($sql);
+		$this->purge_cache();
+	}
+
+	protected function update_post_visibility(int $post_id, int $visibility): void
+	{
+		$sql = 'UPDATE ' . POSTS_TABLE . '
+			SET post_visibility = ' . $visibility . '
+			WHERE post_id = ' . $post_id;
+		$this->db->sql_query($sql);
+	}
+
+	public function test_topic_json_ld()
+	{
+		$this->login();
+
+		$subject = 'Schema topic & "quotes"';
+		$post = $this->create_topic(2, $subject, "Hello [b]world[/b] & \"quotes\" </script>\nSecond line");
+		$reply = $this->create_post(2, $post['topic_id'], 'Re: Schema topic', 'Reply with [i]BBCode[/i]');
+
+		$crawler = self::request('GET', "posting.php?mode=edit&p={$post['post_id']}&sid={$this->sid}");
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'message' => "Hello [b]world[/b] & \"quotes\" </script>\nSecond line edited",
+		]);
+		$this->submit($form);
+
+		// Make sure the edit timestamp differs from the posting timestamp
+		$sql = 'UPDATE ' . POSTS_TABLE . "
+			SET post_edit_time = post_time + 60
+			WHERE post_id = " . (int) $post['post_id'];
+		$this->db->sql_query($sql);
+
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+		$data = $this->get_json_ld($crawler);
+
+		$topic_url = $data['url'];
+		$this->assertSame('https://schema.org', $data['@context']);
+		$this->assertSame('DiscussionForumPosting', $data['@type']);
+		$this->assertSame($topic_url, $data['mainEntityOfPage']);
+		$this->assertStringEndsWith("viewtopic.php?t={$post['topic_id']}", $topic_url);
+		$this->assertStringNotContainsString('sid=', $topic_url);
+		$this->assertStringNotContainsString('&amp;', $topic_url);
+		$this->assertSame($subject, $data['headline']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/', $data['datePublished']);
+		$this->assertArrayHasKey('dateModified', $data);
+		$this->assertNotSame($data['datePublished'], $data['dateModified']);
+		$this->assertSame('admin', $data['author']['name']);
+		$this->assertStringContainsString('memberlist.php?mode=viewprofile&u=2', $data['author']['url']);
+		$this->assertStringNotContainsString('&amp;', $data['author']['url']);
+		$this->assertSame("Hello world & \"quotes\" </script>\nSecond line edited", $data['text']);
+		$this->assertSame(1, $data['commentCount']);
+		$this->assertCount(1, $data['comment']);
+
+		$comment = $data['comment'][0];
+		$this->assertSame('Comment', $comment['@type']);
+		$this->assertStringEndsWith("viewtopic.php?p={$reply['post_id']}#p{$reply['post_id']}", $comment['url']);
+		$this->assertSame('Reply with BBCode', $comment['text']);
+		$this->assertSame('admin', $comment['author']['name']);
+		$this->assertArrayNotHasKey('dateModified', $comment);
+
+		$profile_crawler = self::request('GET', "memberlist.php?mode=viewprofile&u=2&sid={$this->sid}");
+		$profile_data = $this->get_json_ld($profile_crawler);
+		$this->assertSame($profile_data['mainEntity']['url'], $data['author']['url']);
+
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&view=print&sid={$this->sid}");
+		$this->assert_no_json_ld($crawler);
+
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&view=show&sid={$this->sid}");
+		$this->assert_no_json_ld($crawler);
+	}
+
+	public function test_multipage_topic_json_ld()
+	{
+		$this->login();
+
+		$post = $this->create_topic(2, 'Schema multipage topic', 'Opening post text');
+
+		for ($i = 1; $i <= 11; $i++)
+		{
+			$this->create_post(2, $post['topic_id'], 'Re: Schema multipage topic', 'Multipage reply ' . $i);
+		}
+
+		$this->logout();
+
+		$first_page = self::request('GET', "viewtopic.php?t={$post['topic_id']}");
+		$first_data = $this->get_json_ld($first_page);
+
+		$this->assertArrayHasKey('mainEntityOfPage', $first_data);
+		$this->assertStringEndsWith("viewtopic.php?t={$post['topic_id']}", $first_data['url']);
+		$this->assertArrayHasKey('text', $first_data);
+		$this->assertSame('Opening post text', $first_data['text']);
+		$this->assertSame(11, $first_data['commentCount']);
+		$this->assertCount(9, $first_data['comment']);
+
+		$second_page = self::request('GET', "viewtopic.php?t={$post['topic_id']}&start=10");
+		$second_data = $this->get_json_ld($second_page);
+
+		$this->assertArrayNotHasKey('mainEntityOfPage', $second_data);
+		$this->assertArrayNotHasKey('text', $second_data);
+		$this->assertArrayNotHasKey('dateModified', $second_data);
+		$this->assertStringEndsWith("viewtopic.php?t={$post['topic_id']}", $second_data['url']);
+		$this->assertSame(11, $second_data['commentCount']);
+		$this->assertCount(2, $second_data['comment']);
+		$this->assertSame('Multipage reply 10', $second_data['comment'][0]['text']);
+		$this->assertSame('Multipage reply 11', $second_data['comment'][1]['text']);
+	}
+
+	public function test_profile_json_ld_and_avatar()
+	{
+		$user_id = $this->create_user('schema_org_profile_user');
+
+		$this->login('schema_org_profile_user');
+
+		$crawler = self::request('GET', "memberlist.php?mode=viewprofile&u={$user_id}&sid={$this->sid}");
+		$data = $this->get_json_ld($crawler);
+
+		$this->assertSame('https://schema.org', $data['@context']);
+		$this->assertSame('ProfilePage', $data['@type']);
+		$this->assertSame('Person', $data['mainEntity']['@type']);
+		$this->assertSame('schema_org_profile_user', $data['mainEntity']['name']);
+		$this->assertStringEndsWith("memberlist.php?mode=viewprofile&u={$user_id}", $data['mainEntity']['url']);
+		$this->assertStringNotContainsString('&amp;', $data['mainEntity']['url']);
+		$this->assertSame((string) $user_id, $data['mainEntity']['identifier']);
+		$this->assertArrayNotHasKey('image', $data['mainEntity']);
+		$this->assertArrayNotHasKey('agentInteractionStatistic', $data['mainEntity']);
+		$this->assertArrayNotHasKey('dateCreated', $data['mainEntity']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/', $data['dateCreated']);
+
+		$topic = $this->create_topic(2, 'Schema profile user topic', 'Post by profile user');
+
+		$crawler = self::request('GET', "memberlist.php?mode=viewprofile&u={$user_id}&sid={$this->sid}");
+		$profile_data = $this->get_json_ld($crawler);
+		$this->assertSame(1, $profile_data['mainEntity']['agentInteractionStatistic']['userInteractionCount']);
+		$this->assertSame('https://schema.org/WriteAction', $profile_data['mainEntity']['agentInteractionStatistic']['interactionType']);
+
+		$crawler = self::request('GET', "viewtopic.php?t={$topic['topic_id']}&sid={$this->sid}");
+		$topic_data = $this->get_json_ld($crawler);
+		$this->assertSame($profile_data['mainEntity']['url'], $topic_data['author']['url']);
+
+		$this->update_config_value('allow_avatar_gravatar', 1);
+		$sql = 'UPDATE ' . USERS_TABLE . "
+			SET user_avatar = 'schema@example.com',
+				user_avatar_type = 'avatar.driver.gravatar',
+				user_avatar_width = 80,
+				user_avatar_height = 80
+			WHERE user_id = " . (int) $user_id;
+		$this->db->sql_query($sql);
+
+		try
+		{
+			$crawler = self::request('GET', "memberlist.php?mode=viewprofile&u={$user_id}&sid={$this->sid}");
+			$avatar_data = $this->get_json_ld($crawler);
+
+			$this->assertArrayHasKey('image', $avatar_data['mainEntity']);
+			$this->assertMatchesRegularExpression('#^https?://gravatar\.com/avatar/#', $avatar_data['mainEntity']['image']);
+		}
+		finally
+		{
+			$this->update_config_value('allow_avatar_gravatar', 0);
+		}
+	}
+
+	public function test_visibility_and_schema_org_switch()
+	{
+		$this->login();
+
+		$post = $this->create_topic(2, 'Schema visibility topic', 'Visibility opening post');
+
+		$this->logout();
+		$reply_user_id = $this->create_user('schema_org_visibility_user');
+		$this->login('schema_org_visibility_user');
+		$reply = $this->create_post(2, $post['topic_id'], 'Re: Schema visibility topic', 'Visibility reply');
+		$this->logout();
+
+		$this->login();
+
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+		$data = $this->get_json_ld($crawler);
+		$this->assertCount(1, $data['comment']);
+
+		$this->update_post_visibility((int) $reply['post_id'], ITEM_DELETED);
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+		$data = $this->get_json_ld($crawler);
+		$this->assertArrayNotHasKey('comment', $data);
+		$this->update_post_visibility((int) $reply['post_id'], ITEM_APPROVED);
+
+		$this->update_post_visibility((int) $reply['post_id'], ITEM_UNAPPROVED);
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+		$data = $this->get_json_ld($crawler);
+		$this->assertArrayNotHasKey('comment', $data);
+		$this->update_post_visibility((int) $reply['post_id'], ITEM_APPROVED);
+
+		$sql = 'INSERT INTO ' . ZEBRA_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
+			'user_id'	=> 2,
+			'zebra_id'	=> (int) $reply_user_id,
+			'friend'	=> 0,
+			'foe'		=> 1,
+		]);
+		$this->db->sql_query($sql);
+
+		try
+		{
+			$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+			$data = $this->get_json_ld($crawler);
+			$this->assertArrayNotHasKey('comment', $data);
+		}
+		finally
+		{
+			$sql = 'DELETE FROM ' . ZEBRA_TABLE . ' WHERE user_id = 2 AND zebra_id = ' . (int) $reply_user_id;
+			$this->db->sql_query($sql);
+		}
+
+		$this->admin_login();
+		$this->add_lang(['acp/board', 'acp/common']);
+
+		try
+		{
+			$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=settings&sid=' . $this->sid);
+			$this->assertContainsLang('LOAD_SCHEMA_ORG', $crawler->text());
+
+			$form = $crawler->selectButton('submit')->form();
+			$form['config[load_schema_org]']->select(0);
+			$crawler = self::submit($form);
+			$this->assertContainsLang('CONFIG_UPDATED', $crawler->text());
+
+			$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+			$this->assert_no_json_ld($crawler);
+
+			$crawler = self::request('GET', "memberlist.php?mode=viewprofile&u=2&sid={$this->sid}");
+			$this->assert_no_json_ld($crawler);
+		}
+		finally
+		{
+			$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=settings&sid=' . $this->sid);
+			$form = $crawler->selectButton('submit')->form();
+			$form['config[load_schema_org]']->select(1);
+			$crawler = self::submit($form);
+			$this->assertContainsLang('CONFIG_UPDATED', $crawler->text());
+		}
+
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid={$this->sid}");
+		$data = $this->get_json_ld($crawler);
+		$this->assertCount(1, $data['comment']);
+	}
+}

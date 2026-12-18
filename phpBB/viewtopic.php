@@ -1219,6 +1219,43 @@ if (!empty($topic_data['poll_start']))
 /** @var \phpbb\avatar\helper $avatar_helper */
 $avatar_helper = $phpbb_container->get('avatar.helper');
 
+$schema_org_builder = $schema_org_encoder = $schema_org_text_converter = null;
+$schema_org_comments = [];
+$schema_org_op = $schema_org_author_data = null;
+$schema_org_op_hidden = false;
+
+if (!empty($config['load_schema_org']) && $view != 'print' && $view != 'show' && $topic_data['topic_visibility'] == ITEM_APPROVED)
+{
+	$schema_org_builder = $phpbb_container->get('schema_org.topic_builder');
+	$schema_org_encoder = $phpbb_container->get('schema_org.json_ld_encoder');
+	$schema_org_text_converter = $phpbb_container->get('schema_org.text_converter');
+	$schema_org_board_url = generate_board_url();
+
+	$schema_org_author_data = function (int $author_id, string $username, string $post_username, array $cache_entry) use ($auth, $user, $phpEx, $schema_org_board_url): array
+	{
+		$name = ($author_id == ANONYMOUS) ? (($post_username !== '') ? $post_username : $user->lang('GUEST')) : $username;
+		$name = trim(html_entity_decode(strip_tags($name), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+		$profile_url = null;
+
+		if ($author_id != ANONYMOUS && $auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel'))
+		{
+			$user_type = (int) ($cache_entry['user_type'] ?? USER_NORMAL);
+			$inactive_reason = (int) ($cache_entry['user_inactive_reason'] ?? 0);
+
+			if ($user_type == USER_NORMAL || $user_type == USER_FOUNDER || ($user_type == USER_INACTIVE && $inactive_reason == INACTIVE_PROFILE))
+			{
+				$profile_url = $schema_org_board_url . '/' . append_sid("memberlist.$phpEx", "mode=viewprofile&u=$author_id", false, '');
+			}
+		}
+
+		return [
+			'name'	=> $name,
+			'url'	=> $profile_url,
+		];
+	};
+}
+
 // If the user is trying to reach the second half of the topic, fetch it starting from the end
 $store_reverse = false;
 $sql_limit = $config['posts_per_page'];
@@ -1814,6 +1851,53 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 	{
 		$message = preg_replace('#(?!<.*)(?<!\w)(' . $highlight_match . ')(?!\w|[^<>]*(?:</s(?:cript|tyle))?>)#is', '<span class="posthilit">\1</span>', $message);
 		$row['post_subject'] = preg_replace('#(?!<.*)(?<!\w)(' . $highlight_match . ')(?!\w|[^<>]*(?:</s(?:cript|tyle))?>)#is', '<span class="posthilit">\1</span>', $row['post_subject']);
+	}
+
+	if ($schema_org_builder !== null)
+	{
+		$is_first_post = ($topic_data['topic_first_post_id'] == $row['post_id']);
+		$is_visible_post = ($row['post_visibility'] == ITEM_APPROVED && empty($row['foe']) && empty($row['hide_post']));
+
+		if ($is_first_post)
+		{
+			if (!$is_visible_post)
+			{
+				$schema_org_op_hidden = true;
+			}
+			else if ($start == 0)
+			{
+				$author = $schema_org_author_data((int) $poster_id, (string) $row['username'], (string) $row['post_username'], $user_cache[$poster_id]);
+				$text = censor_text($schema_org_text_converter->convert((string) $row['post_text']));
+				$edit_time = (int) $row['post_edit_time'];
+
+				$schema_org_op = [
+					'author_name'		=> $author['name'],
+					'author_url'		=> $author['url'],
+					'date_published'	=> (int) $topic_data['topic_time'],
+					'date_modified'		=> ($edit_time > 0 && $edit_time > (int) $row['post_time']) ? $edit_time : null,
+					'text'				=> $text,
+				];
+			}
+		}
+		else if ($is_visible_post && !$schema_org_op_hidden)
+		{
+			$text = censor_text($schema_org_text_converter->convert((string) $row['post_text']));
+
+			if (trim($text) !== '')
+			{
+				$author = $schema_org_author_data((int) $poster_id, (string) $row['username'], (string) $row['post_username'], $user_cache[$poster_id]);
+				$edit_time = (int) $row['post_edit_time'];
+
+				$schema_org_comments[] = [
+					'url'				=> $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", "p={$row['post_id']}#p{$row['post_id']}", false, ''),
+					'author_name'		=> $author['name'],
+					'author_url'		=> $author['url'],
+					'date_published'	=> (int) $row['post_time'],
+					'date_modified'		=> ($edit_time > 0 && $edit_time > (int) $row['post_time']) ? $edit_time : null,
+					'text'				=> $text,
+				];
+			}
+		}
 	}
 
 	// Editing information
@@ -2485,6 +2569,48 @@ $page_title = $topic_data['topic_title'] . ($start ? ' - ' . sprintf($user->lang
 */
 $vars = array('page_title', 'topic_data', 'forum_id', 'start', 'post_list');
 extract($phpbb_dispatcher->trigger_event('core.viewtopic_modify_page_title', compact($vars)));
+
+if ($schema_org_builder !== null && !$schema_org_op_hidden)
+{
+	$schema_topic = null;
+
+	if ($start == 0 && $schema_org_op !== null)
+	{
+		$schema_topic = $schema_org_op;
+	}
+	else if ($start > 0)
+	{
+		$author = $schema_org_author_data((int) $topic_data['topic_poster'], (string) $topic_data['topic_first_poster_name'], '', ['user_type' => USER_NORMAL]);
+
+		$schema_topic = [
+			'author_name'		=> $author['name'],
+			'author_url'		=> $author['url'],
+			'date_published'	=> (int) $topic_data['topic_time'],
+			'date_modified'		=> null,
+			'text'				=> null,
+		];
+	}
+
+	if ($schema_topic !== null)
+	{
+		$schema_topic['url'] = $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id", false, '');
+		$schema_topic['page_url'] = $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id" . ($start ? "&start=$start" : ''), false, '');
+		$schema_topic['headline'] = trim(html_entity_decode(strip_tags((string) $topic_data['topic_title']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+		$schema_topic['is_first_page'] = ($start == 0);
+		$schema_topic['comment_count'] = max(0, (int) $topic_data['topic_posts_approved'] - 1);
+
+		try
+		{
+			$template->assign_vars([
+				'SCHEMA_ORG_JSON' => $schema_org_encoder->encode($schema_org_builder->build($schema_topic, $schema_org_comments)),
+			]);
+		}
+		catch (\JsonException $e)
+		{
+			// Do not output invalid JSON-LD
+		}
+	}
+}
 
 // Output the page
 page_header($page_title, true, $forum_id);
