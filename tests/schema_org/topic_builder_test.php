@@ -156,4 +156,81 @@ class phpbb_schema_org_topic_builder_test extends phpbb_test_case
 		$this->assertArrayNotHasKey('comment', $data);
 		$this->assertSame(1, $data['commentCount']);
 	}
+
+	public function test_media_attachments()
+	{
+		$builder = new \phpbb\schema_org\topic_builder;
+
+		$data = $builder->build([
+			'url'				=> 'https://example.com/viewtopic.php?t=10',
+			'page_url'			=> 'https://example.com/viewtopic.php?t=10',
+			'is_first_page'		=> true,
+			'headline'			=> 'Topic title',
+			'author_name'		=> 'Alice',
+			'author_url'		=> null,
+			'date_published'	=> 1766053200,
+			'date_modified'		=> null,
+			'text'				=> '',
+			'comment_count'		=> 2,
+			'images'			=> [
+				[
+					'url'		=> 'https://example.com/index.php/download/attachment/1/photo.jpg',
+					'mime_type'	=> 'image/jpeg',
+				],
+				[
+					'url'	=> '',
+				],
+			],
+			'videos'			=> [
+				[
+					'url'			=> 'https://example.com/index.php/download/attachment/2/clip.mp4',
+					'name'			=> 'clip.mp4',
+					'mime_type'		=> 'video/mp4',
+					'upload_date'	=> 1766053200,
+				],
+			],
+		], [
+			[
+				'url'				=> 'https://example.com/viewtopic.php?p=11#p11',
+				'author_name'		=> 'Bob',
+				'author_url'		=> null,
+				'date_published'	=> 1766053260,
+				'date_modified'		=> null,
+				'text'				=> '',
+				'images'			=> [
+					[
+						'url'		=> 'https://example.com/index.php/download/attachment/3/reply.png',
+						'mime_type'	=> 'image/png',
+					],
+				],
+			],
+			[
+				'url'				=> 'https://example.com/viewtopic.php?p=12#p12',
+				'author_name'		=> 'Bob',
+				'author_url'		=> null,
+				'date_published'	=> 1766053320,
+				'date_modified'		=> null,
+				'text'				=> 'Text without media',
+			],
+		]);
+
+		$this->assertArrayNotHasKey('text', $data);
+		$this->assertSame([[
+			'@type'				=> 'ImageObject',
+			'contentUrl'		=> 'https://example.com/index.php/download/attachment/1/photo.jpg',
+			'encodingFormat'	=> 'image/jpeg',
+		]], $data['image']);
+		$this->assertSame([[
+			'@type'				=> 'VideoObject',
+			'contentUrl'		=> 'https://example.com/index.php/download/attachment/2/clip.mp4',
+			'name'				=> 'clip.mp4',
+			'encodingFormat'	=> 'video/mp4',
+			'uploadDate'		=> gmdate(DATE_RFC3339, 1766053200),
+		]], $data['video']);
+		$this->assertCount(2, $data['comment']);
+		$this->assertArrayNotHasKey('text', $data['comment'][0]);
+		$this->assertSame('ImageObject', $data['comment'][0]['image'][0]['@type']);
+		$this->assertSame('Text without media', $data['comment'][1]['text']);
+		$this->assertArrayNotHasKey('image', $data['comment'][1]);
+	}
 }
