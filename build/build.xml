@@ -202,7 +202,7 @@
 
 		<!-- copy the language files into the language pack directory -->
 		<copy todir="build/new_version/language/british_english_${langpack_version}">
-			<fileset dir="build/new_version/phpBB3">
+			<fileset dir="build/new_version/phpBB">
 				<include name="ext/phpbb/viglink/language/en/**" />
 				<include name="language/en/**" />
 				<include name="styles/prosilver/theme/en/**" />
