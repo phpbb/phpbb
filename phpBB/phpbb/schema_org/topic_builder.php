@@ -1,30 +1,30 @@
 <?php
 /**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
 
 namespace phpbb\schema_org;
 
 /**
-* Builds schema.org DiscussionForumPosting data from prepared topic data.
-*/
+ * Builds schema.org DiscussionForumPosting data from prepared topic data.
+ */
 class topic_builder
 {
 	/**
-	* Build DiscussionForumPosting schema.org data.
-	*
-	* @param array $topic Prepared topic data
-	* @param array $comments Prepared visible comment data
-	* @return array
-	*/
+	 * Build DiscussionForumPosting schema.org data.
+	 *
+	 * @param array $topic Prepared topic data
+	 * @param array $comments Prepared visible comment data
+	 * @return array
+	 */
 	public function build(array $topic, array $comments = []): array
 	{
 		$is_first_page = !empty($topic['is_first_page']);
@@ -147,11 +147,11 @@ class topic_builder
 	}
 
 	/**
-	* Build ImageObject entries from prepared image data.
-	*
-	* @param array $images Prepared images
-	* @return array
-	*/
+	 * Build ImageObject entries from prepared image data.
+	 *
+	 * @param array $images Prepared images
+	 * @return array
+	 */
 	protected function build_images(array $images): array
 	{
 		$result = [];
@@ -182,11 +182,11 @@ class topic_builder
 	}
 
 	/**
-	* Build VideoObject entries from prepared video data.
-	*
-	* @param array $videos Prepared videos
-	* @return array
-	*/
+	 * Build VideoObject entries from prepared video data.
+	 *
+	 * @param array $videos Prepared videos
+	 * @return array
+	 */
 	protected function build_videos(array $videos): array
 	{
 		$result = [];

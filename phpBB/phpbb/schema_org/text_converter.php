@@ -1,15 +1,15 @@
 <?php
 /**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
 
 namespace phpbb\schema_org;
 
@@ -17,8 +17,8 @@ use phpbb\textformatter\parser_interface;
 use phpbb\textformatter\utils_interface;
 
 /**
-* Converts formatted post text to plain text for schema.org properties.
-*/
+ * Converts formatted post text to plain text for schema.org properties.
+ */
 class text_converter
 {
 	/** @var parser_interface */
@@ -28,11 +28,11 @@ class text_converter
 	protected $utils;
 
 	/**
-	* Constructor
-	*
-	* @param parser_interface $parser
-	* @param utils_interface $utils
-	*/
+	 * Constructor
+	 *
+	 * @param parser_interface $parser
+	 * @param utils_interface $utils
+	 */
 	public function __construct(parser_interface $parser, utils_interface $utils)
 	{
 		$this->parser = $parser;
@@ -40,11 +40,11 @@ class text_converter
 	}
 
 	/**
-	* Convert stored or raw post text to plain text.
-	*
-	* @param string $text Stored parsed text or raw text
-	* @return string Plain text without BBCode markup or HTML
-	*/
+	 * Convert stored or raw post text to plain text.
+	 *
+	 * @param string $text Stored parsed text or raw text
+	 * @return string Plain text without BBCode markup or HTML
+	 */
 	public function convert(string $text): string
 	{
 		if ($text === '')

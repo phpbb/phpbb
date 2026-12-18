@@ -1,15 +1,15 @@
 <?php
 /**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
 
 namespace phpbb\template\twig\extension;
 
@@ -28,11 +28,11 @@ class schema_org extends AbstractExtension
 	protected $breadcrumb_builder;
 
 	/**
-	* Constructor
-	*
-	* @param json_ld_encoder $encoder
-	* @param breadcrumb_builder $breadcrumb_builder
-	*/
+	 * Constructor
+	 *
+	 * @param json_ld_encoder $encoder
+	 * @param breadcrumb_builder $breadcrumb_builder
+	 */
 	public function __construct(json_ld_encoder $encoder, breadcrumb_builder $breadcrumb_builder)
 	{
 		$this->encoder = $encoder;
@@ -40,20 +40,20 @@ class schema_org extends AbstractExtension
 	}
 
 	/**
-	* Get the name of this extension
-	*
-	* @return string
-	*/
+	 * Get the name of this extension
+	 *
+	 * @return string
+	 */
 	public function getName(): string
 	{
 		return 'schema_org';
 	}
 
 	/**
-	* Returns a list of filters to add to the existing list.
-	*
-	* @return TwigFilter[] An array of filters
-	*/
+	 * Returns a list of filters to add to the existing list.
+	 *
+	 * @return TwigFilter[] An array of filters
+	 */
 	public function getFilters(): array
 	{
 		return [
@@ -62,10 +62,10 @@ class schema_org extends AbstractExtension
 	}
 
 	/**
-	* Returns a list of functions to add to the existing list.
-	*
-	* @return TwigFunction[] An array of functions
-	*/
+	 * Returns a list of functions to add to the existing list.
+	 *
+	 * @return TwigFunction[] An array of functions
+	 */
 	public function getFunctions(): array
 	{
 		return [
@@ -74,11 +74,11 @@ class schema_org extends AbstractExtension
 	}
 
 	/**
-	* Encode schema.org data for embedding in a JSON-LD script element.
-	*
-	* @param mixed $data Schema.org data
-	* @return string Safe JSON or an empty string if encoding fails
-	*/
+	 * Encode schema.org data for embedding in a JSON-LD script element.
+	 *
+	 * @param mixed $data Schema.org data
+	 * @return string Safe JSON or an empty string if encoding fails
+	 */
 	public function encode($data): string
 	{
 		if (!is_array($data))
@@ -97,12 +97,12 @@ class schema_org extends AbstractExtension
 	}
 
 	/**
-	* Encode breadcrumb navigation data as a safe BreadcrumbList JSON string.
-	*
-	* @param array $items Breadcrumb items with name and url keys
-	* @param string $board_url Board URL used to make relative URLs absolute
-	* @return string Safe JSON or an empty string if there are no items or encoding fails
-	*/
+	 * Encode breadcrumb navigation data as a safe BreadcrumbList JSON string.
+	 *
+	 * @param array $items Breadcrumb items with name and url keys
+	 * @param string $board_url Board URL used to make relative URLs absolute
+	 * @return string Safe JSON or an empty string if there are no items or encoding fails
+	 */
 	public function breadcrumbs(array $items, string $board_url = ''): string
 	{
 		$prepared = [];
@@ -144,11 +144,11 @@ class schema_org extends AbstractExtension
 	}
 
 	/**
-	* Convert a breadcrumb name to plain text.
-	*
-	* @param mixed $name Raw name
-	* @return string
-	*/
+	 * Convert a breadcrumb name to plain text.
+	 *
+	 * @param mixed $name Raw name
+	 * @return string
+	 */
 	protected function plain_text($name): string
 	{
 		$name = trim(html_entity_decode(strip_tags((string) $name), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -163,12 +163,12 @@ class schema_org extends AbstractExtension
 	}
 
 	/**
-	* Convert a breadcrumb URL to an absolute URL without session IDs.
-	*
-	* @param string $url Raw URL
-	* @param string $board_url Board URL
-	* @return string
-	*/
+	 * Convert a breadcrumb URL to an absolute URL without session IDs.
+	 *
+	 * @param string $url Raw URL
+	 * @param string $board_url Board URL
+	 * @return string
+	 */
 	protected function absolute_url(string $url, string $board_url): string
 	{
 		$url = trim(html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
