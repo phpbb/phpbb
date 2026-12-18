@@ -50,7 +50,7 @@
 	-->
 	<target name="composer">
 		<exec dir="phpBB"
-			command="php ../composer.phar install --ignore-platform-reqs"
+			command="php ../composer.phar install --ignore-platform-reqs --no-interaction"
 			checkreturn="true"
 			passthru="true" />
 	</target>
@@ -334,7 +334,7 @@
 									command="git archive ${revision} composer.phar | tar -xf - -C ${dir}"
 									checkreturn="true" />
 								<exec dir="${dir}"
-									command="php composer.phar install --no-dev --optimize-autoloader --ignore-platform-reqs"
+									command="php composer.phar install --no-dev --optimize-autoloader --ignore-platform-reqs --no-interaction"
 									checkreturn="true"
 									passthru="true" />
 								<delete file="${dir}/composer.phar" />
