@@ -279,6 +279,34 @@ class phpbb_functional_schema_org_test extends phpbb_functional_test_case
 		$this->set_flood_interval(15);
 	}
 
+	public function test_topic_attachment_media_json_ld()
+	{
+		$this->login();
+
+		$post = $this->create_topic(2, 'Schema attachment topic', 'Post with [attachment=0]Image[/attachment]', ['upload_files' => 1]);
+		$this->create_post(2, $post['topic_id'], 'Re: Schema attachment topic', 'Reply with [attachment=0]Image[/attachment]', ['upload_files' => 1]);
+
+		$this->logout();
+
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}");
+		$data = $this->get_json_ld($crawler);
+
+		$this->assertArrayHasKey('image', $data);
+		$this->assertCount(1, $data['image']);
+		$this->assertSame('ImageObject', $data['image'][0]['@type']);
+		$this->assertStringContainsString('/download/attachment/', $data['image'][0]['contentUrl']);
+		$this->assertStringContainsString('valid.jpg', $data['image'][0]['contentUrl']);
+		$this->assertMatchesRegularExpression('#^https?://#', $data['image'][0]['contentUrl']);
+		$this->assertStringNotContainsString('sid=', $data['image'][0]['contentUrl']);
+		$this->assertStringNotContainsString('&amp;', $data['image'][0]['contentUrl']);
+		$this->assertSame('image/jpeg', $data['image'][0]['encodingFormat']);
+
+		$this->assertCount(1, $data['comment']);
+		$this->assertArrayHasKey('image', $data['comment'][0]);
+		$this->assertSame('ImageObject', $data['comment'][0]['image'][0]['@type']);
+		$this->assertStringContainsString('/download/attachment/', $data['comment'][0]['image'][0]['contentUrl']);
+	}
+
 	public function test_profile_json_ld_and_avatar()
 	{
 		$user_id = $this->create_user('schema_org_profile_user');

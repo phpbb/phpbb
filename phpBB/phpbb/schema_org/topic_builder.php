@@ -68,6 +68,18 @@ class topic_builder
 			}
 		}
 
+		$images = $this->build_images($topic['images'] ?? []);
+		if (!empty($images))
+		{
+			$data['image'] = $images;
+		}
+
+		$videos = $this->build_videos($topic['videos'] ?? []);
+		if (!empty($videos))
+		{
+			$data['video'] = $videos;
+		}
+
 		$comment_count = max(0, (int) ($topic['comment_count'] ?? 0));
 
 		if ($comment_count > 0)
@@ -80,8 +92,10 @@ class topic_builder
 		foreach ($comments as $comment)
 		{
 			$text = isset($comment['text']) ? trim((string) $comment['text']) : '';
+			$images = $this->build_images($comment['images'] ?? []);
+			$videos = $this->build_videos($comment['videos'] ?? []);
 
-			if ($text === '')
+			if ($text === '' && empty($images) && empty($videos))
 			{
 				continue;
 			}
@@ -106,7 +120,21 @@ class topic_builder
 				$comment_data['dateModified'] = gmdate(DATE_RFC3339, (int) $comment['date_modified']);
 			}
 
-			$comment_data['text'] = $text;
+			if ($text !== '')
+			{
+				$comment_data['text'] = $text;
+			}
+
+			if (!empty($images))
+			{
+				$comment_data['image'] = $images;
+			}
+
+			if (!empty($videos))
+			{
+				$comment_data['video'] = $videos;
+			}
+
 			$schema_comments[] = $comment_data;
 		}
 
@@ -116,5 +144,87 @@ class topic_builder
 		}
 
 		return $data;
+	}
+
+	/**
+	* Build ImageObject entries from prepared image data.
+	*
+	* @param array $images Prepared images
+	* @return array
+	*/
+	protected function build_images(array $images): array
+	{
+		$result = [];
+
+		foreach ($images as $image)
+		{
+			$url = isset($image['url']) ? trim((string) $image['url']) : '';
+
+			if ($url === '')
+			{
+				continue;
+			}
+
+			$object = [
+				'@type'		=> 'ImageObject',
+				'contentUrl'	=> $url,
+			];
+
+			if (!empty($image['mime_type']))
+			{
+				$object['encodingFormat'] = (string) $image['mime_type'];
+			}
+
+			$result[] = $object;
+		}
+
+		return $result;
+	}
+
+	/**
+	* Build VideoObject entries from prepared video data.
+	*
+	* @param array $videos Prepared videos
+	* @return array
+	*/
+	protected function build_videos(array $videos): array
+	{
+		$result = [];
+
+		foreach ($videos as $video)
+		{
+			$url = isset($video['url']) ? trim((string) $video['url']) : '';
+
+			if ($url === '')
+			{
+				continue;
+			}
+
+			$object = [
+				'@type'		=> 'VideoObject',
+				'contentUrl'	=> $url,
+			];
+
+			$name = isset($video['name']) ? trim((string) $video['name']) : '';
+
+			if ($name !== '')
+			{
+				$object['name'] = $name;
+			}
+
+			if (!empty($video['mime_type']))
+			{
+				$object['encodingFormat'] = (string) $video['mime_type'];
+			}
+
+			if (!empty($video['upload_date']) && (int) $video['upload_date'] > 0)
+			{
+				$object['uploadDate'] = gmdate(DATE_RFC3339, (int) $video['upload_date']);
+			}
+
+			$result[] = $object;
+		}
+
+		return $result;
 	}
 }

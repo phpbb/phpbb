@@ -1276,6 +1276,92 @@ if (!empty($config['load_schema_org']) && $view != 'print' && $view != 'show' &&
 			'url'	=> $profile_url,
 		];
 	};
+
+	$schema_org_attachment_data = function (array $post_attachments) use (&$extensions, $cache, $forum_id, $phpbb_container, $schema_org_board_url): array
+	{
+		$media = [
+			'images'	=> [],
+			'videos'	=> [],
+		];
+
+		if (empty($post_attachments))
+		{
+			return $media;
+		}
+
+		if (empty($extensions) || !is_array($extensions))
+		{
+			$extensions = $cache->obtain_attach_extensions($forum_id);
+		}
+
+		$controller_helper = $phpbb_container->get('controller.helper');
+		$board_path = rtrim((string) parse_url($schema_org_board_url, PHP_URL_PATH), '/');
+
+		foreach ($post_attachments as $attachment)
+		{
+			if (!empty($attachment['is_orphan']))
+			{
+				continue;
+			}
+
+			$extension = strtolower(trim((string) ($attachment['extension'] ?? '')));
+
+			if ($extension === '' || !isset($extensions[$extension]) || !extension_allowed($forum_id, $extension, $extensions))
+			{
+				continue;
+			}
+
+			$display_cat = (int) $extensions[$extension]['display_cat'];
+
+			if ($display_cat != ATTACHMENT_CATEGORY_IMAGE && $display_cat != ATTACHMENT_CATEGORY_VIDEO)
+			{
+				continue;
+			}
+
+			$route_url = $controller_helper->route(
+				'phpbb_storage_attachment',
+				[
+					'id'		=> (int) $attachment['attach_id'],
+					'filename'	=> (string) $attachment['real_filename'],
+				],
+				false,
+				'',
+				\Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_PATH
+			);
+			$route_parts = parse_url($route_url);
+			$route_path = (string) ($route_parts['path'] ?? $route_url);
+
+			if ($board_path !== '' && str_starts_with($route_path, $board_path . '/'))
+			{
+				$route_path = substr($route_path, strlen($board_path));
+			}
+
+			$url = rtrim($schema_org_board_url, '/') . '/' . ltrim($route_path, '/');
+			if (!empty($route_parts['query']))
+			{
+				$url .= '?' . $route_parts['query'];
+			}
+
+			if ($display_cat == ATTACHMENT_CATEGORY_IMAGE)
+			{
+				$media['images'][] = [
+					'url'		=> $url,
+					'mime_type'	=> (string) ($attachment['mimetype'] ?? ''),
+				];
+			}
+			else
+			{
+				$media['videos'][] = [
+					'url'			=> $url,
+					'name'			=> trim(html_entity_decode(strip_tags((string) ($attachment['real_filename'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+					'mime_type'		=> (string) ($attachment['mimetype'] ?? ''),
+					'upload_date'	=> (int) ($attachment['filetime'] ?? 0),
+				];
+			}
+		}
+
+		return $media;
+	};
 }
 
 // If the user is trying to reach the second half of the topic, fetch it starting from the end
@@ -1860,6 +1946,8 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 	$parse_flags = ($row['bbcode_bitfield'] ? OPTION_FLAG_BBCODE : 0) | OPTION_FLAG_SMILIES;
 	$message = generate_text_for_display($row['post_text'], $row['bbcode_uid'], $row['bbcode_bitfield'], $parse_flags, true);
 
+	$schema_org_post_attachments = ($schema_org_builder !== null && !empty($attachments[$row['post_id']])) ? $attachments[$row['post_id']] : [];
+
 	if (!empty($attachments[$row['post_id']]))
 	{
 		parse_attachments($forum_id, $message, $attachments[$row['post_id']], $update_count);
@@ -1890,6 +1978,7 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 			{
 				$author = $schema_org_author_data((int) $poster_id, (string) $row['username'], (string) $row['post_username'], $user_cache[$poster_id]);
 				$text = censor_text($schema_org_text_converter->convert((string) $row['post_text']));
+				$media = $schema_org_attachment_data($schema_org_post_attachments);
 				$edit_time = (int) $row['post_edit_time'];
 
 				$schema_org_op = [
@@ -1898,14 +1987,17 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 					'date_published'	=> (int) $topic_data['topic_time'],
 					'date_modified'		=> ($edit_time > 0 && $edit_time > (int) $row['post_time']) ? $edit_time : null,
 					'text'				=> $text,
+					'images'			=> $media['images'],
+					'videos'			=> $media['videos'],
 				];
 			}
 		}
 		else if ($is_visible_post && !$schema_org_op_hidden)
 		{
 			$text = censor_text($schema_org_text_converter->convert((string) $row['post_text']));
+			$media = $schema_org_attachment_data($schema_org_post_attachments);
 
-			if (trim($text) !== '')
+			if (trim($text) !== '' || !empty($media['images']) || !empty($media['videos']))
 			{
 				$author = $schema_org_author_data((int) $poster_id, (string) $row['username'], (string) $row['post_username'], $user_cache[$poster_id]);
 				$edit_time = (int) $row['post_edit_time'];
@@ -1917,6 +2009,8 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 					'date_published'	=> (int) $row['post_time'],
 					'date_modified'		=> ($edit_time > 0 && $edit_time > (int) $row['post_time']) ? $edit_time : null,
 					'text'				=> $text,
+					'images'			=> $media['images'],
+					'videos'			=> $media['videos'],
 				];
 			}
 		}
