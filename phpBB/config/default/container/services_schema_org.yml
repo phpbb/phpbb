@@ -17,9 +17,13 @@ services:
     schema_org.collection_builder:
         class: phpbb\schema_org\collection_builder
 
+    schema_org.breadcrumb_builder:
+        class: phpbb\schema_org\breadcrumb_builder
+
     template.twig.extensions.schema_org:
         class: phpbb\template\twig\extension\schema_org
         arguments:
             - '@schema_org.json_ld_encoder'
+            - '@schema_org.breadcrumb_builder'
         tags:
             - { name: twig.extension }
