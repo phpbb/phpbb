@@ -19,14 +19,33 @@ class phpbb_functional_schema_org_test extends phpbb_functional_test_case
 	protected function get_json_ld($crawler): array
 	{
 		$nodes = $crawler->filter('script[type="application/ld+json"]');
-		$this->assertCount(1, $nodes, 'Expected exactly one JSON-LD block');
+		$this->assertGreaterThan(0, $nodes->count(), 'Expected a JSON-LD block');
 
-		return json_decode($nodes->text(), true, 512, JSON_THROW_ON_ERROR);
+		foreach ($nodes as $node)
+		{
+			$data = json_decode($node->textContent, true, 512, JSON_THROW_ON_ERROR);
+
+			if (($data['@type'] ?? '') !== 'BreadcrumbList')
+			{
+				return $data;
+			}
+		}
+
+		$this->fail('Expected a non-breadcrumb JSON-LD block');
 	}
 
 	protected function assert_no_json_ld($crawler): void
 	{
 		$this->assertCount(0, $crawler->filter('script[type="application/ld+json"]'));
+	}
+
+	protected function assert_no_main_json_ld($crawler): void
+	{
+		foreach ($crawler->filter('script[type="application/ld+json"]') as $node)
+		{
+			$data = json_decode($node->textContent, true, 512, JSON_THROW_ON_ERROR);
+			$this->assertSame('BreadcrumbList', $data['@type'] ?? '');
+		}
 	}
 
 	protected function update_config_value(string $name, $value): void
@@ -141,7 +160,7 @@ class phpbb_functional_schema_org_test extends phpbb_functional_test_case
 		$this->assert_no_json_ld($crawler);
 
 		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&view=show&sid={$this->sid}");
-		$this->assert_no_json_ld($crawler);
+		$this->assert_no_main_json_ld($crawler);
 	}
 
 	public function test_multipage_topic_json_ld()
