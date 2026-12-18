@@ -1,6 +1,8 @@
 # schema.org JSON-LD
 
-phpBB outputs schema.org JSON-LD for normal topic pages (`DiscussionForumPosting`), public forum pages (`CollectionPage` with an `ItemList` of visible topics) and public profile pages (`ProfilePage`) when the ACP option "Enable schema.org JSON-LD structured data" (`load_schema_org`) is enabled. Core markup is emitted by prosilver using `styles/prosilver/template/schema_org.html`.
+phpBB outputs schema.org JSON-LD for normal topic pages (`DiscussionForumPosting`, with visible image and video attachments), public forum pages (`CollectionPage` with an `ItemList` of visible topics), public profile pages (`ProfilePage`) and navigational breadcrumbs (`BreadcrumbList`) when the ACP option "Enable schema.org JSON-LD structured data" (`load_schema_org`) is enabled. Core markup is emitted by prosilver using `styles/prosilver/template/schema_org.html`; the prosilver breadcrumb microdata has been replaced by the JSON-LD `BreadcrumbList`.
+
+The prosilver breadcrumb template events remain available for visible breadcrumb changes. Breadcrumb entries added only through those HTML template events are not automatically included in the core `BreadcrumbList` JSON-LD; extensions that need their breadcrumb in structured data should add it through the regular `navlinks` data instead.
 
 ## Extension API
 
