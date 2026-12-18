@@ -1,6 +1,6 @@
 # schema.org JSON-LD
 
-phpBB outputs schema.org JSON-LD for normal topic pages (`DiscussionForumPosting`) and public profile pages (`ProfilePage`) when the ACP option "Enable schema.org JSON-LD structured data" (`load_schema_org`) is enabled. Core markup is emitted by prosilver using `styles/prosilver/template/schema_org.html`.
+phpBB outputs schema.org JSON-LD for normal topic pages (`DiscussionForumPosting`), public forum pages (`CollectionPage` with an `ItemList` of visible topics) and public profile pages (`ProfilePage`) when the ACP option "Enable schema.org JSON-LD structured data" (`load_schema_org`) is enabled. Core markup is emitted by prosilver using `styles/prosilver/template/schema_org.html`.
 
 ## Extension API
 

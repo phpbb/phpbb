@@ -46,6 +46,44 @@ class phpbb_functional_schema_org_test extends phpbb_functional_test_case
 		$this->db->sql_query($sql);
 	}
 
+	protected function update_topic_visibility(int $topic_id, int $visibility): void
+	{
+		$sql = 'UPDATE ' . TOPICS_TABLE . '
+			SET topic_visibility = ' . $visibility . '
+			WHERE topic_id = ' . $topic_id;
+		$this->db->sql_query($sql);
+	}
+
+	protected function create_forum(string $forum_name): int
+	{
+		$this->add_lang(['acp/forums', 'acp/common']);
+
+		$crawler = self::request('GET', "adm/index.php?i=acp_forums&mode=manage&sid={$this->sid}");
+		$form = $crawler->selectButton($this->lang('CREATE_FORUM'))->form([
+			'forum_name'	=> $forum_name,
+		]);
+		$crawler = self::submit($form);
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form([
+			'forum_perm_from'	=> 2,
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('FORUM_CREATED', $crawler->text());
+
+		$sql = 'SELECT forum_id
+			FROM ' . FORUMS_TABLE . "
+			WHERE forum_name = '" . $this->db->sql_escape($forum_name) . "'";
+		$result = $this->db->sql_query($sql);
+		$forum_id = (int) $this->db->sql_fetchfield('forum_id');
+		$this->db->sql_freeresult($result);
+
+		return $forum_id;
+	}
+
+	protected function get_item_names(array $data): array
+	{
+		return array_column($data['mainEntity']['itemListElement'] ?? [], 'name');
+	}
+
 	public function test_topic_json_ld()
 	{
 		$this->login();
@@ -140,6 +178,105 @@ class phpbb_functional_schema_org_test extends phpbb_functional_test_case
 		$this->assertCount(2, $second_data['comment']);
 		$this->assertSame('Multipage reply 10', $second_data['comment'][0]['text']);
 		$this->assertSame('Multipage reply 11', $second_data['comment'][1]['text']);
+	}
+
+	public function test_forum_collection_json_ld()
+	{
+		$this->login();
+		$this->admin_login();
+		$this->set_flood_interval(0);
+
+		$forum_id = $this->create_forum('Schema collection forum');
+		$empty_forum_id = $this->create_forum('Schema empty forum');
+		$stored_title = 'Forum topic C &lt;/script&gt; & "quotes"';
+		$escaped_title = 'Forum topic C </script> & "quotes"';
+
+		$topic_a = $this->create_topic($forum_id, 'Forum topic A', 'Topic A body');
+		$topic_b = $this->create_topic($forum_id, 'Forum topic B', 'Topic B body');
+		$topic_c = $this->create_topic($forum_id, $escaped_title, 'Topic C body');
+
+		$sql = 'UPDATE ' . TOPICS_TABLE . "
+			SET topic_title = '" . $this->db->sql_escape($stored_title) . "',
+				topic_last_post_subject = '" . $this->db->sql_escape($stored_title) . "'
+			WHERE topic_id = " . (int) $topic_c['topic_id'];
+		$this->db->sql_query($sql);
+		$this->purge_cache();
+
+		$sql = 'UPDATE ' . FORUMS_TABLE . '
+			SET forum_topics_per_page = 2
+			WHERE forum_id = ' . (int) $forum_id;
+		$this->db->sql_query($sql);
+
+		$topic_d = $this->create_topic($forum_id, 'Forum topic D unapproved', 'Topic D body');
+		$topic_e = $this->create_topic($forum_id, 'Forum topic E deleted', 'Topic E body');
+		$this->update_topic_visibility((int) $topic_d['topic_id'], ITEM_UNAPPROVED);
+		$this->update_topic_visibility((int) $topic_e['topic_id'], ITEM_DELETED);
+
+		$this->logout();
+
+		$crawler = self::request('GET', "viewforum.php?f={$forum_id}");
+		$data = $this->get_json_ld($crawler);
+
+		$this->assertSame('https://schema.org', $data['@context']);
+		$this->assertSame('CollectionPage', $data['@type']);
+		$this->assertStringEndsWith("viewforum.php?f={$forum_id}", $data['url']);
+		$this->assertStringNotContainsString('sid=', $data['url']);
+		$this->assertStringNotContainsString('&amp;', $data['url']);
+		$this->assertSame('Schema collection forum', $data['name']);
+		$this->assertSame('ItemList', $data['mainEntity']['@type']);
+		$this->assertCount(2, $data['mainEntity']['itemListElement']);
+		$this->assertSame([$escaped_title, 'Forum topic B'], $this->get_item_names($data));
+
+		$items = $data['mainEntity']['itemListElement'];
+		$this->assertSame(1, $items[0]['position']);
+		$this->assertSame(2, $items[1]['position']);
+		$this->assertStringEndsWith("viewtopic.php?t={$topic_c['topic_id']}", $items[0]['url']);
+		$this->assertStringEndsWith("viewtopic.php?t={$topic_b['topic_id']}", $items[1]['url']);
+		$this->assertStringNotContainsString('&amp;', $items[0]['url']);
+		$this->assertStringNotContainsString('sid=', $items[0]['url']);
+
+		$crawler = self::request('GET', "viewforum.php?f={$forum_id}&start=2");
+		$second_data = $this->get_json_ld($crawler);
+		$this->assertStringEndsWith("viewforum.php?f={$forum_id}&start=2", $second_data['url']);
+		$this->assertStringNotContainsString('&amp;', $second_data['url']);
+		$this->assertSame(['Forum topic A'], $this->get_item_names($second_data));
+		$this->assertSame(1, $second_data['mainEntity']['itemListElement'][0]['position']);
+		$this->assertStringEndsWith("viewtopic.php?t={$topic_a['topic_id']}", $second_data['mainEntity']['itemListElement'][0]['url']);
+
+		$crawler = self::request('GET', "viewforum.php?f={$empty_forum_id}");
+		$empty_data = $this->get_json_ld($crawler);
+		$this->assertSame('CollectionPage', $empty_data['@type']);
+		$this->assertSame('Schema empty forum', $empty_data['name']);
+		$this->assertArrayNotHasKey('mainEntity', $empty_data);
+
+		// Moderators can see unapproved and deleted topics in the list, but they must not be marked up
+		$sql = 'UPDATE ' . FORUMS_TABLE . '
+			SET forum_topics_per_page = 10
+			WHERE forum_id = ' . (int) $forum_id;
+		$this->db->sql_query($sql);
+
+		$this->login();
+		$crawler = self::request('GET', "viewforum.php?f={$forum_id}&sid={$this->sid}");
+		$moderator_data = $this->get_json_ld($crawler);
+		$moderator_names = $this->get_item_names($moderator_data);
+		$this->assertNotContains('Forum topic D unapproved', $moderator_names);
+		$this->assertNotContains('Forum topic E deleted', $moderator_names);
+		$this->assertContains($escaped_title, $moderator_names);
+
+		$this->update_config_value('load_schema_org', 0);
+
+		try
+		{
+			$crawler = self::request('GET', "viewforum.php?f={$forum_id}&sid={$this->sid}");
+			$this->assert_no_json_ld($crawler);
+		}
+		finally
+		{
+			$this->update_config_value('load_schema_org', 1);
+		}
+
+		$this->admin_login();
+		$this->set_flood_interval(15);
 	}
 
 	public function test_profile_json_ld_and_avatar()

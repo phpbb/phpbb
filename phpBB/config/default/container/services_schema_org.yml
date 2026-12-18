@@ -14,6 +14,9 @@ services:
     schema_org.profile_builder:
         class: phpbb\schema_org\profile_builder
 
+    schema_org.collection_builder:
+        class: phpbb\schema_org\collection_builder
+
     template.twig.extensions.schema_org:
         class: phpbb\template\twig\extension\schema_org
         arguments:
