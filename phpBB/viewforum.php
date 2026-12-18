@@ -886,6 +886,28 @@ $total_topic_count = $topics_count - count($announcement_list);
 $base_url = append_sid("{$phpbb_root_path}viewforum.$phpEx", "f=$forum_id" . ((strlen($u_sort_param)) ? "&amp;$u_sort_param" : ''));
 $pagination->generate_template_pagination($base_url, 'pagination', 'start', $total_topic_count, $config['topics_per_page'], $start);
 
+$rel_base_url = generate_board_url() . '/' . append_sid("viewforum.$phpEx", "f=$forum_id", false, '');
+$rel_total_pages = max(1, (int) ceil($total_topic_count / $config['topics_per_page']));
+$rel_on_page = $pagination->get_on_page($config['topics_per_page'], $start);
+$u_rel_prev = $u_rel_next = '';
+
+if ($rel_on_page > 1)
+{
+	$rel_prev_start = ($rel_on_page - 2) * $config['topics_per_page'];
+	$u_rel_prev = $rel_base_url . ($rel_prev_start > 0 ? "&start=$rel_prev_start" : '');
+}
+
+if ($rel_on_page < $rel_total_pages)
+{
+	$rel_next_start = $rel_on_page * $config['topics_per_page'];
+	$u_rel_next = $rel_base_url . "&start=$rel_next_start";
+}
+
+$template->assign_vars(array(
+	'U_REL_PREV'	=> $u_rel_prev,
+	'U_REL_NEXT'	=> $u_rel_next,
+));
+
 $template->assign_vars(array(
 	'TOTAL_TOPICS'	=> ($s_display_active) ? false : $user->lang('VIEW_FORUM_TOPICS', (int) $total_topic_count),
 ));

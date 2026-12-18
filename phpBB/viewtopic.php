@@ -780,6 +780,26 @@ extract($phpbb_dispatcher->trigger_event('core.viewtopic_assign_template_vars_be
 
 $pagination->generate_template_pagination($base_url, 'pagination', 'start', $total_posts, $config['posts_per_page'], $start);
 
+$u_rel_prev = $u_rel_next = '';
+if (empty($view) && $topic_data['topic_visibility'] == ITEM_APPROVED)
+{
+	$rel_base_url = generate_board_url() . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id", false, '');
+	$rel_total_pages = max(1, (int) ceil($total_posts / $config['posts_per_page']));
+	$rel_on_page = $pagination->get_on_page($config['posts_per_page'], $start);
+
+	if ($rel_on_page > 1)
+	{
+		$rel_prev_start = ($rel_on_page - 2) * $config['posts_per_page'];
+		$u_rel_prev = $rel_base_url . ($rel_prev_start > 0 ? "&start=$rel_prev_start" : '');
+	}
+
+	if ($rel_on_page < $rel_total_pages)
+	{
+		$rel_next_start = $rel_on_page * $config['posts_per_page'];
+		$u_rel_next = $rel_base_url . "&start=$rel_next_start";
+	}
+}
+
 // Send vars to template
 $template->assign_vars(array(
 	'FORUM_ID' 		=> $forum_id,
@@ -836,6 +856,8 @@ $template->assign_vars(array(
 	'U_FORUM'				=> $server_path,
 	'U_VIEW_TOPIC' 			=> append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id" . (($start == 0) ? '' : "&amp;start=$start") . (strlen($u_sort_param) ? "&amp;$u_sort_param" : '')),
 	'U_CANONICAL'			=> generate_board_url() . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id" . (($start) ? "&amp;start=$start" : ''), true, ''),
+	'U_REL_PREV'			=> $u_rel_prev,
+	'U_REL_NEXT'			=> $u_rel_next,
 	'U_VIEW_FORUM' 			=> append_sid("{$phpbb_root_path}viewforum.$phpEx", 'f=' . $forum_id),
 	'U_VIEW_OLDER_TOPIC'	=> append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id&amp;view=previous"),
 	'U_VIEW_NEWER_TOPIC'	=> append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id&amp;view=next"),
