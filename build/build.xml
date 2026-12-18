@@ -393,10 +393,10 @@
 					</else>
 				</if>
 				<delete dir="${dir}/ext/phpbb/viglink/.git" />
+				<delete dir="${dir}/ext/phpbb/viglink/.github" />
 				<delete dir="${dir}/ext/phpbb/viglink/tests" />
-				<delete dir="${dir}/ext/phpbb/viglink/travis" />
+				<delete file="${dir}/ext/phpbb/viglink/.gitignore" />
 				<delete file="${dir}/ext/phpbb/viglink/.gitattributes" />
-				<delete file="${dir}/ext/phpbb/viglink/.travis.yml" />
 				<delete file="${dir}/ext/phpbb/viglink/phpunit.xml.dist" />
 				<delete file="${dir}/ext/phpbb/viglink/README.md" />
 			</then>
