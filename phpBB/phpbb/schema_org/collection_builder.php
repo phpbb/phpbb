@@ -1,30 +1,30 @@
 <?php
 /**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
 
 namespace phpbb\schema_org;
 
 /**
-* Builds schema.org CollectionPage and ItemList data from prepared collection data.
-*/
+ * Builds schema.org CollectionPage and ItemList data from prepared collection data.
+ */
 class collection_builder
 {
 	/**
-	* Build CollectionPage schema.org data.
-	*
-	* @param array $page Prepared page data
-	* @param array $items Prepared collection items
-	* @return array
-	*/
+	 * Build CollectionPage schema.org data.
+	 *
+	 * @param array $page Prepared page data
+	 * @param array $items Prepared collection items
+	 * @return array
+	 */
 	public function build(array $page, array $items = []): array
 	{
 		$data = [

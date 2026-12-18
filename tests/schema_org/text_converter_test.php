@@ -1,15 +1,15 @@
 <?php
 /**
-*
-* This file is part of the phpBB Forum Software package.
-*
-* @copyright (c) phpBB Limited <https://www.phpbb.com>
-* @license GNU General Public License, version 2 (GPL-2.0)
-*
-* For full copyright and license information, please see
-* the docs/CREDITS.txt file.
-*
-*/
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
 
 class phpbb_schema_org_text_converter_test extends phpbb_test_case
 {
@@ -24,8 +24,8 @@ class phpbb_schema_org_text_converter_test extends phpbb_test_case
 	}
 
 	/**
-	* @dataProvider convert_data
-	*/
+	 * @dataProvider convert_data
+	 */
 	public function test_convert($original, $expected)
 	{
 		$converter = $this->get_converter();
