@@ -28,7 +28,7 @@ class mcp_ban
 	function main($id, $mode)
 	{
 		global $db, $user, $auth, $template, $request, $phpbb_dispatcher;
-		global $phpbb_root_path, $phpEx;
+		global $phpbb_root_path, $phpEx, $language;
 
 		if (!function_exists('user_ban'))
 		{
@@ -107,7 +107,14 @@ class mcp_ban
 					{
 						trigger_error($abort_ban);
 					}
-					user_ban($mode, $ban, $ban_length, $ban_length_other, $ban_reason, $ban_give_reason);
+					try
+					{
+						user_ban($mode, $ban, $ban_length, $ban_length_other, $ban_reason, $ban_give_reason);
+					}
+					catch (\phpbb\exception\exception_interface $exception)
+					{
+						trigger_error($language->lang_array($exception->getMessage(), $exception->get_parameters()) . '<br /><br /><a href="' . $this->u_action . '">&laquo; ' . $user->lang['BACK_TO_PREV'] . '</a>', E_USER_WARNING);
+					}
 
 					/**
 					* Use this event to perform actions after the ban has been performed
