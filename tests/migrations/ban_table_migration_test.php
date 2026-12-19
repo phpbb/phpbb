@@ -137,6 +137,39 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEquals('ip ban display', $bans['ip']['127.0.0.1']['ban_reason_display']);
 	}
 
+	public function test_convert_more_bans_than_batch_size()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_banlist');
+
+		$bans = [];
+		for ($i = 1; $i <= 1234; $i++)
+		{
+			$bans[] = [
+				'ban_id'			=> $i,
+				'ban_userid'		=> 0,
+				'ban_ip'			=> '10.0.' . intdiv($i, 256) . '.' . ($i % 256),
+				'ban_email'			=> '',
+				'ban_start'			=> 1111,
+				'ban_end'			=> 0,
+				'ban_exclude'		=> 0,
+				'ban_reason'		=> '',
+				'ban_give_reason'	=> '',
+			];
+		}
+		$this->db->sql_multi_insert('phpbb_banlist', $bans);
+
+		$converted_bans = $this->convert_bans();
+
+		$sql = 'SELECT COUNT(ban_id) AS num_bans
+			FROM phpbb_bans';
+		$result = $this->db->sql_query($sql);
+		$num_bans = (int) $this->db->sql_fetchfield('num_bans');
+		$this->db->sql_freeresult($result);
+
+		$this->assertEquals(1234, $num_bans);
+		$this->assertCount(1234, $converted_bans['ip']);
+	}
+
 	public static function data_converted_ip_bans_match(): array
 	{
 		return [

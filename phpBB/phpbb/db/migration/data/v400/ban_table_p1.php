@@ -77,7 +77,8 @@ class ban_table_p1 extends migration
 		$processed_rows = 0;
 
 		$sql = 'SELECT *
-			FROM ' . $this->table_prefix . 'banlist';
+			FROM ' . $this->table_prefix . 'banlist
+			ORDER BY ban_id';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
 		$bans = [];
@@ -201,7 +202,8 @@ class ban_table_p1 extends migration
 		$processed_rows = 0;
 
 		$sql = 'SELECT *
-			FROM ' . $this->table_prefix . 'bans';
+			FROM ' . $this->table_prefix . 'bans
+			ORDER BY ban_id';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
 		$bans = [];
