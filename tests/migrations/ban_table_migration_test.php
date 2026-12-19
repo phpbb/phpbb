@@ -132,6 +132,7 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 			'2001:db8::1',
 			'2001:db8::/32',
 			'192.*.1.1', // Wildcards inside the IP can't be converted and are kept as-is
+			// 10.99.99.99 is not converted as the ban has already expired
 		], array_keys($bans['ip']));
 
 		$this->assertEquals('ip ban display', $bans['ip']['127.0.0.1']['ban_reason_display']);

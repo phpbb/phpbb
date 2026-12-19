@@ -82,11 +82,18 @@ class ban_table_p1 extends migration
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
 		$bans = [];
+		$current_time = time();
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$processed_rows++;
 
 			if ($row['ban_exclude'])
+			{
+				continue;
+			}
+
+			// Skip bans that have already expired
+			if ($row['ban_end'] > 0 && $row['ban_end'] < $current_time)
 			{
 				continue;
 			}

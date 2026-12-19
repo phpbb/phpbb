@@ -120,6 +120,17 @@
 			<value>wildcard email ban</value>
 			<value></value>
 		</row>
+		<row>
+			<value>11</value>
+			<value>0</value>
+			<value>10.99.99.99</value>
+			<value></value>
+			<value>1111</value>
+			<value>1234</value>
+			<value>0</value>
+			<value>expired ip ban</value>
+			<value></value>
+		</row>
 	</table>
 	<table name="phpbb_bans">
 	</table>
