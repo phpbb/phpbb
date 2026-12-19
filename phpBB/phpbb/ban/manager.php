@@ -166,7 +166,7 @@ class manager
 			foreach ($banlist_ary as $user_id)
 			{
 				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
-					'reportee_id' => $user_id,
+					'reportee_id' => (int) $user_id,
 					$reason,
 					$ban_list_log
 				]);
@@ -199,17 +199,38 @@ class manager
 
 		if (count($sql_ids))
 		{
-			$sql = 'SELECT ban_item
-				FROM ' . $this->bans_table . '
-				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids);
+			$sql_array = [
+				'SELECT'	=> 'b.ban_item, b.ban_userid',
+				'FROM'		=> [
+					$this->bans_table	=> 'b',
+				],
+				'WHERE'		=> $this->db->sql_in_set('b.ban_id', $sql_ids),
+			];
+
+			if (!empty($this->users_table))
+			{
+				$sql_array['SELECT'] .= ', u.username';
+				$sql_array['LEFT_JOIN'] = [
+					[
+						'FROM'	=> [$this->users_table => 'u'],
+						'ON'	=> 'u.user_id = b.ban_userid AND b.ban_userid <> 0',
+					],
+				];
+			}
+
+			$sql = $this->db->sql_build_query('SELECT', $sql_array);
 			$result = $this->db->sql_query($sql);
 
-			$unbanned_items = [];
+			$unbanned_items = $unbanned_items_log = [];
 			while ($row = $this->db->sql_fetchrow($result))
 			{
 				$unbanned_items[] = $row['ban_item'];
+
+				// Show the username instead of the user ID for user bans in the logs
+				$unbanned_items_log[] = !empty($row['username']) ? $row['username'] : $row['ban_item'];
 			}
 			$this->db->sql_freeresult($result);
+			$unban_list_log = implode(', ', $unbanned_items_log);
 
 			$sql = 'DELETE FROM ' . $this->bans_table . '
 				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids);
@@ -222,21 +243,19 @@ class manager
 
 			// Add to moderator log, admin log and user notes
 			$log_operation = 'LOG_UNBAN_' . strtoupper($mode);
-			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$unbanned_users]);
+			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$unban_list_log]);
 			$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
 				'forum_id' => 0,
 				'topic_id' => 0,
-				$unbanned_users
+				$unban_list_log
 			]);
-			if (count($unbanned_users))
+
+			foreach ($unbanned_users as $user_id)
 			{
-				foreach ($unbanned_users as $user_id)
-				{
-					$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, array(
-						'reportee_id' => $user_id,
-						$unbanned_users
-					));
-				}
+				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
+					'reportee_id' => (int) $user_id,
+					$unban_list_log
+				]);
 			}
 		}
 
