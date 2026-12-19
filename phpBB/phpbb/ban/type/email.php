@@ -42,11 +42,14 @@ class email extends base
 
 		$regex = '#^.*?@.*|(([a-z0-9\-]+\.)+([a-z]{2,3}))$#i';
 
+		// Emails are compared case-insensitively
+		$excluded = array_map('utf8_strtolower', array_map('strval', $this->excluded));
+
 		$ban_items = [];
 		foreach ($items as $item)
 		{
 			$item = trim($item);
-			if (strlen($item) > 100 || !preg_match($regex, $item) || in_array($item, $this->excluded))
+			if (strlen($item) > 100 || !preg_match($regex, $item) || in_array(utf8_strtolower($item), $excluded, true))
 			{
 				continue;
 			}

@@ -616,7 +616,28 @@ class ban_manager_test extends \phpbb_session_test_case
 				'',
 				true,
 			],
+			[
+				'email',
+				['ADMIN@Foo.Bar'], // email of founder in different case
+				1000,
+				0,
+				'',
+				'',
+				false,
+				no_valid_emails_exception::class
+			],
 		];
+	}
+
+	public function test_email_ban_logs_out_users_case_insensitive()
+	{
+		$ban_type_email = $this->phpbb_container->get('ban.type.email');
+		$ban_type_email->prepare_for_storage(['BAR@EXAMPLE.ORG']);
+
+		$logged_out_users = $ban_type_email->after_ban(['items' => ['BAR@EXAMPLE.ORG']]);
+		sort($logged_out_users);
+
+		$this->assertEquals([5, 6], $logged_out_users);
 	}
 
 	/**
