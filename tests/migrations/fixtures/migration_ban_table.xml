@@ -131,7 +131,107 @@
 			<value>expired ip ban</value>
 			<value></value>
 		</row>
+		<row>
+			<value>12</value>
+			<value>3</value>
+			<value></value>
+			<value></value>
+			<value>1111</value>
+			<value>0</value>
+			<value>0</value>
+			<value>user ban overridden by exclusion</value>
+			<value></value>
+		</row>
+		<row>
+			<value>13</value>
+			<value>3</value>
+			<value></value>
+			<value></value>
+			<value>1111</value>
+			<value>0</value>
+			<value>1</value>
+			<value></value>
+			<value></value>
+		</row>
+		<row>
+			<value>14</value>
+			<value>0</value>
+			<value></value>
+			<value>boss@example.org</value>
+			<value>1111</value>
+			<value>0</value>
+			<value>0</value>
+			<value>email ban overridden by exclusion</value>
+			<value></value>
+		</row>
+		<row>
+			<value>15</value>
+			<value>0</value>
+			<value></value>
+			<value>Boss@Example.org</value>
+			<value>1111</value>
+			<value>0</value>
+			<value>1</value>
+			<value></value>
+			<value></value>
+		</row>
+		<row>
+			<value>16</value>
+			<value>0</value>
+			<value></value>
+			<value>ok@spam.com</value>
+			<value>1111</value>
+			<value>0</value>
+			<value>1</value>
+			<value></value>
+			<value></value>
+		</row>
+		<row>
+			<value>17</value>
+			<value>0</value>
+			<value>127.0.0.2</value>
+			<value></value>
+			<value>1111</value>
+			<value>0</value>
+			<value>0</value>
+			<value>ip ban overridden by exclusion</value>
+			<value></value>
+		</row>
+		<row>
+			<value>18</value>
+			<value>0</value>
+			<value>127.0.0.2</value>
+			<value></value>
+			<value>1111</value>
+			<value>0</value>
+			<value>1</value>
+			<value></value>
+			<value></value>
+		</row>
 	</table>
 	<table name="phpbb_bans">
+	</table>
+	<table name="phpbb_log">
+	</table>
+	<table name="phpbb_users">
+		<column>user_id</column>
+		<column>username</column>
+		<column>username_clean</column>
+		<column>user_permissions</column>
+		<column>user_sig</column>
+		<row>
+			<value>2</value>
+			<value>admin</value>
+			<value>admin</value>
+			<value></value>
+			<value></value>
+		</row>
+		<row>
+			<value>3</value>
+			<value>excluded_user</value>
+			<value>excluded_user</value>
+			<value></value>
+			<value></value>
+		</row>
 	</table>
 </dataset>
