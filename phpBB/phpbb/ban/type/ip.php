@@ -83,6 +83,8 @@ class ip extends base
 		$ban_items = [];
 		foreach ($items as $ip)
 		{
+			$ip = trim($ip);
+
 			try
 			{
 				// Misuse checkIp for checking validity of IP. Should return true if defined IP is valid.
