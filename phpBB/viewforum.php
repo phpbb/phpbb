@@ -886,6 +886,28 @@ $total_topic_count = $topics_count - count($announcement_list);
 $base_url = append_sid("{$phpbb_root_path}viewforum.$phpEx", "f=$forum_id" . ((strlen($u_sort_param)) ? "&amp;$u_sort_param" : ''));
 $pagination->generate_template_pagination($base_url, 'pagination', 'start', $total_topic_count, $config['topics_per_page'], $start);
 
+$rel_base_url = generate_board_url() . '/' . append_sid("viewforum.$phpEx", "f=$forum_id", false, '');
+$rel_total_pages = max(1, (int) ceil($total_topic_count / $config['topics_per_page']));
+$rel_on_page = $pagination->get_on_page($config['topics_per_page'], $start);
+$u_rel_prev = $u_rel_next = '';
+
+if ($rel_on_page > 1)
+{
+	$rel_prev_start = ($rel_on_page - 2) * $config['topics_per_page'];
+	$u_rel_prev = $rel_base_url . ($rel_prev_start > 0 ? "&start=$rel_prev_start" : '');
+}
+
+if ($rel_on_page < $rel_total_pages)
+{
+	$rel_next_start = $rel_on_page * $config['topics_per_page'];
+	$u_rel_next = $rel_base_url . "&start=$rel_next_start";
+}
+
+$template->assign_vars(array(
+	'U_REL_PREV'	=> $u_rel_prev,
+	'U_REL_NEXT'	=> $u_rel_next,
+));
+
 $template->assign_vars(array(
 	'TOTAL_TOPICS'	=> ($s_display_active) ? false : $user->lang('VIEW_FORUM_TOPICS', (int) $total_topic_count),
 ));
@@ -906,6 +928,10 @@ $topic_tracking_info = $tracking_topics = array();
 */
 $vars = array('topic_list', 'rowset', 'total_topic_count', 'forum_id');
 extract($phpbb_dispatcher->trigger_event('core.viewforum_modify_topics_data', compact($vars)));
+
+$schema_org_items = [];
+$schema_org_enabled = !empty($config['load_schema_org']) && $auth->acl_get('f_read', $forum_id);
+$schema_org_board_url = $schema_org_enabled ? generate_board_url() : '';
 
 // Okay, lets dump out the page ...
 if (count($topic_list))
@@ -1081,6 +1107,19 @@ if (count($topic_list))
 
 		$template->assign_block_vars('topicrow', $topic_row);
 
+		if ($schema_org_enabled && isset($row['topic_visibility']) && $row['topic_visibility'] == ITEM_APPROVED)
+		{
+			$schema_org_title = trim(html_entity_decode(strip_tags((string) $topic_row['TOPIC_TITLE']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+			if ($schema_org_title !== '')
+			{
+				$schema_org_items[] = [
+					'url'	=> $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", 't=' . (int) $topic_row['TOPIC_ID'], false, ''),
+					'name'	=> $schema_org_title,
+				];
+			}
+		}
+
 		$pagination->generate_template_pagination($topic_row['U_VIEW_TOPIC'], 'topicrow.pagination', 'start', (int) $topic_row['REPLIES'] + 1, $config['posts_per_page'], 1, true, true);
 
 		$s_type_switch = ($row['topic_type'] == POST_ANNOUNCE || $row['topic_type'] == POST_GLOBAL) ? 1 : 0;
@@ -1125,6 +1164,27 @@ if (count($topic_list))
 */
 $vars = array('forum_data');
 extract($phpbb_dispatcher->trigger_event('core.viewforum_generate_page_after', compact($vars)));
+
+if ($schema_org_enabled)
+{
+	$schema_org_page = [
+		'url'	=> $schema_org_board_url . '/' . append_sid("viewforum.$phpEx", "f=$forum_id" . ($start ? "&start=$start" : ''), false, ''),
+		'name'	=> trim(html_entity_decode(strip_tags(censor_text((string) $forum_data['forum_name'])), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+	];
+
+	try
+	{
+		$template->assign_vars([
+			'SCHEMA_ORG_JSON' => $phpbb_container->get('schema_org.json_ld_encoder')->encode(
+				$phpbb_container->get('schema_org.collection_builder')->build($schema_org_page, $schema_org_items)
+			),
+		]);
+	}
+	catch (\JsonException $e)
+	{
+		// Do not output invalid JSON-LD
+	}
+}
 
 // This is rather a fudge but it's the best I can think of without requiring information
 // on all topics (as we do in 2.0.x). It looks for unread or new topics, if it doesn't find

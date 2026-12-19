@@ -32,6 +32,7 @@ imports:
     - { resource: services_profilefield.yml }
     - { resource: services_report.yml }
     - { resource: services_routing.yml }
+    - { resource: services_schema_org.yml }
     - { resource: services_search.yml }
     - { resource: services_storage.yml }
     - { resource: services_text_formatter.yml }

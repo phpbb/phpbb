@@ -3893,6 +3893,7 @@ function page_header($page_title = '', $display_online_list = false, $item_id = 
 		'SESSION_ID'		=> $user->session_id,
 		'ROOT_PATH'			=> $web_path,
 		'BOARD_URL'			=> generate_board_url() . '/',
+		'S_LOAD_SCHEMA_ORG'	=> !empty($config['load_schema_org']),
 		'PHPBB_VERSION'		=> PHPBB_VERSION,
 		'PHPBB_MAJOR'		=> $phpbb_major,
 
