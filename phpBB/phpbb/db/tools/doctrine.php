@@ -802,6 +802,11 @@ class doctrine implements tools_interface
 
 				list($type, $options) = table_helper::convert_column_data($column_data, $dbms_name);
 				$options['type'] = Type::getType($type);
+
+				// modifyColumn() only changes the options it is given, so clear the
+				// old default if the new column definition has none (e.g. MySQL TEXT)
+				$options += ['default' => null];
+
 				$table->modifyColumn($column_name, $options);
 			}
 		);

@@ -261,6 +261,38 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 		$this->assertFalse($this->tools->sql_column_exists('prefix_table_name', 'c_bug_12012'));
 	}
 
+	public function test_column_change_string_with_default_to_text_without_default()
+	{
+		$this->tools->sql_create_table('prefix_text_default', [
+			'COLUMNS'		=> [
+				'c_id'			=> ['UINT', null, 'auto_increment'],
+				'c_name'		=> ['VCHAR', ''],
+				'c_desc'		=> ['VCHAR_UNI', ''],
+			],
+			'PRIMARY_KEY'	=> 'c_id',
+		]);
+
+		// Change a string column with an empty string default to a text column without a default.
+		// The old default must not be kept: MySQL does not allow defaults on TEXT columns.
+		$this->assertTrue($this->tools->sql_column_change('prefix_text_default', 'c_desc', ['TEXT_UNI', null]));
+
+		// A row inserted without a value for the changed column gets NULL, not the old default
+		$sql = 'INSERT INTO prefix_text_default ' . $this->db->sql_build_array('INSERT', ['c_name' => 'text_default']);
+		$this->db->sql_query($sql);
+
+		// Check for NULL in SQL: some drivers (mssqlnative) return NULL as an empty string
+		$sql = "SELECT c_name
+			FROM prefix_text_default
+			WHERE c_desc IS NULL";
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$this->tools->sql_table_drop('prefix_text_default');
+
+		$this->assertEquals([['c_name' => 'text_default']], $rows);
+	}
+
 	public function test_column_change_with_composite_primary()
 	{
 		if (stripos(get_class($this->db), 'sqlite') !== false)
