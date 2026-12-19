@@ -1178,4 +1178,31 @@ class phpbb_mention_controller_test extends phpbb_database_test_case
 		$this->assertFalse($group_source->get($names, 'Nor', 0));
 		$this->assertEquals([], $names);
 	}
+
+	public function test_group_keyword_with_pattern_delimiter()
+	{
+		$auth = $this->getMockBuilder('\phpbb\auth\auth')
+			->disableOriginalConstructor()
+			->getMock();
+
+		$auth->method('acl_get')
+			->with('u_viewprofile')
+			->willReturn(true);
+
+		$group_source = new \phpbb\mention\source\group(
+			$auth,
+			$this->config,
+			$this->db,
+			$this->container->get('group_helper'),
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+
+		$names = [];
+
+		// A '/' in the keyword must be matched literally, not end the pattern
+		$this->assertTrue($group_source->get($names, 'Nor/', 0));
+		$this->assertEquals([], $names);
+	}
 }
