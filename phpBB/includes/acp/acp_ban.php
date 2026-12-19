@@ -166,7 +166,7 @@ class acp_ban
 			break;
 
 			case 'ip':
-				$l_ban_cell = $language->lang('IP_HOSTNAME');
+				$l_ban_cell = $language->lang('IP_BAN_ADDRESSES');
 			break;
 
 			case 'email':

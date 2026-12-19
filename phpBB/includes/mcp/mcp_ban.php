@@ -203,7 +203,7 @@ class mcp_ban
 			break;
 
 			case 'ip':
-				$l_ban_cell = $user->lang['IP_HOSTNAME'];
+				$l_ban_cell = $user->lang['IP_BAN_ADDRESSES'];
 			break;
 
 			case 'email':

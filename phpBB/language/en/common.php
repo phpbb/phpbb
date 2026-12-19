@@ -570,6 +570,7 @@ $lang = array_merge($lang, array(
 	'NO_USER'					=> 'The requested user does not exist.',
 	'NO_USERS'					=> 'The requested users do not exist.',
 	'NO_USER_SPECIFIED'			=> 'No username was specified.',
+	'NO_VALID_IPS_DEFINED'		=> 'No valid IP addresses or IP ranges found.',
 
 	// Nullar/Singular/Plural language entry. The key numbers define the number range in which a certain grammatical expression is valid.
 	'NUM_ATTACHMENTS'		=> array(
