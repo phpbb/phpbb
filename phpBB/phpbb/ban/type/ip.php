@@ -41,16 +41,28 @@ class ip extends base
 	 */
 	public function check(array $ban_rows, array $user_data)
 	{
-		if (!isset($user_data[self::USER_IP]))
+		if (empty($user_data[self::USER_IP]))
+		{
+			return false;
+		}
+
+		// IPs can be passed as a single IP or as a list, e.g. when checking X-Forwarded-For IPs
+		$user_ips = is_array($user_data[self::USER_IP]) ? $user_data[self::USER_IP] : [$user_data[self::USER_IP]];
+		$user_ips = array_filter(array_map('trim', array_filter($user_ips, 'is_string')));
+
+		if (empty($user_ips))
 		{
 			return false;
 		}
 
 		foreach ($ban_rows as $ip_ban)
 		{
-			if (IpUtils::checkIp($user_data[self::USER_IP], $ip_ban['item']))
+			foreach ($user_ips as $user_ip)
 			{
-				return $ip_ban;
+				if (IpUtils::checkIp($user_ip, $ip_ban['item']))
+				{
+					return $ip_ban;
+				}
 			}
 		}
 
