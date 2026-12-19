@@ -977,6 +977,19 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals($expected, $ban_diff);
 	}
 
+	public function test_unban_other_mode()
+	{
+		$log_entries = [];
+		$ban_manager = $this->get_ban_manager_with_log_mock($log_entries);
+
+		// Ban ID 4 is a user ban, ban ID 2 an IP ban
+		$ban_manager->unban('ip', [2, 4]);
+
+		$this->assertEqualsCanonicalizing(['127.1.1.1', '10.0.0.1/28', '2001:4860:4860::8888/12'], array_column($ban_manager->get_bans('ip'), 'ban_item'));
+		$this->assertContains('4', array_column($ban_manager->get_bans('user'), 'ban_item'));
+		$this->assertEquals(['admin', 'LOG_UNBAN_IP', ['127.0.0.1']], $log_entries[0]);
+	}
+
 	public function test_unban_invalid_type()
 	{
 		$this->expectException(type_not_found_exception::class);
