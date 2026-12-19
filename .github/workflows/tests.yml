@@ -526,10 +526,10 @@ jobs:
             - name: Setup environment for phpBB
               run: |
                   cd phpBB
-                  php ..\composer.phar install --no-interaction
+                  php ..\composer install --no-interaction
                   if ("${{ matrix.php }}" -match "^8") {
-                      php ..\composer.phar remove phpunit/dbunit --dev --update-with-dependencies --no-security-blocking
-                      php ..\composer.phar require symfony/yaml:^4.4 misantron/dbunit:5.2.1 phpunit/phpunit:^9.3 doctrine/instantiator:^1.4 --dev --update-with-all-dependencies --ignore-platform-reqs --no-security-blocking
+                      php ..\composer remove phpunit/dbunit --dev --update-with-dependencies --no-security-blocking
+                      php ..\composer require symfony/yaml:^4.4 misantron/dbunit:5.2.1 phpunit/phpunit:^9.3 doctrine/instantiator:^1.4 --dev --update-with-all-dependencies --ignore-platform-reqs --no-security-blocking
                   }
                   cd ..
             - name: Setup database
