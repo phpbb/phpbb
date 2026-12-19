@@ -127,7 +127,7 @@ class ip extends base
 
 		if (empty($ban_items))
 		{
-			throw new no_valid_ips_exception('NO_IPS_DEFINED');
+			throw new no_valid_ips_exception('NO_VALID_IPS_DEFINED');
 		}
 
 		return $ban_items;
