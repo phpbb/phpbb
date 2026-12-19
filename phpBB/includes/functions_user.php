@@ -936,7 +936,9 @@ function user_ban($mode, $ban, $ban_len, $ban_len_other, $ban_reason, $ban_give_
 	/** @var \phpbb\ban\manager $ban_manager */
 	$ban_manager = $phpbb_container->get('ban.manager');
 
-	$items = is_array($ban) ? $ban : [$ban];
+	// Multiple items can be passed separated by new lines, e.g. from the MCP ban form
+	$items = is_array($ban) ? $ban : explode("\n", $ban);
+	$items = array_unique(array_filter(array_map('trim', $items), 'strlen'));
 
 	$current_time = time();
 	// Set $ban_end to the unix time when the ban should end. 0 is a permanent ban.

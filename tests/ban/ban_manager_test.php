@@ -629,6 +629,23 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
+	public function test_user_ban_multiple_lines()
+	{
+		global $phpbb_container, $phpbb_root_path, $phpEx;
+
+		if (!function_exists('user_ban'))
+		{
+			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
+		}
+
+		$phpbb_container = $this->phpbb_container;
+
+		$this->assertTrue(user_ban('email', "first@example.com\nsecond@example.com\n\n first@example.com ", 0, '', 'reason'));
+
+		$this->assertEquals('first@example.com', $this->ban_manager->check(['user_email' => 'first@example.com'])['item']);
+		$this->assertEquals('second@example.com', $this->ban_manager->check(['user_email' => 'second@example.com'])['item']);
+	}
+
 	public function test_email_ban_logs_out_users_case_insensitive()
 	{
 		$ban_type_email = $this->phpbb_container->get('ban.type.email');
