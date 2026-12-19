@@ -366,6 +366,7 @@ class manager
 		$banned_users = $this->cache->get(self::CACHE_KEY_USERS);
 		if ($banned_users === false)
 		{
+			$current_time = time();
 			$manual_modes = [];
 			$where_array = [];
 
@@ -411,6 +412,12 @@ class manager
 							$where_array,
 						],
 						['u.user_type', '<>', USER_FOUNDER],
+						['OR',
+							[
+								['b.ban_end', '=', 0],
+								['b.ban_end', '>', $current_time],
+							],
+						],
 					],
 				],
 			];
@@ -420,12 +427,7 @@ class manager
 			$banned_users = [];
 			while ($row = $this->db->sql_fetchrow($result))
 			{
-				$user_id = (int) $row['user_id'];
-				$end = (int) $row['ban_end'];
-				if (!isset($banned_users[$user_id]) || ($banned_users[$user_id] > 0 && $banned_users[$user_id] < $end))
-				{
-					$banned_users[$user_id] = $end;
-				}
+				$this->add_banned_user($banned_users, (int) $row['user_id'], (int) $row['ban_end']);
 			}
 			$this->db->sql_freeresult($result);
 
@@ -435,19 +437,46 @@ class manager
 				$mode_banned_users = $manual_mode->get_banned_users();
 				foreach ($mode_banned_users as $user_id => $end)
 				{
-					$user_id = (int) $user_id;
-					$end = (int) $end;
-					if (!isset($banned_users[$user_id]) || ($banned_users[$user_id] > 0 && $banned_users[$user_id] < $end))
+					if ((int) $end > 0 && (int) $end <= $current_time)
 					{
-						$banned_users[$user_id] = $end;
+						continue;
 					}
+
+					$this->add_banned_user($banned_users, (int) $user_id, (int) $end);
 				}
 			}
 
-			$this->cache->put(self::CACHE_KEY_USERS, $banned_users, self::CACHE_TTL);
+			// Don't cache the banned users longer than the first temporary ban lasts
+			$cache_ttl = self::CACHE_TTL;
+			foreach ($banned_users as $end)
+			{
+				if ($end > 0)
+				{
+					$cache_ttl = min($cache_ttl, $end - $current_time);
+				}
+			}
+
+			$this->cache->put(self::CACHE_KEY_USERS, $banned_users, max(1, $cache_ttl));
 		}
 
 		return $banned_users;
+	}
+
+	/**
+	 * Add banned user to list of banned users. Permanent bans take precedence
+	 * over temporary bans, otherwise the ban that lasts longer is kept.
+	 *
+	 * @param array $banned_users List of banned users with user ID as key and ban end as value
+	 * @param int $user_id User ID
+	 * @param int $end Ban end, 0 for permanent bans
+	 * @return void
+	 */
+	protected function add_banned_user(array &$banned_users, int $user_id, int $end): void
+	{
+		if (!isset($banned_users[$user_id]) || ($banned_users[$user_id] > 0 && ($end === 0 || $end > $banned_users[$user_id])))
+		{
+			$banned_users[$user_id] = $end;
+		}
 	}
 
 	/**

@@ -436,8 +436,7 @@ class ban_manager_test extends \phpbb_session_test_case
 				4 => 0,
 				5 => 0,
 				6 => 0,
-				19 => 1234,
-				20 => 0,
+				20 => 0, // 19 is not included as the ban has already expired
 			],
 			$ban_manager->get_banned_users()
 		);
@@ -445,6 +444,81 @@ class ban_manager_test extends \phpbb_session_test_case
 		$ban_type_ip_reflection = new \ReflectionClass($ban_type_ip);
 		$get_excluded_reflection = $ban_type_ip_reflection->getMethod('get_excluded');
 		$this->assertFalse($get_excluded_reflection->invoke($ban_type_ip));
+	}
+
+	protected function get_ban_manager_with_ip_banned_users(array $ip_banned_users): \phpbb\ban\manager
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$phpbb_container = new \phpbb_mock_container_builder();
+		$ban_type_email = new \phpbb\ban\type\email($this->db, 'phpbb_bans', 'phpbb_users', 'phpbb_sessions', 'phpbb_sessions_keys');
+		$ban_type_user = new \phpbb\ban\type\user($this->db, 'phpbb_bans', 'phpbb_users', 'phpbb_sessions', 'phpbb_sessions_keys');
+		$ban_type_ip = $this->getMockBuilder(\phpbb\ban\type\ip::class)
+			->setConstructorArgs([$this->db, 'phpbb_bans', 'phpbb_users', 'phpbb_sessions', 'phpbb_sessions_keys'])
+			->getMock();
+		$ban_type_ip->method('get_type')
+			->willReturn('ip');
+		$ban_type_ip->method('get_banned_users')
+			->willReturn($ip_banned_users);
+		$phpbb_container->set('ban.type.email', $ban_type_email);
+		$phpbb_container->set('ban.type.user', $ban_type_user);
+		$phpbb_container->set('ban.type.ip', $ban_type_ip);
+		$collection = new \phpbb\di\service_collection($phpbb_container);
+		$collection->add('ban.type.email');
+		$collection->add('ban.type.user');
+		$collection->add('ban.type.ip');
+
+		$language = new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx));
+		$user = new \phpbb\user($language, '\phpbb\datetime');
+
+		return new \phpbb\ban\manager($collection, new \phpbb\cache\driver\dummy(), $this->db, $language, new \phpbb\log\dummy(), $user, 'phpbb_bans', 'phpbb_users');
+	}
+
+	public function test_get_banned_users_permanent_overrides_temporary()
+	{
+		$future_end = time() + 86400;
+
+		// Temporary user ban for user 3, permanent IP ban for user 3
+		$this->db->sql_query('INSERT INTO phpbb_bans ' . $this->db->sql_build_array('INSERT', [
+			'ban_id'				=> 20,
+			'ban_userid'			=> 3,
+			'ban_mode'				=> 'user',
+			'ban_item'				=> '3',
+			'ban_start'				=> 1111,
+			'ban_end'				=> $future_end,
+			'ban_reason'			=> 'temporary',
+			'ban_reason_display'	=> '',
+		]));
+
+		// Permanent IP ban for user 3, temporary IP ban for permanently banned user 4
+		$ban_manager = $this->get_ban_manager_with_ip_banned_users([3 => 0, 4 => $future_end]);
+
+		$banned_users = $ban_manager->get_banned_users();
+		$this->assertSame(0, $banned_users[3]);
+		$this->assertSame(0, $banned_users[4]);
+	}
+
+	public function test_get_banned_users_ignores_expired()
+	{
+		$this->db->sql_query('INSERT INTO phpbb_bans ' . $this->db->sql_build_array('INSERT', [
+			'ban_id'				=> 20,
+			'ban_userid'			=> 3,
+			'ban_mode'				=> 'user',
+			'ban_item'				=> '3',
+			'ban_start'				=> 1111,
+			'ban_end'				=> 1234,
+			'ban_reason'			=> 'expired',
+			'ban_reason_display'	=> '',
+		]));
+
+		$ban_manager = $this->get_ban_manager_with_ip_banned_users([19 => 1234, 20 => 0]);
+
+		$this->assertEquals([
+			4	=> 0,
+			5	=> 0,
+			6	=> 0,
+			20	=> 0,
+		], $ban_manager->get_banned_users());
 	}
 
 	public function test_ban_empty_ban_items()
