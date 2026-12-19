@@ -206,6 +206,55 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->db->sql_freeresult($result);
 	}
 
+	public function test_revert_bans()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_banlist');
+
+		$bans = [
+			['ip', '10.0.0.0/8', 0],
+			['ip', 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:fff0/124', 0], // too long for old banlist table
+			['email', 'foo@example.org', 0],
+			['user', '3', 3],
+			['custom_mode', 'foo', 0], // not supported by old banlist table
+		];
+
+		$insert_ary = [];
+		foreach ($bans as $i => [$mode, $item, $user_id])
+		{
+			$insert_ary[] = [
+				'ban_id'				=> $i + 1,
+				'ban_userid'			=> $user_id,
+				'ban_mode'				=> $mode,
+				'ban_item'				=> $item,
+				'ban_start'				=> 1111,
+				'ban_end'				=> 0,
+				'ban_reason'			=> '',
+				'ban_reason_display'	=> '',
+			];
+		}
+		$this->db->sql_multi_insert('phpbb_bans', $insert_ary);
+
+		$start = 0;
+		do
+		{
+			$start = $this->migration->new_to_old($start);
+		}
+		while ($start !== null);
+
+		$sql = 'SELECT ban_userid, ban_ip, ban_email
+			FROM phpbb_banlist
+			ORDER BY ban_id';
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$this->assertEquals([
+			['ban_userid' => 0, 'ban_ip' => '10.0.0.0/8', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '', 'ban_email' => 'foo@example.org'],
+			['ban_userid' => 3, 'ban_ip' => '', 'ban_email' => ''],
+		], $rows);
+	}
+
 	public function test_convert_more_bans_than_batch_size()
 	{
 		$this->db->sql_query('DELETE FROM phpbb_banlist');
