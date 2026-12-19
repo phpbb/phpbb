@@ -177,17 +177,21 @@ abstract class base implements type_interface
 
 		if ($user_column !== 'user_id')
 		{
+			// Compare case-insensitively, e.g. for emails
+			$user_column_sql = $this->db->sql_lower_text($user_column);
+
 			$ban_items_sql = [];
 			$ban_like_items = [];
 			foreach ($ban_items as $ban_item)
 			{
+				$ban_item = utf8_strtolower($ban_item);
 				if (stripos($ban_item, '*') === false)
 				{
 					$ban_items_sql[] = $ban_item;
 				}
 				else
 				{
-					$ban_like_items[] = [$user_column, 'LIKE', str_replace('*', $this->db->get_any_char(), $ban_item)];
+					$ban_like_items[] = [$user_column_sql, 'LIKE', str_replace('*', $this->db->get_any_char(), $ban_item)];
 				}
 			}
 
@@ -200,7 +204,7 @@ abstract class base implements type_interface
 					[
 						['OR',
 							array_merge([
-								[$user_column, 'IN', $ban_items_sql]
+								[$user_column_sql, 'IN', $ban_items_sql]
 							], $ban_like_items),
 						],
 						['user_id', 'NOT_IN', array_map('intval', array_keys($this->excluded))],

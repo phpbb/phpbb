@@ -293,7 +293,8 @@ class manager
 					{
 						if (stripos($ban_row['item'], '*') === false)
 						{
-							if ($ban_row['item'] == $user_data[$user_column])
+							// Compare case-insensitively, e.g. for emails, same as for wildcard bans
+							if (strcasecmp((string) $ban_row['item'], (string) $user_data[$user_column]) === 0)
 							{
 								return $ban_row + ['mode' => $mode];
 							}
@@ -359,11 +360,21 @@ class manager
 					continue;
 				}
 
-				$where_column = $user_column == 'user_id' ? 'b.ban_userid' : 'b.ban_item';
+				if ($user_column == 'user_id')
+				{
+					$where_column = 'b.ban_userid';
+					$user_column_sql = 'u.' . $user_column;
+				}
+				else
+				{
+					// Compare case-insensitively, e.g. for emails
+					$where_column = $this->db->sql_lower_text('b.ban_item');
+					$user_column_sql = $this->db->sql_lower_text('u.' . $user_column);
+				}
 
 				$where_array[] = ['AND',
 					[
-						[$where_column, '=', 'u.' . $user_column],
+						[$where_column, '=', $user_column_sql],
 						['b.ban_mode', '=', "'{$ban_mode->get_type()}'"],
 					],
 				];
