@@ -41,17 +41,16 @@
 		<legend>{L_CONTACT_US_INFO}</legend>
 		<p>{L_CONTACT_US_INFO_EXPLAIN}</p>
 
-		<!-- INCLUDE acp_posting_buttons.html -->
+		{% include 'acp_posting_buttons.html' %}
 
-		<dl class="responsive-columns">
-			<dt style="width: 90px;" id="color_palette_placeholder" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true">
-			</dt>
+		{% include 'acp_colour_palette.html' %}
 
-			<dd style="margin-{S_CONTENT_FLOW_BEGIN}: 90px;">
+		<dl>
+			<dd class="full" style="text-align: {S_CONTENT_FLOW_BEGIN};">
 				<textarea name="contact_admin_info" rows="10" cols="60" style="width: 95%;" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" data-bbcode="true">{CONTACT_US_INFO}</textarea>
 			</dd>
 
-			<dd style="margin-{S_CONTENT_FLOW_BEGIN}: 90px; margin-top: 5px;">
+			<dd class="full" style="text-align: {S_CONTENT_FLOW_BEGIN}; margin-top: 5px;">
 				<!-- IF S_BBCODE_ALLOWED -->
 				<label><input type="checkbox" class="radio" name="disable_bbcode"<!-- IF S_BBCODE_DISABLE_CHECKED --> checked="checked"<!-- ENDIF --> /> {L_DISABLE_BBCODE}</label>
 				<!-- ENDIF -->
@@ -62,7 +61,7 @@
 				<label><input type="checkbox" class="radio" name="disable_magic_url"<!-- IF S_MAGIC_URL_DISABLE_CHECKED --> checked="checked"<!-- ENDIF --> /> {L_DISABLE_MAGIC_URL}</label>
 				<!-- ENDIF -->
 			</dd>
-			<dd style="margin-{S_CONTENT_FLOW_BEGIN}: 90px; margin-top: 10px;"><strong>{L_OPTIONS}{L_COLON} </strong>{BBCODE_STATUS} :: {IMG_STATUS} :: {URL_STATUS} :: {SMILIES_STATUS}</dd>
+			<dd class="full" style="text-align: {S_CONTENT_FLOW_BEGIN}; margin-top: 10px;"><strong>{L_OPTIONS}{L_COLON} </strong>{BBCODE_STATUS} :: {IMG_STATUS} :: {URL_STATUS} :: {SMILIES_STATUS}</dd>
 		</dl>
 	</fieldset>
 

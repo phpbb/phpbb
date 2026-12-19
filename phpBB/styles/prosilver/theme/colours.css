@@ -1186,6 +1186,19 @@ input.disabled {
 	box-shadow: 1px 3px 5px rgba(0, 0, 0, 0.2);
 }
 
+.colour-palette-popover {
+	background-color: #ffffff;
+	border: 1px solid #bdbdbd;
+	border-radius: 5px;
+	-webkit-box-shadow: 1px 3px 5px rgba(0, 0, 0, 0.2);
+	box-shadow: 1px 3px 5px rgba(0, 0, 0, 0.2);
+}
+
+.colour-palette-swatch:hover,
+.colour-palette-swatch:focus {
+	outline-color: #115098;
+}
+
 .dropdown-up .dropdown-contents {
 	-webkit-box-shadow: 1px 0 5px rgba(0, 0, 0, 0.2);
 	box-shadow: 1px 0 5px rgba(0, 0, 0, 0.2);
