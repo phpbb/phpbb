@@ -57,6 +57,12 @@ class ip extends base
 
 		foreach ($ban_rows as $ip_ban)
 		{
+			// Skip expired bans that have not been removed by tidy() yet
+			if (!empty($ip_ban['end']) && $ip_ban['end'] <= time())
+			{
+				continue;
+			}
+
 			foreach ($user_ips as $user_ip)
 			{
 				if (IpUtils::checkIp($user_ip, $ip_ban['item']))
