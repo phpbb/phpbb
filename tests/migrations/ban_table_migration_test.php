@@ -138,6 +138,45 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEquals('ip ban display', $bans['ip']['127.0.0.1']['ban_reason_display']);
 	}
 
+	public function test_convert_bans_with_exclusions()
+	{
+		$bans = $this->convert_bans();
+
+		// Bans overridden by an exclusion are not converted
+		$this->assertArrayNotHasKey('3', $bans['user']);
+		$this->assertArrayNotHasKey('boss@example.org', $bans['email']);
+		$this->assertArrayNotHasKey('127.0.0.2', $bans['ip']);
+
+		// Wildcard bans are still converted even if there was an exclusion for a matching item
+		$this->assertArrayHasKey('*@spam.com', $bans['email']);
+
+		$this->migration->log_removed_exclusions();
+
+		$sql = 'SELECT log_type, log_operation, log_data
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$this->assertCount(1, $rows);
+		$this->assertEquals(LOG_ADMIN, $rows[0]['log_type']);
+		$this->assertEquals('LOG_BAN_EXCLUSIONS_REMOVED', $rows[0]['log_operation']);
+		$this->assertEquals(['excluded_user, Boss@Example.org, ok@spam.com, 127.0.0.2'], unserialize($rows[0]['log_data']));
+	}
+
+	public function test_log_no_removed_exclusions()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_banlist WHERE ban_exclude = 1');
+
+		$this->migration->log_removed_exclusions();
+
+		$sql = 'SELECT log_id
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$this->assertFalse($this->db->sql_fetchrow($result));
+		$this->db->sql_freeresult($result);
+	}
+
 	public function test_convert_more_bans_than_batch_size()
 	{
 		$this->db->sql_query('DELETE FROM phpbb_banlist');

@@ -60,6 +60,7 @@ class ban_table_p1 extends migration
 	{
 		return [
 			['custom', [[$this, 'old_to_new']]],
+			['custom', [[$this, 'log_removed_exclusions']]],
 		];
 	}
 
@@ -83,6 +84,7 @@ class ban_table_p1 extends migration
 
 		$bans = [];
 		$current_time = time();
+		$exclusions = $this->get_exclusions();
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$processed_rows++;
@@ -121,6 +123,12 @@ class ban_table_p1 extends migration
 				continue;
 			}
 
+			// Ban exclusions are no longer supported, skip bans that were overridden by an exclusion
+			if (in_array($mode === 'email' ? strtolower($item) : (string) $item, $exclusions[$mode], true))
+			{
+				continue;
+			}
+
 			$bans[] = [
 				'ban_mode'				=> $mode,
 				'ban_userid'			=> $row['ban_userid'],
@@ -143,6 +151,91 @@ class ban_table_p1 extends migration
 		}
 
 		return $limit + $start;
+	}
+
+	/**
+	 * Get ban exclusions of phpBB 3.3.x
+	 *
+	 * @return array Excluded items grouped by ban mode
+	 */
+	protected function get_exclusions(): array
+	{
+		$exclusions = [
+			'ip'	=> [],
+			'email'	=> [],
+			'user'	=> [],
+		];
+
+		$sql = 'SELECT ban_userid, ban_ip, ban_email
+			FROM ' . $this->table_prefix . 'banlist
+			WHERE ban_exclude = 1';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			if ($row['ban_ip'] !== '')
+			{
+				$exclusions['ip'][] = $this->convert_ip_wildcard($row['ban_ip']);
+			}
+			else if ($row['ban_email'] !== '')
+			{
+				$exclusions['email'][] = strtolower($row['ban_email']);
+			}
+			else if ((int) $row['ban_userid'] !== 0)
+			{
+				$exclusions['user'][] = (string) $row['ban_userid'];
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		return $exclusions;
+	}
+
+	/**
+	 * Add admin log entry listing the ban exclusions that were removed,
+	 * as ban exclusions are no longer supported
+	 */
+	public function log_removed_exclusions(): void
+	{
+		$sql = 'SELECT b.ban_ip, b.ban_email, b.ban_userid, u.username
+			FROM ' . $this->table_prefix . 'banlist b
+			LEFT JOIN ' . $this->table_prefix . 'users u
+				ON (u.user_id = b.ban_userid AND b.ban_userid <> 0)
+			WHERE b.ban_exclude = 1
+			ORDER BY b.ban_id';
+		$result = $this->db->sql_query($sql);
+
+		$exclusions = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			if ($row['ban_ip'] !== '')
+			{
+				$exclusions[] = $row['ban_ip'];
+			}
+			else if ($row['ban_email'] !== '')
+			{
+				$exclusions[] = $row['ban_email'];
+			}
+			else if ((int) $row['ban_userid'] !== 0)
+			{
+				$exclusions[] = !empty($row['username']) ? $row['username'] : $row['ban_userid'];
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		if (empty($exclusions))
+		{
+			return;
+		}
+
+		$sql = 'INSERT INTO ' . $this->table_prefix . 'log ' . $this->db->sql_build_array('INSERT', [
+			'log_type'		=> LOG_ADMIN,
+			'user_id'		=> ANONYMOUS,
+			'log_ip'		=> '',
+			'log_time'		=> time(),
+			'log_operation'	=> 'LOG_BAN_EXCLUSIONS_REMOVED',
+			'log_data'		=> serialize([implode(', ', $exclusions)]),
+		]);
+		$this->db->sql_query($sql);
 	}
 
 	/**
