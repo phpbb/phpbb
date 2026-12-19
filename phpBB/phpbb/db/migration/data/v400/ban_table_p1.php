@@ -348,10 +348,19 @@ class ban_table_p1 extends migration
 			ORDER BY ban_id';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
+		// Maximum length of the ban item per mode in the old banlist table
+		$max_item_length = ['ip' => 40, 'email' => 100, 'user' => PHP_INT_MAX];
+
 		$bans = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$processed_rows++;
+
+			// Skip bans that can't be stored in the old banlist table, e.g. bans of other modes or long IPv6 ranges
+			if (!isset($max_item_length[$row['ban_mode']]) || utf8_strlen($row['ban_item']) > $max_item_length[$row['ban_mode']])
+			{
+				continue;
+			}
 
 			$bans[] = [
 				'ban_userid'		=> (int) $row['ban_userid'],
