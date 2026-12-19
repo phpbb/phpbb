@@ -41,6 +41,46 @@ class phpbb_session_check_ban_test extends phpbb_session_test_case
 				'Matching values in the database, should be banned',
 				4, '127.0.0.1', 'bar@example.org', false, /* should be banned? -> */ true
 			],
+			'banned_ip_only' => [
+				'Banned IP without matching user or email, should be banned',
+				false, '127.0.0.1', false, true, /* should be banned? -> */ true
+			],
+			'banned_ip_only_with_trigger_error' => [
+				'Banned IP without matching user or email, should be banned',
+				false, '127.0.0.1', false, false, /* should be banned? -> */ true
+			],
+			'banned_ip_cidr' => [
+				'IP inside banned CIDR range, should be banned',
+				false, '10.1.1.42', false, true, /* should be banned? -> */ true
+			],
+			'banned_ip_in_array' => [
+				'Banned IP in list of IPs (forwarded_for), should be banned',
+				false, ['192.168.0.1', '127.1.1.1'], false, true, /* should be banned? -> */ true
+			],
+			'not_banned_ip_array' => [
+				'List of IPs not matching any ban, should not be banned',
+				false, ['192.168.0.1', '10.1.2.1'], false, true, /* should be banned? -> */ false
+			],
+			'not_banned_ip' => [
+				'IP not matching any ban, should not be banned',
+				false, '192.168.0.1', false, true, /* should be banned? -> */ false
+			],
+			'expired_ip_ban' => [
+				'IP with only an expired ban, should not be banned',
+				false, '127.2.2.2', false, true, /* should be banned? -> */ false
+			],
+			'banned_email_only' => [
+				'Banned email without matching user or IP, should be banned',
+				false, false, 'bar@example.org', true, /* should be banned? -> */ true
+			],
+			'banned_email_different_case' => [
+				'Banned email with different case, should be banned',
+				false, false, 'Bar@EXAMPLE.org', true, /* should be banned? -> */ true
+			],
+			'not_banned_email' => [
+				'Email not matching any ban, should not be banned',
+				false, false, 'foo@example.org', true, /* should be banned? -> */ false
+			],
 		];
 	}
 

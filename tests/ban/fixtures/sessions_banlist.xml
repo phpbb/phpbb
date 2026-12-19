@@ -59,6 +59,16 @@
 			<value>123.124.125.126</value>
 			<value>0</value>
 		</row>
+		<row>
+			<value>6</value>
+			<value>mixed_case_user</value>
+			<value>mixed_case_user</value>
+			<value></value>
+			<value></value>
+			<value>Bar@Example.ORG</value>
+			<value>123.124.125.127</value>
+			<value>0</value>
+		</row>
     </table>
     <table name="phpbb_sessions">
 		<column>session_id</column>
@@ -168,6 +178,16 @@
 			<value>10</value>
 			<value>user</value>
 			<value>3</value>
+			<value>1111</value>
+			<value>1234</value>
+			<value>expired</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>11</value>
+			<value>0</value>
+			<value>ip</value>
+			<value>192.168.100.1</value>
 			<value>1111</value>
 			<value>1234</value>
 			<value>expired</value>

@@ -1,0 +1,166 @@
+<?php
+/**
+*
+* This file is part of the phpBB Forum Software package.
+*
+* @copyright (c) phpBB Limited <https://www.phpbb.com>
+* @license GNU General Public License, version 2 (GPL-2.0)
+*
+* For full copyright and license information, please see
+* the docs/CREDITS.txt file.
+*
+*/
+
+class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
+{
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
+	/** @var \phpbb\db\tools\tools_interface */
+	protected $db_tools;
+
+	/** @var \phpbb\db\migration\data\v400\ban_table_p1 */
+	protected $migration;
+
+	public function getDataSet()
+	{
+		$factory = new \phpbb\db\tools\factory();
+		$db_tools = $factory->get($this->new_doctrine_dbal());
+		$db_tools->set_table_prefix('phpbb_');
+
+		// The 3.3.x banlist table no longer exists, re-add it to test the conversion
+		if (!$db_tools->sql_table_exists('phpbb_banlist'))
+		{
+			$db_tools->sql_create_table('phpbb_banlist', [
+				'COLUMNS'	=> [
+					'ban_id'			=> ['ULINT', null, 'auto_increment'],
+					'ban_userid'		=> ['ULINT', 0],
+					'ban_ip'			=> ['VCHAR:40', ''],
+					'ban_email'			=> ['VCHAR_UNI:100', ''],
+					'ban_start'			=> ['TIMESTAMP', 0],
+					'ban_end'			=> ['TIMESTAMP', 0],
+					'ban_exclude'		=> ['BOOL', 0],
+					'ban_reason'		=> ['VCHAR_UNI', ''],
+					'ban_give_reason'	=> ['VCHAR_UNI', ''],
+				],
+				'PRIMARY_KEY'	=> 'ban_id',
+			]);
+		}
+
+		return $this->createXMLDataSet(__DIR__ . '/fixtures/migration_ban_table.xml');
+	}
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		global $phpbb_root_path, $phpEx;
+
+		$this->db = $this->new_dbal();
+		$factory = new \phpbb\db\tools\factory();
+		$this->db_tools = $factory->get($this->new_doctrine_dbal());
+		$this->db_tools->set_table_prefix('phpbb_');
+
+		$this->migration = new \phpbb\db\migration\data\v400\ban_table_p1(
+			new \phpbb\config\config([]),
+			$this->db,
+			$this->db_tools,
+			$phpbb_root_path,
+			$phpEx,
+			'phpbb_',
+			self::get_core_tables()
+		);
+	}
+
+	protected function tearDown(): void
+	{
+		if ($this->db_tools->sql_table_exists('phpbb_banlist'))
+		{
+			$this->db_tools->sql_table_drop('phpbb_banlist');
+		}
+
+		parent::tearDown();
+	}
+
+	protected function convert_bans(): array
+	{
+		$start = 0;
+		do
+		{
+			$start = $this->migration->old_to_new($start);
+		}
+		while ($start !== null);
+
+		$sql = 'SELECT ban_mode, ban_item, ban_userid, ban_start, ban_end, ban_reason, ban_reason_display
+			FROM phpbb_bans
+			ORDER BY ban_mode, ban_item';
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$bans = [];
+		foreach ($rows as $row)
+		{
+			$bans[$row['ban_mode']][$row['ban_item']] = $row;
+		}
+
+		return $bans;
+	}
+
+	public function test_convert_user_and_email_bans()
+	{
+		$bans = $this->convert_bans();
+
+		$this->assertEquals(['2'], array_keys($bans['user']));
+		$this->assertEquals(2, (int) $bans['user']['2']['ban_userid']);
+		$this->assertEquals('user ban', $bans['user']['2']['ban_reason']);
+		$this->assertEquals('user ban display', $bans['user']['2']['ban_reason_display']);
+
+		$this->assertEqualsCanonicalizing(['foo@example.org', '*@spam.com'], array_keys($bans['email']));
+	}
+
+	public function test_convert_ip_bans()
+	{
+		$bans = $this->convert_bans();
+
+		// Wildcard IPs of 3.3.x have to be converted to CIDR notation
+		$this->assertEqualsCanonicalizing([
+			'127.0.0.1',
+			'192.168.1.0/24',
+			'10.20.0.0/16',
+			'172.0.0.0/8',
+			'2001:db8::1',
+		], array_keys($bans['ip']));
+
+		$this->assertEquals('ip ban display', $bans['ip']['127.0.0.1']['ban_reason_display']);
+	}
+
+	public static function data_converted_ip_bans_match(): array
+	{
+		return [
+			['127.0.0.1', true],
+			['192.168.1.77', true],
+			['192.168.2.1', false],
+			['10.20.30.40', true],
+			['10.21.0.1', false],
+			['172.31.255.1', true],
+			['2001:db8::1', true],
+			['8.8.8.8', false],
+		];
+	}
+
+	/**
+	 * @dataProvider data_converted_ip_bans_match
+	 */
+	public function test_converted_ip_bans_match($ip, $expected_banned)
+	{
+		$bans = $this->convert_bans();
+
+		$ip_type = new \phpbb\ban\type\ip($this->db, 'phpbb_bans', 'phpbb_users', 'phpbb_sessions', 'phpbb_sessions_keys');
+		$ban_rows = array_map(function ($row) {
+			return ['item' => $row['ban_item'], 'end' => $row['ban_end'], 'reason' => $row['ban_reason_display']];
+		}, array_values($bans['ip']));
+
+		$this->assertSame($expected_banned, $ip_type->check($ban_rows, ['user_ip' => $ip]) !== false);
+	}
+}

@@ -159,6 +159,37 @@ class ban_manager_test extends \phpbb_session_test_case
 					'mode'		=> 'email',
 				],
 			],
+			[
+				['user_ip' => '192.168.100.1'], // there is only an expired ban
+				false,
+			],
+			[
+				['user_email'	=> 'BAR@EXAMPLE.ORG'], // email ban is case-insensitive
+				[
+					'item'		=> 'bar@example.org',
+					'end'		=> '0',
+					'reason'	=> '1',
+					'mode'		=> 'email',
+				],
+			],
+			[
+				['user_email'	=> 'Bar@Example.org'], // email ban is case-insensitive
+				[
+					'item'		=> 'bar@example.org',
+					'end'		=> '0',
+					'reason'	=> '1',
+					'mode'		=> 'email',
+				],
+			],
+			[
+				['user_email'	=> 'Test@FOO.bar'], // wildcard email ban is case-insensitive
+				[
+					'item'		=> '*@foo.bar',
+					'end'		=> '0',
+					'reason'	=> '1',
+					'mode'		=> 'email',
+				],
+			],
 		];
 	}
 
@@ -367,7 +398,8 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals(
 			[
 				4	=> 0,
-				5	=> 0
+				5	=> 0,
+				6	=> 0, // email ban matches case-insensitively
 			],
 			$banned_users
 		);
@@ -403,6 +435,7 @@ class ban_manager_test extends \phpbb_session_test_case
 			[
 				4 => 0,
 				5 => 0,
+				6 => 0,
 				19 => 1234,
 				20 => 0,
 			],
