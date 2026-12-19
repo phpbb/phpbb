@@ -646,6 +646,92 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals('second@example.com', $this->ban_manager->check(['user_email' => 'second@example.com'])['item']);
 	}
 
+	protected function get_ban_manager_with_log_mock(array &$log_entries): \phpbb\ban\manager
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$collection = new \phpbb\di\service_collection($this->phpbb_container);
+		$collection->add('ban.type.email');
+		$collection->add('ban.type.user');
+		$collection->add('ban.type.ip');
+
+		$phpbb_log = $this->createMock(\phpbb\log\log_interface::class);
+		$phpbb_log->method('add')
+			->willReturnCallback(function ($mode, $user_id, $log_ip, $log_operation, $log_time = false, $additional_data = []) use (&$log_entries) {
+				$log_entries[] = [$mode, $log_operation, $additional_data];
+				return 1;
+			});
+
+		$language = new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx));
+		$user = new \phpbb\user($language, '\phpbb\datetime');
+		$user->data['user_id'] = 2;
+		$user->data['user_email'] = 'foo@bar.com';
+
+		return new \phpbb\ban\manager($collection, new \phpbb\cache\driver\dummy(), $this->db, $language, $phpbb_log, $user, 'phpbb_bans', 'phpbb_users');
+	}
+
+	public function test_ban_user_log_entries()
+	{
+		$log_entries = [];
+		$ban_manager = $this->get_ban_manager_with_log_mock($log_entries);
+
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+		$ban_manager->ban('user', ['normal_user'], $start_time, $end_time, 'internal', 'display');
+
+		$this->assertEquals([
+			['admin', 'LOG_BAN_USER', ['internal', 'normal_user']],
+			['mod', 'LOG_BAN_USER', ['forum_id' => 0, 'topic_id' => 0, 'internal', 'normal_user']],
+			['user', 'LOG_BAN_USER', ['reportee_id' => 3, 'internal', 'normal_user']],
+		], $log_entries);
+	}
+
+	public static function data_unban_log_entries(): array
+	{
+		return [
+			[
+				'user',
+				[4],
+				[
+					['admin', 'LOG_UNBAN_USER', ['ipv6_user']],
+					['mod', 'LOG_UNBAN_USER', ['forum_id' => 0, 'topic_id' => 0, 'ipv6_user']],
+					['user', 'LOG_UNBAN_USER', ['reportee_id' => 4, 'ipv6_user']],
+				],
+			],
+			[
+				'ip',
+				[2, 3],
+				[
+					['admin', 'LOG_UNBAN_IP', ['127.0.0.1, 127.1.1.1']],
+					['mod', 'LOG_UNBAN_IP', ['forum_id' => 0, 'topic_id' => 0, '127.0.0.1, 127.1.1.1']],
+				],
+			],
+			[
+				'email',
+				[5],
+				[
+					['admin', 'LOG_UNBAN_EMAIL', ['bar@example.org']],
+					['mod', 'LOG_UNBAN_EMAIL', ['forum_id' => 0, 'topic_id' => 0, 'bar@example.org']],
+				],
+			],
+		];
+	}
+
+	/**
+	 * @dataProvider data_unban_log_entries
+	 */
+	public function test_unban_log_entries($mode, $ban_ids, $expected)
+	{
+		$log_entries = [];
+		$ban_manager = $this->get_ban_manager_with_log_mock($log_entries);
+
+		$ban_manager->unban($mode, $ban_ids);
+
+		$this->assertEquals($expected, $log_entries);
+	}
+
 	public function test_email_ban_logs_out_users_case_insensitive()
 	{
 		$ban_type_email = $this->phpbb_container->get('ban.type.email');
