@@ -1165,7 +1165,11 @@ class session
 
 		/** @var \phpbb\ban\manager $ban_manager */
 		$ban_manager = $phpbb_container->get('ban.manager');
-		$ban_row = $ban_manager->check(['user_id' => $user_id, 'user_email' => $user_email]);
+		$ban_row = $ban_manager->check([
+			'user_id'		=> $user_id,
+			'user_ip'		=> $user_ips,
+			'user_email'	=> $user_email,
+		]);
 		if (empty($ban_row))
 		{
 			return false;
