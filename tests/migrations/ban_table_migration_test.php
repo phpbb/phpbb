@@ -131,7 +131,7 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 			'172.0.0.0/8',
 			'2001:db8::1',
 			'2001:db8::/32',
-			'192.*.1.1', // Wildcards inside the IP can't be converted and are kept as-is
+			// 192.*.1.1 is not converted as wildcards inside the IP can't be converted to CIDR notation
 			// 10.99.99.99 is not converted as the ban has already expired
 		], array_keys($bans['ip']));
 
@@ -162,6 +162,35 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEquals(LOG_ADMIN, $rows[0]['log_type']);
 		$this->assertEquals('LOG_BAN_EXCLUSIONS_REMOVED', $rows[0]['log_operation']);
 		$this->assertEquals(['excluded_user, Boss@Example.org, ok@spam.com, 127.0.0.2'], unserialize($rows[0]['log_data']));
+	}
+
+	public function test_log_unconverted_ip_bans()
+	{
+		$this->migration->log_unconverted_ip_bans();
+
+		$sql = 'SELECT log_type, log_operation, log_data
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$this->assertCount(1, $rows);
+		$this->assertEquals(LOG_ADMIN, $rows[0]['log_type']);
+		$this->assertEquals('LOG_BAN_IP_NOT_CONVERTED', $rows[0]['log_operation']);
+		$this->assertEquals(['192.*.1.1'], unserialize($rows[0]['log_data']));
+	}
+
+	public function test_log_no_unconverted_ip_bans()
+	{
+		$this->db->sql_query("DELETE FROM phpbb_banlist WHERE ban_ip = '192.*.1.1'");
+
+		$this->migration->log_unconverted_ip_bans();
+
+		$sql = 'SELECT log_id
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$this->assertFalse($this->db->sql_fetchrow($result));
+		$this->db->sql_freeresult($result);
 	}
 
 	public function test_log_no_removed_exclusions()
