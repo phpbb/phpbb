@@ -85,10 +85,32 @@ class ip extends base
 		{
 			$ip = trim($ip);
 
+			// Split IP ranges in CIDR notation into address and prefix length
+			$address = $ip;
+			$prefix_length = null;
+			if (str_contains($ip, '/'))
+			{
+				[$address, $prefix_length] = explode('/', $ip, 2);
+			}
+
+			if (!filter_var($address, FILTER_VALIDATE_IP))
+			{
+				continue;
+			}
+
+			if ($prefix_length !== null)
+			{
+				$max_prefix_length = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 128 : 32;
+				if (!ctype_digit($prefix_length) || (int) $prefix_length > $max_prefix_length)
+				{
+					continue;
+				}
+			}
+
 			try
 			{
-				// Misuse checkIp for checking validity of IP. Should return true if defined IP is valid.
-				if (!IpUtils::checkIp($ip, $ip))
+				// Misuse checkIp for checking validity of IP. Should return true if defined IP or range is valid.
+				if (!IpUtils::checkIp($address, $ip))
 				{
 					continue;
 				}

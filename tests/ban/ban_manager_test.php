@@ -851,6 +851,57 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals('10.11.12.13', $this->ban_manager->check(['user_ip' => '10.11.12.13'])['item']);
 	}
 
+	public static function data_ban_ip_cidr(): array
+	{
+		return [
+			['10.11.12.0/24', '10.11.12.13', true],
+			['10.11.12.0/24', '10.11.13.1', false],
+			['10.0.0.0/8', '10.200.1.1', true],
+			['2001:db8::/32', '2001:db8:1::5', true],
+			['2001:db8::/32', 'fd00::1', false],
+		];
+	}
+
+	/**
+	 * @dataProvider data_ban_ip_cidr
+	 */
+	public function test_ban_ip_cidr($range, $ip, $expected_banned)
+	{
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+
+		$this->assertTrue($this->ban_manager->ban('ip', [$range], $start_time, $end_time, '', 'because'));
+		$this->assertSame($expected_banned, $this->ban_manager->check(['user_ip' => $ip]) !== false);
+	}
+
+	public static function data_ban_ip_invalid(): array
+	{
+		return [
+			['10.11.12.0/33'],
+			['2001:db8::/129'],
+			['10.11.12.0/'],
+			['10.11.12.0/abc'],
+			['10.11.12/24'],
+			['not-an-ip/24'],
+		];
+	}
+
+	/**
+	 * @dataProvider data_ban_ip_invalid
+	 */
+	public function test_ban_ip_invalid($item)
+	{
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+
+		$this->expectException(no_valid_ips_exception::class);
+		$this->ban_manager->ban('ip', [$item], $start_time, $end_time, '', 'because');
+	}
+
 	public function test_ban_actual()
 	{
 		$start_time = new \DateTime();
