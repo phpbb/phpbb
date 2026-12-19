@@ -204,7 +204,8 @@ class manager
 				'FROM'		=> [
 					$this->bans_table	=> 'b',
 				],
-				'WHERE'		=> $this->db->sql_in_set('b.ban_id', $sql_ids),
+				'WHERE'		=> $this->db->sql_in_set('b.ban_id', $sql_ids) . "
+					AND b.ban_mode = '" . $this->db->sql_escape($mode) . "'",
 			];
 
 			if (!empty($this->users_table))
@@ -233,7 +234,8 @@ class manager
 			$unban_list_log = implode(', ', $unbanned_items_log);
 
 			$sql = 'DELETE FROM ' . $this->bans_table . '
-				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids);
+				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids) . "
+					AND ban_mode = '" . $this->db->sql_escape($mode) . "'";
 			$this->db->sql_query($sql);
 
 			$unban_data = [
