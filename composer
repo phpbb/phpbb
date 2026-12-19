@@ -1,0 +1,266 @@
+#!/usr/bin/env php
+<?php
+/**
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ * For full copyright and license information, please see
+ * the docs/CREDITS.txt file.
+ *
+ */
+
+/**
+ * Composer wrapper
+ *
+ * Downloads the pinned Composer version on first use, verifies its SHA-256
+ * checksum and runs it with the given arguments, e.g.:
+ *
+ *     cd phpBB
+ *     php ../composer install
+ *
+ * To update the pinned Composer version, run:
+ *
+ *     php composer self-update [<version>]
+ *
+ * This downloads the latest stable (or the given) Composer version, verifies
+ * its signature against Composer's release public key and its published
+ * SHA-256 checksum, and then updates COMPOSER_VERSION and COMPOSER_SHA256 in
+ * this file. Commit the changed file afterwards.
+ */
+
+const COMPOSER_VERSION = '2.11.4';
+const COMPOSER_SHA256 = '564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de';
+
+// Composer's public key for tagged releases, see https://composer.github.io/pubkeys.html
+// Fingerprint: 57815BA2 7E54DC31 7ECC7CC5 573090D0 87719BA6 8F3BB723 4E5D42D0 84A14642
+const COMPOSER_RELEASES_PUBKEY = <<<'KEY'
+-----BEGIN PUBLIC KEY-----
+MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA0Vi/2K6apCVj76nCnCl2
+MQUPdK+A9eqkYBacXo2wQBYmyVlXm2/n/ZsX6pCLYPQTHyr5jXbkQzBw8SKqPdlh
+vA7NpbMeNCz7wP/AobvUXM8xQuXKbMDTY2uZ4O7sM+PfGbptKPBGLe8Z8d2sUnTO
+bXtX6Lrj13wkRto7st/w/Yp33RHe9SlqkiiS4MsH1jBkcIkEHsRaveZzedUaxY0M
+mba0uPhGUInpPzEHwrYqBBEtWvP97t2vtfx8I5qv28kh0Y6t+jnjL1Urid2iuQZf
+noCMFIOu4vksK5HxJxxrN0GOmGmwVQjOOtxkwikNiotZGPR4KsVj8NnBrLX7oGuM
+nQvGciiu+KoC2r3HDBrpDeBVdOWxDzT5R4iI0KoLzFh2pKqwbY+obNPS2bj+2dgJ
+rV3V5Jjry42QOCBN3c88wU1PKftOLj2ECpewY6vnE478IipiEu7EAdK8Zwj2LmTr
+RKQUSa9k7ggBkYZWAeO/2Ag0ey3g2bg7eqk+sHEq5ynIXd5lhv6tC5PBdHlWipDK
+tl2IxiEnejnOmAzGVivE1YGduYBjN+mjxDVy8KGBrjnz1JPgAvgdwJ2dYw4Rsc/e
+TzCFWGk/HM6a4f0IzBWbJ5ot0PIi4amk07IotBXDWwqDiQTwyuGCym5EqWQ2BD95
+RGv89BPD+2DLnJysngsvVaUCAwEAAQ==
+-----END PUBLIC KEY-----
+KEY;
+
+$phar = __DIR__ . '/composer.phar';
+$args = array_slice($_SERVER['argv'], 1);
+
+if (isset($args[0]) && in_array($args[0], ['self-update', 'selfupdate'], true))
+{
+	composer_wrapper_self_update($phar, isset($args[1]) ? $args[1] : '');
+	exit(0);
+}
+
+if (!is_file($phar) || hash_file('sha256', $phar) !== COMPOSER_SHA256)
+{
+	$url = 'https://getcomposer.org/download/' . COMPOSER_VERSION . '/composer.phar';
+	fwrite(STDERR, 'Downloading Composer ' . COMPOSER_VERSION . ' from ' . $url . PHP_EOL);
+
+	$data = composer_wrapper_download($url);
+
+	if ($data === false)
+	{
+		composer_wrapper_fail('Unable to download ' . $url);
+	}
+
+	if (hash('sha256', $data) !== COMPOSER_SHA256)
+	{
+		composer_wrapper_fail('Checksum mismatch for the downloaded composer.phar, refusing to run it.');
+	}
+
+	composer_wrapper_write($phar, $data, 0755);
+}
+
+$command = array_merge([PHP_BINARY, $phar], $args);
+
+// Passing the command as an array avoids the shell entirely, but requires PHP 7.4+
+if (PHP_VERSION_ID < 70400)
+{
+	$command = implode(' ', array_map('escapeshellarg', $command));
+}
+
+$process = proc_open($command, [STDIN, STDOUT, STDERR], $pipes);
+
+if (!is_resource($process))
+{
+	composer_wrapper_fail('Unable to run ' . $phar);
+}
+
+exit(proc_close($process));
+
+/**
+ * Download a file over HTTPS
+ *
+ * @param string $url URL to download
+ * @return string|false File contents or false on failure
+ */
+function composer_wrapper_download(string $url)
+{
+	if (extension_loaded('curl'))
+	{
+		$ch = curl_init($url);
+		curl_setopt_array($ch, [
+			CURLOPT_RETURNTRANSFER	=> true,
+			CURLOPT_FOLLOWLOCATION	=> true,
+			CURLOPT_FAILONERROR		=> true,
+			CURLOPT_CONNECTTIMEOUT	=> 30,
+			CURLOPT_USERAGENT		=> 'phpBB composer wrapper',
+		]);
+		$data = curl_exec($ch);
+		if ($data === false)
+		{
+			fwrite(STDERR, curl_error($ch) . PHP_EOL);
+		}
+
+		return $data;
+	}
+
+	if (!ini_get('allow_url_fopen') || !extension_loaded('openssl'))
+	{
+		fwrite(STDERR, 'Downloading requires either the curl extension, or the openssl extension with allow_url_fopen enabled.' . PHP_EOL);
+		return false;
+	}
+
+	$context = stream_context_create(['http' => [
+		'user_agent'	=> 'phpBB composer wrapper',
+		'timeout'		=> 30,
+	]]);
+
+	return @file_get_contents($url, false, $context);
+}
+
+/**
+ * Write a file atomically
+ *
+ * Writes to a temporary file first so an interrupted write never leaves a
+ * broken file behind.
+ *
+ * @param string $path Target path
+ * @param string $data File contents
+ * @param int $mode File permissions
+ * @return void
+ */
+function composer_wrapper_write(string $path, string $data, int $mode)
+{
+	$tmp_file = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+	if (file_put_contents($tmp_file, $data) === false || !@chmod($tmp_file, $mode) || !rename($tmp_file, $path))
+	{
+		@unlink($tmp_file);
+		composer_wrapper_fail('Unable to write ' . $path, false);
+	}
+}
+
+/**
+ * Update the pinned Composer version and checksum in this file
+ *
+ * @param string $phar Path to composer.phar
+ * @param string $version Version to pin, empty for the latest stable version
+ * @return void
+ */
+function composer_wrapper_self_update(string $phar, string $version)
+{
+	if (!extension_loaded('openssl'))
+	{
+		composer_wrapper_fail('self-update requires the openssl extension to verify the Composer signature.', false);
+	}
+
+	$min_php = null;
+	$versions = json_decode((string) composer_wrapper_download('https://getcomposer.org/versions'), true);
+	if ($version === '')
+	{
+		if (!isset($versions['stable'][0]['version']))
+		{
+			composer_wrapper_fail('Unable to determine the latest stable Composer version.', false);
+		}
+		$version = $versions['stable'][0]['version'];
+	}
+
+	if (!preg_match('/^\d+\.\d+\.\d+$/', $version))
+	{
+		composer_wrapper_fail('Invalid Composer version "' . $version . '", expected e.g. 2.8.4', false);
+	}
+
+	foreach (isset($versions['stable']) ? $versions['stable'] : [] as $entry)
+	{
+		if (isset($entry['version'], $entry['min-php']) && $entry['version'] === $version)
+		{
+			$min_php = $entry['min-php'];
+		}
+	}
+
+	if ($version === COMPOSER_VERSION)
+	{
+		fwrite(STDERR, 'Composer is already pinned to version ' . $version . '.' . PHP_EOL);
+		return;
+	}
+
+	$base_url = 'https://getcomposer.org/download/' . $version . '/composer.phar';
+	fwrite(STDERR, 'Downloading Composer ' . $version . ' from ' . $base_url . PHP_EOL);
+
+	$data = composer_wrapper_download($base_url);
+	$signature = json_decode((string) composer_wrapper_download($base_url . '.sig'), true);
+	$checksum_file = composer_wrapper_download($base_url . '.sha256sum');
+
+	if ($data === false || !isset($signature['sha384']) || $checksum_file === false)
+	{
+		composer_wrapper_fail('Unable to download Composer ' . $version . ' with its signature and checksum.', false);
+	}
+
+	if (openssl_verify($data, base64_decode($signature['sha384']), COMPOSER_RELEASES_PUBKEY, OPENSSL_ALGO_SHA384) !== 1)
+	{
+		composer_wrapper_fail('Signature verification failed for Composer ' . $version . ', refusing to update.', false);
+	}
+
+	$sha256 = hash('sha256', $data);
+	if (strtolower(strtok(trim($checksum_file), " \t")) !== $sha256)
+	{
+		composer_wrapper_fail('Published SHA-256 checksum does not match Composer ' . $version . ', refusing to update.', false);
+	}
+
+	$wrapper = file_get_contents(__FILE__);
+	$wrapper = preg_replace("/^const COMPOSER_VERSION = '[^']*';$/m", "const COMPOSER_VERSION = '" . $version . "';", $wrapper, -1, $count_version);
+	$wrapper = preg_replace("/^const COMPOSER_SHA256 = '[^']*';$/m", "const COMPOSER_SHA256 = '" . $sha256 . "';", $wrapper, -1, $count_sha256);
+
+	if ($wrapper === null || $count_version !== 1 || $count_sha256 !== 1)
+	{
+		composer_wrapper_fail('Unable to update the pinned version in ' . __FILE__, false);
+	}
+
+	composer_wrapper_write(__FILE__, $wrapper, fileperms(__FILE__) & 0777);
+	composer_wrapper_write($phar, $data, 0755);
+
+	fwrite(STDERR, 'Updated pinned Composer version from ' . COMPOSER_VERSION . ' to ' . $version . ' (SHA-256 ' . $sha256 . ').' . PHP_EOL);
+	if ($min_php !== null)
+	{
+		fwrite(STDERR, 'Composer ' . $version . ' requires PHP ' . intdiv($min_php, 10000) . '.' . intdiv($min_php % 10000, 100) . '.' . ($min_php % 100) . ' or newer.' . PHP_EOL);
+	}
+	fwrite(STDERR, 'Commit the changes to ' . __FILE__ . ' to update Composer for everyone.' . PHP_EOL);
+}
+
+/**
+ * Print error and exit
+ *
+ * @param string $message Error message
+ * @param bool $manual_hint Whether to suggest downloading composer.phar manually
+ * @return never
+ */
+function composer_wrapper_fail(string $message, bool $manual_hint = true)
+{
+	fwrite(STDERR, $message . PHP_EOL);
+	if ($manual_hint)
+	{
+		fwrite(STDERR, 'You can also download composer.phar ' . COMPOSER_VERSION . ' manually and place it in ' . __DIR__ . PHP_EOL);
+	}
+	exit(1);
+}
