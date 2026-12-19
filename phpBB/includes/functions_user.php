@@ -656,10 +656,6 @@ function user_delete($mode, $user_ids, $retain_username = true)
 			WHERE ' . $db->sql_in_set('poster_id', $user_ids);
 		$db->sql_query($sql);
 
-		$sql = 'UPDATE ' . USERS_TABLE . '
-			SET user_posts = user_posts + ' . $added_guest_posts . '
-			WHERE user_id = ' . ANONYMOUS;
-		$db->sql_query($sql);
 	}
 	else if ($mode == 'remove')
 	{
@@ -771,6 +767,16 @@ function user_delete($mode, $user_ids, $retain_username = true)
 
 	$phpbb_notifications = $phpbb_container->get('notification_manager');
 	$phpbb_notifications->delete_notifications('notification.type.admin_activate_user', $user_ids);
+
+	// Update the guest user last, as this locks the guest row until the commit
+	// and would otherwise block all guest sessions while the queries above run.
+	if ($mode == 'retain' && $added_guest_posts)
+	{
+		$sql = 'UPDATE ' . USERS_TABLE . '
+			SET user_posts = user_posts + ' . (int) $added_guest_posts . '
+			WHERE user_id = ' . ANONYMOUS;
+		$db->sql_query($sql);
+	}
 
 	$db->sql_transaction('commit');
 
