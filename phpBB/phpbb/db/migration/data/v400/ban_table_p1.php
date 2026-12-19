@@ -61,6 +61,7 @@ class ban_table_p1 extends migration
 		return [
 			['custom', [[$this, 'old_to_new']]],
 			['custom', [[$this, 'log_removed_exclusions']]],
+			['custom', [[$this, 'log_unconverted_ip_bans']]],
 		];
 	}
 
@@ -118,7 +119,8 @@ class ban_table_p1 extends migration
 				$item = $row['ban_userid'];
 			}
 
-			if ($mode === '' || $item === '')
+			// Skip empty items and IP bans with wildcards that can't be converted to CIDR notation
+			if ($mode === '' || $item === '' || ($mode === 'ip' && str_contains($item, '*')))
 			{
 				continue;
 			}
@@ -234,6 +236,46 @@ class ban_table_p1 extends migration
 			'log_time'		=> time(),
 			'log_operation'	=> 'LOG_BAN_EXCLUSIONS_REMOVED',
 			'log_data'		=> serialize([implode(', ', $exclusions)]),
+		]);
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Add admin log entry listing the IP bans with wildcards that could not
+	 * be converted to CIDR notation and were therefore not converted
+	 */
+	public function log_unconverted_ip_bans(): void
+	{
+		$sql = 'SELECT ban_ip
+			FROM ' . $this->table_prefix . 'banlist
+			WHERE ban_exclude = 0
+				AND (ban_end = 0 OR ban_end >= ' . time() . ')
+				AND ban_ip ' . $this->db->sql_like_expression($this->db->get_any_char() . '*' . $this->db->get_any_char()) . '
+			ORDER BY ban_id';
+		$result = $this->db->sql_query($sql);
+
+		$unconverted_ips = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			if (str_contains($this->convert_ip_wildcard($row['ban_ip']), '*'))
+			{
+				$unconverted_ips[] = $row['ban_ip'];
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		if (empty($unconverted_ips))
+		{
+			return;
+		}
+
+		$sql = 'INSERT INTO ' . $this->table_prefix . 'log ' . $this->db->sql_build_array('INSERT', [
+			'log_type'		=> LOG_ADMIN,
+			'user_id'		=> ANONYMOUS,
+			'log_ip'		=> '',
+			'log_time'		=> time(),
+			'log_operation'	=> 'LOG_BAN_IP_NOT_CONVERTED',
+			'log_data'		=> serialize([implode(', ', $unconverted_ips)]),
 		]);
 		$this->db->sql_query($sql);
 	}
