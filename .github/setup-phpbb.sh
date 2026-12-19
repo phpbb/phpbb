@@ -27,5 +27,5 @@ then
 fi
 
 cd phpBB
-php ../composer.phar install --dev --no-interaction
+php ../composer install --dev --no-interaction
 cd ..
