@@ -110,9 +110,9 @@
 								}, '', true, 'c-forum-row-icon') }}
 							</span>
 						{% endif %}
-						{% if lang(searchresults.TOPIC_AUTHOR) == S_USERNAME %}
+						{% if searchresults.TOPIC_AUTHOR == S_USERNAME %}
 							<span class="row-item-link-mine"></span>
-						{% endif%}
+						{% endif %}
 						{% if searchresults.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
 							<img class="row-item-sub" src="{T_ICONS_PATH}{searchresults.TOPIC_ICON_IMG}" alt="">
 						{% endif %}
