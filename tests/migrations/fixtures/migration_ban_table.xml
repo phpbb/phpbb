@@ -77,6 +77,28 @@
 			<value></value>
 		</row>
 		<row>
+			<value>9</value>
+			<value>0</value>
+			<value>2001:db8:*</value>
+			<value></value>
+			<value>1111</value>
+			<value>0</value>
+			<value>0</value>
+			<value>wildcard ipv6 ban /32</value>
+			<value></value>
+		</row>
+		<row>
+			<value>10</value>
+			<value>0</value>
+			<value>192.*.1.1</value>
+			<value></value>
+			<value>1111</value>
+			<value>0</value>
+			<value>0</value>
+			<value>wildcard ip ban not convertible</value>
+			<value></value>
+		</row>
+		<row>
 			<value>7</value>
 			<value>0</value>
 			<value></value>

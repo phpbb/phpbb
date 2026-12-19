@@ -95,7 +95,7 @@ class ban_table_p1 extends migration
 			if ($row['ban_ip'] !== '')
 			{
 				$mode = 'ip';
-				$item = $row['ban_ip'];
+				$item = $this->convert_ip_wildcard($row['ban_ip']);
 			}
 			else if ($row['ban_email'] !== '')
 			{
@@ -135,6 +135,63 @@ class ban_table_p1 extends migration
 		}
 
 		return $limit + $start;
+	}
+
+	/**
+	 * Convert IP bans with trailing wildcards of phpBB 3.3.x to CIDR notation,
+	 * e.g. 192.168.1.* to 192.168.1.0/24 or 2001:db8:* to 2001:db8::/32.
+	 * Bans that can't be converted are returned unchanged.
+	 *
+	 * @param string $ip IP ban as stored in phpBB 3.3.x
+	 * @return string IP ban in CIDR notation if it contained wildcards
+	 */
+	protected function convert_ip_wildcard(string $ip): string
+	{
+		if (!str_contains($ip, '*'))
+		{
+			return $ip;
+		}
+
+		$is_ipv6 = str_contains($ip, ':');
+		if ($is_ipv6 && str_contains($ip, '::'))
+		{
+			// Wildcards in combination with shortened IPv6 addresses are ambiguous
+			return $ip;
+		}
+
+		$parts = explode($is_ipv6 ? ':' : '.', $ip);
+		$max_parts = $is_ipv6 ? 8 : 4;
+		$part_regex = $is_ipv6 ? '#^[0-9a-f]{1,4}$#i' : '#^\d{1,3}$#';
+		$wildcard_position = array_search('*', $parts, true);
+
+		if (count($parts) > $max_parts || $wildcard_position === false || $wildcard_position === 0)
+		{
+			return $ip;
+		}
+
+		$fixed_parts = array_slice($parts, 0, $wildcard_position);
+		$wildcard_parts = array_slice($parts, $wildcard_position);
+
+		// Only trailing wildcards replacing complete parts of the IP can be converted
+		if (count(array_unique($wildcard_parts)) !== 1)
+		{
+			return $ip;
+		}
+
+		foreach ($fixed_parts as $part)
+		{
+			if (!preg_match($part_regex, $part) || (!$is_ipv6 && (int) $part > 255))
+			{
+				return $ip;
+			}
+		}
+
+		if ($is_ipv6)
+		{
+			return implode(':', $fixed_parts) . '::/' . (count($fixed_parts) * 16);
+		}
+
+		return implode('.', array_pad($fixed_parts, 4, '0')) . '/' . (count($fixed_parts) * 8);
 	}
 
 	public function new_to_old($start)

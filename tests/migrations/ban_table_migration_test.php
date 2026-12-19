@@ -130,6 +130,8 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 			'10.20.0.0/16',
 			'172.0.0.0/8',
 			'2001:db8::1',
+			'2001:db8::/32',
+			'192.*.1.1', // Wildcards inside the IP can't be converted and are kept as-is
 		], array_keys($bans['ip']));
 
 		$this->assertEquals('ip ban display', $bans['ip']['127.0.0.1']['ban_reason_display']);
@@ -145,6 +147,9 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 			['10.21.0.1', false],
 			['172.31.255.1', true],
 			['2001:db8::1', true],
+			['2001:db8:1::5', true],
+			['2001:db9::1', false],
+			['192.0.1.1', false],
 			['8.8.8.8', false],
 		];
 	}
