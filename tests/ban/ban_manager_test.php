@@ -837,6 +837,20 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals($expected, $ban_return);
 	}
 
+	public function test_ban_ip_with_whitespace()
+	{
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+
+		// Items as passed from the ACP ban form
+		$this->assertTrue($this->ban_manager->ban('ip', explode("\n", " 121.122.123.124 \n10.11.12.13\t"), $start_time, $end_time, '', 'because'));
+
+		$this->assertEquals('121.122.123.124', $this->ban_manager->check(['user_ip' => '121.122.123.124'])['item']);
+		$this->assertEquals('10.11.12.13', $this->ban_manager->check(['user_ip' => '10.11.12.13'])['item']);
+	}
+
 	public function test_ban_actual()
 	{
 		$start_time = new \DateTime();
