@@ -99,11 +99,19 @@ services:
     cron.task.core.queue:
         class: phpbb\cron\task\core\queue
         arguments:
-            - '@config'
-            - '@messenger.queue'
-            - '%core.messenger_queue_file%'
+            - '@messenger.job_queue'
         calls:
             - [set_name, [cron.task.core.queue]]
+        tags:
+            - { name: cron.task }
+
+    cron.task.core.messenger_jobs:
+        class: phpbb\cron\task\core\messenger_jobs
+        arguments:
+            - '@config'
+            - '@messenger.job_queue'
+        calls:
+            - [set_name, [cron.task.core.messenger_jobs]]
         tags:
             - { name: cron.task }
 

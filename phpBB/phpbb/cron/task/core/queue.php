@@ -13,34 +13,31 @@
 
 namespace phpbb\cron\task\core;
 
-use phpbb\config\config;
+use phpbb\messenger\job\queue as job_queue;
 
 /**
-* Queue cron task. Sends email queued by other scripts.
+* Legacy queue cron task wrapper.
+*
+* The messenger job queue is processed by cron.task.core.messenger_jobs, so
+* this task never reports itself as runnable or due to avoid running the queue
+* twice. run() only delegates to the job queue for compatibility with manual
+* calls.
+*
+* @deprecated 4.0.0-a1 Use cron.task.core.messenger_jobs instead.
 */
 class queue extends \phpbb\cron\task\base
 {
-	/** var config */
-	protected $config;
-
-	/** var \phpbb\messenger\queue */
-	protected $queue;
-
-	/** var string */
-	protected $queue_cache_file;
+	/** var job_queue */
+	protected $job_queue;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param config $config The config
-	 * @param string $queue_cache_file The messenger file queue cache filename
-	 * @param \phpbb\messenger\queue $queue The messenger file queue object
+	 * @param job_queue $job_queue The messenger job queue
 	 */
-	public function __construct(config $config, \phpbb\messenger\queue $queue, $queue_cache_file)
+	public function __construct(job_queue $job_queue)
 	{
-		$this->config = $config;
-		$this->queue = $queue;
-		$this->queue_cache_file = $queue_cache_file;
+		$this->job_queue = $job_queue;
 	}
 
 	/**
@@ -50,31 +47,26 @@ class queue extends \phpbb\cron\task\base
 	*/
 	public function run()
 	{
-		$this->queue->process();
+		$this->job_queue->process();
 	}
 
 	/**
 	* Returns whether this cron task can run, given current board configuration.
 	*
-	* Queue task is only run if the email queue (file) exists.
-	*
 	* @return bool
 	*/
 	public function is_runnable()
 	{
-		return file_exists($this->queue_cache_file);
+		return false;
 	}
 
 	/**
-	* Returns whether this cron task should run now, because enough time
-	* has passed since it was last run.
-	*
-	* The interval between queue runs is specified in board configuration.
+	* Returns whether this cron task should run now.
 	*
 	* @return bool
 	*/
 	public function should_run()
 	{
-		return $this->config['last_queue_run'] < time() - $this->config['queue_interval'];
+		return false;
 	}
 }

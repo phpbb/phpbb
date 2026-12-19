@@ -13,52 +13,41 @@
 
 namespace phpbb\messenger;
 
-use phpbb\config\config;
-use phpbb\event\dispatcher;
-use phpbb\di\service_collection;
-use phpbb\filesystem\filesystem;
+use phpbb\log\log_interface;
+use phpbb\messenger\job\handler\email_legacy;
+use phpbb\messenger\job\queue as job_queue;
+use Symfony\Component\Mime\Email as symfony_email;
 
 /**
- * Handling messenger file queue
+ * Legacy messenger queue adapter.
+ *
+ * Messages are buffered in memory and stored as messenger jobs when save()
+ * is called. Only prepared messages of the built-in email method are
+ * supported. The old file based queue is not used anymore.
+ *
+ * @deprecated 4.0.0-a1 Use phpbb\messenger\job\queue instead.
  */
 class queue
 {
-	/** @var string */
-	protected $cache_file;
+	/** @var job_queue|null */
+	protected $job_queue;
 
-	/** @var config */
-	protected $config;
+	/** @var log_interface|null */
+	protected $log;
 
 	/** @var array */
 	protected $data = [];
 
-	/** @var dispatcher */
-	protected $dispatcher;
-
-	/** @var \phpbb\filesystem\filesystem_interface */
-	protected $filesystem;
-
-	/** @var service_collection */
-	protected $messenger_method_collection;
-
-	/** @var array */
-	protected $queue_data = [];
-
 	/**
 	 * Messenger queue constructor.
 	 *
-	 * @param config $config
-	 * @param dispatcher $dispatcher
-	 * @param service_collection $messenger_method_collection
-	 * @param string $cache_file
+	 * @param job_queue|null $job_queue
+	 * @param log_interface|null $log
 	 */
-	public function __construct(config $config, dispatcher $dispatcher, service_collection $messenger_method_collection, $cache_file)
+	public function __construct(job_queue|null $job_queue = null, log_interface|null $log = null)
 	{
-		$this->config = $config;
-		$this->dispatcher = $dispatcher;
-		$this->messenger_method_collection = $messenger_method_collection;
-		$this->filesystem = new filesystem();
-		$this->cache_file = $cache_file;
+		$this->job_queue = $job_queue;
+		$this->log = $log;
 	}
 
 	/**
@@ -76,7 +65,7 @@ class queue
 	}
 
 	/**
-	 * Put message into the messenger file queue
+	 * Put message into the messenger queue buffer
 	 *
 	 * @param string $object 		Queue object type: email/etc
 	 * @param array $message_data	Message data to send
@@ -88,81 +77,25 @@ class queue
 	}
 
 	/**
-	 * Process the messenger file queue (using lock file)
+	 * Process the messenger job queue
 	 *
 	 * @return void
 	 */
 	public function process(): void
 	{
-		$lock = new \phpbb\lock\flock($this->cache_file);
-		$lock->acquire();
-
-		// avoid races, check file existence once
-		$have_cache_file = file_exists($this->cache_file);
-		if (!$have_cache_file || $this->config['last_queue_run'] > time() - $this->config['queue_interval'])
-		{
-			if (!$have_cache_file)
-			{
-				$this->config->set('last_queue_run', time(), false);
-			}
-
-			$lock->release();
-			return;
-		}
-
-		$this->config->set('last_queue_run', time(), false);
-
-		include($this->cache_file);
-
-		/** @psalm-suppress InvalidTemplateParam */
-		$messenger_collection_iterator = $this->messenger_method_collection->getIterator();
-
-		/**
-		 * @var \phpbb\messenger\method\messenger_interface $messenger_method
-		 * @psalm-suppress UndefinedMethod
-		 */
-		foreach ($messenger_collection_iterator as $messenger_method)
-		{
-			if (isset($this->queue_data[$messenger_method->get_queue_object_name()]))
-			{
-				$messenger_method->process_queue($this->queue_data);
-			}
-		}
-
-		if (!count($this->queue_data))
-		{
-			@unlink($this->cache_file);
-		}
-		else
-		{
-			if ($fp = @fopen($this->cache_file, 'wb'))
-			{
-				fwrite($fp, "<?php\nif (!defined('IN_PHPBB')) exit;\n\$this->queue_data = unserialize(" . var_export(serialize($this->queue_data), true) . ");\n\n?>");
-				fclose($fp);
-
-				if (function_exists('opcache_invalidate'))
-				{
-					@opcache_invalidate($this->cache_file);
-				}
-
-				try
-				{
-					$this->filesystem->phpbb_chmod($this->cache_file, \phpbb\filesystem\filesystem_interface::CHMOD_READ | \phpbb\filesystem\filesystem_interface::CHMOD_WRITE);
-				}
-				catch (\phpbb\filesystem\exception\filesystem_exception $e)
-				{
-					// Do nothing
-				}
-			}
-		}
-
-		$lock->release();
+		$this->get_job_queue()->process();
 	}
 
 	/**
-	 * Save message data to the messenger file queue
+	 * Save message data to the messenger job queue
+	 *
+	 * Only prepared messages of the built-in email method are supported.
+	 * Unsupported objects or messages cause an explicit error so queued data
+	 * is never silently discarded.
 	 *
 	 * @return void
+	 * @throws \RuntimeException If the job queue is unavailable or the buffered
+	 *                           data is not a supported legacy email message
 	 */
 	public function save(): void
 	{
@@ -171,48 +104,82 @@ class queue
 			return;
 		}
 
-		$lock = new \phpbb\lock\flock($this->cache_file);
-		$lock->acquire();
-
-		if (file_exists($this->cache_file))
+		foreach ($this->data as $object => $queue_data)
 		{
-			include($this->cache_file);
-
-			foreach ($this->queue_data as $object => $data_ary)
+			if ($object !== 'email' && count($queue_data['data'] ?? []))
 			{
-				if (isset($this->data[$object]) && count($this->data[$object]))
-				{
-					$this->data[$object]['data'] = array_merge($data_ary['data'], $this->data[$object]['data']);
-				}
-				else
-				{
-					$this->data[$object]['data'] = $data_ary['data'];
-				}
+				$this->fail('Legacy messenger queue does not support queued messages for "' . $object . '".');
 			}
 		}
 
-		if ($fp = @fopen($this->cache_file, 'w'))
+		$email_data = $this->data['email']['data'] ?? [];
+		if (!count($email_data))
 		{
-			fwrite($fp, "<?php\nif (!defined('IN_PHPBB')) exit;\n\$this->queue_data = unserialize(" . var_export(serialize($this->data), true) . ");\n\n?>");
-			fclose($fp);
-
-			if (function_exists('opcache_invalidate'))
-			{
-				@opcache_invalidate($this->cache_file);
-			}
-
-			try
-			{
-				$this->filesystem->phpbb_chmod($this->cache_file, \phpbb\filesystem\filesystem_interface::CHMOD_READ | \phpbb\filesystem\filesystem_interface::CHMOD_WRITE);
-			}
-			catch (\phpbb\filesystem\exception\filesystem_exception $e)
-			{
-				// Do nothing
-			}
-
 			$this->data = [];
+			return;
 		}
 
-		$lock->release();
+		$recipients = [];
+		foreach ($email_data as $message_data)
+		{
+			if (!is_array($message_data) || !isset($message_data['email']) || !($message_data['email'] instanceof symfony_email))
+			{
+				$this->fail('Legacy messenger queue only supports prepared email messages.');
+			}
+
+			/** @var symfony_email $email */
+			$email = $message_data['email'];
+			$to = $email->getTo();
+			$recipients[] = [
+				'user_id'	=> 0,
+				'address'	=> count($to) ? $to[0]->getAddress() : '',
+				'name'		=> count($to) ? $to[0]->getName() : '',
+				'lang'		=> '',
+				'data'		=> [
+					'email'	=> email_legacy::encode_email($email),
+				],
+			];
+		}
+
+		$job_id = $this->get_job_queue()->enqueue(email_legacy::TYPE, [], $recipients);
+		if ($job_id === 0)
+		{
+			$this->fail('Failed to queue legacy email messages.');
+		}
+
+		$this->data = [];
+	}
+
+	/**
+	 * Get the messenger job queue.
+	 *
+	 * @return job_queue
+	 * @throws \RuntimeException If the job queue is not available
+	 */
+	protected function get_job_queue(): job_queue
+	{
+		if ($this->job_queue === null)
+		{
+			$this->fail('Messenger job queue is not available.');
+		}
+
+		return $this->job_queue;
+	}
+
+	/**
+	 * Log an error and throw an exception.
+	 *
+	 * @param string $message Error message
+	 * @return never
+	 * @throws \RuntimeException
+	 */
+	protected function fail(string $message): never
+	{
+		if ($this->log !== null)
+		{
+			$this->log->add('critical', ANONYMOUS, '', 'LOG_ERROR_EMAIL', false, [$message]);
+		}
+
+		throw new \RuntimeException($message);
 	}
 }

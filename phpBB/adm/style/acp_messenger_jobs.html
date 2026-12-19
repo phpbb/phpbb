@@ -1,0 +1,75 @@
+{% include 'overall_header.html' %}
+
+<a id="maincontent"></a>
+
+<h1>{{ lang('ACP_MESSENGER_JOB_QUEUE') }}</h1>
+
+<p>{{ lang('ACP_MESSENGER_JOB_QUEUE_EXPLAIN') }}</p>
+
+<div class="pagination top-pagination">
+	<a href="{{ U_JOBS_PENDING }}"{% if S_STATUS_PENDING %} class="current"{% endif %}>{{ lang('ACP_MESSENGER_JOBS_PENDING', PENDING_COUNT) }}</a>
+	&bull;
+	<a href="{{ U_JOBS_FAILED }}"{% if S_STATUS_FAILED %} class="current"{% endif %}>{{ lang('ACP_MESSENGER_JOBS_FAILED', FAILED_COUNT) }}</a>
+</div>
+
+{% if pagination %}
+<div class="pagination top-pagination">
+	{% include 'pagination.html' %}
+</div>
+{% endif %}
+
+{% if JOBS %}
+	<table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('ACP_MESSENGER_JOB_ID') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_TYPE') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_STATUS') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_PRIORITY') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_PROGRESS') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_CREATED') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_UPDATED') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_ATTEMPTS') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_LAST_ERROR') }}</th>
+				<th>{{ lang('ACP_MESSENGER_JOB_ACTIONS') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for job in JOBS %}
+				<tr>
+					<td>{{ job.job_id }}</td>
+					<td>
+						{{ job.job_type }}<br />
+						<span>{{ job.job_method }}</span>
+					</td>
+					<td>{{ job.status }}</td>
+					<td>{{ job.priority }}</td>
+					<td>{{ job.progress }}</td>
+					<td>{{ job.created }}</td>
+					<td>{{ job.updated }}</td>
+					<td>{{ job.attempts }}</td>
+					<td>{{ job.last_error }}</td>
+					<td>
+						{% if job.u_run %}<a href="{{ job.u_run }}">{{ lang('ACP_MESSENGER_JOB_RUN') }}</a>{% endif %}
+						{% if job.u_run %} | {% endif %}
+						{% if job.u_retry %}<a href="{{ job.u_retry }}">{{ lang('ACP_MESSENGER_JOB_RETRY') }}</a>{% endif %}
+						{% if job.u_retry %} | {% endif %}
+						<a href="{{ job.u_delete }}">{{ lang('ACP_MESSENGER_JOB_DELETE') }}</a>
+					</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{% if pagination %}
+	<div class="pagination">
+		{% include 'pagination.html' %}
+	</div>
+	{% endif %}
+{% else %}
+	<div class="errorbox">
+		<p>{{ lang('ACP_MESSENGER_JOBS_EMPTY') }}</p>
+	</div>
+{% endif %}
+
+{% include 'overall_footer.html' %}

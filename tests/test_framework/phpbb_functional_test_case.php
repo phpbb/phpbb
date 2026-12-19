@@ -397,14 +397,11 @@ class phpbb_functional_test_case extends phpbb_test_case
 		$core_cache_dir = $phpbb_root_path . 'cache/' . PHPBB_ENVIRONMENT . '/';
 		$container->setParameter('core.cache_dir', $core_cache_dir);
 
-		$core_messenger_queue_file = $core_cache_dir . 'queue.' . $phpEx;
-		$container->setParameter('core.messenger_queue_file', $core_messenger_queue_file);
-
 		$messenger_method_collection = new \phpbb\di\service_collection($container);
 		$messenger_method_collection->add('messenger.method.email');
 		$container->set('messenger.method_collection', $messenger_method_collection);
 
-		$messenger_queue = new \phpbb\messenger\queue($config, $phpbb_dispatcher, $messenger_method_collection, $core_messenger_queue_file);
+		$messenger_queue = new \phpbb\messenger\queue();
 		$container->set('messenger.queue', $messenger_queue);
 
 		$request = new phpbb_mock_request;

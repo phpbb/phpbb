@@ -1,6 +1,3 @@
-parameters:
-    core.messenger_queue_file: '%core.cache_dir%queue.%core.php_ext%'
-
 services:
     messenger.method_collection:
         class: phpbb\di\service_collection
@@ -42,7 +39,5 @@ services:
         class: phpbb\messenger\queue
         shared: false
         arguments:
-            - '@config'
-            - '@dispatcher'
-            - '@messenger.method_collection'
-            - '%core.messenger_queue_file%'
+            - '@?messenger.job_queue'
+            - '@?log'

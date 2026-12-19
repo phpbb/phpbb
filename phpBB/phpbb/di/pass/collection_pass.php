@@ -20,6 +20,11 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 * Appends an add method call to the definition of each collection service for
 * the services tagged with the appropriate name defined in the collection's
 * service_collection tag.
+*
+* The service_collection tag supports the following options:
+* - tag:				Name of the tag the collection is built from.
+* - class_name_aware:	Also pass the class of each service to add_service_class().
+* - attributes:			Pass the tag attributes of each service to the add() method.
 */
 class collection_pass implements CompilerPassInterface
 {
@@ -36,6 +41,7 @@ class collection_pass implements CompilerPassInterface
 			$definition = $container->getDefinition($id);
 			$is_ordered_collection = (substr($definition->getClass(), -strlen('ordered_service_collection')) === 'ordered_service_collection');
 			$is_class_name_aware = (isset($data[0]['class_name_aware']) && $data[0]['class_name_aware']);
+			$is_attributes_aware = (isset($data[0]['attributes']) && $data[0]['attributes']);
 
 			foreach ($container->findTaggedServiceIds($data[0]['tag']) as $service_id => $service_data)
 			{
@@ -46,6 +52,14 @@ class collection_pass implements CompilerPassInterface
 				else
 				{
 					$arguments = array($service_id);
+				}
+
+				if ($is_attributes_aware)
+				{
+					$attributes = $service_data[0];
+					unset($attributes['name'], $attributes['tag'], $attributes['order']);
+
+					$arguments[] = $attributes;
 				}
 
 				if ($is_class_name_aware)
