@@ -835,6 +835,64 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals([5, 6], $logged_out_users);
 	}
 
+	public static function data_ban_logs_out_users(): array
+	{
+		return [
+			['user', 'normal_user', [4, 5]],
+			['email', 'bar@example.org', [3, 4]],
+			['email', '*@example.org', [3, 4]],
+		];
+	}
+
+	/**
+	 * @dataProvider data_ban_logs_out_users
+	 */
+	public function test_ban_logs_out_users($mode, $item, $expected_user_ids)
+	{
+		$this->db->sql_query('DELETE FROM phpbb_sessions');
+		$this->db->sql_query('DELETE FROM phpbb_sessions_keys');
+
+		$sessions = $sessions_keys = [];
+		foreach ([3, 4, 5] as $user_id)
+		{
+			$sessions[] = [
+				'session_id'		=> md5('session' . $user_id),
+				'session_user_id'	=> $user_id,
+				'session_ip'		=> '127.0.0.1',
+				'session_browser'	=> '',
+			];
+			$sessions_keys[] = [
+				'key_id'	=> md5('key' . $user_id),
+				'user_id'	=> $user_id,
+				'last_ip'	=> '127.0.0.1',
+			];
+		}
+		$this->db->sql_multi_insert('phpbb_sessions', $sessions);
+		$this->db->sql_multi_insert('phpbb_sessions_keys', $sessions_keys);
+
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+		$this->assertTrue($this->ban_manager->ban($mode, [$item], $start_time, $end_time, ''));
+
+		// Only sessions and login keys of users that are not banned are kept
+		$this->assertEquals($expected_user_ids, $this->get_user_ids('phpbb_sessions', 'session_user_id'));
+		$this->assertEquals($expected_user_ids, $this->get_user_ids('phpbb_sessions_keys', 'user_id'));
+	}
+
+	protected function get_user_ids(string $table, string $column): array
+	{
+		$sql = "SELECT $column
+			FROM $table
+			ORDER BY $column";
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		return array_map('intval', array_column($rows, $column));
+	}
+
 	/**
 	 * @dataProvider data_test_ban
 	 */
