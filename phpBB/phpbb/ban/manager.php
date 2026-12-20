@@ -384,19 +384,23 @@ class manager
 
 				if ($user_column == 'user_id')
 				{
-					$where_column = 'b.ban_userid';
-					$user_column_sql = 'u.' . $user_column;
+					$where_item = ['b.ban_userid', '=', 'u.' . $user_column];
 				}
 				else
 				{
-					// Compare case-insensitively, e.g. for emails
-					$where_column = $this->db->sql_lower_text('b.ban_item');
-					$user_column_sql = $this->db->sql_lower_text('u.' . $user_column);
+					// Also compare with the lowercase ban item, e.g. for emails which are stored in lowercase.
+					// Do not apply any function to the user column as its index can't be used otherwise.
+					$where_item = ['OR',
+						[
+							['b.ban_item', '=', 'u.' . $user_column],
+							[$this->db->sql_lower_text('b.ban_item'), '=', 'u.' . $user_column],
+						],
+					];
 				}
 
 				$where_array[] = ['AND',
 					[
-						[$where_column, '=', $user_column_sql],
+						$where_item,
 						['b.ban_mode', '=', "'{$ban_mode->get_type()}'"],
 					],
 				];

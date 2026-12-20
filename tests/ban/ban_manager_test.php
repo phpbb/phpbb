@@ -399,10 +399,30 @@ class ban_manager_test extends \phpbb_session_test_case
 			[
 				4	=> 0,
 				5	=> 0,
-				6	=> 0, // email ban matches case-insensitively
 			],
 			$banned_users
 		);
+	}
+
+	public static function data_get_banned_users_email_case(): array
+	{
+		return [
+			['bar@example.org', [4 => 0, 5 => 0]],
+			['BAR@EXAMPLE.ORG', [4 => 0, 5 => 0]], // emails of users are stored in lowercase
+			['Bar@Example.ORG', [4 => 0, 5 => 0, 6 => 0]], // also matches the exact email
+		];
+	}
+
+	/**
+	 * @dataProvider data_get_banned_users_email_case
+	 */
+	public function test_get_banned_users_email_case($ban_item, $expected)
+	{
+		$this->db->sql_query("UPDATE phpbb_bans
+			SET ban_item = '" . $this->db->sql_escape($ban_item) . "'
+			WHERE ban_id = 5");
+
+		$this->assertEquals($expected, $this->ban_manager->get_banned_users());
 	}
 
 	public function test_get_banned_users_own_method()
@@ -435,7 +455,6 @@ class ban_manager_test extends \phpbb_session_test_case
 			[
 				4 => 0,
 				5 => 0,
-				6 => 0,
 				20 => 0, // 19 is not included as the ban has already expired
 			],
 			$ban_manager->get_banned_users()
@@ -516,7 +535,6 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals([
 			4	=> 0,
 			5	=> 0,
-			6	=> 0,
 			20	=> 0,
 		], $ban_manager->get_banned_users());
 	}
