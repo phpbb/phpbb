@@ -63,7 +63,7 @@
 	"require-dev": {
 		"misantron/dbunit": "~5.0",
 		"phing/phing": "~2.4",
-		"phpunit/phpunit": "^10.0",
+		"phpunit/phpunit": "^11.0",
 		"squizlabs/php_codesniffer": "^4.0",
 		"symfony/browser-kit": "^7.4",
 		"symfony/css-selector": "^7.4",

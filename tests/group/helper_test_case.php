@@ -63,9 +63,9 @@ class phpbb_group_helper_test_case extends phpbb_test_case
 		$auth->expects($this->any())
 			->method('acl_get')
 			->with($this->stringContains('_'), $this->anything())
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array('u_viewprofile', true),
-			)));
+			));
 
 		// Set up database connection for testing
 		$db = $this->getMockBuilder('\phpbb\db\driver\driver_interface')->getMock();
@@ -74,7 +74,7 @@ class phpbb_group_helper_test_case extends phpbb_test_case
 		$cache_service = $this->getMockBuilder('\phpbb\cache\service')->disableOriginalConstructor()->getMock();
 		$cache_service->expects($this->any())
 			->method('obtain_ranks')
-			->will($this->returnValue($this->get_test_rank_data_set()));
+			->willReturn($this->get_test_rank_data_set());
 
 		// Set up configuration
 		$defaults = $this->config_defaults();
@@ -109,7 +109,7 @@ class phpbb_group_helper_test_case extends phpbb_test_case
 		$path_helper->method('get_php_ext')
 			->willReturn($phpEx);
 		$path_helper->method('update_web_root_path')
-			->will($this->returnArgument(0));
+			->willReturnArgument(0);
 
 		$template = $this->getMockBuilder('\phpbb\template\template')->disableOriginalConstructor()->getMock();
 

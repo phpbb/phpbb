@@ -25,7 +25,7 @@ class phpbb_console_command_config_test extends phpbb_test_case
 		$this->config = new \phpbb\config\config(array());
 
 		$this->user = $this->createMock('\phpbb\user');
-		$this->user->method('lang')->will($this->returnArgument(0));
+		$this->user->method('lang')->willReturnArgument(0);
 	}
 
 	public function test_set_dynamic()

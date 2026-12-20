@@ -33,7 +33,7 @@ class phpbb_console_command_cron_list_test extends phpbb_test_case
 		global $phpbb_root_path, $phpEx;
 
 		$this->user = $this->createMock('\phpbb\user');
-		$this->user->method('lang')->will($this->returnArgument(0));
+		$this->user->method('lang')->willReturnArgument(0);
 	}
 
 	public function test_no_task()

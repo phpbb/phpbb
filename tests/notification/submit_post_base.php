@@ -65,13 +65,13 @@ abstract class phpbb_notification_submit_post_base extends phpbb_database_test_c
 			->method('acl_get')
 			->with($this->stringContains('_'),
 				$this->anything())
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array('f_noapprove', 1, true),
 				array('f_postcount', 1, true),
 				array('m_edit', 1, false),
 				array('f_mention', 1, true),
 				array('u_mention', 0, true),
-			)));
+			));
 
 		// Config
 		$config = new \phpbb\config\config(array(

@@ -40,7 +40,7 @@ class phpbb_console_command_cron_run_test extends phpbb_database_test_case
 		$this->lock = new \phpbb\lock\db('cron_lock', $this->config, $this->db);
 
 		$this->user = $this->createMock('\phpbb\user');
-		$this->user->method('lang')->will($this->returnArgument(0));
+		$this->user->method('lang')->willReturnArgument(0);
 
 		$this->task = new phpbb_cron_task_simple();
 		$tasks = array(

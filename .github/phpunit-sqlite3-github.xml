@@ -5,7 +5,7 @@
 		processIsolation="false"
 		stopOnFailure="false"
 		bootstrap="../tests/bootstrap.php"
-		xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+		xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
 		cacheDirectory=".phpunit.cache"
 		backupStaticProperties="false">
   <testsuites>
@@ -23,7 +23,7 @@
       <group>slow</group>
     </exclude>
   </groups>
-  <source restrictDeprecations="true">
+  <source ignoreIndirectDeprecations="true">
     <include>
       <directory suffix=".php">../phpBB/</directory>
       <directory suffix=".php">../tests/</directory>

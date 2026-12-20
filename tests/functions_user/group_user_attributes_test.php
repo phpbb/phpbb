@@ -144,7 +144,7 @@ class phpbb_functions_user_group_user_attributes_test extends phpbb_database_tes
 			->expects($this->any())
 			->method('get')
 			->with('cache.driver')
-			->will($this->returnValue($cache_driver));
+			->willReturn($cache_driver);
 		$phpbb_log = new \phpbb\log\log($db, $user, $auth, $phpbb_dispatcher, $phpbb_root_path, 'adm/', $phpEx, LOG_TABLE);
 
 		group_user_attributes('default', $group_id, array($user_id), false, 'group_name', $group_row);

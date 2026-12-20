@@ -61,7 +61,7 @@ class phpbb_functional_report_post_visibility_test extends phpbb_functional_test
 		return $data;
 	}
 
-	public function data_report_hidden_post()
+	public static function data_report_hidden_post()
 	{
 		return [
 			'soft deleted post'	=> ['softdeleted'],

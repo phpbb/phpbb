@@ -49,21 +49,18 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 			@unlink($this->cache_file);
 		}
 
-		$this->messenger_queue = $this->getMockBuilder('phpbb\messenger\queue')
-			->setConstructorArgs([
-				$this->config,
-				$this->dispatcher,
-				$this->service_collection,
-				$this->cache_file
-			])
-			->addMethods(['get_data'])
-			->getMock();
+		$this->messenger_queue = new queue(
+			$this->config,
+			$this->dispatcher,
+			$this->service_collection,
+			$this->cache_file
+		);
+	}
 
-		$this->messenger_queue->method('get_data')
-			->willReturnCallback(function(){
-				$data_reflection = new \ReflectionProperty(queue::class, 'data');
-				return $data_reflection->getValue($this->messenger_queue);
-			});
+	protected function get_queue_data(): array
+	{
+		$data_reflection = new \ReflectionProperty(queue::class, 'data');
+		return $data_reflection->getValue($this->messenger_queue);
 	}
 
 	public function test_init()
@@ -74,7 +71,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->init('jabber', 9);
 
@@ -87,7 +84,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 9,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 	}
 
 	public function test_put()
@@ -98,7 +95,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 
@@ -109,7 +106,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 					['data1'],
 				],
 			],
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 	}
 
 	public function test_process_no_cache_file()
@@ -122,7 +119,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->process();
 		$this->assertFileDoesNotExist($this->cache_file);
@@ -144,13 +141,13 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 10,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 		$this->messenger_queue->put('jabber', ['data2']);
 		$this->messenger_queue->save();
 		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 
 		$this->config['last_queue_run'] = time() - 1000;
 
@@ -173,13 +170,13 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 10,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 		$this->messenger_queue->put('jabber', ['data2']);
 		$this->messenger_queue->save();
 		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 
 		$this->config['last_queue_run'] = time() - 1000;
 
@@ -189,7 +186,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 			->onlyMethods(['phpbb_chmod'])
 			->getMock();
 		$filesystem->method('phpbb_chmod')
-			->will($this->throwException(new filesystem_exception('Chmod failed')));
+			->willThrowException(new filesystem_exception('Chmod failed'));
 		$filesystem_reflection = new \ReflectionProperty(queue::class, 'filesystem');
 		$filesystem_reflection->setValue($this->messenger_queue, $filesystem);
 
@@ -207,12 +204,12 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			],
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 		$this->messenger_queue->save();
 		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 
 		$this->config['last_queue_run'] = time() - 1000;
 
@@ -260,12 +257,12 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 		$this->messenger_queue->save();
 		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 	}
 
 	public function test_save_twice()
@@ -277,17 +274,17 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 		$this->messenger_queue->put('jabber', ['data2']);
 		$this->messenger_queue->save();
 		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data3']);
 		$this->messenger_queue->save();
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 	}
 
 	public function test_save_chmod_fail()
@@ -299,7 +296,7 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 				'package_size' => 5,
 				'data' => [],
 			]
-		], $this->messenger_queue->get_data());
+		], $this->get_queue_data());
 
 		$this->messenger_queue->put('email', ['data1']);
 
@@ -309,12 +306,12 @@ class phpbb_messenger_queue_test extends phpbb_test_case
 			->onlyMethods(['phpbb_chmod'])
 			->getMock();
 		$filesystem->method('phpbb_chmod')
-			->will($this->throwException(new filesystem_exception('Chmod failed')));
+			->willThrowException(new filesystem_exception('Chmod failed'));
 		$filesystem_reflection = new \ReflectionProperty(queue::class, 'filesystem');
 		$filesystem_reflection->setValue($this->messenger_queue, $filesystem);
 
 		$this->messenger_queue->save();
 		$this->assertFileExists($this->cache_file);
-		$this->assertEquals([], $this->messenger_queue->get_data());
+		$this->assertEquals([], $this->get_queue_data());
 	}
 }

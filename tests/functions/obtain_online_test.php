@@ -167,14 +167,14 @@ class phpbb_functions_obtain_online_test extends phpbb_database_test_case
 		$user->lang = $this->load_language();
 		$auth = $this->createMock('\phpbb\auth\auth');
 		$acl_get_map = array(
-			array('u_viewonline', true),
-			array('u_viewprofile', true),
+			array('u_viewonline', false),
+			array('u_viewprofile', false),
 		);
 		$auth->expects($this->any())
 			->method('acl_get')
 			->with($this->stringContains('_'),
 				$this->anything())
-			->will($this->returnValueMap($acl_get_map));
+			->willReturnMap($acl_get_map);
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
 
 		$time = time();

@@ -29,7 +29,7 @@ class phpbb_profilefield_type_dropdown_test extends phpbb_test_case
 		$user = $this->createMock('\phpbb\user');
 		$user->expects($this->any())
 			->method('lang')
-			->will($this->returnCallback(array($this, 'return_callback_implode')));
+			->willReturnCallback(array($this, 'return_callback_implode'));
 
 		$request = $this->createMock('\phpbb\request\request');
 		$template = $this->createMock('\phpbb\template\template');
@@ -44,11 +44,11 @@ class phpbb_profilefield_type_dropdown_test extends phpbb_test_case
 
 		$lang->expects($this->any())
 			 ->method('is_set')
-			 ->will($this->returnCallback(array($this, 'is_set_callback')));
+			 ->willReturnCallback(array($this, 'is_set_callback'));
 
 		$lang->expects($this->any())
 			 ->method('get')
-			 ->will($this->returnCallback(array($this, 'get')));
+			 ->willReturnCallback(array($this, 'get'));
 
 		$this->cp = new \phpbb\profilefields\type\type_dropdown(
 			$lang,

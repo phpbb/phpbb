@@ -57,7 +57,7 @@ class phpbb_mcp_get_post_data_test extends phpbb_database_test_case
 		$this->assertEquals('Forum', $post_data[1]['forum_name']);
 	}
 
-	public function data_orphaned_poster()
+	public static function data_orphaned_poster()
 	{
 		return array(
 			array(false),

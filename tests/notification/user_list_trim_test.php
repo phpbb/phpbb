@@ -45,9 +45,9 @@ class phpbb_notification_user_list_trim_test extends phpbb_database_test_case
 			->method('acl_get')
 			->with($this->stringContains('_'),
 				$this->anything())
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array('u_viewprofile', 1, false),
-			)));
+			));
 
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$lang = new \phpbb\language\language($lang_loader);

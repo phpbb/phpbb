@@ -47,7 +47,7 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 		$auth->acl_options = ['global' => [], 'local' => []];
 	}
 
-	public function data_get_attachment_quota()
+	public static function data_get_attachment_quota()
 	{
 		return [
 			[false, 2],

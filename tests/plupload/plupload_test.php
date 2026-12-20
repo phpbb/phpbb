@@ -123,11 +123,11 @@ class phpbb_plupload_test extends phpbb_test_case
 			->onlyMethods(['getBytes'])
 			->getMock();
 		$ini_wrapper->method('getBytes')
-			->will($this->returnValueMap([
+			->willReturnMap([
 				['memory_limit', $limits_ary['memory_limit']],
 				['upload_max_filesize', $limits_ary['upload_max_filesize']],
 				['post_max_size', $limits_ary['post_max_size']]
-			]));
+			]);
 
 		$plupload = new \phpbb\plupload\plupload(
 			'',

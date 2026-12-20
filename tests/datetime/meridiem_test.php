@@ -53,7 +53,7 @@ class phpbb_datetime_meridiem_test extends phpbb_test_case
 		return $user;
 	}
 
-	public function format_data()
+	public static function format_data()
 	{
 		$arabic = array(
 			'Fri'		=> 'الجمعة',

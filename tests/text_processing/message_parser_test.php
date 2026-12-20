@@ -51,7 +51,7 @@ class phpbb_text_processing_message_parser_test extends phpbb_test_case
 		$user = $this->getMockBuilder('phpbb\\user')->disableOriginalConstructor()->getMock();
 		$user->expects($this->any())
 		     ->method('lang')
-		     ->will($this->returnValueMap($map));
+		     ->willReturnMap($map);
 
 		$user->data = array(
 			'is_bot' => false,

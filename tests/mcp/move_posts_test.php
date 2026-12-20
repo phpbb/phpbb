@@ -37,7 +37,7 @@ class phpbb_mcp_move_posts_test extends phpbb_database_test_case
 		$phpbb_container->set('notification_manager', new phpbb_mock_notification_manager());
 	}
 
-	public function move_posts_data()
+	public static function move_posts_data()
 	{
 		return [
 			'auto sync' => [true],

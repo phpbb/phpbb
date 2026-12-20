@@ -64,7 +64,7 @@ class phpbb_functional_mcp_disapprove_visibility_test extends phpbb_functional_t
 		return $data;
 	}
 
-	public function data_disapprove_not_in_queue()
+	public static function data_disapprove_not_in_queue()
 	{
 		return [
 			'approved first post'	=> ['first', ITEM_APPROVED],

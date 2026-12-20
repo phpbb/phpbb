@@ -14,6 +14,8 @@
 use phpbb\captcha\plugins\confirm_type;
 use phpbb\captcha\plugins\legacy_wrapper;
 
+require_once __DIR__ . '/legacy_captcha_mock.php';
+
 class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 {
 	private $legacy_captcha;
@@ -28,9 +30,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_is_available_with_method_exists(): void
 	{
 		// Simulate is_available method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['is_available'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_captcha->method('is_available')->willReturn(true);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 
@@ -46,9 +46,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_has_config_with_method_exists(): void
 	{
 		// Simulate has_config method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['has_config'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('has_config')->willReturn(true);
 
@@ -64,9 +62,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_get_name_with_method_exists(): void
 	{
 		// Simulate get_name method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['get_name'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('get_name')->willReturn('LegacyCaptchaName');
 
@@ -82,9 +78,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_set_name_with_method_exists(): void
 	{
 		// Simulate set_name method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['set_name'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->expects($this->once())->method('set_name')->with('NewName');
 
@@ -94,9 +88,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_init_with_method_exists(): void
 	{
 		// Simulate init method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['init'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->expects($this->once())->method('init')->with(confirm_type::REGISTRATION->value);
 
@@ -106,9 +98,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_get_hidden_fields_with_method_exists(): void
 	{
 		// Simulate get_hidden_fields method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['get_hidden_fields'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('get_hidden_fields')->willReturn(['field1' => 'value1']);
 
@@ -124,9 +114,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_validate_with_error(): void
 	{
 		// Simulate validate method returns an error
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['validate'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('validate')->willReturn('Captcha Error');
 
@@ -142,9 +130,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_validate_without_error(): void
 	{
 		// Simulate validate method does not return an error
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['validate'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('validate')->willReturn(null);
 
@@ -154,9 +140,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_is_solved_with_method_exists(): void
 	{
 		// Simulate is_solved method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['is_solved'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('is_solved')->willReturn(true);
 
@@ -172,9 +156,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_reset_with_method_exists(): void
 	{
 		// Simulate reset method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['reset'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->expects($this->once())->method('reset');
 
@@ -184,9 +166,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_get_attempt_count_with_method_exists(): void
 	{
 		// Simulate get_attempt_count method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['get_attempt_count'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('get_attempt_count')->willReturn(5);
 
@@ -202,9 +182,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_get_template_with_method_exists(): void
 	{
 		// Simulate get_template method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['get_template'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('get_template')->willReturn('template_content');
 
@@ -220,9 +198,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_get_demo_template_with_method_exists(): void
 	{
 		// Simulate get_demo_template method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['get_demo_template'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->method('get_demo_template')->willReturn('demo_template_content');
 
@@ -238,9 +214,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_garbage_collect_with_method_exists(): void
 	{
 		// Simulate garbage_collect method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['garbage_collect'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->expects($this->once())->method('garbage_collect')->with(confirm_type::REGISTRATION->value);
 
@@ -250,9 +224,7 @@ class phpbb_captcha_legacy_wrapper_test extends phpbb_test_case
 	public function test_acp_page_with_method_exists(): void
 	{
 		// Simulate acp_page method exists in the legacy captcha
-		$this->legacy_captcha = $this->getMockBuilder(stdClass::class)
-			->addMethods(['acp_page'])
-			->getMock();
+		$this->legacy_captcha = $this->createMock(phpbb_captcha_legacy_captcha_mock::class);
 		$this->legacy_wrapper = new legacy_wrapper($this->legacy_captcha);
 		$this->legacy_captcha->expects($this->once())->method('acp_page')->with(1, 'module');
 

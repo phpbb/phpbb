@@ -18,7 +18,7 @@ class phpbb_mcp_queue_test extends phpbb_database_test_case
 		return $this->createXMLDataSet(__DIR__ . '/fixtures/queue_orphaned_poster.xml');
 	}
 
-	public function data_unapproved_posts_query()
+	public static function data_unapproved_posts_query()
 	{
 		// Sort orders available in the MCP for unapproved posts
 		return array(

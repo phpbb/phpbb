@@ -29,7 +29,7 @@ class phpbb_profilefield_type_string_test extends phpbb_test_case
 		$cache = new phpbb_mock_cache;
 		$user->expects($this->any())
 			->method('lang')
-			->will($this->returnCallback(array($this, 'return_callback_implode')));
+			->willReturnCallback(array($this, 'return_callback_implode'));
 		$config = new \phpbb\config\config([
 			'server_name'		=> 'localhost',
 		]);

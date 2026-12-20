@@ -204,7 +204,7 @@ class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional
 		$this->logout();
 	}
 
-	public function data_merge_destination_not_available()
+	public static function data_merge_destination_not_available()
 	{
 		return [
 			'soft deleted destination'		=> ['hidden'],

@@ -139,7 +139,8 @@ class phpbb_messenger_method_base_test extends \phpbb_test_case
 				$this->extension_manager,
 				$this->log
 			])
-			->getMockForAbstractClass();
+			->onlyMethods(['is_enabled', 'init', 'set_addresses', 'get_queue_object_name', 'send', 'process_queue'])
+			->getMock();
 	}
 
 	public function test_header()

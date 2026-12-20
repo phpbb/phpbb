@@ -224,7 +224,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 
 		$version_helper->expects($this->any())
 			->method('get_versions_matching_stability')
-			->will($this->returnValue($versions));
+			->willReturn($versions);
 
 		$this->assertSame($expected, $version_helper->get_suggested_updates());
 	}
@@ -395,7 +395,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 
 		$version_helper->expects($this->any())
 			->method('get_versions_matching_stability')
-			->will($this->returnValue($versions));
+			->willReturn($versions);
 
 		$this->assertSame($expected, $version_helper->get_latest_on_current_branch());
 	}
@@ -728,7 +728,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 
 		$version_helper->expects($this->any())
 			->method('get_versions_matching_stability')
-			->will($this->returnValue($versions));
+			->willReturn($versions);
 
 		$this->assertSame($expected, $version_helper->get_update_on_branch());
 	}
@@ -1135,7 +1135,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 
 		$version_helper->expects($this->any())
 			->method('get_versions_matching_stability')
-			->will($this->returnValue($versions));
+			->willReturn($versions);
 
 		$version_helper->set_current_version($ext_version);
 

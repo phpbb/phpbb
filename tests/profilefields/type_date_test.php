@@ -27,11 +27,11 @@ class phpbb_profilefield_type_date_test extends phpbb_test_case
 		$this->user = $this->createMock('\phpbb\user');
 		$this->user->expects($this->any())
 			->method('lang')
-			->will($this->returnCallback(array($this, 'return_callback_implode')));
+			->willReturnCallback(array($this, 'return_callback_implode'));
 
 		$this->user->expects($this->any())
 			->method('create_datetime')
-			->will($this->returnCallback(array($this, 'create_datetime_callback')));
+			->willReturnCallback(array($this, 'create_datetime_callback'));
 
 		$this->user->timezone = new DateTimeZone('UTC');
 		$this->user->expects($this->any())

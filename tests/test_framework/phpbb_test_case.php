@@ -41,8 +41,19 @@ class phpbb_test_case extends TestCase
 		return $this->test_case_helpers;
 	}
 
+	public function create_mock_builder(string $class_name)
+	{
+		return $this->getMockBuilder($class_name);
+	}
+
 	public function setExpectedTriggerError($errno, $message = '')
 	{
 		$this->get_test_case_helpers()->setExpectedTriggerError($errno, $message);
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode($errno);
+		if ($message)
+		{
+			$this->expectExceptionMessage((string) $message);
+		}
 	}
 }

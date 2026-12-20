@@ -62,7 +62,7 @@ abstract class phpbb_console_user_base extends phpbb_database_test_case
 			->getMock();
 		$this->language->expects($this->any())
 			->method('lang')
-			->will($this->returnArgument(0));
+			->willReturnArgument(0);
 
 		$user = $this->user = $this->createMock('\phpbb\user');
 		$user->data['user_email'] = '';

@@ -70,7 +70,7 @@ class phpbb_text_processing_get_submitted_attachment_data_test extends phpbb_dat
 		]));
 	}
 
-	public function data_rejects_foreign_orphans()
+	public static function data_rejects_foreign_orphans()
 	{
 		return [
 			'message orphan in post' => [6, false],
@@ -90,7 +90,7 @@ class phpbb_text_processing_get_submitted_attachment_data_test extends phpbb_dat
 		], 0, $is_message);
 	}
 
-	public function data_rejects_foreign_attachments()
+	public static function data_rejects_foreign_attachments()
 	{
 		return [
 			'other post' => [7, 1, false],

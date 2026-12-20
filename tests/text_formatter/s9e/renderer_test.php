@@ -30,7 +30,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 		$cache->expects($this->once())
 		      ->method('get')
 		      ->with('_foo_renderer')
-		      ->will($this->returnValue(array('class' => 'renderer_foo')));
+		      ->willReturn(array('class' => 'renderer_foo'));
 
 		$factory = $this->getMockBuilder('phpbb\\textformatter\\s9e\\factory')
 		                ->disableOriginalConstructor()
@@ -48,23 +48,23 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 
 	public function test_regenerate_on_cache_miss()
 	{
-		$mock = $this->getMockForAbstractClass('s9e\\TextFormatter\\Renderer');
+		$mock = $this->createMock(\s9e\TextFormatter\Renderer::class);
 
 		$cache = $this->createMock('phpbb_mock_cache');
 		$cache->expects($this->once())
 		      ->method('get')
 		      ->with('_foo_renderer')
-		      ->will($this->returnValue(false));
+		      ->willReturn(false);
 
 		$factory = $this->getMockBuilder('phpbb\\textformatter\\s9e\\factory')
 		                ->disableOriginalConstructor()
 		                ->getMock();
 		$factory->expects($this->once())
 		        ->method('regenerate')
-		        ->will($this->returnValue([
+		        ->willReturn([
 					'parser' => $mock,
 					'renderer' => $mock,
-				]));
+				]);
 
 		$renderer = new \phpbb\textformatter\s9e\renderer(
 			$cache,
@@ -202,7 +202,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 					$auth->expects($test->any())
 					     ->method('acl_get')
 					     ->with('u_chgcensors')
-					     ->will($test->returnValue(true));
+					     ->willReturn(true);
 
 					$phpbb_container->set('user', $user);
 					$phpbb_container->set('config', $config);
@@ -384,7 +384,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 				'core.text_formatter_s9e_renderer_setup',
 				$this->callback(array($this, 'setup_event_callback'))
 			)
-			->will($this->returnArgument(1));
+			->willReturnArgument(1);
 
 		new \phpbb\textformatter\s9e\renderer(
 			$container->get('cache.driver'),
@@ -411,7 +411,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 		$dispatcher
 			->expects($this->any())
 			->method('trigger_event')
-			->will($this->returnArgument(1));
+			->willReturnArgument(1);
 
 		$renderer = new \phpbb\textformatter\s9e\renderer(
 			$container->get('cache.driver'),

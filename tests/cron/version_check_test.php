@@ -86,7 +86,7 @@ class phpbb_cron_task_core_version_check_test extends phpbb_test_case
 		$this->assertTrue($task->is_runnable());
 	}
 
-	public function should_run_data()
+	public static function should_run_data()
 	{
 		return [
 			'never_run_before' => [0, 1440, true],

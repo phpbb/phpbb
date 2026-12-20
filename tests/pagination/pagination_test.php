@@ -36,7 +36,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		$this->user = $this->createMock('\phpbb\user');
 		$this->user->expects($this->any())
 			->method('lang')
-			->will($this->returnCallback(array($this, 'return_callback_implode')));
+			->willReturnCallback(array($this, 'return_callback_implode'));
 
 		$this->config = new \phpbb\config\config(array('enable_mod_rewrite' => '1'));
 

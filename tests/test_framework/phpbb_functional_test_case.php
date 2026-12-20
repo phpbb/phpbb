@@ -1040,7 +1040,7 @@ class phpbb_functional_test_case extends phpbb_test_case
 			->expects($this->any())
 			->method('get')
 			->with('cache.driver')
-			->will($this->returnValue($cache_driver));
+			->willReturn($cache_driver);
 
 		if (!function_exists('utf_clean_string'))
 		{
