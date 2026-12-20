@@ -409,7 +409,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		return [
 			['bar@example.org', [4 => 0, 5 => 0]],
 			['BAR@EXAMPLE.ORG', [4 => 0, 5 => 0]], // emails of users are stored in lowercase
-			['Bar@Example.ORG', [4 => 0, 5 => 0, 6 => 0]], // also matches the exact email
+			['Mixed@Example.ORG', [4 => 0, 6 => 0]], // also matches the exact email
 		];
 	}
 
@@ -499,7 +499,6 @@ class ban_manager_test extends \phpbb_session_test_case
 
 		// Temporary user ban for user 3, permanent IP ban for user 3
 		$this->db->sql_query('INSERT INTO phpbb_bans ' . $this->db->sql_build_array('INSERT', [
-			'ban_id'				=> 20,
 			'ban_userid'			=> 3,
 			'ban_mode'				=> 'user',
 			'ban_item'				=> '3',
@@ -520,7 +519,6 @@ class ban_manager_test extends \phpbb_session_test_case
 	public function test_get_banned_users_ignores_expired()
 	{
 		$this->db->sql_query('INSERT INTO phpbb_bans ' . $this->db->sql_build_array('INSERT', [
-			'ban_id'				=> 20,
 			'ban_userid'			=> 3,
 			'ban_mode'				=> 'user',
 			'ban_item'				=> '3',
@@ -827,9 +825,9 @@ class ban_manager_test extends \phpbb_session_test_case
 	public function test_email_ban_logs_out_users_case_insensitive()
 	{
 		$ban_type_email = $this->phpbb_container->get('ban.type.email');
-		$ban_type_email->prepare_for_storage(['BAR@EXAMPLE.ORG']);
+		$ban_type_email->prepare_for_storage(['BAR@EXAMPLE.ORG', 'mixed@example.org']);
 
-		$logged_out_users = $ban_type_email->after_ban(['items' => ['BAR@EXAMPLE.ORG']]);
+		$logged_out_users = $ban_type_email->after_ban(['items' => ['BAR@EXAMPLE.ORG', 'mixed@example.org']]);
 		sort($logged_out_users);
 
 		$this->assertEquals([5, 6], $logged_out_users);

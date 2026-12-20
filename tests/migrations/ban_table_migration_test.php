@@ -305,10 +305,9 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		];
 
 		$insert_ary = [];
-		foreach ($bans as $i => [$mode, $item, $user_id])
+		foreach ($bans as [$mode, $item, $user_id])
 		{
 			$insert_ary[] = [
-				'ban_id'				=> $i + 1,
 				'ban_userid'			=> $user_id,
 				'ban_mode'				=> $mode,
 				'ban_item'				=> $item,
@@ -356,7 +355,6 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		for ($i = 1; $i <= 1234; $i++)
 		{
 			$bans[] = [
-				'ban_id'			=> $i,
 				'ban_userid'		=> 0,
 				'ban_ip'			=> '10.0.' . intdiv($i, 256) . '.' . ($i % 256),
 				'ban_email'			=> '',
