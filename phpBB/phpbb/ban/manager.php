@@ -206,6 +206,7 @@ class manager
 				],
 				'WHERE'		=> $this->db->sql_in_set('b.ban_id', $sql_ids) . "
 					AND b.ban_mode = '" . $this->db->sql_escape($mode) . "'",
+				'ORDER_BY'	=> 'b.ban_id',
 			];
 
 			if (!empty($this->users_table))
