@@ -320,7 +320,7 @@ class manager
 
 				foreach ($ban_rows as $ban_row)
 				{
-					if (!$ban_row['end'] || $ban_row['end'] > time())
+					if (!$ban_row['end'] || $ban_row['end'] >= time())
 					{
 						if (stripos($ban_row['item'], '*') === false)
 						{
@@ -431,7 +431,7 @@ class manager
 						['OR',
 							[
 								['b.ban_end', '=', 0],
-								['b.ban_end', '>', $current_time],
+								['b.ban_end', '>=', $current_time],
 							],
 						],
 					],
@@ -453,7 +453,7 @@ class manager
 				$mode_banned_users = $manual_mode->get_banned_users();
 				foreach ($mode_banned_users as $user_id => $end)
 				{
-					if ((int) $end > 0 && (int) $end <= $current_time)
+					if ((int) $end > 0 && (int) $end < $current_time)
 					{
 						continue;
 					}
