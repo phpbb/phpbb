@@ -102,16 +102,16 @@ class acp_ban
 
 				$ban_start = new \DateTime();
 				$ban_start->setTimestamp(time());
-				$ban_end = $ban_manager->get_ban_end($ban_start, $ban_length, $ban_length_other);
 
 				$ban = explode("\n", $ban);
 				try
 				{
+					$ban_end = $ban_manager->get_ban_end($ban_start, $ban_length, $ban_length_other);
 					$ban_manager->ban($mode, $ban, $ban_start, $ban_end, $ban_reason, $ban_give_reason);
 				}
 				catch (\phpbb\exception\exception_interface $exception)
 				{
-					trigger_error($language->lang_array($exception->getMessage(), $exception->get_parameters()), E_USER_WARNING);
+					trigger_error($language->lang_array($exception->getMessage(), $exception->get_parameters()) . adm_back_link($this->u_action), E_USER_WARNING);
 				}
 
 				/**
