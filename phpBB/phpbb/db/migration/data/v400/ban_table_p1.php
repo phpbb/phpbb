@@ -251,15 +251,16 @@ class ban_table_p1 extends migration
 		$sql = 'SELECT ban_ip
 			FROM ' . $this->table_prefix . 'banlist
 			WHERE ban_exclude = 0
+				AND ban_userid = 0
 				AND (ban_end = 0 OR ban_end >= ' . time() . ')
-				AND ban_ip ' . $this->db->sql_like_expression($this->db->get_any_char() . '*' . $this->db->get_any_char()) . '
 			ORDER BY ban_id';
 		$result = $this->db->sql_query($sql);
 
 		$unconverted_ips = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			if (str_contains($this->convert_ip_wildcard($row['ban_ip']), '*'))
+			// Wildcards are checked here as not all databases can search for a literal asterisk, e.g. SQLite
+			if (str_contains($this->convert_ip_wildcard((string) $row['ban_ip']), '*'))
 			{
 				$unconverted_ips[] = $row['ban_ip'];
 			}
