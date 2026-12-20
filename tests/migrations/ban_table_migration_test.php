@@ -70,6 +70,20 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 			'phpbb_',
 			self::get_core_tables()
 		);
+
+		$language = new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx));
+		$container = new \phpbb_mock_container_builder();
+		$container->set('log', new \phpbb\log\log(
+			$this->db,
+			new \phpbb\user($language, '\phpbb\datetime'),
+			new \phpbb\auth\auth(),
+			new \phpbb_mock_event_dispatcher(),
+			$phpbb_root_path,
+			'adm/',
+			$phpEx,
+			'phpbb_log'
+		));
+		$this->migration->setContainer($container);
 	}
 
 	protected function tearDown(): void
