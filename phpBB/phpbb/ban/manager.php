@@ -231,6 +231,16 @@ class manager
 				$unbanned_items_log[] = !empty($row['username']) ? $row['username'] : $row['ban_item'];
 			}
 			$this->db->sql_freeresult($result);
+
+			// Bans might have already been removed, e.g. because they have expired
+			if (empty($unbanned_items))
+			{
+				$this->cache->destroy(self::CACHE_KEY_INFO);
+				$this->cache->destroy(self::CACHE_KEY_USERS);
+
+				return;
+			}
+
 			$unban_list_log = implode(', ', $unbanned_items_log);
 
 			$sql = 'DELETE FROM ' . $this->bans_table . '
