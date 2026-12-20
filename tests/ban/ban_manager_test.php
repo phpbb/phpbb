@@ -1008,6 +1008,32 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals(['admin', 'LOG_UNBAN_IP', ['127.0.0.1']], $log_entries[0]);
 	}
 
+	public static function data_unban_no_matching_bans(): array
+	{
+		return [
+			['user', [1234]], // ban does not exist
+			['user', [10]], // ban has already expired
+			['user', [2]], // ban of other mode
+			['ip', [1234]],
+			['email', [1234]],
+		];
+	}
+
+	/**
+	 * @dataProvider data_unban_no_matching_bans
+	 */
+	public function test_unban_no_matching_bans($mode, $items)
+	{
+		$log_entries = [];
+		$ban_manager = $this->get_ban_manager_with_log_mock($log_entries);
+		$before_bans = $ban_manager->get_bans($mode);
+
+		$ban_manager->unban($mode, $items);
+
+		$this->assertEquals($before_bans, $ban_manager->get_bans($mode));
+		$this->assertEmpty($log_entries);
+	}
+
 	public function test_unban_invalid_type()
 	{
 		$this->expectException(type_not_found_exception::class);
