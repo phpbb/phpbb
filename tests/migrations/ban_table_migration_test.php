@@ -202,6 +202,49 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEquals(['192.*.1.1'], unserialize($rows[0]['log_data']));
 	}
 
+	public static function data_convert_ip_wildcard(): array
+	{
+		return [
+			['192.168.1.1', '192.168.1.1'],
+			['192.168.1.*', '192.168.1.0/24'],
+			['10.20.*.*', '10.20.0.0/16'],
+			['10.*', '10.0.0.0/8'],
+			['2001:db8:*', '2001:db8::/32'],
+			['2001:0DB8:*', '2001:0DB8::/32'],
+			['2001:db8:1:2:3:4:5:*', '2001:db8:1:2:3:4:5::/112'],
+			// Can't be converted
+			['*', '*'],
+			['192.*.1.1', '192.*.1.1'],
+			['192.168.1*', '192.168.1*'],
+			['192.168.001.*', '192.168.001.*'],
+			['256.1.*', '256.1.*'],
+			['1.2..*', '1.2..*'],
+			['.*', '.*'],
+			['1.2.3.4.*', '1.2.3.4.*'],
+			['1.2.3.4:*', '1.2.3.4:*'],
+			['1.2.3.*:80', '1.2.3.*:80'],
+			['2001:db8*', '2001:db8*'],
+			['2001:db8::*', '2001:db8::*'],
+			['12345:*', '12345:*'],
+			['gggg:*', 'gggg:*'],
+			[':*', ':*'],
+			[':2001:*', ':2001:*'],
+			['2001:1.2.3.4:*', '2001:1.2.3.4:*'],
+			['1:2:3:4:5:6:7:8:*', '1:2:3:4:5:6:7:8:*'],
+			["10\n.*", "10\n.*"],
+		];
+	}
+
+	/**
+	 * @dataProvider data_convert_ip_wildcard
+	 */
+	public function test_convert_ip_wildcard($ip, $expected)
+	{
+		$method = new \ReflectionMethod($this->migration, 'convert_ip_wildcard');
+
+		$this->assertSame($expected, $method->invoke($this->migration, $ip));
+	}
+
 	public function test_log_no_unconverted_ip_bans()
 	{
 		$this->db->sql_query("DELETE FROM phpbb_banlist WHERE ban_ip = '192.*.1.1'");

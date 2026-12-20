@@ -307,10 +307,9 @@ class ban_table_p1 extends migration
 
 		$parts = explode($is_ipv6 ? ':' : '.', $ip);
 		$max_parts = $is_ipv6 ? 8 : 4;
-		$part_regex = $is_ipv6 ? '#^[0-9a-f]{1,4}$#i' : '#^\d{1,3}$#';
 		$wildcard_position = array_search('*', $parts, true);
 
-		if (count($parts) > $max_parts || $wildcard_position === false || $wildcard_position === 0)
+		if (count($parts) > $max_parts || $wildcard_position === false || $wildcard_position === 0 || $parts[0] === '')
 		{
 			return $ip;
 		}
@@ -324,20 +323,13 @@ class ban_table_p1 extends migration
 			return $ip;
 		}
 
-		foreach ($fixed_parts as $part)
+		$address = $is_ipv6 ? implode(':', $fixed_parts) . '::' : implode('.', array_pad($fixed_parts, 4, '0'));
+		if (!filter_var($address, FILTER_VALIDATE_IP))
 		{
-			if (!preg_match($part_regex, $part) || (!$is_ipv6 && (int) $part > 255))
-			{
-				return $ip;
-			}
+			return $ip;
 		}
 
-		if ($is_ipv6)
-		{
-			return implode(':', $fixed_parts) . '::/' . (count($fixed_parts) * 16);
-		}
-
-		return implode('.', array_pad($fixed_parts, 4, '0')) . '/' . (count($fixed_parts) * 8);
+		return $address . '/' . (count($fixed_parts) * ($is_ipv6 ? 16 : 8));
 	}
 
 	/**
