@@ -340,6 +340,45 @@ class ban_table_p1 extends migration
 		return implode('.', array_pad($fixed_parts, 4, '0')) . '/' . (count($fixed_parts) * 8);
 	}
 
+	/**
+	 * Convert IP ranges in CIDR notation to IP bans with trailing wildcards
+	 * of phpBB 3.3.x, e.g. 192.168.1.0/24 to 192.168.1.*.
+	 * Ranges that can't be represented by wildcards are returned unchanged.
+	 *
+	 * @param string $ip IP or IP range in CIDR notation
+	 * @return string IP ban as stored in phpBB 3.3.x
+	 */
+	protected function convert_ip_range(string $ip): string
+	{
+		if (!str_contains($ip, '/'))
+		{
+			return $ip;
+		}
+
+		[$address, $prefix_length] = explode('/', $ip, 2);
+		$prefix_length = (int) $prefix_length;
+
+		$is_ipv6 = str_contains($address, ':');
+		$part_length = $is_ipv6 ? 16 : 8;
+		$max_prefix_length = $is_ipv6 ? 128 : 32;
+
+		if ($prefix_length === $max_prefix_length)
+		{
+			return $address;
+		}
+
+		$packed_address = filter_var($address, FILTER_VALIDATE_IP) ? inet_pton($address) : false;
+		if ($packed_address === false || $prefix_length <= 0 || $prefix_length > $max_prefix_length || $prefix_length % $part_length !== 0)
+		{
+			return $ip;
+		}
+
+		$parts = $is_ipv6 ? array_map('dechex', unpack('n*', $packed_address)) : unpack('C*', $packed_address);
+		$fixed_parts = array_slice($parts, 0, intdiv($prefix_length, $part_length));
+
+		return implode($is_ipv6 ? ':' : '.', $fixed_parts) . ($is_ipv6 ? ':*' : '.*');
+	}
+
 	public function new_to_old($start)
 	{
 		$start = (int) $start;
@@ -358,6 +397,11 @@ class ban_table_p1 extends migration
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$processed_rows++;
+
+			if ($row['ban_mode'] === 'ip')
+			{
+				$row['ban_item'] = $this->convert_ip_range($row['ban_item']);
+			}
 
 			// Skip bans that can't be stored in the old banlist table, e.g. bans of other modes or long IPv6 ranges
 			if (!isset($max_item_length[$row['ban_mode']]) || utf8_strlen($row['ban_item']) > $max_item_length[$row['ban_mode']])
