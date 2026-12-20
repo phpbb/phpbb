@@ -79,7 +79,7 @@ if (!is_file($phar) || hash_file('sha256', $phar) !== COMPOSER_SHA256)
 		composer_wrapper_fail('Checksum mismatch for the downloaded composer.phar, refusing to run it.');
 	}
 
-	composer_wrapper_write($phar, $data, 0755);
+	composer_wrapper_write_file($phar, $data, 0755);
 }
 
 $command = array_merge([PHP_BINARY, $phar], $args);
@@ -107,28 +107,9 @@ exit(proc_close($process));
  */
 function composer_wrapper_download(string $url)
 {
-	if (extension_loaded('curl'))
-	{
-		$ch = curl_init($url);
-		curl_setopt_array($ch, [
-			CURLOPT_RETURNTRANSFER	=> true,
-			CURLOPT_FOLLOWLOCATION	=> true,
-			CURLOPT_FAILONERROR		=> true,
-			CURLOPT_CONNECTTIMEOUT	=> 30,
-			CURLOPT_USERAGENT		=> 'phpBB composer wrapper',
-		]);
-		$data = curl_exec($ch);
-		if ($data === false)
-		{
-			fwrite(STDERR, curl_error($ch) . PHP_EOL);
-		}
-
-		return $data;
-	}
-
 	if (!ini_get('allow_url_fopen') || !extension_loaded('openssl'))
 	{
-		fwrite(STDERR, 'Downloading requires either the curl extension, or the openssl extension with allow_url_fopen enabled.' . PHP_EOL);
+		fwrite(STDERR, 'Downloading requires the openssl extension and allow_url_fopen to be enabled.' . PHP_EOL);
 		return false;
 	}
 
@@ -137,7 +118,14 @@ function composer_wrapper_download(string $url)
 		'timeout'		=> 30,
 	]]);
 
-	return @file_get_contents($url, false, $context);
+	$data = @file_get_contents($url, false, $context);
+	if ($data === false)
+	{
+		$error = error_get_last();
+		fwrite(STDERR, ($error !== null ? trim($error['message']) : 'Unknown error') . PHP_EOL);
+	}
+
+	return $data;
 }
 
 /**
@@ -151,7 +139,7 @@ function composer_wrapper_download(string $url)
  * @param int $mode File permissions
  * @return void
  */
-function composer_wrapper_write(string $path, string $data, int $mode)
+function composer_wrapper_write_file(string $path, string $data, int $mode)
 {
 	$tmp_file = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
 	if (file_put_contents($tmp_file, $data) === false || !@chmod($tmp_file, $mode) || !rename($tmp_file, $path))
@@ -237,8 +225,8 @@ function composer_wrapper_self_update(string $phar, string $version)
 		composer_wrapper_fail('Unable to update the pinned version in ' . __FILE__, false);
 	}
 
-	composer_wrapper_write(__FILE__, $wrapper, fileperms(__FILE__) & 0777);
-	composer_wrapper_write($phar, $data, 0755);
+	composer_wrapper_write_file(__FILE__, $wrapper, fileperms(__FILE__) & 0777);
+	composer_wrapper_write_file($phar, $data, 0755);
 
 	fwrite(STDERR, 'Updated pinned Composer version from ' . COMPOSER_VERSION . ' to ' . $version . ' (SHA-256 ' . $sha256 . ').' . PHP_EOL);
 	if ($min_php !== null)
