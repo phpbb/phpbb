@@ -156,7 +156,7 @@ class ban_table_p1 extends migration
 	}
 
 	/**
-	 * Get ban exclusions of phpBB 3.3.x
+	 * Get ban exclusions of phpBB 3.3.x that have not expired yet
 	 *
 	 * @return array Excluded items grouped by ban mode
 	 */
@@ -170,7 +170,8 @@ class ban_table_p1 extends migration
 
 		$sql = 'SELECT ban_userid, ban_ip, ban_email
 			FROM ' . $this->table_prefix . 'banlist
-			WHERE ban_exclude = 1';
+			WHERE ban_exclude = 1
+				AND (ban_end = 0 OR ban_end >= ' . time() . ')';
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -203,6 +204,7 @@ class ban_table_p1 extends migration
 			LEFT JOIN ' . $this->table_prefix . 'users u
 				ON (u.user_id = b.ban_userid AND b.ban_userid <> 0)
 			WHERE b.ban_exclude = 1
+				AND (b.ban_end = 0 OR b.ban_end >= ' . time() . ')
 			ORDER BY b.ban_id';
 		$result = $this->db->sql_query($sql);
 

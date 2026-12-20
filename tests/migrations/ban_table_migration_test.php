@@ -164,6 +164,28 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEquals(['excluded_user, Boss@Example.org, ok@spam.com, 127.0.0.2'], unserialize($rows[0]['log_data']));
 	}
 
+	public function test_convert_bans_with_expired_exclusion()
+	{
+		$this->db->sql_query('UPDATE phpbb_banlist
+			SET ban_end = 1234
+			WHERE ban_exclude = 1');
+
+		$bans = $this->convert_bans();
+
+		// Expired exclusions did not have any effect in phpBB 3.3.x
+		$this->assertArrayHasKey('3', $bans['user']);
+		$this->assertArrayHasKey('boss@example.org', $bans['email']);
+		$this->assertArrayHasKey('127.0.0.2', $bans['ip']);
+
+		$this->migration->log_removed_exclusions();
+
+		$sql = 'SELECT log_id
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$this->assertFalse($this->db->sql_fetchrow($result));
+		$this->db->sql_freeresult($result);
+	}
+
 	public function test_log_unconverted_ip_bans()
 	{
 		$this->migration->log_unconverted_ip_bans();
