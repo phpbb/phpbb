@@ -199,13 +199,22 @@ class ban_table_p1 extends migration
 	 */
 	public function log_removed_exclusions(): void
 	{
-		$sql = 'SELECT b.ban_ip, b.ban_email, b.ban_userid, u.username
-			FROM ' . $this->table_prefix . 'banlist b
-			LEFT JOIN ' . $this->table_prefix . 'users u
-				ON (u.user_id = b.ban_userid AND b.ban_userid <> 0)
-			WHERE b.ban_exclude = 1
-				AND (b.ban_end = 0 OR b.ban_end >= ' . time() . ')
-			ORDER BY b.ban_id';
+		$sql_array = [
+			'SELECT'	=> 'b.ban_ip, b.ban_email, b.ban_userid, u.username',
+			'FROM'		=> [
+				$this->table_prefix . 'banlist'	=> 'b',
+			],
+			'LEFT_JOIN'	=> [
+				[
+					'FROM'	=> [$this->table_prefix . 'users' => 'u'],
+					'ON'	=> 'u.user_id = b.ban_userid AND b.ban_userid <> 0',
+				],
+			],
+			'WHERE'		=> 'b.ban_exclude = 1
+				AND (b.ban_end = 0 OR b.ban_end >= ' . time() . ')',
+			'ORDER_BY'	=> 'b.ban_id',
+		];
+		$sql = $this->db->sql_build_query('SELECT', $sql_array);
 		$result = $this->db->sql_query($sql);
 
 		$exclusions = [];
