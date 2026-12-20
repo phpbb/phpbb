@@ -37,6 +37,28 @@ class phpbb_functional_acp_users_test extends phpbb_functional_test_case
 		$this->assertStringContainsString($this->lang('CANNOT_REMOVE_FOUNDER'), $this->get_content());
 	}
 
+	public function test_ban_email_of_founder()
+	{
+		$this->add_lang('common');
+
+		$sql = 'SELECT user_email
+			FROM ' . USERS_TABLE . "
+			WHERE username_clean = 'admin'";
+		$result = $this->get_db()->sql_query($sql);
+		$founder_email = $this->get_db()->sql_fetchfield('user_email');
+		$this->get_db()->sql_freeresult($result);
+
+		// Emails of founders can't be banned, also if they are used by another user
+		$user_id = $this->create_user('shared-founder-email', $founder_email);
+
+		$crawler = self::request('GET', "adm/index.php?i=users&mode=overview&u=$user_id&sid={$this->sid}");
+		$form = $crawler->filter('#user_quick_tools')->selectButton($this->lang('SUBMIT'))->form(['action' => 'banemail']);
+		$crawler = self::submit($form);
+
+		$this->assertStringContainsString($this->lang('NO_EMAILS_DEFINED'), $crawler->filter('.errorbox')->text());
+		$this->assertStringContainsString($this->lang('BACK_TO_PREV'), $crawler->filter('.errorbox')->text());
+	}
+
 	protected function make_founder($user_id)
 	{
 		$crawler = self::request('GET', "adm/index.php?i=users&mode=overview&u=$user_id&sid={$this->sid}");
