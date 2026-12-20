@@ -13,9 +13,9 @@
 
 namespace phpbb\db\migration\data\v400;
 
-use phpbb\db\migration\migration;
+use phpbb\db\migration\container_aware_migration;
 
-class ban_table_p1 extends migration
+class ban_table_p1 extends container_aware_migration
 {
 	public static function depends_on(): array
 	{
@@ -240,15 +240,7 @@ class ban_table_p1 extends migration
 			return;
 		}
 
-		$sql = 'INSERT INTO ' . $this->table_prefix . 'log ' . $this->db->sql_build_array('INSERT', [
-			'log_type'		=> LOG_ADMIN,
-			'user_id'		=> ANONYMOUS,
-			'log_ip'		=> '',
-			'log_time'		=> time(),
-			'log_operation'	=> 'LOG_BAN_EXCLUSIONS_REMOVED',
-			'log_data'		=> serialize([implode(', ', $exclusions)]),
-		]);
-		$this->db->sql_query($sql);
+		$this->container->get('log')->add('admin', ANONYMOUS, '', 'LOG_BAN_EXCLUSIONS_REMOVED', false, [implode(', ', $exclusions)]);
 	}
 
 	/**
@@ -281,15 +273,7 @@ class ban_table_p1 extends migration
 			return;
 		}
 
-		$sql = 'INSERT INTO ' . $this->table_prefix . 'log ' . $this->db->sql_build_array('INSERT', [
-			'log_type'		=> LOG_ADMIN,
-			'user_id'		=> ANONYMOUS,
-			'log_ip'		=> '',
-			'log_time'		=> time(),
-			'log_operation'	=> 'LOG_BAN_IP_NOT_CONVERTED',
-			'log_data'		=> serialize([implode(', ', $unconverted_ips)]),
-		]);
-		$this->db->sql_query($sql);
+		$this->container->get('log')->add('admin', ANONYMOUS, '', 'LOG_BAN_IP_NOT_CONVERTED', false, [implode(', ', $unconverted_ips)]);
 	}
 
 	/**
