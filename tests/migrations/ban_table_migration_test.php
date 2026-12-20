@@ -234,6 +234,13 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 
 		$bans = [
 			['ip', '10.0.0.0/8', 0],
+			['ip', '192.168.1.0/24', 0],
+			['ip', '172.16.5.4/16', 0],
+			['ip', '127.0.0.1/32', 0],
+			['ip', '127.0.0.2', 0],
+			['ip', '10.0.0.0/28', 0], // can't be represented by wildcards
+			['ip', '2001:db8::/32', 0],
+			['ip', '2001:db8::1/128', 0],
 			['ip', 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:fff0/124', 0], // too long for old banlist table
 			['email', 'foo@example.org', 0],
 			['user', '3', 3],
@@ -271,7 +278,14 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->db->sql_freeresult($result);
 
 		$this->assertEquals([
-			['ban_userid' => 0, 'ban_ip' => '10.0.0.0/8', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '10.*', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '192.168.1.*', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '172.16.*', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '127.0.0.1', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '127.0.0.2', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '10.0.0.0/28', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '2001:db8:*', 'ban_email' => ''],
+			['ban_userid' => 0, 'ban_ip' => '2001:db8::1', 'ban_email' => ''],
 			['ban_userid' => 0, 'ban_ip' => '', 'ban_email' => 'foo@example.org'],
 			['ban_userid' => 3, 'ban_ip' => '', 'ban_email' => ''],
 		], $rows);
