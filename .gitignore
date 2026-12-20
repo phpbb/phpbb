@@ -43,7 +43,7 @@
 /phpunit.xml
 /.phpunit.result.cache
 /composer.phar
-/composer.phar.*.tmp
+/composer.*.tmp
 /phpBB/composer.phar
 /tests/phpbb_unit_tests.sqlite*
 /tests/test_config*.php
