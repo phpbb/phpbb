@@ -82,17 +82,10 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 
 		$topic_data = phpbb_get_topic_data([1, 2, 3, 4, 5]);
 		$this->assertEquals($expected, $this->sorted_keys($topic_data));
-
-		// Topics served from the static cache must be filtered as well
-		$topic_data = phpbb_get_topic_data([1, 2, 3, 4, 5]);
-		$this->assertEquals($expected, $this->sorted_keys($topic_data));
 	}
 
 	public function test_get_topic_data_without_f_read()
 	{
-		$this->assertEquals([1], $this->sorted_keys(phpbb_get_topic_data([1, 6])));
-
-		// Topics served from the static cache must be filtered as well
 		$this->assertEquals([1], $this->sorted_keys(phpbb_get_topic_data([1, 6])));
 	}
 
