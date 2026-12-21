@@ -641,11 +641,11 @@ class session
 		// data array should contain recent session info if we're a real user and a recent
 		// session exists in which case session_id will also be set
 
-		// Is user banned? Are they excluded? Won't return on ban, exists within method
-		$this->check_ban_for_current_session($config);
-
 		$this->data['is_registered'] = (!$bot && $this->data['user_id'] != ANONYMOUS && ($this->data['user_type'] == USER_NORMAL || $this->data['user_type'] == USER_FOUNDER)) ? true : false;
 		$this->data['is_bot'] = ($bot) ? true : false;
+
+		// Is user banned? Are they excluded? Won't return on ban, exists within method
+		$this->check_ban_for_current_session($config);
 
 		// If our friend is a bot, we re-assign a previously assigned session
 		if ($this->data['is_bot'] && $bot == $this->data['user_id'] && $this->data['session_id'])
