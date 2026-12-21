@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_event_export_php_test extends phpbb_test_case
 {
 	/** @var \phpbb\event\php_exporter */
@@ -39,9 +41,7 @@ class phpbb_event_export_php_test extends phpbb_test_case
 		return $data_provider;
 	}
 
-	/**
-	* @dataProvider crawl_php_file_data
-	*/
+	#[DataProvider('crawl_php_file_data')]
 	public function test_crawl_php_file($file)
 	{
 		$this->assertGreaterThanOrEqual(0, $this->exporter->crawl_php_file($file));

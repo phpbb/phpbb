@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_strip_bbcode_test extends phpbb_test_case
 {
 
@@ -24,9 +26,7 @@ class phpbb_text_processing_strip_bbcode_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_strip_bbcode
-	 */
+	#[DataProvider('data_strip_bbcode')]
 	public function test_strip_bbcode($input, $expected)
 	{
 		$phpbb_container = $this->get_test_case_helpers()->set_s9e_services();

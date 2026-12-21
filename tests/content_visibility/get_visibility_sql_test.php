@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_content_visibility_get_visibility_sql_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -126,9 +128,7 @@ class phpbb_content_visibility_get_visibility_sql_test extends phpbb_database_te
 		);
 	}
 
-	/**
-	* @dataProvider get_visibility_sql_data
-	*/
+	#[DataProvider('get_visibility_sql_data')]
 	public function test_get_visibility_sql($table, $user_id, $display_unapproved, $mode, $forum_id, $table_alias, $permissions, $expected)
 	{
 		global $cache, $db, $auth, $phpbb_root_path, $phpEx;

@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_auth_test extends phpbb_functional_test_case
 {
 	public function test_login()
@@ -51,9 +52,7 @@ class phpbb_functional_auth_test extends phpbb_functional_test_case
 		$config['auth_method'] = 'db';
 	}
 
-	/**
-	* @depends test_login
-	*/
+	#[Depends('test_login')]
 	public function test_logout()
 	{
 		$this->login();

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_admin.php';
 require_once __DIR__ . '/../../phpBB/includes/functions_posting.php';
 
@@ -369,9 +371,7 @@ class phpbb_content_visibility_delete_post_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_post_data
-	*/
+	#[DataProvider('delete_post_data')]
 	public function test_delete_post($forum_id, $topic_id, $post_id, $data, $is_soft, $reason, $expected_next_post_id, $expected_posts, $expected_topic, $expected_forum, $expected_user)
 	{
 		global $auth, $cache, $config, $db, $user, $phpbb_container, $phpbb_dispatcher, $phpbb_root_path, $phpEx;

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_passwords_manager_test extends \phpbb_test_case
 {
 	/** @var \phpbb\passwords\driver\helper */
@@ -69,9 +71,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider hash_password_data
-	*/
+	#[DataProvider('hash_password_data')]
 	public function test_hash_password($type, $prefix, $length)
 	{
 		$password = $this->default_pw;
@@ -104,9 +104,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider check_password_data
-	*/
+	#[DataProvider('check_password_data')]
 	public function test_check_password($hash_type)
 	{
 		$password = $this->default_pw;
@@ -156,9 +154,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider check_hash_exceptions_data
-	*/
+	#[DataProvider('check_hash_exceptions_data')]
 	public function test_check_hash_exceptions($hash, $expected, $password = 'foobar', $user_row = array())
 	{
 		$this->assertEquals($expected, $this->manager->check($password, $hash, $user_row));
@@ -174,9 +170,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_hash_password_length
-	*/
+	#[DataProvider('data_hash_password_length')]
 	public function test_hash_password_length($driver, $expected)
 	{
 		$this->assertEquals($expected, $this->passwords_drivers[$driver]->hash('foobar', 'foobar'));
@@ -224,9 +218,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider combined_hash_data
-	*/
+	#[DataProvider('combined_hash_data')]
 	public function test_combined_hash_password($first_type, $second_type, $expected = true)
 	{
 		$password = $this->default_pw;
@@ -286,9 +278,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_test_string_compare
-	 */
+	#[DataProvider('data_test_string_compare')]
 	public function test_string_compare($a, $b, $expected)
 	{
 		$this->assertSame($expected, $this->driver_helper->string_compare($a, $b));
@@ -303,9 +293,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_driver_interface_driver
-	 */
+	#[DataProvider('data_driver_interface_driver')]
 	public function test_driver_interface_driver($use_new_interface, $needs_rehash, $expected)
 	{
 		if ($use_new_interface)

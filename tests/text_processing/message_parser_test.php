@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/bbcode.php';
 require_once __DIR__ . '/../../phpBB/includes/message_parser.php';
 
@@ -82,9 +84,7 @@ class phpbb_text_processing_message_parser_test extends phpbb_test_case
 		$this->get_test_case_helpers()->set_s9e_services($phpbb_container);
 	}
 
-	/**
-	* @dataProvider get_test_polls
-	*/
+	#[DataProvider('get_test_polls')]
 	public function test_parse_poll($poll, $expected, $warn_msg = array())
 	{
 		$this->prepare_s9e_services();
@@ -170,9 +170,7 @@ class phpbb_text_processing_message_parser_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_test_cases
-	*/
+	#[DataProvider('get_test_cases')]
 	public function test_options($original, $expected, array $args, $setup = null, $warn_msg = array())
 	{
 		$this->prepare_s9e_services($setup);

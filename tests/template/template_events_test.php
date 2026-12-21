@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/template_test_case.php';
 
 class phpbb_template_template_events_test extends phpbb_template_template_test_case
@@ -112,9 +114,7 @@ Zeta test event in all',
 		);
 	}
 
-	/**
-	* @dataProvider template_data
-	*/
+	#[DataProvider('template_data')]
 	public function test_event($desc, $dataset, $style_names, $file, array $vars, array $block_vars, array $destroy, $expected, $incomplete_message = '')
 	{
 		if ($incomplete_message)

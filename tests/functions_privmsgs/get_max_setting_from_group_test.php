@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_privmsgs.php';
 
 class phpbb_functions_privmsgs_get_max_setting_from_group_test extends phpbb_database_test_case
@@ -46,9 +48,7 @@ class phpbb_functions_privmsgs_get_max_setting_from_group_test extends phpbb_dat
 		);
 	}
 
-	/**
-	* @dataProvider get_max_setting_from_group_data
-	*/
+	#[DataProvider('get_max_setting_from_group_data')]
 	public function test_get_max_setting_from_group($user_id, $expected, $setting)
 	{
 		$this->assertEquals($expected, phpbb_get_max_setting_from_group($this->db, $user_id, $setting));

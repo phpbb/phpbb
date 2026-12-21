@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_acp.php';
 
 class phpbb_functions_insert_config_array_test extends phpbb_test_case
@@ -131,9 +133,7 @@ class phpbb_functions_insert_config_array_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider insert_config_array_data
-	*/
+	#[DataProvider('insert_config_array_data')]
 	public function test_insert_config_array($new_config, $position, $expected)
 	{
 		$config_array = $this->config_display_vars();

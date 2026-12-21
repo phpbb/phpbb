@@ -15,6 +15,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_mention_controller_test extends phpbb_database_test_case
 {
@@ -630,9 +631,7 @@ class phpbb_mention_controller_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider handle_data
-	 */
+	#[DataProvider('handle_data')]
 	public function test_handle($keyword, $topic_id, $expected_result)
 	{
 		$this->request->expects($this->atLeast(2))

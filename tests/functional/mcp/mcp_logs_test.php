@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_mcp_logs_test extends phpbb_functional_test_case
 {
 	public function test_delete_logs()

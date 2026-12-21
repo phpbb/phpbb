@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
 class phpbb_functions_validate_hex_colour_test extends phpbb_test_case
@@ -77,9 +79,7 @@ class phpbb_functions_validate_hex_colour_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider positive_match_data
-	*/
+	#[DataProvider('positive_match_data')]
 	public function test_strict_positive_match($input)
 	{
 		$this->assertFalse(
@@ -88,9 +88,7 @@ class phpbb_functions_validate_hex_colour_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider strict_negative_match_data
-	*/
+	#[DataProvider('strict_negative_match_data')]
 	public function test_strict_negative_match($input)
 	{
 		$this->assertSame(
@@ -100,9 +98,7 @@ class phpbb_functions_validate_hex_colour_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider nonstrict_positive_match_data
-	*/
+	#[DataProvider('nonstrict_positive_match_data')]
 	public function test_nonstrict_positive_match($input)
 	{
 		$this->assertFalse(
@@ -111,9 +107,7 @@ class phpbb_functions_validate_hex_colour_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider negative_match_data
-	*/
+	#[DataProvider('negative_match_data')]
 	public function test_nonstrict_negative_match($input)
 	{
 		$this->assertSame(

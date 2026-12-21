@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_network_ip_normalise_test extends phpbb_test_case
 {
 	public static function data_provider()
@@ -56,9 +58,7 @@ class phpbb_network_ip_normalise_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_provider
-	*/
+	#[DataProvider('data_provider')]
 	public function test_ip_normalise($ip_address, $expected)
 	{
 		$this->assertEquals($expected, phpbb_ip_normalise($ip_address));

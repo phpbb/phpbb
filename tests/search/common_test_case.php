@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../test_framework/phpbb_search_test_case.php';
 
 abstract class phpbb_search_common_test_case extends phpbb_search_test_case
@@ -193,9 +195,7 @@ abstract class phpbb_search_common_test_case extends phpbb_search_test_case
 		);
 	}
 
-	/**
-	* @dataProvider keywords
-	*/
+	#[DataProvider('keywords')]
 	public function test_split_keywords($keywords, $terms, $ok, $split_words, $common)
 	{
 		$rv = $this->search->split_keywords($keywords, $terms);

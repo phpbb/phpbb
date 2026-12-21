@@ -11,9 +11,9 @@
 *
 */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_report_post_captcha_test extends phpbb_functional_test_case
 {
 	public function test_guest_report_post()

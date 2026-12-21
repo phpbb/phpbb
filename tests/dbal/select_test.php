@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_dbal_select_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -26,9 +28,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider return_on_error_select_data
-	*/
+	#[DataProvider('return_on_error_select_data')]
 	public function test_return_on_error_select($table, $where, $expected)
 	{
 		$db = $this->new_dbal();
@@ -57,9 +57,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider fetchrow_data
-	*/
+	#[DataProvider('fetchrow_data')]
 	public function test_fetchrow($where, $expected)
 	{
 		$db = $this->new_dbal();
@@ -79,9 +77,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		$this->assertEquals($expected, $ary);
 	}
 
-	/**
-	* @dataProvider fetchrow_data
-	*/
+	#[DataProvider('fetchrow_data')]
 	public function test_fetchrowset($where, $expected)
 	{
 		$db = $this->new_dbal();
@@ -104,9 +100,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider fetchfield_data
-	*/
+	#[DataProvider('fetchfield_data')]
 	public function test_fetchfield($where, $expected)
 	{
 		$db = $this->new_dbal();
@@ -135,9 +129,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider fetchfield_seek_data
-	*/
+	#[DataProvider('fetchfield_seek_data')]
 	public function test_fetchfield_seek($rownum, $expected)
 	{
 		$db = $this->new_dbal();
@@ -172,9 +164,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider query_limit_data
-	*/
+	#[DataProvider('query_limit_data')]
 	public function test_query_limit($total, $offset, $expected)
 	{
 		$db = $this->new_dbal();
@@ -209,9 +199,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider like_expression_data
-	*/
+	#[DataProvider('like_expression_data')]
 	public function test_like_expression($like_expression, $expected)
 	{
 		$db = $this->new_dbal();
@@ -269,9 +257,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider not_like_expression_data
-	*/
+	#[DataProvider('not_like_expression_data')]
 	public function test_not_like_expression($like_expression, $expected)
 	{
 		$db = $this->new_dbal();
@@ -337,9 +323,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider in_set_data
-	*/
+	#[DataProvider('in_set_data')]
 	public function test_in_set($field, $array, $negate, $allow_empty_set, $expected, $catch_error = false)
 	{
 		$db = $this->new_dbal();
@@ -378,9 +362,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_array_data
-	*/
+	#[DataProvider('build_array_data')]
 	public function test_build_array($assoc_ary, $expected, $catch_error = false)
 	{
 		$db = $this->new_dbal();

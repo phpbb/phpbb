@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/bbcode.php';
 require_once __DIR__ . '/../../phpBB/includes/message_parser.php';
 
@@ -47,9 +49,7 @@ class phpbb_url_bbcode_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider url_bbcode_test_data
-	*/
+	#[DataProvider('url_bbcode_test_data')]
 	public function test_url($description, $message, $expected)
 	{
 		global $user, $request, $symfony_request, $phpbb_dispatcher, $config, $phpEx;

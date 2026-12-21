@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/nestedset_forum_base.php';
 
 class phpbb_tests_tree_nestedset_forum_regenerate_test extends phpbb_tests_tree_nestedset_forum_base
@@ -59,9 +61,7 @@ class phpbb_tests_tree_nestedset_forum_regenerate_test extends phpbb_tests_tree_
 		);
 	}
 
-	/**
-	* @dataProvider regenerate_left_right_ids_data
-	*/
+	#[DataProvider('regenerate_left_right_ids_data')]
 	public function test_regenerate_left_right_ids($breaking_query, $reset_ids)
 	{
 		$result = $this->db->sql_query($breaking_query);

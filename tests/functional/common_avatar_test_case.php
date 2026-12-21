@@ -11,9 +11,9 @@
 *
 */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 abstract class phpbb_functional_common_avatar_test_case extends phpbb_functional_test_case
 {
 	private $path;

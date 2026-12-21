@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/bbcode.php';
 
 class phpbb_quote_bbcode_test extends phpbb_test_case
@@ -49,9 +51,7 @@ class phpbb_quote_bbcode_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider quote_bbcode_data
-	*/
+	#[DataProvider('quote_bbcode_data')]
 	public function test_quote_second_pass($message, $expected)
 	{
 		global $phpbb_dispatcher, $phpbb_root_path, $phpEx, $user;

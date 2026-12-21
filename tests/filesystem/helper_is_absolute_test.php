@@ -12,6 +12,7 @@
  */
 
 use phpbb\filesystem\helper as filesystem_helper;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_filesystem_helper_is_absolute_test extends phpbb_test_case
 {
@@ -54,9 +55,7 @@ class phpbb_filesystem_helper_is_absolute_test extends phpbb_test_case
 		yield ['../Windows/System32/explorer.exe', false];
 	}
 
-	/**
-	 * @dataProvider is_absolute_data
-	 */
+	#[DataProvider('is_absolute_data')]
 	public function test_is_absolute($path, $expected)
 	{
 		$this->assertEquals($expected, filesystem_helper::is_absolute_path($path));

@@ -14,6 +14,7 @@
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/base.php';
 
@@ -270,9 +271,7 @@ class notification_method_email_test extends phpbb_tests_notification_base
 		];
 	}
 
-	/**
-	 * @dataProvider data_notification_email
-	 */
+	#[DataProvider('data_notification_email')]
 	public function test_notification_email($notification_type, $post_data, $expected_users)
 	{
 		$post_data = array_merge([

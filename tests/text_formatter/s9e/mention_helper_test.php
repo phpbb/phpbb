@@ -12,6 +12,7 @@
  */
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class mention_helper_test extends phpbb_database_test_case
 {
@@ -87,9 +88,7 @@ class mention_helper_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider inject_metadata_data
-	 */
+	#[DataProvider('inject_metadata_data')]
 	public function test_inject_metadata($incoming_xml, $expected_profile_substring)
 	{
 		$result = $this->mention_helper->inject_metadata($incoming_xml);
@@ -110,9 +109,7 @@ class mention_helper_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider get_mentioned_user_ids_data
-	 */
+	#[DataProvider('get_mentioned_user_ids_data')]
 	public function test_get_mentioned_user_ids($incoming_xml, $expected_result)
 	{
 		$this->assertEqualsCanonicalizing($expected_result, $this->mention_helper->get_mentioned_user_ids($incoming_xml));

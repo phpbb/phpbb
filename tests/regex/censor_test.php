@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_regex_censor_test extends phpbb_test_case
 {
 	public static function censor_test_data()
@@ -30,9 +32,7 @@ class phpbb_regex_censor_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider censor_test_data
-	*/
+	#[DataProvider('censor_test_data')]
 	public function test_censor_unicode($pattern, $subject)
 	{
 		$regex = get_censor_preg_expression($pattern);

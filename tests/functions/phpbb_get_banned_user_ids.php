@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
 class phpbb_get_banned_user_ids_test extends phpbb_database_test_case
@@ -89,9 +91,7 @@ class phpbb_get_banned_user_ids_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider phpbb_get_banned_user_ids_data
-	*/
+	#[DataProvider('phpbb_get_banned_user_ids_data')]
 	public function test_phpbb_get_banned_user_ids($input, $expected)
 	{
 		$this->assertEquals($expected, call_user_func_array('phpbb_get_banned_user_ids', $input));

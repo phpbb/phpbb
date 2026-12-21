@@ -12,6 +12,7 @@
 */
 
 use phpbb\filesystem\helper as filesystem_helper;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_path_helper_test extends phpbb_test_case
 {
@@ -92,9 +93,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider basic_update_web_root_path_data
-	*/
+	#[DataProvider('basic_update_web_root_path_data')]
 	public function test_basic_update_web_root_path($input, $expected)
 	{
 		$this->assertEquals($expected, $this->path_helper->update_web_root_path($input));
@@ -199,9 +198,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider update_web_root_path_data
-	*/
+	#[DataProvider('update_web_root_path_data')]
 	public function test_update_web_root_path($input, $getPathInfo, $getRequestUri, $getScriptName, $correction)
 	{
 		$symfony_request = $this->createMock('\phpbb\symfony_request');
@@ -241,9 +238,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider remove_web_root_path_data
-	 */
+	#[DataProvider('remove_web_root_path_data')]
 	public function test_remove_web_root_path($input, $expected)
 	{
 		$path_helper = $this->getMockBuilder('\phpbb\path_helper')
@@ -279,9 +274,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider clean_url_data
-	*/
+	#[DataProvider('clean_url_data')]
 	public function test_clean_url($input, $expected)
 	{
 		$this->assertEquals($expected, $this->path_helper->clean_url($input));
@@ -317,9 +310,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider glue_url_params_data
-	*/
+	#[DataProvider('glue_url_params_data')]
 	public function test_glue_url_params($params, $expected)
 	{
 		$this->assertEquals($expected, $this->path_helper->glue_url_params($params));
@@ -381,9 +372,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_url_parts_data
-	*/
+	#[DataProvider('get_url_parts_data')]
 	public function test_get_url_parts($url, $is_amp, $expected)
 	{
 		$this->assertEquals($expected, $this->path_helper->get_url_parts($url, $is_amp));
@@ -419,9 +408,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider strip_url_params_data
-	*/
+	#[DataProvider('strip_url_params_data')]
 	public function test_strip_url_params($url, $strip, $is_amp, $expected)
 	{
 		$this->assertEquals($expected, $this->path_helper->strip_url_params($url, $strip, $is_amp));
@@ -491,9 +478,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		$this->assertEquals(self::$phpbb_root_path . '../../', $path_helper->get_web_root_path());
 	}
 
-	/**
-	* @dataProvider append_url_params_data
-	*/
+	#[DataProvider('append_url_params_data')]
 	public function test_append_url_params($url, $params, $is_amp, $expected)
 	{
 		$this->assertEquals($expected, $this->path_helper->append_url_params($url, $params, $is_amp));
@@ -575,9 +560,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider get_web_root_path_from_ajax_referer_data
-	*/
+	#[DataProvider('get_web_root_path_from_ajax_referer_data')]
 	public function test_get_web_root_path_from_ajax_referer($referer_url, $board_url, $expected)
 	{
 		$this->assertEquals(self::$phpbb_root_path . $expected, $this->path_helper->get_web_root_path_from_ajax_referer($referer_url, $board_url));
@@ -600,9 +583,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_get_valid_page
-	 */
+	#[DataProvider('data_get_valid_page')]
 	public function test_get_valid_page($page, $mod_rewrite, $expected)
 	{
 		$this->assertEquals(self::$phpbb_root_path . $expected, $this->path_helper->get_valid_page($page, $mod_rewrite));
@@ -618,9 +599,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider is_router_used_data
-	 */
+	#[DataProvider('is_router_used_data')]
 	public function test_is_router_used($script_name, $expected)
 	{
 		$symfony_request = $this->getMockBuilder('\phpbb\symfony_request')

@@ -11,11 +11,13 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/common_groups_test_case.php';
 
-/**
-* @group functional
-*/
+#[Group('functional')]
 class phpbb_functional_ucp_groups_test extends phpbb_functional_common_groups_test_case
 {
 	protected function get_url()
@@ -141,9 +143,7 @@ class phpbb_functional_ucp_groups_test extends phpbb_functional_common_groups_te
 		$this->assertEquals($teampage_settings, $this->get_teampage_settings($group_id));
 	}
 
-	/**
-	* @dataProvider groups_manage_test_data
-	*/
+	#[DataProvider('groups_manage_test_data')]
 	public function test_groups_manage($input, $expected)
 	{
 		$this->group_manage_login();
@@ -183,9 +183,7 @@ class phpbb_functional_ucp_groups_test extends phpbb_functional_common_groups_te
 		];
 	}
 
-	/**
-	* @dataProvider admin_group_data
-	*/
+	#[DataProvider('admin_group_data')]
 	public function test_manage_admin_group_denied($assign_method, $group_name)
 	{
 		$this->group_manage_login();
@@ -256,9 +254,7 @@ class phpbb_functional_ucp_groups_test extends phpbb_functional_common_groups_te
 		$this->assertContainsLang('GROUP_MODS_ADDED', $crawler->filter('#main')->text());
 	}
 
-	/**
-	 * @depends test_create_request_group
-	 */
+	#[Depends('test_create_request_group')]
 	public function test_request_group_membership()
 	{
 		$this->create_user('request-group-user');
@@ -277,9 +273,7 @@ class phpbb_functional_ucp_groups_test extends phpbb_functional_common_groups_te
 		$this->assertContainsLang('GROUP_JOINED_PENDING', $crawler->text());
 	}
 
-	/**
-	 * @depends test_request_group_membership
-	 */
+	#[Depends('test_request_group_membership')]
 	public function test_approve_group_membership()
 	{
 		$this->login();

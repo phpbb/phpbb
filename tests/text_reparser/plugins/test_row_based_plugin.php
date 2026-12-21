@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../test_framework/phpbb_database_test_case.php';
 
 abstract class phpbb_textreparser_test_row_based_plugin extends phpbb_database_test_case
@@ -67,9 +69,7 @@ abstract class phpbb_textreparser_test_row_based_plugin extends phpbb_database_t
 		$this->assertEquals($old_rows, $new_rows);
 	}
 
-	/**
-	* @dataProvider get_reparse_tests
-	*/
+	#[DataProvider('get_reparse_tests')]
 	public function test_reparse($min_id, $max_id, $expected)
 	{
 		$reparser = $this->get_reparser();

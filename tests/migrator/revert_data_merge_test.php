@@ -19,6 +19,7 @@ use phpbb\db\migrator;
 use phpbb\db\tools\tools_interface;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_migrator_revert_data_merge_test extends phpbb_test_case
 {
@@ -76,9 +77,7 @@ class phpbb_migrator_revert_data_merge_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider revert_steps_provider
-	 */
+	#[DataProvider('revert_steps_provider')]
 	public function test_revert_steps_merge(array $update_data, array $revert_data, array $expected): void
 	{
 		$db = $this->createMock(driver_interface::class);

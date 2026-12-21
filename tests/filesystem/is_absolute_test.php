@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_filesystem_is_absolute_test extends phpbb_test_case
 {
 	/** @var \phpbb\filesystem\filesystem_interface */
@@ -58,9 +60,7 @@ class phpbb_filesystem_is_absolute_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider is_absolute_data
-	 */
+	#[DataProvider('is_absolute_data')]
 	public function test_is_absolute($path, $expected)
 	{
 		$this->assertEquals($expected, $this->filesystem->is_absolute_path($path));

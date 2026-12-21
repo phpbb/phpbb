@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_mcp_quickmod_tools_test extends phpbb_functional_test_case
 {
 	public function test_post_new_topic()
@@ -29,9 +30,7 @@ class phpbb_functional_mcp_quickmod_tools_test extends phpbb_functional_test_cas
 		return $crawler;
 	}
 
-	/**
-	 * @depends test_post_new_topic
-	 */
+	#[Depends('test_post_new_topic')]
 	public function test_handle_quickmod($crawler)
 	{
 		$this->login();
@@ -40,9 +39,7 @@ class phpbb_functional_mcp_quickmod_tools_test extends phpbb_functional_test_cas
 		return $this->get_quickmod_page(0, 'MERGE_POSTS', $crawler);
 	}
 
-	/**
-	 * @depends test_handle_quickmod
-	 */
+	#[Depends('test_handle_quickmod')]
 	public function test_move_post_to_topic($crawler)
 	{
 		$this->login();

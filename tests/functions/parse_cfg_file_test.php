@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_parse_cfg_file_test extends phpbb_test_case
 {
 	public static function parse_cfg_file_data()
@@ -98,9 +100,7 @@ class phpbb_functions_parse_cfg_file_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider parse_cfg_file_data
-	*/
+	#[DataProvider('parse_cfg_file_data')]
 	public function test_parse_cfg_file($file_contents, $expected)
 	{
 		$this->assertEquals($expected, parse_cfg_file(false, $file_contents));

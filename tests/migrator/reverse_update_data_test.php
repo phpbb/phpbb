@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class reverse_update_data_test extends phpbb_test_case
 {
 	/** @var \phpbb\db\migration\helper */
@@ -46,9 +48,7 @@ class reverse_update_data_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider update_data_provider
-	 */
+	#[DataProvider('update_data_provider')]
 	public function test_get_schema_steps($data_changes, $expected)
 	{
 		$this->assertEquals($expected, $this->helper->reverse_update_data($data_changes));

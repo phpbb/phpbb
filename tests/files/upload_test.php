@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_files_upload_test extends phpbb_test_case
 {
 	/** @var \phpbb\filesystem\filesystem */
@@ -109,9 +111,7 @@ class phpbb_files_upload_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_internal_error
-	 */
+	#[DataProvider('data_internal_error')]
 	public function test_assign_internal_error($error_code, $expected)
 	{
 		$upload = new \phpbb\files\upload($this->factory, $this->language, $this->php_ini, $this->request);

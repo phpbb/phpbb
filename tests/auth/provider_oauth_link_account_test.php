@@ -12,6 +12,7 @@
  */
 
 use phpbb\auth\provider\oauth\oauth as oauth_provider;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_auth_provider_oauth_link_account_test extends phpbb_test_case
 {
@@ -55,9 +56,7 @@ class phpbb_auth_provider_oauth_link_account_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider guest_data
-	 */
+	#[DataProvider('guest_data')]
 	public function test_auth_link_rejected_for_guests(array $user_data)
 	{
 		$provider = $this->get_provider($user_data);

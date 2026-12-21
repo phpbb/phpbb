@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/submit_post_base.php';
 
 class phpbb_notification_submit_post_type_topic_test extends phpbb_notification_submit_post_base
@@ -90,9 +92,7 @@ class phpbb_notification_submit_post_type_topic_test extends phpbb_notification_
 		);
 	}
 
-	/**
-	 * @dataProvider submit_post_data
-	 */
+	#[DataProvider('submit_post_data')]
 	public function test_submit_post($additional_post_data, $expected_before, $expected_after)
 	{
 		global $auth, $cache, $config, $db, $phpbb_container, $phpbb_dispatcher, $lang, $user, $request, $phpEx, $phpbb_root_path, $user_loader, $phpbb_log;

@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/helper_test_case.php';
 
 class phpbb_group_helper_get_rank_test extends phpbb_group_helper_test_case
@@ -33,9 +35,7 @@ class phpbb_group_helper_get_rank_test extends phpbb_group_helper_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider get_rank_data
-	 */
+	#[DataProvider('get_rank_data')]
 	public function test_get_rank($group_data, $expected)
 	{
 		$this->assertEquals($expected, $this->group_helper->get_rank($group_data));

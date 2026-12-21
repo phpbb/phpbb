@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
 class phpbb_password_complexity_test extends phpbb_test_case
@@ -63,9 +65,7 @@ class phpbb_password_complexity_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider password_complexity_test_data_positive
-	*/
+	#[DataProvider('password_complexity_test_data_positive')]
 	public function test_password_complexity_positive($password, $mode)
 	{
 		global $config;
@@ -73,9 +73,7 @@ class phpbb_password_complexity_test extends phpbb_test_case
 		$this->assertFalse(validate_password($password));
 	}
 
-	/**
-	* @dataProvider password_complexity_test_data_negative
-	*/
+	#[DataProvider('password_complexity_test_data_negative')]
 	public function test_password_complexity_negative($password, $mode)
 	{
 		global $config;

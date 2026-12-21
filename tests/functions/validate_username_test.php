@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 require_once __DIR__ . '/../mock/cache.php';
 require_once __DIR__ . '/validate_data_helper.php';
@@ -131,9 +133,7 @@ class phpbb_functions_validate_username_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_username_data
-	*/
+	#[DataProvider('validate_username_data')]
 	public function test_validate_username($allow_name_chars, $expected)
 	{
 		global $cache, $config, $db, $user;

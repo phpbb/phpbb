@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/nestedset_forum_base.php';
 
 class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nestedset_forum_base
@@ -119,9 +121,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider move_data
-	*/
+	#[DataProvider('move_data')]
 	public function test_move($explain, $forum_id, $delta, $expected_moved, $expected)
 	{
 		$this->assertEquals($expected_moved, $this->set->move($forum_id, $delta));
@@ -166,9 +166,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider move_down_data
-	*/
+	#[DataProvider('move_down_data')]
 	public function test_move_down($explain, $forum_id, $expected_moved, $expected)
 	{
 		$this->assertEquals($expected_moved, $this->set->move_down($forum_id));
@@ -213,9 +211,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider move_up_data
-	*/
+	#[DataProvider('move_up_data')]
 	public function test_move_up($explain, $forum_id, $expected_moved, $expected)
 	{
 		$this->assertEquals($expected_moved, $this->set->move_up($forum_id));
@@ -363,9 +359,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider move_children_data
-	*/
+	#[DataProvider('move_children_data')]
 	public function test_move_children($explain, $forum_id, $target_id, $expected_moved, $expected)
 	{
 		$this->assertEquals($expected_moved, $this->set->move_children($forum_id, $target_id));
@@ -384,9 +378,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider move_children_throws_item_data
-	*/
+	#[DataProvider('move_children_throws_item_data')]
 	public function test_move_children_throws_item($explain, $forum_id, $target_id)
 	{
 		$this->expectException('OutOfBoundsException');
@@ -403,9 +395,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider move_children_throws_parent_data
-	*/
+	#[DataProvider('move_children_throws_parent_data')]
 	public function test_move_children_throws_parent($explain, $forum_id, $target_id)
 	{
 		$this->expectException('OutOfBoundsException');
@@ -517,9 +507,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider change_parent_data
-	*/
+	#[DataProvider('change_parent_data')]
 	public function test_change_parent($explain, $forum_id, $target_id, $expected_moved, $expected)
 	{
 		$this->assertEquals($expected_moved, $this->set->change_parent($forum_id, $target_id));
@@ -538,9 +526,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider change_parent_throws_item_data
-	*/
+	#[DataProvider('change_parent_throws_item_data')]
 	public function test_change_parent_throws_item($explain, $forum_id, $target_id)
 	{
 		$this->expectException('OutOfBoundsException');
@@ -557,9 +543,7 @@ class phpbb_tests_tree_nestedset_forum_move_test extends phpbb_tests_tree_nested
 		);
 	}
 
-	/**
-	* @dataProvider change_parent_throws_parent_data
-	*/
+	#[DataProvider('change_parent_throws_parent_data')]
 	public function test_change_parent_throws_parent($explain, $forum_id, $target_id)
 	{
 		$this->expectException('OutOfBoundsException');

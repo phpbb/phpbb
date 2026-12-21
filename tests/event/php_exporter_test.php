@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_event_php_exporter_test extends phpbb_test_case
 {
 	/** @var \phpbb\event\php_exporter */
@@ -110,9 +112,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider crawl_php_file_data
-	*/
+	#[DataProvider('crawl_php_file_data')]
 	public function test_crawl_php_file($file, $expected)
 	{
 		$this->exporter->crawl_php_file($file);
@@ -127,9 +127,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider crawl_php_file_throws_data
-	*/
+	#[DataProvider('crawl_php_file_throws_data')]
 	public function test_crawl_php_file_throws($file, $exception_code)
 	{
 		$this->expectException('LogicException');
@@ -148,9 +146,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_since_data
-	*/
+	#[DataProvider('validate_since_data')]
 	public function test_validate_since($since, $expected)
 	{
 		$this->assertEquals($expected, $this->exporter->validate_since($since));
@@ -167,9 +163,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_since_throws_data
-	*/
+	#[DataProvider('validate_since_throws_data')]
 	public function test_validate_since_throws($since)
 	{
 		$this->expectException('LogicException');
@@ -185,9 +179,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_event_data
-	*/
+	#[DataProvider('validate_event_data')]
 	public function test_validate_event($event_name, $event, $expected)
 	{
 		$this->assertEquals($expected, $this->exporter->validate_event($event_name, $event));
@@ -201,9 +193,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_event_throws_data
-	*/
+	#[DataProvider('validate_event_throws_data')]
 	public function test_validate_event_throws($event_name, $event, $exception_code)
 	{
 		$this->expectException('LogicException');
@@ -218,9 +208,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_vars_docblock_array_data
-	*/
+	#[DataProvider('validate_vars_docblock_array_data')]
 	public function test_validate_vars_docblock_array($vars_array, $vars_docblock)
 	{
 		$this->assertNull($this->exporter->validate_vars_docblock_array($vars_array, $vars_docblock));
@@ -237,9 +225,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_vars_docblock_array_throws_data
-	*/
+	#[DataProvider('validate_vars_docblock_array_throws_data')]
 	public function test_validate_vars_docblock_array_throws($vars_array, $vars_docblock)
 	{
 		$this->expectException('LogicException');
@@ -258,9 +244,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_dispatch_name_data
-	*/
+	#[DataProvider('get_dispatch_name_data')]
 	public function test_get_dispatch_name($event_line, $expected)
 	{
 		$this->exporter->set_content(array($event_line));
@@ -279,9 +263,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_dispatch_name_throws_data
-	*/
+	#[DataProvider('get_dispatch_name_throws_data')]
 	public function test_get_dispatch_name_throws($event_line)
 	{
 		$this->expectException('LogicException');
@@ -301,9 +283,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_trigger_event_name_data
-	*/
+	#[DataProvider('get_trigger_event_name_data')]
 	public function test_get_trigger_event_name($event_line, $expected)
 	{
 		$this->exporter->set_content(array($event_line));
@@ -325,9 +305,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_trigger_event_name_throws_data
-	*/
+	#[DataProvider('get_trigger_event_name_throws_data')]
 	public function test_get_trigger_event_name_throws($event_line)
 	{
 		$this->expectException('LogicException');
@@ -361,9 +339,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_vars_from_array_data
-	*/
+	#[DataProvider('get_vars_from_array_data')]
 	public function test_get_vars_from_array($lines, $event_line, $expected)
 	{
 		$this->exporter->set_current_event('', $event_line);
@@ -456,9 +432,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_vars_from_array_throws_data
-	*/
+	#[DataProvider('get_vars_from_array_throws_data')]
 	public function test_get_vars_from_array_throws($lines, $event_line, $exception_code)
 	{
 		$this->expectException('LogicException');
@@ -486,9 +460,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_vars_from_docblock_data
-	*/
+	#[DataProvider('get_vars_from_docblock_data')]
 	public function test_get_vars_from_docblock($lines, $event_line, $expected)
 	{
 		$this->exporter->set_current_event('', $event_line);
@@ -541,9 +513,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_vars_from_docblock_throws_data
-	*/
+	#[DataProvider('get_vars_from_docblock_throws_data')]
 	public function test_get_vars_from_docblock_throws($lines, $event_line, $exception_code)
 	{
 		$this->expectException('LogicException');
@@ -582,9 +552,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider find_since_data
-	*/
+	#[DataProvider('find_since_data')]
 	public function test_find_since($lines, $event_line, $expected)
 	{
 		$this->exporter->set_current_event('', $event_line);
@@ -644,9 +612,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider find_since_throws_data
-	*/
+	#[DataProvider('find_since_throws_data')]
 	public function test_find_since_throws($lines, $event_line, $exception_code)
 	{
 		$this->expectException('LogicException');
@@ -687,9 +653,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider find_description_data
-	*/
+	#[DataProvider('find_description_data')]
 	public function test_find_description($lines, $event_line, $expected)
 	{
 		$this->exporter->set_current_event('', $event_line);
@@ -745,9 +709,7 @@ class phpbb_event_php_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider find_description_throws_data
-	*/
+	#[DataProvider('find_description_throws_data')]
 	public function test_find_description_throws($lines, $event_line, $exception_code)
 	{
 		$this->expectException('LogicException');

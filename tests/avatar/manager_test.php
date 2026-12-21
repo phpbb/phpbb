@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/driver/foobar.php';
 require_once __DIR__ . '/driver/barfoo.php';
 
@@ -164,9 +166,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_driver_data_enabled
-	*/
+	#[DataProvider('get_driver_data_enabled')]
 	public function test_get_driver_enabled($driver_name, $expected)
 	{
 		$driver = $this->manager->get_driver($driver_name);
@@ -184,9 +184,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_driver_data_all
-	*/
+	#[DataProvider('get_driver_data_all')]
 	public function test_get_driver_all($driver_name, $expected)
 	{
 		$driver = $this->manager->get_driver($driver_name, false);
@@ -272,9 +270,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider database_row_data
-	*/
+	#[DataProvider('database_row_data')]
 	public function test_clean_row(array $input, array $output, $prefix = '')
 	{
 		$cleaned_row = \phpbb\avatar\manager::clean_row($input, $prefix);
@@ -365,9 +361,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_handle_avatar_delete
-	*/
+	#[DataProvider('data_handle_avatar_delete')]
 	public function test_handle_avatar_delete($expected, $avatar_data, $table, $prefix)
 	{
 		$this->config['allow_avatar_gravatar'] = true;

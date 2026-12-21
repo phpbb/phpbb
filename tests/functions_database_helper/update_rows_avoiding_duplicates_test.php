@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_database_helper.php';
 
 class phpbb_update_rows_avoiding_duplicates_test extends phpbb_database_test_case
@@ -54,9 +56,7 @@ class phpbb_update_rows_avoiding_duplicates_test extends phpbb_database_test_cas
 		);
 	}
 
-	/**
-	* @dataProvider fixture_data
-	*/
+	#[DataProvider('fixture_data')]
 	public function test_update($description, $from, $to, $expected_result_count)
 	{
 		$db = $this->new_dbal();

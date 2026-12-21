@@ -16,6 +16,7 @@ use phpbb\auth\provider_collection;
 use phpbb\exception\http_exception;
 use phpbb\ucp\controller\oauth;
 use Symfony\Component\HttpFoundation\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_ucp_controller_oauth_test extends phpbb_test_case
 {
@@ -91,9 +92,7 @@ class phpbb_ucp_controller_oauth_test extends phpbb_test_case
 		return $data;
 	}
 
-	/**
-	 * @dataProvider non_oauth_action_data
-	 */
+	#[DataProvider('non_oauth_action_data')]
 	public function test_unavailable_without_oauth_provider(string $provider_class, string $action, array $arguments)
 	{
 		$provider = $this->createMock($provider_class);

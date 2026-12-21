@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/template_test_case_with_tree.php';
 
 class phpbb_template_template_includejs_test extends phpbb_template_template_test_case_with_tree
@@ -91,9 +93,7 @@ class phpbb_template_template_includejs_test extends phpbb_template_template_tes
 		);
 	}
 
-	/**
-	* @dataProvider template_data
-	*/
+	#[DataProvider('template_data')]
 	public function test_includejs_compilation($vars, $expected)
 	{
 		// Reset the engine state
@@ -105,9 +105,7 @@ class phpbb_template_template_includejs_test extends phpbb_template_template_tes
 		$this->run_template('includejs.html', array_merge(array('PARENT' => 'parent_only.js', 'SUBDIR' => 'subdir', 'EXT' => 'js'), $vars), array(), array(), $expected);
 	}
 
-	/**
-	 * @dataProvider template_data
-	 */
+	#[DataProvider('template_data')]
 	public function test_include_js_compilation($vars, $expected)
 	{
 		// Reset the engine state

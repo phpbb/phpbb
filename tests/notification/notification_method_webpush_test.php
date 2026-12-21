@@ -15,12 +15,12 @@ use phpbb\notification\method\webpush;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 require_once __DIR__ . '/base.php';
 
-/**
- * @group slow
- */
+#[Group('slow')]
 class notification_method_webpush_test extends phpbb_tests_notification_base
 {
 	/** @var string[] VAPID keys for testing purposes */
@@ -327,9 +327,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		];
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_notification_webpush($notification_type, $post_data, $expected_users)
 	{
 		$post_data = array_merge([
@@ -365,9 +363,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		$this->assertEquals($expected_users, $notified_users2, 'Assert that expected users stay the same after replying to same topic');
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_get_subscription($notification_type, $post_data, $expected_users): void
 	{
 		$subscription_info = [];
@@ -419,9 +415,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		}
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_notify_empty_queue($notification_type, $post_data, $expected_users): void
 	{
 		foreach ($expected_users as $user_id => $user_data)
@@ -462,9 +456,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		$this->assertEquals($expected_users, $notified_users2, 'Assert that expected users stay the same after replying to same topic');
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_notify_invalid_endpoint($notification_type, $post_data, $expected_users): void
 	{
 		$subscription_info = [];
@@ -529,9 +521,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		}
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_notify_expired($notification_type, $post_data, $expected_users)
 	{
 		$subscription_info = [];
@@ -588,9 +578,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		}
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_expired_subscriptions_deleted($notification_type, $post_data, $expected_users): void
 	{
 		// Skip test if no expected users
@@ -639,9 +627,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		}
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_permanently_removed_subscriptions_deleted($notification_type, $post_data, $expected_users): void
 	{
 		// Skip test if no expected users
@@ -903,9 +889,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		);
 	}
 
-	/**
-	 * @dataProvider data_notification_webpush
-	 */
+	#[DataProvider('data_notification_webpush')]
 	public function test_prune_notifications($notification_type, $post_data, $expected_users): void
 	{
 		$subscription_info = [];
@@ -990,9 +974,7 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		];
 	}
 
-	/**
-	 * @dataProvider data_set_endpoint_padding
-	 */
+	#[DataProvider('data_set_endpoint_padding')]
 	public function test_set_endpoint_padding($endpoint, $expected_padding): void
 	{
 		$web_push_reflection = new \ReflectionMethod($this->notification_method_webpush, 'set_endpoint_padding');

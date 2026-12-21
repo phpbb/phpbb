@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_admin.php';
 require_once __DIR__ . '/../mock/user.php';
 require_once __DIR__ . '/../mock/cache.php';
@@ -367,9 +369,7 @@ class phpbb_log_function_view_log_test extends phpbb_database_test_case
 		return $test_cases;
 	}
 
-	/**
-	* @dataProvider view_log_function_data
-	*/
+	#[DataProvider('view_log_function_data')]
 	public function test_view_log_function($expected, $expected_returned, $mode, $log_count, $limit = 5, $offset = 0, $forum_id = 0, $topic_id = 0, $user_id = 0, $limit_days = 0, $sort_by = 'l.log_id ASC', $keywords = '')
 	{
 		global $cache, $db, $user, $auth, $phpbb_log, $phpbb_dispatcher, $phpbb_root_path, $phpEx;

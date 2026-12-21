@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_build_url_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -77,9 +79,7 @@ class phpbb_build_url_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_url_test_data
-	*/
+	#[DataProvider('build_url_test_data')]
 	public function test_build_url($page, $strip_vars, $expected)
 	{
 		global $config, $user, $phpbb_path_helper, $phpbb_dispatcher, $_SID;

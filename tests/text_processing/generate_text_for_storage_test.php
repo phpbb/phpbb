@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_generate_text_for_storage_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -28,9 +30,7 @@ class phpbb_text_processing_generate_text_for_storage_test extends phpbb_test_ca
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher;
 	}
 
-	/**
-	* @dataProvider get_text_formatter_tests
-	*/
+	#[DataProvider('get_text_formatter_tests')]
 	public function test_text_formatter($original, $expected, $allow_bbcode, $allow_urls, $allow_smilies, $allow_img_bbcode, $allow_quote_bbcode, $allow_url_bbcode, $setup = null)
 	{
 		$actual   = $original;

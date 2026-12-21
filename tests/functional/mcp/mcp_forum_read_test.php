@@ -11,11 +11,14 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * MCP views of a forum require read permissions in that forum
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_mcp_forum_read_test extends phpbb_functional_test_case
 {
 	const MODERATOR = 'forum-read-moderator';
@@ -100,10 +103,8 @@ class phpbb_functional_mcp_forum_read_test extends phpbb_functional_test_case
 		];
 	}
 
-	/**
-	 * @depends test_setup
-	 * @dataProvider data_forum_views
-	 */
+	#[Depends('test_setup')]
+	#[DataProvider('data_forum_views')]
 	public function test_forum_views($url, $topic_title, $error, $data)
 	{
 		$this->add_lang('mcp');
@@ -124,9 +125,7 @@ class phpbb_functional_mcp_forum_read_test extends phpbb_functional_test_case
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_deleted_topic_logs($data)
 	{
 		$this->add_lang('mcp');

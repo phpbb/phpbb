@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_decode_message_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -22,9 +24,7 @@ class phpbb_text_processing_decode_message_test extends phpbb_test_case
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
 	}
 
-	/**
-	* @dataProvider get_legacy_tests
-	*/
+	#[DataProvider('get_legacy_tests')]
 	public function test_legacy($original, $expected, $bbcode_uid = '')
 	{
 		$actual = $original;
@@ -73,9 +73,7 @@ class phpbb_text_processing_decode_message_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_text_formatter_tests
-	*/
+	#[DataProvider('get_text_formatter_tests')]
 	public function test_text_formatter($original, $expected)
 	{
 		$this->get_test_case_helpers()->set_s9e_services();

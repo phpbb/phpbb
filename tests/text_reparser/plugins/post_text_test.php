@@ -10,6 +10,9 @@
 * the docs/CREDITS.txt file.
 *
 */
+
+use PHPUnit\Framework\Attributes\DataProvider;
+
 include_once __DIR__ . '/test_row_based_plugin.php';
 
 class phpbb_textreparser_post_text_test extends phpbb_textreparser_test_row_based_plugin
@@ -50,9 +53,7 @@ class phpbb_textreparser_post_text_test extends phpbb_textreparser_test_row_base
 		];
 	}
 
-	/**
-	 * @dataProvider data_reparse_url
-	 */
+	#[DataProvider('data_reparse_url')]
 	public function test_reparse_url(string $input_text, string $expected_text)
 	{
 		foreach ([true, false] as $enable_magic_url)

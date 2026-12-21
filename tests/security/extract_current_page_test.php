@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/base.php';
 
 
@@ -25,9 +27,7 @@ class phpbb_security_extract_current_page_test extends phpbb_security_test_base
 		);
 	}
 
-	/**
-	* @dataProvider security_variables
-	*/
+	#[DataProvider('security_variables')]
 	public function test_query_string_php_self($query_string, $expected)
 	{
 		global $symfony_request, $request;
@@ -44,9 +44,7 @@ class phpbb_security_extract_current_page_test extends phpbb_security_test_base
 		$this->assertEquals($expected, $result['query_string'], $label);
 	}
 
-	/**
-	* @dataProvider security_variables
-	*/
+	#[DataProvider('security_variables')]
 	public function test_query_string_request_uri($query_string, $expected)
 	{
 		global $symfony_request, $request;

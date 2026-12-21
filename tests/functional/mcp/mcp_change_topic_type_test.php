@@ -11,11 +11,13 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * Changing the topic type requires moderator permissions in the forum or being the topic poster
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_mcp_change_topic_type_test extends phpbb_functional_test_case
 {
 	const USER = 'topic-type-user';
@@ -64,9 +66,7 @@ class phpbb_functional_mcp_change_topic_type_test extends phpbb_functional_test_
 		return $data;
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_make_own_topic_sticky($data)
 	{
 		$this->login(self::USER);
@@ -77,9 +77,7 @@ class phpbb_functional_mcp_change_topic_type_test extends phpbb_functional_test_
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_make_other_topic_sticky_quickmod($data)
 	{
 		$this->login(self::USER);
@@ -91,9 +89,7 @@ class phpbb_functional_mcp_change_topic_type_test extends phpbb_functional_test_
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_make_other_topic_sticky_moderator_elsewhere($data)
 	{
 		// Make the user a moderator of another forum

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_passwords_drivers_test extends \phpbb_test_case
 {
 	/** @var \phpbb\passwords\driver\helper */
@@ -75,9 +77,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_helper_encode64
-	*/
+	#[DataProvider('data_helper_encode64')]
 	public function test_helper_encode64($input, $length, $output)
 	{
 		$return = $this->driver_helper->hash_encode64($input, $length);
@@ -92,9 +92,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_get_random_salt
-	*/
+	#[DataProvider('data_get_random_salt')]
 	public function test_get_random_salt($length, $rand_seed)
 	{
 		$rand_string = (empty($rand_seed)) ? $this->driver_helper->get_random_salt($length) : $this->driver_helper->get_random_salt($length, $rand_seed);
@@ -131,9 +129,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_hash_sha1_smf
-	*/
+	#[DataProvider('data_hash_sha1_smf')]
 	public function test_hash_sha1_smf($expected, $password, $user_row)
 	{
 		$this->assertSame($expected, $this->passwords_drivers['passwords.driver.sha1_smf']->hash($password, $user_row));
@@ -146,9 +142,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_get_settings
-	*/
+	#[DataProvider('data_get_settings')]
 	public function test_get_settings_only($expected, $hash, $driver)
 	{
 		$this->assertSame($expected, $this->passwords_drivers[$driver]->get_settings_only($hash));
@@ -167,9 +161,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_md5_phpbb2_check
-	*/
+	#[DataProvider('data_md5_phpbb2_check')]
 	public function test_md5_phpbb2_check($expected, $password, $hash, $request_password = false)
 	{
 		if (!$request_password)
@@ -207,9 +199,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_md5_mybb_check
-	*/
+	#[DataProvider('data_md5_mybb_check')]
 	public function test_md5_mybb_check($expected, $password, $hash, $user_row = array())
 	{
 		$this->assertSame($expected, $this->passwords_drivers['passwords.driver.md5_mybb']->check($password, $hash, $user_row));
@@ -231,9 +221,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_md5_vb_check
-	*/
+	#[DataProvider('data_md5_vb_check')]
 	public function test_md5_vb_check($expected, $password, $hash, $user_row = array())
 	{
 		$this->assertSame($expected, $this->passwords_drivers['passwords.driver.md5_vb']->check($password, $hash, $user_row));
@@ -253,9 +241,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_sha1_wcf1_check
-	*/
+	#[DataProvider('data_sha1_wcf1_check')]
 	public function test_sha1_wcf1_check($expected, $password, $hash, $user_row = array())
 	{
 		$this->assertSame($expected, $this->passwords_drivers['passwords.driver.sha1_wcf1']->check($password, $hash, $user_row));
@@ -275,9 +261,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_bcrypt_wcf2_check
-	*/
+	#[DataProvider('data_bcrypt_wcf2_check')]
 	public function test_bcrypt_wcf2_check($expected, $password, $hash)
 	{
 		$this->assertSame($expected, $this->passwords_drivers['passwords.driver.bcrypt_wcf2']->check($password, $hash));
@@ -298,9 +282,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_sha_xf1_check
-	*/
+	#[DataProvider('data_sha_xf1_check')]
 	public function test_sha_xf1_check($expected, $password, $hash, $user_row = array())
 	{
 		$this->assertSame($expected, $this->passwords_drivers['passwords.driver.sha_xf1']->check($password, $hash, $user_row));
@@ -461,9 +443,7 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_needs_rehash
-	 */
+	#[DataProvider('data_needs_rehash')]
 	public function test_needs_rehash($driver, $hash, $expected)
 	{
 		if (!isset($this->passwords_drivers[$driver]) || !$this->passwords_drivers[$driver]->is_supported())

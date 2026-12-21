@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_dbal_write_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -34,9 +36,7 @@ class phpbb_dbal_write_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_array_insert_data
-	*/
+	#[DataProvider('build_array_insert_data')]
 	public function test_build_array_insert($sql_ary)
 	{
 		$db = $this->new_dbal();
@@ -211,9 +211,7 @@ class phpbb_dbal_write_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider update_data
-	*/
+	#[DataProvider('update_data')]
 	public function test_update($sql_ary, $where, $expected)
 	{
 		$db = $this->new_dbal();

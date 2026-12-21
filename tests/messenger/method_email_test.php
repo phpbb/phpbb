@@ -20,6 +20,7 @@ use phpbb\path_helper;
 use phpbb\symfony_request;
 use phpbb\template\assets_bag;
 use Symfony\Component\Mime\RawMessage;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_messenger_method_email_test extends \phpbb_test_case
 {
@@ -591,9 +592,7 @@ class phpbb_messenger_method_email_test extends \phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider email_template_data
-	 */
+	#[DataProvider('email_template_data')]
 	public function test_send_no_queue($email_template)
 	{
 		global $phpbb_root_path;

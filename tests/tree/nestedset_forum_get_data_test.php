@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/nestedset_forum_base.php';
 
 class phpbb_tests_tree_nestedset_forum_get_data_test extends phpbb_tests_tree_nestedset_forum_base
@@ -35,9 +37,7 @@ class phpbb_tests_tree_nestedset_forum_get_data_test extends phpbb_tests_tree_ne
 		);
 	}
 
-	/**
-	* @dataProvider get_path_and_subtree_data_data
-	*/
+	#[DataProvider('get_path_and_subtree_data_data')]
 	public function test_get_path_and_subtree_data($forum_id, $order_asc, $include_item, $expected)
 	{
 		$this->assertEquals($expected, array_keys($this->set->get_path_and_subtree_data($forum_id, $order_asc, $include_item)));
@@ -63,9 +63,7 @@ class phpbb_tests_tree_nestedset_forum_get_data_test extends phpbb_tests_tree_ne
 		);
 	}
 
-	/**
-	* @dataProvider get_path_data_data
-	*/
+	#[DataProvider('get_path_data_data')]
 	public function test_get_path_data($forum_id, $order_asc, $include_item, $expected)
 	{
 		$this->assertEquals($expected, array_keys($this->set->get_path_data($forum_id, $order_asc, $include_item)));
@@ -91,9 +89,7 @@ class phpbb_tests_tree_nestedset_forum_get_data_test extends phpbb_tests_tree_ne
 		);
 	}
 
-	/**
-	* @dataProvider get_subtree_data_data
-	*/
+	#[DataProvider('get_subtree_data_data')]
 	public function test_get_subtree_data($forum_id, $order_asc, $include_item, $expected)
 	{
 		$this->assertEquals($expected, array_keys($this->set->get_subtree_data($forum_id, $order_asc, $include_item)));
@@ -111,9 +107,7 @@ class phpbb_tests_tree_nestedset_forum_get_data_test extends phpbb_tests_tree_ne
 		);
 	}
 
-	/**
-	* @dataProvider get_path_basic_data_data
-	*/
+	#[DataProvider('get_path_basic_data_data')]
 	public function test_get_path_basic_data($forum_id, $forum_parents, $expected)
 	{
 		$forum_data = $this->forum_data[$forum_id];
@@ -129,9 +123,7 @@ class phpbb_tests_tree_nestedset_forum_get_data_test extends phpbb_tests_tree_ne
 		);
 	}
 
-	/**
-	* @dataProvider get_all_tree_data_data
-	*/
+	#[DataProvider('get_all_tree_data_data')]
 	public function test_get_all_tree_data($order_asc, $expected)
 	{
 		$this->assertEquals($expected, array_keys($this->set->get_all_tree_data($order_asc)));

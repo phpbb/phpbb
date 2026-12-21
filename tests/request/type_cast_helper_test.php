@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_type_cast_helper_test extends phpbb_test_case
 {
 	private $type_cast_helper;
@@ -93,9 +95,7 @@ class phpbb_type_cast_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider type_cast_helper_test_data
-	 */
+	#[DataProvider('type_cast_helper_test_data')]
 	public function test_recursive_set_var($var, $expected, $default, $multibyte, $trim = true)
 	{
 		$this->type_cast_helper->recursive_set_var($var, $default, $multibyte, $trim);

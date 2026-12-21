@@ -3,6 +3,7 @@
 use phpbb\avatar\driver\gravatar;
 use phpbb\request\request;
 use phpbb\request\request_interface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  *
@@ -150,9 +151,7 @@ class phpbb_avatar_driver_gravatar_test extends \phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_prepare_form
-	 */
+	#[DataProvider('data_prepare_form')]
 	public function test_prepare_form($expected_vars, $request_data, $row)
 	{
 		$error = [];

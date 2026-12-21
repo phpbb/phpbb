@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_group_create_test extends phpbb_functional_test_case
 {
 

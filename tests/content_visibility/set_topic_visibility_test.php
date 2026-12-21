@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_admin.php';
 require_once __DIR__ . '/../../phpBB/includes/functions_posting.php';
 
@@ -75,9 +77,7 @@ class phpbb_content_visibility_set_topic_visibility_test extends phpbb_database_
 		);
 	}
 
-	/**
-	* @dataProvider set_topic_visibility_data
-	*/
+	#[DataProvider('set_topic_visibility_data')]
 	public function test_set_topic_visibility($visibility, $topic_id, $forum_id, $user_id, $time, $reason, $force_update_all, $expected_posts, $expected_topic)
 	{
 		global $cache, $db, $auth, $phpbb_root_path, $phpEx, $phpbb_dispatcher;

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_textformatter_s9e_default_formatting_test extends phpbb_test_case
 {
 	public function test_bbcode_code_lang_is_saved()
@@ -24,9 +26,7 @@ class phpbb_textformatter_s9e_default_formatting_test extends phpbb_test_case
 		$this->assertXmlStringEqualsXmlString($expected, $parser->parse($original));
 	}
 
-	/**
-	* @dataProvider get_default_formatting_tests
-	*/
+	#[DataProvider('get_default_formatting_tests')]
 	public function test_default_formatting($original, $expected, $setup = null)
 	{
 		$fixture   = __DIR__ . '/fixtures/default_formatting.xml';

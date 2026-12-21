@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_mcp.php';
 
 /**
@@ -71,9 +73,7 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	* @dataProvider data_visible_ids
-	*/
+	#[DataProvider('data_visible_ids')]
 	public function test_get_topic_data($display_unapproved_posts, $expected)
 	{
 		global $config;
@@ -89,9 +89,7 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 		$this->assertEquals([1], $this->sorted_keys(phpbb_get_topic_data([1, 6])));
 	}
 
-	/**
-	* @dataProvider data_visible_ids
-	*/
+	#[DataProvider('data_visible_ids')]
 	public function test_get_post_data($display_unapproved_posts, $expected)
 	{
 		global $config;
@@ -114,9 +112,7 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	* @dataProvider data_check_ids_without_f_read
-	*/
+	#[DataProvider('data_check_ids_without_f_read')]
 	public function test_check_ids_without_f_read($table, $sql_id)
 	{
 		$ids = [1, 6];
@@ -133,9 +129,7 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 		$this->assertEquals([], phpbb_get_topic_data([2, 3]));
 	}
 
-	/**
-	* @dataProvider data_visible_ids
-	*/
+	#[DataProvider('data_visible_ids')]
 	public function test_check_ids_topics($display_unapproved_posts, $expected)
 	{
 		global $config;
@@ -147,9 +141,7 @@ class phpbb_mcp_visibility_test extends phpbb_database_test_case
 		$this->assertEquals($expected, $this->sorted_values($ids));
 	}
 
-	/**
-	* @dataProvider data_visible_ids
-	*/
+	#[DataProvider('data_visible_ids')]
 	public function test_check_ids_posts($display_unapproved_posts, $expected)
 	{
 		global $config;

@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_email_parsing_test extends phpbb_test_case
 {
 	/** @var \messenger */
@@ -156,9 +158,7 @@ class phpbb_email_parsing_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider email_parsing_data
-	 */
+	#[DataProvider('email_parsing_data')]
 	public function test_email_parsing($author_name, $forum_name, $topic_title, $username)
 	{
 		global $config, $phpEx, $user;

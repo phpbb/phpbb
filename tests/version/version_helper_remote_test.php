@@ -1,6 +1,7 @@
 <?php
 
 use GuzzleHttp\Exception\RequestException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  *
@@ -292,9 +293,7 @@ class version_helper_remote_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider provider_get_versions
-	 */
+	#[DataProvider('provider_get_versions')]
 	public function test_get_versions($input, $valid_data, $expected_return = '', $expected_exception = '')
 	{
 		$this->guzzle_data = $input;

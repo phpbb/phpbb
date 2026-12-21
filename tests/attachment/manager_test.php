@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_attachment_manager_test extends \phpbb_test_case
 {
 	protected $delete;
@@ -116,9 +118,7 @@ class phpbb_attachment_manager_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_manager
-	 */
+	#[DataProvider('data_manager')]
 	public function test_manager($class, $method_class, $method_manager, $input_manager, $input_method, $return, $output)
 	{
 		$mock = call_user_func_array([$this->{$class}, 'expects'], [$this->atLeastOnce()]);

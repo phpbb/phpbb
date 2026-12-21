@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_content.php';
 
 class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_case
@@ -55,9 +57,7 @@ class phpbb_functions_content_attachment_quota_test extends phpbb_database_test_
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_attachment_quota
-	 */
+	#[DataProvider('data_get_attachment_quota')]
 	public function test_get_attachment_quota($is_message, $expected)
 	{
 		$this->assertSame($expected, phpbb_get_attachment_quota($this->config, $is_message));

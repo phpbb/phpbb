@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_admin.php';
 
 class phpbb_mcp_move_posts_test extends phpbb_database_test_case
@@ -45,9 +47,7 @@ class phpbb_mcp_move_posts_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	* @dataProvider move_posts_data
-	*/
+	#[DataProvider('move_posts_data')]
 	public function test_move_posts($auto_sync)
 	{
 		move_posts([1, 2], 2, $auto_sync);

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_quoteattr_test extends phpbb_test_case
 {
 	public static function quoteattr_test_data()
@@ -34,9 +36,7 @@ class phpbb_quoteattr_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider quoteattr_test_data
-	*/
+	#[DataProvider('quoteattr_test_data')]
 	public function test_quoteattr($input, $entities, $expected)
 	{
 		$output = phpbb_quoteattr($input, $entities);

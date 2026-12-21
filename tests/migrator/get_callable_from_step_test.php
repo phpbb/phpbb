@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class get_callable_from_step_test extends phpbb_database_test_case
 {
 	protected $migrator;
@@ -118,9 +120,7 @@ class get_callable_from_step_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider get_callable_from_step_provider
-	 */
+	#[DataProvider('get_callable_from_step_provider')]
 	public function test_get_callable_from_step($step, $expects_false)
 	{
 		if ($expects_false)

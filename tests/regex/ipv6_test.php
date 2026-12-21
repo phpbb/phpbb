@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_regex_ipv6_test extends phpbb_test_case
 {
 	protected $regex;
@@ -125,17 +127,13 @@ class phpbb_regex_ipv6_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider positive_match_data
-	*/
+	#[DataProvider('positive_match_data')]
 	public function test_positive_match($address)
 	{
 		$this->assertEquals(1, preg_match($this->regex, $address));
 	}
 
-	/**
-	* @dataProvider negative_match_data
-	*/
+	#[DataProvider('negative_match_data')]
 	public function test_negative_match($address)
 	{
 		$this->assertEquals(0, preg_match($this->regex, $address));

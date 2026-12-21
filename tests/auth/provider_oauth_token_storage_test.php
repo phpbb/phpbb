@@ -14,6 +14,7 @@
 use OAuth\Common\Consumer\Credentials;
 use OAuth\OAuth2\Token\StdOAuth2Token;
 use phpbb\auth\provider\oauth\token_storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/phpbb_not_a_token.php';
 
@@ -66,9 +67,7 @@ class phpbb_auth_provider_oauth_token_storage_test extends phpbb_database_test_c
 		);
 	}
 
-	/**
-	* @dataProvider retrieveAccessToken_data
-	*/
+	#[DataProvider('retrieveAccessToken_data')]
 	public function test_retrieveAccessToken($cache_token, $exception)
 	{
 		if ($cache_token)
@@ -116,9 +115,7 @@ class phpbb_auth_provider_oauth_token_storage_test extends phpbb_database_test_c
 		$this->assertEquals($expected_token, $stored_token);
 	}
 
-	/**
-	* @dataProvider retrieveAccessToken_data
-	*/
+	#[DataProvider('retrieveAccessToken_data')]
 	public function test_retrieve_access_token_by_session($cache_token, $exception)
 	{
 		if ($cache_token)
@@ -174,9 +171,7 @@ class phpbb_auth_provider_oauth_token_storage_test extends phpbb_database_test_c
 		);
 	}
 
-	/**
-	* @dataProvider hasAccessToken_data
-	*/
+	#[DataProvider('hasAccessToken_data')]
 	public function test_hasAccessToken($token, $expected)
 	{
 		if ($token)
@@ -188,9 +183,7 @@ class phpbb_auth_provider_oauth_token_storage_test extends phpbb_database_test_c
 		$this->assertEquals($expected, $has_access_token);
 	}
 
-	/**
-	* @dataProvider hasAccessToken_data
-	*/
+	#[DataProvider('hasAccessToken_data')]
 	public function test_has_access_token_by_session($token, $expected)
 	{
 		if ($token)

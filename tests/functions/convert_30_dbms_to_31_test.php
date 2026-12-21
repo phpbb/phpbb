@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_convert_30_dbms_to_31_test extends phpbb_test_case
 {
 	public static function convert_30_dbms_to_31_data()
@@ -24,9 +26,7 @@ class phpbb_convert_30_dbms_to_31_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider convert_30_dbms_to_31_data
-	*/
+	#[DataProvider('convert_30_dbms_to_31_data')]
 	public function test_convert_30_dbms_to_31($input)
 	{
 		$expected = "phpbb\\db\\driver\\$input";

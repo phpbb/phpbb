@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class exception_listener_test extends phpbb_test_case
 {
 	public static function phpbb_exception_data()
@@ -66,9 +68,7 @@ class exception_listener_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider phpbb_exception_data
-	 */
+	#[DataProvider('phpbb_exception_data')]
 	public function test_phpbb_exception($is_ajax, $exception, $expected)
 	{
 		$request = \Symfony\Component\HttpFoundation\Request::create('test.php', 'GET', array(), array(), array(), $is_ajax ? array('HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest') : array());

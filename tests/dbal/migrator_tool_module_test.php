@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/ext/foo/bar/acp/acp_test_info.php';
 require_once __DIR__ . '/ext/foo/bar/ucp/ucp_test_info.php';
 
@@ -181,9 +183,7 @@ class phpbb_dbal_migrator_tool_module_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider exists_data_acp
-	*/
+	#[DataProvider('exists_data_acp')]
 	public function test_exists_acp($parent, $module, $lazy, $expected)
 	{
 		$this->assertEquals($expected, $this->tool->exists('acp', $parent, $module, $lazy));
@@ -314,9 +314,7 @@ class phpbb_dbal_migrator_tool_module_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider exists_data_ucp
-	*/
+	#[DataProvider('exists_data_ucp')]
 	public function test_exists_ucp($parent, $module, $lazy, $expected)
 	{
 		$this->assertEquals($expected, $this->tool->exists('ucp', $parent, $module, $lazy));

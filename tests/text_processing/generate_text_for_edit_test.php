@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_generate_text_for_edit_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider get_legacy_tests
-	*/
+	#[DataProvider('get_legacy_tests')]
 	public function test_legacy($original, $expected, $uid = '', $flags = 0)
 	{
 		global $cache, $user, $phpbb_dispatcher;
@@ -55,9 +55,7 @@ class phpbb_text_processing_generate_text_for_edit_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_text_formatter_tests
-	*/
+	#[DataProvider('get_text_formatter_tests')]
 	public function test_text_formatter($original, $expected)
 	{
 		global $phpbb_dispatcher;

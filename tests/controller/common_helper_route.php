@@ -12,6 +12,7 @@
 */
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 abstract class phpbb_controller_common_helper_route extends phpbb_database_test_case
 {
@@ -199,9 +200,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	* @dataProvider helper_url_data_no_rewrite()
-	*/
+	#[DataProvider('helper_url_data_no_rewrite')]
 	public function test_helper_url_no_rewrite($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -242,9 +241,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		];
 	}
 
-	/**
-	* @dataProvider helper_url_data_index()
-	*/
+	#[DataProvider('helper_url_data_index')]
 	public function test_helper_url_index($enable_mod_rewrite, $with_style, $params, $expected, $description)
 	{
 		global $_EXTRA_URL;
@@ -324,9 +321,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	* @dataProvider helper_url_data_with_rewrite()
-	*/
+	#[DataProvider('helper_url_data_with_rewrite')]
 	public function test_helper_url_with_rewrite($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -387,9 +382,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	* @dataProvider helper_url_data_absolute()
-	*/
+	#[DataProvider('helper_url_data_absolute')]
 	public function test_helper_url_absolute($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -450,9 +443,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	* @dataProvider helper_url_data_relative_path()
-	*/
+	#[DataProvider('helper_url_data_relative_path')]
 	public function test_helper_url_relative_path($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -513,9 +504,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	* @dataProvider helper_url_data_network()
-	*/
+	#[DataProvider('helper_url_data_network')]
 	public function test_helper_url_network($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -576,9 +565,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	 * @dataProvider helper_url_data_absolute_with_rewrite()
-	 */
+	#[DataProvider('helper_url_data_absolute_with_rewrite')]
 	public function test_helper_url_absolute_with_rewrite($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -636,9 +623,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	 * @dataProvider helper_url_data_relative_path_with_rewrite()
-	 */
+	#[DataProvider('helper_url_data_relative_path_with_rewrite')]
 	public function test_helper_url_relative_path_with_rewrite($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -699,9 +684,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 		);
 	}
 
-	/**
-	 * @dataProvider helper_url_data_network_with_rewrite()
-	 */
+	#[DataProvider('helper_url_data_network_with_rewrite')]
 	public function test_helper_url_network_with_rewrite($route, $params, $is_amp, $session_id, $expected, $description)
 	{
 		$mock_container = new phpbb_mock_container_builder();
@@ -742,9 +725,7 @@ abstract class phpbb_controller_common_helper_route extends phpbb_database_test_
 			array(true, true, 'my_server', 443, '/my/board', 'http://', UrlGeneratorInterface::RELATIVE_PATH, 'foo'),		);
 	}
 
-	/**
-	 * @dataProvider helper_url_data_force_server_vars()
-	 */
+	#[DataProvider('helper_url_data_force_server_vars')]
 	public function test_helper_url_force_server_vars($enable_mod_rewrite, $force_server_vars, $server_name, $server_port, $script_path, $server_protocol, $type, $expected)
 	{
 		$this->config = new \phpbb\config\config(array(

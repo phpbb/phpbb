@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_acp.php';
 
 class phpbb_functions_acp_validate_config_vars_test extends phpbb_test_case
@@ -74,9 +76,7 @@ class phpbb_functions_acp_validate_config_vars_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_config_vars_fit_data
-	*/
+	#[DataProvider('validate_config_vars_fit_data')]
 	public function test_validate_config_vars_fit($test_data, $cfg_array)
 	{
 		$phpbb_error = array();
@@ -176,9 +176,7 @@ class phpbb_functions_acp_validate_config_vars_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_config_vars_error_data
-	*/
+	#[DataProvider('validate_config_vars_error_data')]
 	public function test_validate_config_vars_error($test_data, $cfg_array, $expected)
 	{
 		$phpbb_error = array();

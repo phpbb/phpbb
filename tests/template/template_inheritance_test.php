@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/template_test_case_with_tree.php';
 
 class phpbb_template_template_inheritance_test extends phpbb_template_template_test_case_with_tree
@@ -49,9 +51,7 @@ class phpbb_template_template_inheritance_test extends phpbb_template_template_t
 		);
 	}
 
-	/**
-	* @dataProvider template_data
-	*/
+	#[DataProvider('template_data')]
 	public function test_template($name, $file, array $vars, array $block_vars, array $destroy, $expected)
 	{
 		$this->run_template($file, $vars, $block_vars, $destroy, $expected);

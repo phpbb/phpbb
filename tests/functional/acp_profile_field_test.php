@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_acp_profile_field_test extends phpbb_functional_test_case
 {
 	protected function setUp(): void
@@ -46,9 +47,7 @@ class phpbb_functional_acp_profile_field_test extends phpbb_functional_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_add_profile_field
-	 */
+	#[DataProvider('data_add_profile_field')]
 	public function test_add_profile_field($type, $page1_settings)
 	{
 		// Custom profile fields page

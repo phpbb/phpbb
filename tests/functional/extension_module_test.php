@@ -10,11 +10,12 @@
 * the docs/CREDITS.txt file.
 *
 */
+
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/../../phpBB/includes/acp/acp_modules.php';
 
-/**
-* @group functional
-*/
+#[Group('functional')]
 class phpbb_functional_extension_module_test extends phpbb_functional_test_case
 {
 	private static $helper;

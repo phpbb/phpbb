@@ -11,11 +11,13 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * Reports of posts the moderator can not see are not listed
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test_case
 {
 	const MODERATOR = 'report-moderator';
@@ -89,9 +91,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		return $data;
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_report_notifications($data)
 	{
 		// Moderators without m_approve are not notified about reports of unapproved posts
@@ -99,9 +99,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->assertFalse($this->has_report_notification($data['user_id'], $data['posts']['unapproved']));
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_reports_list($data)
 	{
 		$this->add_lang('mcp');
@@ -123,9 +121,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_reports_all_forums_with_local_m_approve($data)
 	{
 		$this->add_lang('acp/permissions');
@@ -157,9 +153,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_mcp_front_reports($data)
 	{
 		$this->add_lang('mcp');
@@ -174,9 +168,7 @@ class phpbb_functional_mcp_reports_visibility_test extends phpbb_functional_test
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_reports_list_with_m_approve($data)
 	{
 		$this->add_lang('acp/permissions');

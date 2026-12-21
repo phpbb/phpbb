@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/nestedset_forum_base.php';
 
 class pphpbb_tests_tree_nestedset_forum_test extends phpbb_tests_tree_nestedset_forum_base
@@ -36,9 +38,7 @@ class pphpbb_tests_tree_nestedset_forum_test extends phpbb_tests_tree_nestedset_
 		);
 	}
 
-	/**
-	* @dataProvider forum_constructor_data
-	*/
+	#[DataProvider('forum_constructor_data')]
 	public function test_forum_constructor($expected)
 	{
 		$result = $this->db->sql_query('SELECT forum_id, parent_id, left_id, right_id
@@ -109,9 +109,7 @@ class pphpbb_tests_tree_nestedset_forum_test extends phpbb_tests_tree_nestedset_
 		);
 	}
 
-	/**
-	* @dataProvider get_sql_where_data
-	*/
+	#[DataProvider('get_sql_where_data')]
 	public function test_get_sql_where($sql_query, $operator, $column_prefix, $expected)
 	{
 		$result = $this->db->sql_query(sprintf($sql_query, $this->set->get_sql_where($operator, $column_prefix)));

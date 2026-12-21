@@ -12,6 +12,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_upload_imagesize_test extends \phpbb_test_case
 {
 	/** @var \FastImageSize\FastImageSize */
@@ -77,9 +79,7 @@ class phpbb_upload_imagesize_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_get_imagesize
-	 */
+	#[DataProvider('data_get_imagesize')]
 	public function test_get_imagesize($file, $mime_type, $expected)
 	{
 		$this->assertEquals($expected, $this->imagesize->getImageSize($this->path . $file, $mime_type));

@@ -11,11 +11,13 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/common_groups_test_case.php';
 
-/**
-* @group functional
-*/
+#[Group('functional')]
 class phpbb_functional_acp_groups_test extends phpbb_functional_common_groups_test_case
 {
 	protected $form_data;
@@ -73,9 +75,7 @@ class phpbb_functional_acp_groups_test extends phpbb_functional_common_groups_te
 		);
 	}
 
-	/**
-	* @dataProvider acp_group_test_data
-	*/
+	#[DataProvider('acp_group_test_data')]
 	public function test_acp_groups_teampage($group_id, $tick_legend, $tick_teampage)
 	{
 		$this->group_manage_login();
@@ -167,9 +167,7 @@ class phpbb_functional_acp_groups_test extends phpbb_functional_common_groups_te
 		$this->assertEquals(GROUP_OPEN, $this->get_group_type($this->get_group_id('acp-group-type-group')));
 	}
 
-	/**
-	 * @depends test_acp_groups_create_special_group
-	 */
+	#[Depends('test_acp_groups_create_special_group')]
 	public function test_acp_groups_change_to_special_group()
 	{
 		$this->group_manage_login();

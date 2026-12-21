@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_language_select_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -84,9 +86,7 @@ class phpbb_functions_language_select_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	* @dataProvider language_select_data
-	*/
+	#[DataProvider('language_select_data')]
 	public function test_language_select($default, $expected)
 	{
 		global $db;

@@ -14,6 +14,7 @@
 use phpbb\db\driver\driver_interface;
 use phpbb\request\request_interface;
 use phpbb\user;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_download_download_allowed_test extends phpbb_test_case
 {
@@ -387,9 +388,7 @@ class phpbb_download_download_allowed_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider download_allowed_data
-	 */
+	#[DataProvider('download_allowed_data')]
 	public function test_download_allowed(array $config_vars, $referer, $host, array $db_rows, $expected, $message)
 	{
 		// Build the sequence of sql_fetchrow return values: each row followed

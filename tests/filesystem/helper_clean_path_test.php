@@ -12,6 +12,7 @@
 */
 
 use phpbb\filesystem\helper as filesystem_helper;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_filesystem_helper_clean_path_test extends phpbb_test_case
 {
@@ -42,9 +43,7 @@ class phpbb_filesystem_helper_clean_path_test extends phpbb_test_case
 		yield ['one/two/three/../../four', 'one/four'];
 	}
 
-	/**
-	* @dataProvider clean_path_data
-	*/
+	#[DataProvider('clean_path_data')]
 	public function test_clean_path($input, $expected)
 	{
 		$this->assertEquals($expected, filesystem_helper::clean_path($input));

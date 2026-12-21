@@ -11,9 +11,10 @@
  *
  */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_switch_permissions_test extends phpbb_functional_test_case
 {
 	private const TEST_USER = 'switch-permissions-test';
@@ -68,9 +69,7 @@ class phpbb_functional_switch_permissions_test extends phpbb_functional_test_cas
 		);
 	}
 
-	/**
-	 * @depends test_switch_permissions_acp
-	 */
+	#[Depends('test_switch_permissions_acp')]
 	public function test_switch_permissions_ucp()
 	{
 		$sql = 'SELECT user_id

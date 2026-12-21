@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/acp/acp_board.php';
 require_once __DIR__ . '/auth_provider/invalid.php';
 require_once __DIR__ . '/auth_provider/valid.php';
@@ -78,9 +80,7 @@ class phpbb_acp_board_select_auth_method_test extends phpbb_test_case
 		$this->acp_board = new acp_board();
 	}
 
-	/**
-	* @dataProvider select_auth_method_data
-	*/
+	#[DataProvider('select_auth_method_data')]
 	public function test_select_auth_method($selected, $expected)
 	{
 		$this->assertEquals($expected, $this->acp_board->select_auth_method($selected));

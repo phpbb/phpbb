@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_wrapper_version_compare_test extends phpbb_test_case
 {
 	public function test_two_parameters()
@@ -79,9 +81,7 @@ class phpbb_wrapper_version_compare_test extends phpbb_test_case
 		}
 	}
 
-	/**
-	* @dataProvider equality_test_data
-	*/
+	#[DataProvider('equality_test_data')]
 	public function test_equality($version1, $version2)
 	{
 		$this->assertEquals(
@@ -105,9 +105,7 @@ class phpbb_wrapper_version_compare_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider alpha_beta_test_data
-	*/
+	#[DataProvider('alpha_beta_test_data')]
 	public function test_alpha_beta($expected, $version1, $version2)
 	{
 		$this->assertEquals(

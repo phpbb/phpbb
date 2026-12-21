@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_make_clickable_email_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -205,18 +207,14 @@ class phpbb_functions_make_clickable_email_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_test_make_clickable_email_positive
-	 */
+	#[DataProvider('data_test_make_clickable_email_positive')]
 	public function test_email_matching_positive($email, $expected)
 	{
 		global $config, $user, $request, $symfony_request;
 		$this->assertSame($expected, make_clickable($email));
 	}
 
-	/**
-	 * @dataProvider data_test_make_clickable_email_negative
-	 */
+	#[DataProvider('data_test_make_clickable_email_negative')]
 	public function test_email_matching_negative($email, $expected = null)
 	{
 		global $config, $user, $request, $symfony_request;

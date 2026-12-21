@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_installer_database_helper_test extends phpbb_test_case
 {
 	/**
@@ -28,9 +30,8 @@ class phpbb_installer_database_helper_test extends phpbb_test_case
 	/**
 	 * @param string	$input
 	 * @param string	$expected
-	 *
-	 * @dataProvider	comment_string_provider
 	 */
+	#[DataProvider('comment_string_provider')]
 	public function test_remove_comments($input, $expected)
 	{
 		$this->assertEquals($expected, $this->database_helper->remove_comments($input));
@@ -40,9 +41,8 @@ class phpbb_installer_database_helper_test extends phpbb_test_case
 	 * @param array		$expected
 	 * @param string	$sql
 	 * @param string	$delimiter
-	 *
-	 * @dataProvider	sql_file_string_provider
 	 */
+	#[DataProvider('sql_file_string_provider')]
 	public function test_split_sql($expected, $sql, $delimiter)
 	{
 		$this->assertEquals($expected, $this->database_helper->split_sql_file($sql, $delimiter));
@@ -51,9 +51,8 @@ class phpbb_installer_database_helper_test extends phpbb_test_case
 	/**
 	 * @param bool|array	$expected
 	 * @param string		$test_string
-	 *
-	 * @dataProvider	prefix_test_case_provider
 	 */
+	#[DataProvider('prefix_test_case_provider')]
 	public function test_validate_table_prefix($expected, $test_string)
 	{
 		$db_helper_mock = $this->getMockBuilder('\phpbb\install\helper\database')

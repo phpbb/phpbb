@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_tickets_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider get_tickets_data
-	*/
+	#[DataProvider('get_tickets_data')]
 	public function test_tickets($ticket_id, $original, $expected, $fixture, $before_assert, $after_assert)
 	{
 		global $phpbb_container;

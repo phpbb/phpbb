@@ -8,6 +8,7 @@ use phpbb\ban\exception\no_valid_emails_exception;
 use phpbb\ban\exception\no_valid_ips_exception;
 use phpbb\ban\exception\no_valid_users_exception;
 use phpbb\ban\exception\type_not_found_exception;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/../test_framework/phpbb_session_test_case.php';
 
@@ -162,9 +163,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_check_ban
-	 */
+	#[DataProvider('data_check_ban')]
 	public function test_check_ban($user_data, $expected)
 	{
 		$this->assertEquals($expected, $this->ban_manager->check($user_data));
@@ -270,9 +269,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_bans
-	 */
+	#[DataProvider('data_get_bans')]
 	public function test_get_bans($ban_type, $expected, $expected_exception = false)
 	{
 		if ($expected_exception !== false)
@@ -332,9 +329,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_ban_end
-	 */
+	#[DataProvider('data_get_ban_end')]
 	public function test_get_ban_end($expected, $ban_start, $length, $end_date = '', $expected_exception = false)
 	{
 		if ($expected_exception)
@@ -586,9 +581,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_test_ban
-	 */
+	#[DataProvider('data_test_ban')]
 	public function test_ban($mode, $items, $start, $end, $reason, $display_reason, $expected, $expected_exception = '')
 	{
 		if ($expected_exception)
@@ -660,9 +653,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_test_unban
-	 */
+	#[DataProvider('data_test_unban')]
 	public function test_unban($mode, $items, $expected, $expected_exception = '')
 	{
 		if ($expected_exception)
@@ -730,9 +721,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_ban_message
-	 */
+	#[DataProvider('data_get_ban_message')]
 	public function test_get_ban_message($ban_row, $ban_triggered_by, $contact_link, $expected)
 	{
 		$this->assertEquals($expected, $this->ban_manager->get_ban_message($ban_row, $ban_triggered_by, $contact_link));

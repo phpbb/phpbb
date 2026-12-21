@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once(__DIR__ . '/../../phpBB/includes/functions_posting.php');
 
 class phpbb_attachment_upload_test extends \phpbb_database_test_case
@@ -212,9 +214,7 @@ class phpbb_attachment_upload_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_upload
-	 */
+	#[DataProvider('data_upload')]
 	public function test_upload($form_name, $forum_id, $local, $filedata, $expected)
 	{
 		$filedata = $this->upload->upload($form_name, $forum_id, $local, '', false, $filedata);
@@ -359,9 +359,7 @@ class phpbb_attachment_upload_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_image_upload
-	 */
+	#[DataProvider('data_image_upload')]
 	public function test_image_upload($is_image, $plupload_active, $config_data, $expected)
 	{
 		$filespec = $this->getMockBuilder('\phpbb\files\filespec_storage')

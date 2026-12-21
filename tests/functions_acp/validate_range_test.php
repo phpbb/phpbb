@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_acp.php';
 
 class phpbb_functions_acp_validate_range_test extends phpbb_test_case
@@ -60,9 +62,7 @@ class phpbb_functions_acp_validate_range_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_range_data_fit
-	*/
+	#[DataProvider('validate_range_data_fit')]
 	public function test_validate_range_fit($test_data)
 	{
 		$phpbb_error = array();
@@ -95,9 +95,7 @@ class phpbb_functions_acp_validate_range_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_range_data_too_low
-	*/
+	#[DataProvider('validate_range_data_too_low')]
 	public function test_validate_range_too_low($test_data)
 	{
 		$phpbb_error = array();
@@ -130,9 +128,7 @@ class phpbb_functions_acp_validate_range_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_range_data_too_big
-	*/
+	#[DataProvider('validate_range_data_too_big')]
 	public function test_validate_range_too_big($test_data)
 	{
 		$phpbb_error = array();
@@ -154,9 +150,7 @@ class phpbb_functions_acp_validate_range_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_range_data_too_long
-	*/
+	#[DataProvider('validate_range_data_too_long')]
 	public function test_validate_range_too_long($test_data)
 	{
 		$phpbb_error = array();

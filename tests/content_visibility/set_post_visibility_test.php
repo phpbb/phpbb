@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_admin.php';
 require_once __DIR__ . '/../../phpBB/includes/functions_posting.php';
 
@@ -111,9 +113,7 @@ class phpbb_content_visibility_set_post_visibility_test extends phpbb_database_t
 		);
 	}
 
-	/**
-	* @dataProvider set_post_visibility_data
-	*/
+	#[DataProvider('set_post_visibility_data')]
 	public function test_set_post_visibility($visibility, $post_id, $topic_id, $forum_id, $user_id, $time, $reason, $is_starter, $is_latest, $expected, $expected_topic)
 	{
 		global $cache, $db, $auth, $phpbb_dispatcher, $phpbb_root_path, $phpEx;
@@ -173,9 +173,7 @@ class phpbb_content_visibility_set_post_visibility_test extends phpbb_database_t
 		);
 	}
 
-	/**
-	* @dataProvider set_post_soft_deleted_data
-	*/
+	#[DataProvider('set_post_soft_deleted_data')]
 	public function test_set_post_soft_deleted($post_id, $topic_id, $forum_id, $user_id, $time, $reason, $is_starter, $is_latest, $expected)
 	{
 		global $cache, $db, $auth, $phpbb_dispatcher, $phpbb_root_path, $phpEx;

@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/message_parser.php';
 
 class phpbb_functions_content_phpbb_format_quote_test extends phpbb_test_case
@@ -42,9 +44,7 @@ class phpbb_functions_content_phpbb_format_quote_test extends phpbb_test_case
 	}
 
 
-	/**
-	 * @dataProvider data_phpbb_format_quote
-	 */
+	#[DataProvider('data_phpbb_format_quote')]
 	public function test_phpbb_format_quote($bbcode_status, $quote_attributes, $message, $message_link, $expected)
 	{
 		$text_formatter_utils = new \phpbb\textformatter\s9e\utils();

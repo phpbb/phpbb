@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_notification_user_list_trim_test extends phpbb_database_test_case
 {
 	protected $notification;
@@ -135,9 +137,7 @@ class phpbb_notification_user_list_trim_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider user_list_trim_data
-	*/
+	#[DataProvider('user_list_trim_data')]
 	public function test_user_list_trim($data, $expected_result)
 	{
 		$data = array('notification_data' => serialize($data));

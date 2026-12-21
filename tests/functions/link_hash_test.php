@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_link_hash_test extends phpbb_test_case
 {
 	/** @var \phpbb\user */
@@ -38,9 +40,7 @@ class phpbb_functions_link_hash_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_link_hash
-	 */
+	#[DataProvider('data_link_hash')]
 	public function test_link_hash($input, $expected)
 	{
 		// Generate link hash

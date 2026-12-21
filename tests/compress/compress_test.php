@@ -11,6 +11,9 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_admin.php';
 require_once __DIR__ . '/../../phpBB/includes/functions_compress.php';
 
@@ -129,9 +132,7 @@ class phpbb_compress_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider tar_archive_list
-	 */
+	#[DataProvider('tar_archive_list')]
 	public function test_extract_tar($filename, $type, $extensions)
 	{
 		$this->check_extensions($extensions);
@@ -147,10 +148,8 @@ class phpbb_compress_test extends phpbb_test_case
 		$this->valid_extraction();
 	}
 
-	/**
-	 * @depends test_extract_tar
-	 * @dataProvider tar_archive_list
-	 */
+	#[Depends('test_extract_tar')]
+	#[DataProvider('tar_archive_list')]
 	public function test_compress_tar($filename, $type, $extensions)
 	{
 		$this->check_extensions($extensions);
@@ -167,9 +166,7 @@ class phpbb_compress_test extends phpbb_test_case
 		$this->valid_extraction($this->conflicts);
 	}
 
-	/**
-	 * @depends test_extract_zip
-	 */
+	#[Depends('test_extract_zip')]
 	public function test_compress_zip()
 	{
 		$this->check_extensions(array('zlib'));

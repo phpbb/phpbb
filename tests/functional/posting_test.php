@@ -11,9 +11,12 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestDox;
+use PHPUnit\Framework\Attributes\Ticket;
+
+#[Group('functional')]
 class phpbb_functional_posting_test extends phpbb_functional_test_case
 {
 	public function test_post_new_topic()
@@ -99,9 +102,7 @@ class phpbb_functional_posting_test extends phpbb_functional_test_case
 		$this->assertStringContainsString('Edited post', $crawler->filter("#post_content{$post_id} .content")->text());
 	}
 
-	/**
-	* @testdox max_quote_depth is applied to the text populating the posting form
-	*/
+	#[TestDox('max_quote_depth is applied to the text populating the posting form')]
 	public function test_quote_depth_form()
 	{
 		$text = '0[quote]1[quote]2[/quote]1[/quote]0';
@@ -129,9 +130,7 @@ class phpbb_functional_posting_test extends phpbb_functional_test_case
 		}
 	}
 
-	/**
-	* @testdox max_quote_depth is applied to the submitted text
-	*/
+	#[TestDox('max_quote_depth is applied to the submitted text')]
 	public function test_quote_depth_submit()
 	{
 		$text = 'depth:0[quote]depth:1[quote]depth:2[quote]depth:3[/quote][/quote][/quote]';
@@ -281,9 +280,7 @@ class phpbb_functional_posting_test extends phpbb_functional_test_case
 		);
 	}
 
-	/**
-	* @ticket PHPBB3-10628
-	*/
+	#[Ticket('PHPBB3-10628')]
 	public function test_www_links_preview()
 	{
 		$text = 'www.example.org';
@@ -358,9 +355,7 @@ class phpbb_functional_posting_test extends phpbb_functional_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider nonexistent_post_id_data
-	 */
+	#[DataProvider('nonexistent_post_id_data')]
 	public function test_nonexistent_post_id($mode, $nonexistent_post_id)
 	{
 		$this->add_lang('posting');

@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/base.php';
 
-/**
-* @group functional
-*/
+#[Group('functional')]
 class phpbb_functional_search_mysql_test extends phpbb_functional_search_base
 {
 	protected $search_backend = 'phpbb\search\backend\fulltext_mysql';
