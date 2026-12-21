@@ -12,6 +12,7 @@
 */
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
 
 require_once __DIR__ . '/driver/foobar.php';
 require_once __DIR__ . '/driver/barfoo.php';
@@ -380,9 +381,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		}
 	}
 
-	/**
-	 * @dependsOn test_handle_avatar_delete
-	 */
+	#[Depends('test_handle_avatar_delete')]
 	public function test_user_group_avatar_deleted()
 	{
 		$sql = 'SELECT * FROM ' . USERS_TABLE . '
