@@ -50,7 +50,7 @@
 	-->
 	<target name="composer">
 		<exec dir="phpBB"
-			command="php ../composer.phar install --ignore-platform-reqs"
+			command="php ../composer install --ignore-platform-reqs"
 			checkreturn="true"
 			passthru="true" />
 	</target>
@@ -289,23 +289,24 @@
 					<not><isset property="skip-composer" /></not>
 					<then>
 						<exec dir="."
-							command="git ls-tree ${revision} composer.phar"
+							command="git ls-tree ${revision} composer"
 							checkreturn="true"
 							outputProperty='composer-ls-tree-output' />
 						<if>
 							<equals arg1="${composer-ls-tree-output}" arg2="" trim="true" />
 							<then>
-								<fail message="There are composer dependencies, but composer.phar is missing." />
+								<fail message="There are composer dependencies, but the composer wrapper is missing." />
 							</then>
 							<else>
-								<!-- Export the phar, install dependencies, delete phar. -->
+								<!-- Export the wrapper, install dependencies, delete wrapper and phar. -->
 								<exec dir="."
-									command="git archive ${revision} composer.phar | tar -xf - -C ${dir}"
+									command="git archive ${revision} composer | tar -xf - -C ${dir}"
 									checkreturn="true" />
 								<exec dir="${dir}"
-									command="php composer.phar install --no-dev --optimize-autoloader --ignore-platform-reqs"
+									command="php composer install --no-dev --optimize-autoloader --ignore-platform-reqs"
 									checkreturn="true"
 									passthru="true" />
+								<delete file="${dir}/composer" />
 								<delete file="${dir}/composer.phar" />
 
 								<phingcall target="clean-vendor-dir">
