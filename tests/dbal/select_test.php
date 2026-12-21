@@ -479,7 +479,7 @@ class phpbb_dbal_select_test extends phpbb_database_test_case
 	{
 		$db = $this->new_dbal();
 
-		if ($db->get_sql_layer() !== 'mssqlnative')
+		if (!in_array($db->get_sql_layer(), ['mssqlnative', 'mssql_odbc'], true))
 		{
 			$this->markTestSkipped('PHPBB3-17794 fix test only applies to MS SQL');
 		}
