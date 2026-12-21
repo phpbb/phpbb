@@ -314,8 +314,8 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 	{
 		$user = array(
 			'username'	=> 'foobar',
-			'user_type'
-			);
+			'user_type'	=> USER_NORMAL,
+		);
 		$this->request->expects($this->once())
 			->method('server')
 			->with('REMOTE_USER')
@@ -328,7 +328,7 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 	{
 		$user = array(
 			'username'	=> 'foobar',
-			'user_type'
+			'user_type'	=> USER_NORMAL,
 		);
 		$this->request->expects($this->exactly(2))
 			->method('server')
