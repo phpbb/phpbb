@@ -883,18 +883,23 @@ switch ($mode)
 			}
 		}
 
-		$first_char = $request->variable('first_char', '');
+		$first_char = $request->variable('first_char', '', true);
+
+		// The language pack defines the letters offered for filtering.
+		// Translations which do not define them yet fall back to A-Z.
+		$alphabet = $phpbb_container->get('language')->lang_raw('MEMBERLIST_ALPHABET');
+		$alphabet = is_array($alphabet) ? $alphabet : range('A', 'Z');
 
 		if ($first_char == 'other')
 		{
-			for ($i = 97; $i < 123; $i++)
+			foreach ($alphabet as $letter)
 			{
-				$sql_where .= ' AND u.username_clean NOT ' . $db->sql_like_expression(chr($i) . $db->get_any_char());
+				$sql_where .= ' AND u.username_clean NOT ' . $db->sql_like_expression(utf8_clean_string($letter) . $db->get_any_char());
 			}
 		}
-		else if ($first_char)
+		else if ($first_char != '')
 		{
-			$sql_where .= ' AND u.username_clean ' . $db->sql_like_expression(substr($first_char, 0, 1) . $db->get_any_char());
+			$sql_where .= ' AND u.username_clean ' . $db->sql_like_expression(utf8_clean_string(mb_substr($first_char, 0, 1)) . $db->get_any_char());
 		}
 
 		// Are we looking at a usergroup? If so, fetch additional info
@@ -1081,7 +1086,7 @@ switch ($mode)
 			'active'		=> array('active', ''),
 			'count'			=> ($request->variable('count', '') !== '') ? array('count', 0) : array('count', ''),
 			'ip'			=> array('ip', ''),
-			'first_char'	=> array('first_char', ''),
+			'first_char'	=> array('first_char', '', true),
 		);
 
 		$u_first_char_params = array();
@@ -1119,11 +1124,11 @@ switch ($mode)
 		$u_first_char_params = implode('&amp;', $u_first_char_params);
 		$u_first_char_params .= ($u_first_char_params) ? '&amp;' : '';
 
-		$first_characters = array();
+		$first_characters = [];
 		$first_characters[''] = $user->lang['ALL'];
-		for ($i = 97; $i < 123; $i++)
+		foreach ($alphabet as $letter)
 		{
-			$first_characters[chr($i)] = chr($i - 32);
+			$first_characters[mb_strtolower($letter)] = $letter;
 		}
 		$first_characters['other'] = $user->lang['OTHER'];
 
@@ -1134,8 +1139,8 @@ switch ($mode)
 			$first_char_block_vars[] = [
 				'DESC'			=> $desc,
 				'VALUE'			=> $char,
-				'S_SELECTED'	=> ($first_char == $char) ? true : false,
-				'U_SORT'		=> append_sid("{$phpbb_root_path}memberlist.$phpEx", $u_first_char_params . 'first_char=' . $char) . '#memberlist',
+				'S_SELECTED'	=> $first_char == $char,
+				'U_SORT'		=> append_sid("{$phpbb_root_path}memberlist.$phpEx", $u_first_char_params . 'first_char=' . urlencode($char)) . '#memberlist',
 			];
 		}
 
@@ -1145,7 +1150,7 @@ switch ($mode)
 		 * @event core.memberlist_modify_sort_pagination_params
 		 * @var array	sort_params				Array with URL parameters for sorting
 		 * @var array	params					Array with URL parameters for pagination
-		 * @var array	first_characters		Array that maps each letter in a-z, 'other' and the empty string to their display representation
+		 * @var array	first_characters		Array that maps each letter of the language's alphabet, 'other' and the empty string to their display representation
 		 * @var string	u_first_char_params		Concatenated URL parameters for first character search links
 		 * @var array	first_char_block_vars	Template block variables for each first character
 		 * @var int		total_users				Total number of users found in this search
