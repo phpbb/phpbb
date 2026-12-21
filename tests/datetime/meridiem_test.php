@@ -23,7 +23,6 @@ class phpbb_datetime_meridiem_test extends phpbb_test_case
 
 		// Date formats are cached per language name, start with an empty cache for every test
 		$reflection = new ReflectionProperty('\phpbb\datetime', 'format_cache');
-		$reflection->setAccessible(true);
 		$reflection->setValue(null, array());
 	}
 

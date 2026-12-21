@@ -143,7 +143,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 			array('6f9e2a1899', false, 'foobar', array('login_name' => 'test')),
 			array('ae2fc75e20ee25d4520766788fbc96ae', false, 'fööbar'),
 			array('$CP$ae2fc75e20ee25d4520766788fbc96ae', false, 'fööbar'),
-			array('$CP$ae2fc75e20ee25d4520766788fbc96ae', true, utf8_decode('fööbar')), // md5_phpbb2
+			array('$CP$ae2fc75e20ee25d4520766788fbc96ae', true, mb_convert_encoding('fööbar', 'ISO-8859-1', 'UTF-8')), // md5_phpbb2
 			array('b86ee7e24008bfd2890dcfab1ed31333', false, 'foobar', array('user_passwd_salt' => 'yeOtfFO6')),
 			array('$CP$b86ee7e24008bfd2890dcfab1ed31333', true, 'foobar', array('user_passwd_salt' => 'yeOtfFO6')), // md5_mybb
 			array('$CP$b452c54c44c588fc095d2d000935c470', true, 'foobar', array('user_passwd_salt' => '9^F')), // md5_vb

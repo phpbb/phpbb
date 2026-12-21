@@ -289,7 +289,6 @@ class phpbb_cron_task_core_version_check_test extends phpbb_test_case
 
 		$task = $this->get_task();
 		$notify_admins_method = new ReflectionMethod($task, 'notify_admins');
-		$notify_admins_method->setAccessible(true);
 		$notify_admins_method->invoke($task, $update_data);
 	}
 }
