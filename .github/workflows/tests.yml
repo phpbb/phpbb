@@ -549,7 +549,7 @@ jobs:
             - name: Setup environment for phpBB
               run: |
                   cd phpBB
-                  php ..\composer.phar install --no-interaction
+                  php ..\composer install --no-interaction
                   cd ..
             - name: Setup database
               run: |

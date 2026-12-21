@@ -12,7 +12,7 @@ phpBB uses the [Laravel/Homestead](https://laravel.com/docs/5.1/homestead) Vagra
 
 ```sh
 $ cd vagrant
-$ ../composer.phar install
+$ php ../composer install
 $ vagrant up
 ```
 

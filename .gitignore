@@ -42,6 +42,8 @@
 # Excludes test / dev files
 /phpunit.xml
 /.phpunit.result.cache
+/composer.phar
+/composer.*.tmp
 /phpBB/composer.phar
 /tests/phpbb_unit_tests.sqlite*
 /tests/test_config*.php
