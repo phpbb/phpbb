@@ -534,7 +534,7 @@ class phpbb_dbal_migrator_test extends phpbb_database_test_case
 		return $db_table_schema;
 	}
 
-    #[Depends('test_schema_generator')]
+	#[Depends('test_schema_generator')]
 	public function test_table_indexes(array $db_table_schema)
 	{
 		$table_keys = [];
