@@ -16,6 +16,46 @@
 */
 abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 {
+	/** @var string|null */
+	protected $saved_fulltext_native_common_thres = null;
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		// Other functional tests share the board and leave posts behind, so
+		// common word cleanup in fulltext_native::tidy() can remove test words
+		// from the index. Disable it for search tests and restore afterwards.
+		$db = $this->get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = 'fulltext_native_common_thres'";
+		$result = $db->sql_query($sql);
+		$this->saved_fulltext_native_common_thres = $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		$sql = 'UPDATE ' . CONFIG_TABLE . "
+			SET config_value = '0'
+			WHERE config_name = 'fulltext_native_common_thres'";
+		$db->sql_query($sql);
+		$this->purge_cache();
+	}
+
+	protected function tearDown(): void
+	{
+		if ($this->saved_fulltext_native_common_thres !== null)
+		{
+			$db = $this->get_db();
+			$sql = 'UPDATE ' . CONFIG_TABLE . "
+				SET config_value = '" . $db->sql_escape((string) $this->saved_fulltext_native_common_thres) . "'
+				WHERE config_name = 'fulltext_native_common_thres'";
+			$db->sql_query($sql);
+			$this->purge_cache();
+		}
+
+		parent::tearDown();
+	}
+
 	protected function assert_search_found($keywords, $posts_found, $words_highlighted, $sort_key = '')
 	{
 		$this->purge_cache();
@@ -135,8 +175,6 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->login();
 		$this->admin_login();
 
-		$this->create_search_index('\phpbb\search\fulltext_native');
-
 		$post = $this->create_topic(2, 'Test Topic 1 foosubject', 'This is a test topic posted by the barsearch testing framework.');
 		$topic_multiple_results_count1 = $this->create_topic(2, 'Test Topic for multiple search results', 'This is a test topic posted to test multiple results count.');
 		$this->create_post(2, $topic_multiple_results_count1['topic_id'], 'Re: Test Topic for multiple search results', 'This is a test post 2 posted to test multiple results count.');
@@ -181,9 +219,12 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 				$this->delete_topic($topic_list_topics['topic_id']);
 				$this->markTestSkipped("Search backend is not supported/running");
 			}
-
-			$this->create_search_index();
 		}
+
+		// Rebuild the index from scratch so stale entries left by other search
+		// backends or earlier functional tests cannot affect this test.
+		$this->delete_search_index();
+		$this->create_search_index();
 
 		$this->logout();
 
@@ -598,15 +639,26 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->assertTrue($posts_indexed > 0);
 	}
 
-	protected function delete_search_index()
+	protected function delete_search_index($backend = null)
 	{
 		$this->add_lang('acp/search');
+		$search_type = $backend ?? $this->search_backend;
+		$backend_id = '#acp_search_index_' . $search_type;
+
 		$crawler = self::request('GET', 'adm/index.php?i=acp_search&mode=index&sid=' . $this->sid);
-		$form = $crawler->selectButton($this->lang('DELETE_INDEX'))->form();
+		$backend_form = $crawler->filter($backend_id);
+
+		// The backend has no index to remove.
+		if ($backend_form->count() === 0 || $backend_form->filter('input[name="action"][value="delete"]')->count() === 0)
+		{
+			return;
+		}
+
+		$form = $backend_form->form();
 		$form_values = $form->getValues();
 		$form_values = array_merge($form_values,
 			[
-				'search_type'	=> $this->search_backend,
+				'search_type'	=> $search_type,
 				'action'		=> 'delete',
 			]
 		);
@@ -631,7 +683,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 		// Ensure search index has been actually removed
 		$crawler = self::request('GET', 'adm/index.php?i=acp_search&mode=index&sid=' . $this->sid);
-		$posts_indexed = (int) $crawler->filter('#acp_search_index_' . $this->search_backend . ' td')->reduce(
+		$posts_indexed = (int) $crawler->filter('#acp_search_index_' . $search_type . ' td')->reduce(
 			function ($node, $i) {
 				// Find the value of total posts indexed
 				return (strpos($node->text(), $this->lang('FULLTEXT_MYSQL_TOTAL_POSTS')) !== false  || strpos($node->text(), $this->lang('TOTAL_WORDS')) !== false);
