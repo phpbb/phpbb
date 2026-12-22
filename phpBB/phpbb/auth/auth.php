@@ -654,62 +654,82 @@ class auth
 		$sql_ary = array();
 
 		// Now grab group settings - non-role specific...
-		$sql_ary[] = 'SELECT ug.user_id, a.forum_id, a.auth_setting, a.auth_option_id' . $sql_opts_select . '
-			FROM ' . ACL_GROUPS_TABLE . ' a, ' . USER_GROUP_TABLE . ' ug, ' . GROUPS_TABLE . ' g' . $sql_opts_from . '
+		$sql_ary[] = 'SELECT a.group_id, a.forum_id, a.auth_setting, a.auth_option_id' . $sql_opts_select . '
+			FROM ' . ACL_GROUPS_TABLE . ' a' . $sql_opts_from . '
 			WHERE a.auth_role_id = 0 ' .
-				(($sql_opts_from) ? 'AND a.auth_option_id = ao.auth_option_id ' : '') . '
-				AND a.group_id = ug.group_id
-				AND g.group_id = ug.group_id
-				AND ug.user_pending = 0
-				AND NOT (ug.group_leader = 1 AND g.group_skip_auth = 1)
-				' . (($sql_user) ? 'AND ug.' . $sql_user : '') . "
+				(($sql_opts_from) ? 'AND a.auth_option_id = ao.auth_option_id ' : '') . "
 				$sql_forum
 				$sql_opts";
 
 		// Now grab group settings - role specific...
-		$sql_ary[] = 'SELECT ug.user_id, a.forum_id, r.auth_setting, r.auth_option_id' . $sql_opts_select . '
-			FROM ' . ACL_GROUPS_TABLE . ' a, ' . USER_GROUP_TABLE . ' ug, ' . GROUPS_TABLE . ' g, ' . ACL_ROLES_DATA_TABLE . ' r' . $sql_opts_from . '
+		$sql_ary[] = 'SELECT a.group_id, a.forum_id, r.auth_setting, r.auth_option_id' . $sql_opts_select . '
+			FROM ' . ACL_GROUPS_TABLE . ' a, ' . ACL_ROLES_DATA_TABLE . ' r' . $sql_opts_from . '
 			WHERE a.auth_role_id = r.role_id ' .
-				(($sql_opts_from) ? 'AND r.auth_option_id = ao.auth_option_id ' : '') . '
-				AND a.group_id = ug.group_id
-				AND g.group_id = ug.group_id
-				AND ug.user_pending = 0
-				AND NOT (ug.group_leader = 1 AND g.group_skip_auth = 1)
-				' . (($sql_user) ? 'AND ug.' . $sql_user : '') . "
+				(($sql_opts_from) ? 'AND r.auth_option_id = ao.auth_option_id ' : '') . "
 				$sql_forum
 				$sql_opts";
 
 		foreach ($sql_ary as $sql)
 		{
+			$group_hold_ary = array();
+
 			$result = $db->sql_query($sql);
 
 			while ($row = $db->sql_fetchrow($result))
 			{
 				$option = ($sql_opts_select) ? $row['auth_option'] : $this->acl_options['option'][$row['auth_option_id']];
+				$group_hold_ary[$row['group_id']][$row['forum_id']][$option] = $row['auth_setting'];
+			}
+			$db->sql_freeresult($result);
 
-				if (!isset($hold_ary[$row['user_id']][$row['forum_id']][$option]) || (isset($hold_ary[$row['user_id']][$row['forum_id']][$option]) && $hold_ary[$row['user_id']][$row['forum_id']][$option] != ACL_NEVER))
+			if (!count($group_hold_ary))
+			{
+				continue;
+			}
+
+			foreach (array_chunk(array_keys($group_hold_ary), 1000) as $group_ids)
+			{
+				$sql = 'SELECT ug.group_id, ug.user_id
+					FROM ' . USER_GROUP_TABLE . ' ug, ' . GROUPS_TABLE . ' g
+					WHERE ' . $db->sql_in_set('ug.group_id', $group_ids) . '
+						AND g.group_id = ug.group_id
+						AND ug.user_pending = 0
+						AND NOT (ug.group_leader = 1 AND g.group_skip_auth = 1)
+						' . (($sql_user) ? 'AND ug.' . $sql_user : '');
+				$result = $db->sql_query($sql);
+
+				while ($row = $db->sql_fetchrow($result))
 				{
-					$hold_ary[$row['user_id']][$row['forum_id']][$option] = $row['auth_setting'];
-
-					// If we detect ACL_NEVER, we will unset the flag option (within building the bitstring it is correctly set again)
-					if ($row['auth_setting'] == ACL_NEVER)
+					foreach ($group_hold_ary[$row['group_id']] as $forum_id => $option_ary)
 					{
-						$flag = substr($option, 0, strpos($option, '_') + 1);
-
-						if (isset($hold_ary[$row['user_id']][$row['forum_id']][$flag]) && $hold_ary[$row['user_id']][$row['forum_id']][$flag] == ACL_YES)
+						foreach ($option_ary as $option => $auth_setting)
 						{
-							unset($hold_ary[$row['user_id']][$row['forum_id']][$flag]);
-
-/*							if (in_array(ACL_YES, $hold_ary[$row['user_id']][$row['forum_id']]))
+							if (!isset($hold_ary[$row['user_id']][$forum_id][$option]) || $hold_ary[$row['user_id']][$forum_id][$option] != ACL_NEVER)
 							{
-								$hold_ary[$row['user_id']][$row['forum_id']][$flag] = ACL_YES;
-							}
+								$hold_ary[$row['user_id']][$forum_id][$option] = $auth_setting;
+
+								// If we detect ACL_NEVER, we will unset the flag option (within building the bitstring it is correctly set again)
+								if ($auth_setting == ACL_NEVER)
+								{
+									$flag = substr($option, 0, strpos($option, '_') + 1);
+
+									if (isset($hold_ary[$row['user_id']][$forum_id][$flag]) && $hold_ary[$row['user_id']][$forum_id][$flag] == ACL_YES)
+									{
+										unset($hold_ary[$row['user_id']][$forum_id][$flag]);
+
+/*										if (in_array(ACL_YES, $hold_ary[$row['user_id']][$forum_id]))
+										{
+											$hold_ary[$row['user_id']][$forum_id][$flag] = ACL_YES;
+										}
 */
+									}
+								}
+							}
 						}
 					}
 				}
+				$db->sql_freeresult($result);
 			}
-			$db->sql_freeresult($result);
 		}
 
 		return $hold_ary;
