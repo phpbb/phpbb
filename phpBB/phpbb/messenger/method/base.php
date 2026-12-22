@@ -346,6 +346,11 @@ abstract class base implements messenger_interface
 		/**
 		 * Event to modify the template before parsing
 		 *
+		 * For queued messages this event is triggered in the messenger job
+		 * worker (including cron), not in the original HTTP request. Event
+		 * listeners must rely only on the data stored in the job payload or
+		 * template variables prepared when the job was queued.
+		 *
 		 * @event core.modify_notification_template
 		 * @var	string	subject		The message subject
 		 * @var string	template	The (readonly) template object
@@ -360,6 +365,11 @@ abstract class base implements messenger_interface
 
 		/**
 		 * Event to modify notification message text after parsing
+		 *
+		 * For queued messages this event is triggered in the messenger job
+		 * worker (including cron), not in the original HTTP request. Event
+		 * listeners must rely only on the data stored in the job payload or
+		 * template variables prepared when the job was queued.
 		 *
 		 * @event core.modify_notification_message
 		 * @var	string	message	The message text
@@ -424,8 +434,12 @@ abstract class base implements messenger_interface
 	}
 
 	/**
-	 * Save message data to the messenger file queue
+	 * Save message data to the messenger queue
 	 *
+	 * This is a thin wrapper over the messenger job queue kept for backward
+	 * compatibility.
+	 *
+	 * @deprecated 4.0.0-a1 Use phpbb\messenger\job\queue instead.
 	 * @return void
 	 */
 	public function save_queue(): void

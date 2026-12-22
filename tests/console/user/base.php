@@ -114,14 +114,11 @@ abstract class phpbb_console_user_base extends phpbb_database_test_case
 		$core_cache_dir = $phpbb_root_path . 'cache/' . PHPBB_ENVIRONMENT . '/';
 		$phpbb_container->setParameter('core.cache_dir', $core_cache_dir);
 
-		$core_messenger_queue_file = $core_cache_dir . 'queue.' . $phpEx;
-		$phpbb_container->setParameter('core.messenger_queue_file', $core_messenger_queue_file);
-
 		$messenger_method_collection = new \phpbb\di\service_collection($phpbb_container);
 		$messenger_method_collection->add('messenger.method.email');
 		$phpbb_container->set('messenger.method_collection', $messenger_method_collection);
 
-		$messenger_queue = new \phpbb\messenger\queue($config, $phpbb_dispatcher, $messenger_method_collection, $core_messenger_queue_file);
+		$messenger_queue = new \phpbb\messenger\queue();
 		$phpbb_container->set('messenger.queue', $messenger_queue);
 
 		$request = new phpbb_mock_request;

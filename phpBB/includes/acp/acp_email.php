@@ -11,8 +11,6 @@
 *
 */
 
-use phpbb\messenger\method\messenger_interface;
-
 /**
 * @ignore
 */
@@ -149,39 +147,6 @@ class acp_email
 					trigger_error($user->lang['NO_USER'] . adm_back_link($this->u_action), E_USER_WARNING);
 				}
 
-				$i = $j = 0;
-
-				// Send with BCC
-				// Maximum number of bcc recipients
-				$max_chunk_size = (int) $config['email_max_chunk_size'];
-				$email_list = array();
-				$old_lang = $rows[0]['user_lang'];
-
-				foreach ($rows as $row)
-				{
-					if ($row['user_email'])
-					{
-						if ($i == $max_chunk_size || $row['user_lang'] != $old_lang)
-						{
-							$i = 0;
-
-							if (count($email_list))
-							{
-								$j++;
-							}
-
-							$old_lang = $row['user_lang'];
-						}
-
-						$email_list[$j][$i]['lang']		= $row['user_lang'];
-						$email_list[$j][$i]['email']	= $row['user_email'];
-						$email_list[$j][$i]['name']		= $row['username'];
-						$i++;
-					}
-				}
-
-				$errored = false;
-
 				$email_template = 'admin_send_email';
 				$template_data = [
 					'CONTACT_EMAIL' => phpbb_get_board_contact($config, $phpEx),
@@ -215,40 +180,51 @@ class acp_email
 				);
 				extract($phpbb_dispatcher->trigger_event('core.acp_email_send_before', compact($vars)));
 
-				/** @var \phpbb\di\service_collection $messenger_collection */
-				$messenger_collection = $phpbb_container->get('messenger.method_collection');
-				/** @var \phpbb\messenger\method\messenger_interface $messenger_method */
-				$messenger_method = $messenger_collection->offsetGet('messenger.method.email');
+				$use_queue = $use_queue && !empty($config['email_package_size']);
 
-				for ($i = 0, $size = count($email_list); $i < $size; $i++)
+				$errored = false;
+
+				$recipients = [];
+				foreach ($rows as $row)
 				{
-					$used_lang = $email_list[$i][0]['lang'];
-
-					$messenger_method->set_use_queue($use_queue);
-					$messenger_method->template($email_template, $used_lang);
-					$messenger_method->subject(html_entity_decode($subject, ENT_COMPAT));
-					$messenger_method->assign_vars($template_data);
-
-					for ($j = 0, $list_size = count($email_list[$i]); $j < $list_size; $j++)
+					if (!empty($row['user_email']))
 					{
-						$email_row = $email_list[$i][$j];
-						if (count($email_list[$i]) == 1)
-						{
-							$messenger_method->to($email_row['email'], $email_row['name']);
-						}
-						else
-						{
-							$messenger_method->bcc($email_row['email'], $email_row['name']);
-						}
+						$recipients[] = [
+							'user_id'	=> (int) $row['user_id'],
+							'address'	=> $row['user_email'],
+							'name'		=> $row['username'],
+							'lang'		=> $row['user_lang'],
+						];
 					}
-
-					$messenger_method->anti_abuse_headers($config, $user);
-					$messenger_method->set_mail_priority($priority);
-
-					$errored = !$messenger_method->send() || $errored;
-					$messenger_method->save_queue();
 				}
-				unset($email_list);
+
+				if (count($recipients))
+				{
+					/** @var \phpbb\messenger\job\queue $job_queue */
+					$job_queue = $phpbb_container->get('messenger.job_queue');
+
+					$job_data = [
+						'template'		=> $email_template,
+						'subject'		=> html_entity_decode($subject, ENT_COMPAT),
+						'template_data'	=> $template_data,
+						'priority'		=> (int) $priority,
+						'anti_abuse'	=> [
+							'server_name'	=> $config['server_name'],
+							'user_id'		=> $user->data['user_id'],
+							'username'		=> $user->data['username'],
+							'user_ip'		=> $user->ip,
+						],
+					];
+
+					if ($use_queue)
+					{
+						$errored = $job_queue->enqueue('email.mass_email', $job_data, $recipients) === 0;
+					}
+					else
+					{
+						$errored = !$job_queue->dispatch('email.mass_email', $job_data, $recipients);
+					}
+				}
 
 				if ($generate_log_entry)
 				{

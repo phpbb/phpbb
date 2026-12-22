@@ -22,6 +22,7 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email as symfony_email;
 use Symfony\Component\Mime\Header\Headers;
+use Symfony\Component\Mime\RawMessage;
 
 /**
  * Messenger class
@@ -70,6 +71,9 @@ class email extends base
 
 	/** @var Address */
 	protected Address $reply_to;
+
+	/** @var MailerInterface|null */
+	protected MailerInterface|null $mailer = null;
 
 	/** @var AbstractTransport */
 	protected AbstractTransport $transport;
@@ -235,10 +239,26 @@ class email extends base
 	 */
 	public function anti_abuse_headers(\phpbb\config\config $config, \phpbb\user $user): void
 	{
-		$this->header('X-AntiAbuse', 'Board servername - ' . $config['server_name']);
-		$this->header('X-AntiAbuse', 'User_id - ' . $user->data['user_id']);
-		$this->header('X-AntiAbuse', 'Username - ' . $user->data['username']);
-		$this->header('X-AntiAbuse', 'User IP - ' . $user->ip);
+		$this->anti_abuse_headers_from_data([
+			'server_name'	=> $config['server_name'],
+			'user_id'		=> $user->data['user_id'],
+			'username'		=> $user->data['username'],
+			'user_ip'		=> $user->ip,
+		]);
+	}
+
+	/**
+	 * Adds X-AntiAbuse headers from stored data.
+	 *
+	 * @param array $data Anti-abuse data: server_name, user_id, username, user_ip
+	 * @return void
+	 */
+	public function anti_abuse_headers_from_data(array $data): void
+	{
+		$this->header('X-AntiAbuse', 'Board servername - ' . ($data['server_name'] ?? $this->config['server_name']));
+		$this->header('X-AntiAbuse', 'User_id - ' . ($data['user_id'] ?? ANONYMOUS));
+		$this->header('X-AntiAbuse', 'Username - ' . ($data['username'] ?? ''));
+		$this->header('X-AntiAbuse', 'User IP - ' . ($data['user_ip'] ?? ''));
 	}
 
 	/**
@@ -256,6 +276,7 @@ class email extends base
 	 */
 	public function set_mail_priority(int $priority = symfony_email::PRIORITY_NORMAL): void
 	{
+		$this->mail_priority = $priority;
 		$this->email->priority($priority);
 	}
 
@@ -295,6 +316,10 @@ class email extends base
 
 		/**
 		 * Event to modify email header entries
+		 *
+		 * For queued messages this event is triggered in the messenger job
+		 * worker (including cron), not in the original HTTP request. Event
+		 * listeners must rely only on the data stored in the job payload.
 		 *
 		 * @event core.modify_email_headers
 		 * @var	array	headers	Array containing email header entries
@@ -366,6 +391,7 @@ class email extends base
 		}
 
 		$this->transport = Transport::fromDsn($this->dsn);
+		$this->mailer = null;
 
 		if ($this->config['smtp_delivery'] && method_exists($this->transport, 'getStream'))
 		{
@@ -381,6 +407,8 @@ class email extends base
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @deprecated 4.0.0-a1 Use phpbb\messenger\job\queue instead.
 	 */
 	public function process_queue(array &$queue_data): void
 	{
@@ -397,41 +425,13 @@ class email extends base
 
 		$package_size = $queue_data[$queue_object_name]['package_size'] ?? 0;
 		$num_items = (!$package_size || $messages_count < $package_size) ? $messages_count : $package_size;
-		$mailer = $this->get_mailer();
 
 		for ($i = 0; $i < $num_items; $i++)
 		{
 			// Make variables available...
 			extract(array_shift($queue_data[$queue_object_name]['data']));
 
-			$break = false;
-			/**
-			 * Event to send message via external transport
-			 *
-			 * @event core.notification_message_process
-			 * @var	string		break	Flag indicating if the function return after hook
-			 * @var	string		email	The Symfony Email object
-			 * @since 3.2.4-RC1
-			 * @changed 4.0.0-a1 Added vars: email. Removed vars: addresses, subject, msg.
-			 */
-			$vars = [
-				'break',
-				'email',
-			];
-			extract($this->dispatcher->trigger_event('core.notification_message_process', compact($vars)));
-
-			if (!$break)
-			{
-				try
-				{
-					$mailer->send($email);
-				}
-				catch (TransportExceptionInterface $e)
-				{
-					$this->error($e->getDebug());
-					continue;
-				}
-			}
+			$this->send_prepared_email($email);
 		}
 
 		// No more data for this object? Unset it
@@ -442,29 +442,14 @@ class email extends base
 	}
 
 	/**
-	 * Get mailer object
+	 * Prepare a message for sending.
 	 *
-	 * @return MailerInterface Symfony Mailer object
-	 */
-	protected function get_mailer(): MailerInterface
-	{
-		return new Mailer($this->transport);
-	}
-
-	/**
-	 * Get mailer transport object
+	 * This method builds the email object from the currently configured
+	 * template and recipient data. It fires the same events as send().
 	 *
-	 * @return TransportInterface Symfony Mailer transport object
+	 * @return symfony_email|null The prepared email, or null if sending was cancelled by an event
 	 */
-	public function get_transport(): TransportInterface
-	{
-		return $this->transport;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public function send(): bool
+	public function prepare_email(): symfony_email|null
 	{
 		$this->prepare_message();
 
@@ -477,6 +462,10 @@ class email extends base
 		$email = $this->email;
 		/**
 		 * Event to send message via external transport
+		 *
+		 * For queued messages this event is triggered in the messenger job
+		 * worker (including cron), not in the original HTTP request. Event
+		 * listeners must rely only on the data stored in the job payload.
 		 *
 		 * @event core.notification_message_email
 		 * @var	bool	break	Flag indicating if the function return after hook
@@ -497,7 +486,175 @@ class email extends base
 
 		$this->build_headers();
 
+		return $break ? null : $this->email;
+	}
+
+	/**
+	 * Send an already prepared email.
+	 *
+	 * This is the same sending path as the old process_queue() method:
+	 * it fires core.notification_message_process() and sends through the
+	 * configured Symfony Mailer transport.
+	 *
+	 * @param RawMessage $email The prepared email
+	 * @param bool $log_error Whether to log a transport error
+	 * @return bool True if the message was sent or cancelled by an event
+	 */
+	public function send_prepared_email(RawMessage $email, bool $log_error = true): bool
+	{
+		$break = false;
+		/**
+		 * Event to send message via external transport
+		 *
+		 * @event core.notification_message_process
+		 * @var	string		break	Flag indicating if the function return after hook
+		 * @var	string		email	The Symfony Email object
+		 * @since 3.2.4-RC1
+		 * @changed 4.0.0-a1 Added vars: email. Removed vars: addresses, subject, msg.
+		 */
+		$vars = [
+			'break',
+			'email',
+		];
+		extract($this->dispatcher->trigger_event('core.notification_message_process', compact($vars)));
+
 		if ($break)
+		{
+			return true;
+		}
+
+		try
+		{
+			$this->get_mailer()->send($email);
+		}
+		catch (TransportExceptionInterface $e)
+		{
+			if ($log_error)
+			{
+				$this->error($e->getDebug());
+			}
+
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Send an already prepared email through the immediate delivery path.
+	 *
+	 * This is the same sending path as the direct send() method: it fires
+	 * core.phpbb_mail_before and core.phpbb_mail_after around the mailer
+	 * call. core.notification_message_process is not fired here; it belongs
+	 * to the queued delivery path.
+	 *
+	 * @param symfony_email $email The prepared email
+	 * @param bool $log_error Whether to log a transport error
+	 * @return bool True if the message was sent
+	 */
+	public function send_prepared_email_immediate(symfony_email $email, bool $log_error = true): bool
+	{
+		$mailer = $this->get_mailer();
+
+		$subject = $this->subject;
+		$msg = $this->msg;
+		$headers = $this->headers;
+		/**
+		 * Modify data before sending out emails with PHP's mail function
+		 *
+		 * For queued messages this event is not triggered; the queued path
+		 * fires core.notification_message_process in the job worker instead.
+		 *
+		 * @event core.phpbb_mail_before
+		 * @var	string	email		The Symfony Email object
+		 * @var	string	subject		The message subject
+		 * @var	string	msg			The message text
+		 * @var string	headers		The email headers
+		 * @since 3.3.6-RC1
+		 * @changed 4.0.0-a1 Added vars: email. Removed vars: to, eol, additional_parameters.
+		 */
+		$vars = [
+			'email',
+			'subject',
+			'msg',
+			'headers',
+		];
+		extract($this->dispatcher->trigger_event('core.phpbb_mail_before', compact($vars)));
+
+		$this->subject = $subject;
+		$this->msg = $msg;
+		$this->headers = $headers;
+		$this->email = $email;
+
+		try
+		{
+			$mailer->send($this->email);
+		}
+		catch (TransportExceptionInterface $e)
+		{
+			if ($log_error)
+			{
+				$this->error($e->getDebug());
+			}
+
+			return false;
+		}
+
+		/**
+		 * Execute code after sending out emails with PHP's mail function
+		 *
+		 * @event core.phpbb_mail_after
+		 * @var	string	email		The Symfony Email object
+		 * @var	string	subject		The message subject
+		 * @var	string	msg			The message text
+		 * @var string	headers		The email headers
+		 * @since 3.3.6-RC1
+		 * @changed 4.0.0-a1 Added vars: email. Removed vars: to, eol, additional_parameters, $result.
+		 */
+		$vars = [
+			'email',
+			'subject',
+			'msg',
+			'headers',
+		];
+		extract($this->dispatcher->trigger_event('core.phpbb_mail_after', compact($vars)));
+
+		return true;
+	}
+
+	/**
+	 * Get mailer object
+	 *
+	 * @return MailerInterface Symfony Mailer object
+	 */
+	protected function get_mailer(): MailerInterface
+	{
+		if ($this->mailer === null)
+		{
+			$this->mailer = new Mailer($this->transport);
+		}
+
+		return $this->mailer;
+	}
+
+	/**
+	 * Get mailer transport object
+	 *
+	 * @return TransportInterface Symfony Mailer transport object
+	 */
+	public function get_transport(): TransportInterface
+	{
+		return $this->transport;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function send(): bool
+	{
+		$email = $this->prepare_email();
+
+		if ($email === null)
 		{
 			return true;
 		}
@@ -505,70 +662,16 @@ class email extends base
 		// Send message ...
 		if (!$this->use_queue)
 		{
-			$mailer = $this->get_mailer();
-
-			$subject = $this->subject;
-			$msg = $this->msg;
-			$headers = $this->headers;
-			$email = $this->email;
-			/**
-			 * Modify data before sending out emails with PHP's mail function
-			 *
-			 * @event core.phpbb_mail_before
-			 * @var	string	email		The Symfony Email object
-			 * @var	string	subject		The message subject
-			 * @var	string	msg			The message text
-			 * @var string	headers		The email headers
-			 * @since 3.3.6-RC1
-			 * @changed 4.0.0-a1 Added vars: email. Removed vars: to, eol, additional_parameters.
-			 */
-			$vars = [
-				'email',
-				'subject',
-				'msg',
-				'headers',
-			];
-			extract($this->dispatcher->trigger_event('core.phpbb_mail_before', compact($vars)));
-
-			$this->subject = $subject;
-			$this->msg = $msg;
-			$this->headers = $headers;
-			$this->email = $email;
-
-			try
+			if (!$this->send_prepared_email_immediate($email))
 			{
-				$mailer->send($this->email);
-			}
-			catch (TransportExceptionInterface $e)
-			{
-				$this->error($e->getDebug());
 				return false;
 			}
-
-			/**
-			 * Execute code after sending out emails with PHP's mail function
-			 *
-			 * @event core.phpbb_mail_after
-			 * @var	string	email		The Symfony Email object
-			 * @var	string	subject		The message subject
-			 * @var	string	msg			The message text
-			 * @var string	headers		The email headers
-			 * @since 3.3.6-RC1
-			 * @changed 4.0.0-a1 Added vars: email. Removed vars: to, eol, additional_parameters, $result.
-			 */
-			$vars = [
-				'email',
-				'subject',
-				'msg',
-				'headers',
-			];
-			extract($this->dispatcher->trigger_event('core.phpbb_mail_after', compact($vars)));
 		}
 		else
 		{
 			$this->queue->init('email', $this->config['email_package_size']);
 			$this->queue->put('email', [
-				'email'	=> $this->email,
+				'email'	=> $email,
 			]);
 		}
 

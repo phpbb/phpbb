@@ -33,6 +33,8 @@ parameters:
     tables.lang: '%core.table_prefix%lang'
     tables.log: '%core.table_prefix%log'
     tables.login_attempts: '%core.table_prefix%login_attempts'
+    tables.messenger_jobs: '%core.table_prefix%messenger_jobs'
+    tables.messenger_job_recipients: '%core.table_prefix%messenger_job_recipients'
     tables.migrations: '%core.table_prefix%migrations'
     tables.moderator_cache: '%core.table_prefix%moderator_cache'
     tables.modules: '%core.table_prefix%modules'
