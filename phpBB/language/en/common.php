@@ -171,6 +171,7 @@ $lang = array_merge($lang, array(
 	'CLOSE_WINDOW'			=> 'Close window',
 	'CODE'					=> 'Code',
 	'COLOUR_SWATCH'			=> 'Colour swatch',
+	'COLOUR_CUSTOM'			=> 'Other colour',
 	'COLON'					=> ':',
 	'COMMA_SEPARATOR'		=> ', ',	// Comma used to join lists into a single string, use localised comma if appropriate, eg: Ideographic or Arabic
 	'CONFIRM'				=> 'Confirm',

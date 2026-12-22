@@ -1,0 +1,6 @@
+<span class="colour-palette-control" data-colour-palette-toolbar="true">
+	<input type="button" class="button2 colour-palette-toggle" id="color_palette_toggle" value="{L_FONT_COLOR}" aria-haspopup="true" aria-expanded="false" aria-controls="color_palette_placeholder" />
+	<div id="color_palette_placeholder" class="color_palette_placeholder colour-palette-popover" data-color-palette="v" data-height="12" data-width="15" data-bbcode="true" data-color-palette-label="{L_FONT_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}" role="dialog" aria-label="{L_FONT_COLOR}" hidden>
+		{% include 'colour_palette.html' with { colour_palette_label: lang('FONT_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON') } %}
+	</div>
+</span>

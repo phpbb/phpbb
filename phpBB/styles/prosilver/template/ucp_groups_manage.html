@@ -53,13 +53,17 @@
 
 	<fieldset>
 	<!-- EVENT ucp_group_settings_before -->
-	<dl>
+	<dl class="colour-palette-field">
 		<dt><label for="group_colour">{L_GROUP_COLOR}{L_COLON}</label><br /><span>{L_GROUP_COLOR_EXPLAIN}</span></dt>
 		<dd>
 			<input name="group_colour" type="text" id="group_colour" value="{GROUP_COLOUR}" size="6" maxlength="6" class="inputbox narrow" />
-			<span style="background-color: #{GROUP_COLOUR};">&nbsp;&nbsp;&nbsp;</span>
-			[ <a href="#" id="color_palette_toggle">{L_COLOUR_SWATCH}</a> ]
-			<div id="color_palette_placeholder" class="color_palette_placeholder hidden" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour"></div>
+			<span class="colour-palette-preview" style="background-color: #{GROUP_COLOUR};">&nbsp;&nbsp;&nbsp;</span>
+			<span class="colour-palette-control">
+				[ <a href="#" id="color_palette_toggle" class="colour-palette-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="color_palette_placeholder">{L_COLOUR_SWATCH}</a> ]
+				<div id="color_palette_placeholder" class="color_palette_placeholder colour-palette-popover" data-color-palette="h" data-height="12" data-width="15" data-target="#group_colour" data-color-palette-label="{L_GROUP_COLOR}" data-color-custom-label="{L_COLOUR_CUSTOM}{L_COLON}" role="dialog" aria-label="{L_GROUP_COLOR}" hidden>
+					{% include 'colour_palette.html' with { colour_palette_label: lang('GROUP_COLOR'), colour_palette_custom_label: lang('COLOUR_CUSTOM') ~ lang('COLON'), colour_palette_current: GROUP_COLOUR|default('6b7280') } %}
+				</div>
+			</span>
 		</dd>
 	</dl>
 	<dl>

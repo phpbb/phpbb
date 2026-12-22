@@ -809,6 +809,158 @@ table.info tbody th {
 	border-collapse: separate;
 }
 
+/* Colour palette
+---------------------------------------- */
+.colour-palette-control {
+	vertical-align: middle;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.colour-palette-preview {
+	vertical-align: middle;
+	display: inline-block;
+}
+
+.colour-palette-popover {
+	position: absolute;
+	z-index: 201;
+	bottom: 100%;
+	left: 0;
+	box-sizing: border-box;
+	margin-bottom: 4px;
+	padding: 8px;
+}
+
+.colour-palette-popover[hidden] {
+	display: none;
+}
+
+.nojs .colour-palette-control {
+	display: none;
+}
+
+.rtl .colour-palette-popover {
+	right: 0;
+	left: auto;
+}
+
+.colour-palette-popover-end {
+	right: 0;
+	left: auto;
+}
+
+.rtl .colour-palette-popover-end {
+	right: auto;
+	left: 0;
+}
+
+.colour-palette-popover-down {
+	top: 100%;
+	bottom: auto;
+	margin-top: 4px;
+	margin-bottom: 0;
+}
+
+.colour-palette-popover.colour-palette-popover-flow {
+	position: relative;
+	z-index: 201;
+	top: auto;
+	right: auto;
+	bottom: auto;
+	left: auto;
+	display: inline-block;
+	max-width: 100%;
+	margin: 8px 0;
+	transform: none;
+}
+
+.colour-palette-grid {
+	display: grid;
+	margin: 0 0 10px;
+	gap: 4px;
+	grid-template-columns: repeat(10, 22px);
+}
+
+.colour-palette-legacy {
+	max-width: 256px;
+}
+
+.colour-palette-legacy-vertical .colour-palette-grid {
+	grid-template-columns: repeat(5, 22px);
+}
+
+.colour-palette-legacy .colour-palette-custom label {
+	white-space: normal;
+	max-width: calc(100% - 6px);
+}
+
+.colour-palette-swatch {
+	background-color: transparent;
+	border: 0;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+	box-sizing: border-box;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	cursor: pointer;
+}
+
+.colour-palette-swatch:hover,
+.colour-palette-swatch:focus {
+	outline: 2px solid transparent;
+	outline-offset: 1px;
+}
+
+.color_palette_placeholder .colour-palette-toggle {
+	line-height: 1.2;
+	vertical-align: middle;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	display: inline-block;
+	overflow: hidden;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 2px 4px;
+}
+
+.colour-palette-custom {
+	margin: 0;
+}
+
+.colour-palette-custom label {
+	white-space: nowrap;
+	display: inline-block;
+	margin-right: 6px;
+}
+
+.rtl .colour-palette-custom label {
+	margin-right: 0;
+	margin-left: 6px;
+}
+
+.colour-palette-custom input[type="color"] {
+	vertical-align: middle;
+	border-radius: 4px;
+	width: 40px;
+	height: 26px;
+	margin: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+.colour-palette-field {
+	overflow: visible;
+}
+
+.colour-palette-field:after {
+	display: block;
+	clear: both;
+	content: "";
+}
+
 /* Misc layout styles
 ---------------------------------------- */
 
