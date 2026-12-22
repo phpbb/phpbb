@@ -93,10 +93,13 @@ class acp_board
 						'guest_style'			=> array('lang' => 'GUEST_STYLE',			'validate' => 'int',	'type' => 'select', 'method' => 'phpbb_style_select', 'params' => array($this->guest_style_get(), false), 'explain' => true),
 						'override_user_style'	=> array('lang' => 'OVERRIDE_STYLE',		'validate' => 'bool',	'type' => 'radio:yes_no', 'explain' => true),
 
-						'legend3'				=> 'WARNINGS',
+						'legend3'				=> 'GENERAL_OPTIONS',
+						'load_schema_org'		=> array('lang' => 'LOAD_SCHEMA_ORG',			'validate' => 'bool',	'type' => 'radio:yes_no', 'explain' => true),
+
+						'legend4'				=> 'WARNINGS',
 						'warnings_expire_days'	=> array('lang' => 'WARNINGS_EXPIRE',		'validate' => 'int:0:9999',	'type' => 'number:0:9999', 'explain' => true, 'append' => ' ' . $user->lang['DAYS']),
 
-						'legend4'				=> 'ACP_SUBMIT_CHANGES',
+						'legend5'				=> 'ACP_SUBMIT_CHANGES',
 					)
 				);
 			break;

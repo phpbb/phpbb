@@ -1,0 +1,29 @@
+services:
+    schema_org.json_ld_encoder:
+        class: phpbb\schema_org\json_ld_encoder
+
+    schema_org.text_converter:
+        class: phpbb\schema_org\text_converter
+        arguments:
+            - '@text_formatter.parser'
+            - '@text_formatter.utils'
+
+    schema_org.topic_builder:
+        class: phpbb\schema_org\topic_builder
+
+    schema_org.profile_builder:
+        class: phpbb\schema_org\profile_builder
+
+    schema_org.collection_builder:
+        class: phpbb\schema_org\collection_builder
+
+    schema_org.breadcrumb_builder:
+        class: phpbb\schema_org\breadcrumb_builder
+
+    template.twig.extensions.schema_org:
+        class: phpbb\template\twig\extension\schema_org
+        arguments:
+            - '@schema_org.json_ld_encoder'
+            - '@schema_org.breadcrumb_builder'
+        tags:
+            - { name: twig.extension }

@@ -1,0 +1,20 @@
+{% if SCHEMA_ORG_JSON %}
+<script type="application/ld+json">{{ SCHEMA_ORG_JSON|raw }}</script>
+{% endif %}
+{% if S_LOAD_SCHEMA_ORG %}
+	{% set schema_breadcrumb_items = [] %}
+	{% if U_SITE_HOME %}
+		{% set schema_breadcrumb_items = schema_breadcrumb_items|merge([{ 'name': L_SITE_HOME, 'url': U_SITE_HOME }]) %}
+	{% endif %}
+	{% set schema_breadcrumb_items = schema_breadcrumb_items|merge([{ 'name': L_INDEX, 'url': U_INDEX }]) %}
+	{% for navlink in navlinks %}
+		{% set schema_breadcrumb_items = schema_breadcrumb_items|merge([{
+			'name': navlink.BREADCRUMB_NAME|default(navlink.FORUM_NAME),
+			'url': navlink.U_BREADCRUMB|default(navlink.U_VIEW_FORUM),
+		}]) %}
+	{% endfor %}
+	{% set schema_breadcrumbs_json = schema_org_breadcrumbs(schema_breadcrumb_items, BOARD_URL|default('')) %}
+	{% if schema_breadcrumbs_json %}
+<script type="application/ld+json">{{ schema_breadcrumbs_json|raw }}</script>
+	{% endif %}
+{% endif %}
