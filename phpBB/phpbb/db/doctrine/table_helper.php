@@ -72,7 +72,8 @@ class table_helper
 
 		if ($dbms_layer === 'mysql' && self::is_text_column($column_data[0]))
 		{
-			unset($doctrine_options['default']);
+			// Explicitly clear any existing default when changing the column type.
+			$doctrine_options['default'] = null;
 		}
 
 		if (isset($column_data[2]))
