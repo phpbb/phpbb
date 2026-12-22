@@ -58,8 +58,8 @@ $lang = array_merge($lang, array(
 	'EMAIL_UNBAN_EXPLAIN'		=> 'You can unban multiple email addresses in one go using the appropriate combination of mouse and keyboard for your computer and browser.',
 
 	'IP_BAN'					=> 'Ban one or more IPs',
-	'IP_BAN_EXPLAIN'			=> 'To specify several different IPs or hostnames enter each on a new line. To specify a range of IP addresses separate the start and end with a hyphen (-), to specify a wildcard use “*”.',
-	'IP_HOSTNAME'				=> 'IP addresses or hostnames',
+	'IP_BAN_ADDRESSES'			=> 'IP addresses or ranges',
+	'IP_BAN_EXPLAIN'			=> 'To specify several different IP addresses enter each on a new line. To specify a range of IP addresses use the CIDR notation, e.g. <samp>192.168.1.0/24</samp> or <samp>2001:db8::/32</samp>.',
 	'IP_NO_BANNED'				=> 'No banned IP addresses',
 	'IP_UNBAN'					=> 'Un-ban IPs',
 	'IP_UNBAN_EXPLAIN'			=> 'You can unban multiple IP addresses in one go using the appropriate combination of mouse and keyboard for your computer and browser.',

@@ -41,16 +41,34 @@ class ip extends base
 	 */
 	public function check(array $ban_rows, array $user_data)
 	{
-		if (!isset($user_data[self::USER_IP]))
+		if (empty($user_data[self::USER_IP]))
+		{
+			return false;
+		}
+
+		// IPs can be passed as a single IP or as a list, e.g. when checking X-Forwarded-For IPs
+		$user_ips = is_array($user_data[self::USER_IP]) ? $user_data[self::USER_IP] : [$user_data[self::USER_IP]];
+		$user_ips = array_filter(array_map('trim', array_filter($user_ips, 'is_string')));
+
+		if (empty($user_ips))
 		{
 			return false;
 		}
 
 		foreach ($ban_rows as $ip_ban)
 		{
-			if (IpUtils::checkIp($user_data[self::USER_IP], $ip_ban['item']))
+			// Skip expired bans that have not been removed by tidy() yet
+			if (!empty($ip_ban['end']) && $ip_ban['end'] < time())
 			{
-				return $ip_ban;
+				continue;
+			}
+
+			foreach ($user_ips as $user_ip)
+			{
+				if (IpUtils::checkIp($user_ip, $ip_ban['item']))
+				{
+					return $ip_ban;
+				}
 			}
 		}
 
@@ -65,10 +83,34 @@ class ip extends base
 		$ban_items = [];
 		foreach ($items as $ip)
 		{
+			$ip = trim($ip);
+
+			// Split IP ranges in CIDR notation into address and prefix length
+			$address = $ip;
+			$prefix_length = null;
+			if (str_contains($ip, '/'))
+			{
+				[$address, $prefix_length] = explode('/', $ip, 2);
+			}
+
+			if (!filter_var($address, FILTER_VALIDATE_IP))
+			{
+				continue;
+			}
+
+			if ($prefix_length !== null)
+			{
+				$max_prefix_length = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 128 : 32;
+				if (!ctype_digit($prefix_length) || (int) $prefix_length > $max_prefix_length)
+				{
+					continue;
+				}
+			}
+
 			try
 			{
-				// Misuse checkIp for checking validity of IP. Should return true if defined IP is valid.
-				if (!IpUtils::checkIp($ip, $ip))
+				// Misuse checkIp for checking validity of IP. Should return true if defined IP or range is valid.
+				if (!IpUtils::checkIp($address, $ip))
 				{
 					continue;
 				}
@@ -85,7 +127,7 @@ class ip extends base
 
 		if (empty($ban_items))
 		{
-			throw new no_valid_ips_exception('NO_IPS_DEFINED');
+			throw new no_valid_ips_exception('NO_VALID_IPS_DEFINED');
 		}
 
 		return $ban_items;

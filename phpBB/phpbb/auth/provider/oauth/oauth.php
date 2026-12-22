@@ -306,13 +306,13 @@ class oauth extends base
 
 			if (!empty($ban))
 			{
-				$till_date = !empty($ban['ban_end']) ? $this->user->format_date($ban['ban_end']) : '';
-				$message = !empty($ban['ban_end']) ? 'BOARD_BAN_TIME' : 'BOARD_BAN_PERM';
+				$till_date = !empty($ban['end']) ? $this->user->format_date($ban['end']) : '';
+				$message = !empty($ban['end']) ? 'BOARD_BAN_TIME' : 'BOARD_BAN_PERM';
 
 				$contact_link = phpbb_get_board_contact_link($this->config, $this->root_path, $this->php_ext);
 
 				$message = $this->language->lang($message, $till_date, '<a href="' . $contact_link . '">', '</a>');
-				$message .= !empty($ban['ban_give_reason']) ? '<br /><br />' . $this->language->lang('BOARD_BAN_REASON', $ban['ban_give_reason']) : '';
+				$message .= !empty($ban['reason']) ? '<br /><br />' . $this->language->lang('BOARD_BAN_REASON', $ban['reason']) : '';
 				$message .= !empty($ban['ban_triggered_by']) ? '<br /><br /><em>' . $this->language->lang('BAN_TRIGGERED_BY_' . utf8_strtoupper($ban['ban_triggered_by'])) . '</em>' : '';
 
 				return [

@@ -17,9 +17,6 @@ use phpbb\ban\exception\no_valid_users_exception;
 
 class user extends base
 {
-	/** @var array */
-	private $banned_users;
-
 	/**
 	 * {@inheritDoc}
 	 */
@@ -39,20 +36,11 @@ class user extends base
 	/**
 	 * {@inheritDoc}
 	 */
-	public function after_ban(array $data): array
-	{
-		$this->logout_affected_users($data['items']);
-		return $this->banned_users;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
 	public function after_unban(array $data): array
 	{
 		$user_ids = array_map('intval', $data['items']);
 
-		$sql = 'SELECT user_id, username
+		$sql = 'SELECT user_id
 			FROM ' . $this->users_table . '
 			WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
 		$result = $this->db->sql_query($sql);
@@ -60,7 +48,7 @@ class user extends base
 		$unbanned_users = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$unbanned_users[(int) $row['user_id']] = $row['username'];
+			$unbanned_users[] = (int) $row['user_id'];
 		}
 		$this->db->sql_freeresult($result);
 
@@ -119,7 +107,7 @@ class user extends base
 		}
 
 		$sql_array = [
-			'SELECT'	=> 'user_id, username',
+			'SELECT'	=> 'user_id',
 			'FROM'		=> [
 				$this->users_table	=> '',
 			],
@@ -138,11 +126,9 @@ class user extends base
 		$result = $this->db->sql_query($sql);
 
 		$ban_items = [];
-		$this->banned_users = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$ban_items[] = (string) $row['user_id'];
-			$this->banned_users[(int) $row['user_id']] = $row['username'];
 		}
 		$this->db->sql_freeresult($result);
 
