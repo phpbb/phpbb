@@ -159,52 +159,45 @@
 	<table class="table1 zebra-table">
 	<thead>
 	<tr>
-		<th>{L_USERNAME}</th>
-		<th>{L_GROUP_DEFAULT}</th>
-		<th>{L_JOINED}</th>
-		<th>{L_POSTS}</th>
-		<th>{L_MARK}</th>
+		{% for column in GROUP_MEMBER_COLUMNS %}
+			<th>
+				{% if column.url is defined %}
+					<a href="{{ column.url }}">{{ lang(column.label) }}</a>
+				{% else %}
+					{{ lang(column.label) }}
+				{% endif %}
+			</th>
+		{% endfor %}
 	</tr>
 	</thead>
 	<tbody>
+	{% set column_count = GROUP_MEMBER_COLUMNS|length %}
 	<tr>
-		<td class="row3" colspan="5"><strong>{L_GROUP_LEAD}</strong></td>
+		<td class="row3" colspan="{{ column_count }}"><strong>{L_GROUP_LEAD}</strong></td>
 	</tr>
-	<!-- BEGIN leader -->
+	{% for group_member in leader %}
+		{% include 'acp_groups_member_row.html' %}
+	{% else %}
 		<tr>
-			<td><!-- IF leader.USERNAME_COLOUR --><a href="{leader.U_USER_EDIT}" style="color: #{leader.USERNAME_COLOUR};" class="username-coloured">{leader.USERNAME}</a><!-- ELSE --><a href="{leader.U_USER_EDIT}">{leader.USERNAME}</a><!-- ENDIF --></td>
-			<td style="text-align: center;"><!-- IF leader.S_GROUP_DEFAULT -->{L_YES}<!-- ELSE -->{L_NO}<!-- ENDIF --></td>
-			<td style="text-align: center;">{leader.JOINED}</td>
-			<td style="text-align: center;">{leader.USER_POSTS}</td>
-			<td style="text-align: center;"><input type="checkbox" class="radio" name="mark[]" value="{leader.USER_ID}" /></td>
+			<td colspan="{{ column_count }}" style="text-align: center;">{{ lang('GROUPS_NO_MODS') }}</td>
 		</tr>
-	<!-- BEGINELSE -->
-		<tr>
-			<td colspan="5" style="text-align: center;">{L_GROUPS_NO_MODS}</td>
-		</tr>
-	<!-- END leader -->
+	{% endfor %}
 	<tr>
-		<td class="row3" colspan="5"><strong>{L_GROUP_APPROVED}</strong></td>
+		<td class="row3" colspan="{{ column_count }}"><strong>{{ lang('GROUP_APPROVED') }}</strong></td>
 	</tr>
-	<!-- BEGIN member -->
-		<!-- IF member.S_PENDING -->
+	{% for group_member in member %}
+		{% if group_member.S_PENDING %}
+			<tr>
+				<td class="row3" colspan="{{ column_count }}"><strong>{{ lang('GROUP_PENDING') }}</strong></td>
+			</tr>
+		{% else %}
+			{% include 'acp_groups_member_row.html' %}
+		{% endif %}
+	{% else %}
 		<tr>
-			<td class="row3" colspan="5"><strong>{L_GROUP_PENDING}</strong></td>
+			<td colspan="{{ column_count }}" style="text-align: center;">{{ lang('GROUPS_NO_MEMBERS') }}</td>
 		</tr>
-		<!-- ELSE -->
-		<tr>
-			<td><!-- IF member.USERNAME_COLOUR --><a href="{member.U_USER_EDIT}" style="color: #{member.USERNAME_COLOUR};" class="username-coloured">{member.USERNAME}</a><!-- ELSE --><a href="{member.U_USER_EDIT}">{member.USERNAME}</a><!-- ENDIF --></td>
-			<td style="text-align: center;"><!-- IF member.S_GROUP_DEFAULT -->{L_YES}<!-- ELSE -->{L_NO}<!-- ENDIF --></td>
-			<td style="text-align: center;">{member.JOINED}</td>
-			<td style="text-align: center;">{member.USER_POSTS}</td>
-			<td style="text-align: center;"><input type="checkbox" class="radio" name="mark[]" value="{member.USER_ID}" /></td>
-		</tr>
-		<!-- ENDIF -->
-	<!-- BEGINELSE -->
-		<tr>
-			<td colspan="5" style="text-align: center;">{L_GROUPS_NO_MEMBERS}</td>
-		</tr>
-	<!-- END member -->
+	{% endfor %}
 	</tbody>
 	</table>
 	<div class="pagination">
