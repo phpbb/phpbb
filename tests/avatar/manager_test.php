@@ -37,7 +37,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		$phpbb_container = $this->createMock('Symfony\Component\DependencyInjection\ContainerInterface');
 		$phpbb_container->expects($this->any())
 			->method('get')
-			->will($this->returnArgument(0));
+			->willReturnArgument(0);
 
 		$storage = $this->createMock('\phpbb\storage\storage');
 
@@ -72,17 +72,17 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 			->getMock();
 		$this->avatar_foobar->expects($this->any())
 			->method('get_name')
-			->will($this->returnValue('avatar.driver.foobar'));
+			->willReturn('avatar.driver.foobar');
 		$this->avatar_barfoo = $this->getMockBuilder('\phpbb\avatar\driver\barfoo')
 			->onlyMethods(array('get_name', 'get_config_name'))
 			->setConstructorArgs(array($this->config, $imagesize, $phpbb_root_path, $phpEx, $path_helper, $cache))
 			->getMock();
 		$this->avatar_barfoo->expects($this->any())
 			->method('get_name')
-			->will($this->returnValue('avatar.driver.barfoo'));
+			->willReturn('avatar.driver.barfoo');
 		$this->avatar_barfoo->expects($this->any())
 			->method('get_config_name')
-			->will($this->returnValue('barfoo'));
+			->willReturn('barfoo');
 		$avatar_drivers = array($this->avatar_foobar, $this->avatar_barfoo);
 
 		$files_factory = new \phpbb\files\factory($phpbb_container);
@@ -107,7 +107,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 			}
 			$cur_avatar->expects($this->any())
 				->method('get_name')
-				->will($this->returnValue('avatar.driver.' . $driver));
+				->willReturn('avatar.driver.' . $driver);
 			$this->config['allow_avatar_' . get_class($cur_avatar)] = $driver == 'gravatar';
 			$avatar_drivers[] = $cur_avatar;
 		}
@@ -314,7 +314,7 @@ class phpbb_avatar_manager_test extends \phpbb_database_test_case
 		);
 		$user->expects($this->any())
 			->method('lang')
-			->will($this->returnValueMap($lang_array));
+			->willReturnMap($lang_array);
 
 		// Pass error as string
 		$this->assertEquals(array('foobar_off'), $this->manager->localize_errors($user, array('FOOBAR_OFF')));

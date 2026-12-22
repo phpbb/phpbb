@@ -29,7 +29,7 @@ class phpbb_notification_submit_post_type_mention_test extends phpbb_notificatio
 			->with($this->anything(),
 				$this->stringContains('_'),
 				$this->greaterThan(0))
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array(
 					array(3, 4, 5, 6, 7, 8, 10),
 					'f_read',
@@ -40,11 +40,11 @@ class phpbb_notification_submit_post_type_mention_test extends phpbb_notificatio
 						),
 					),
 				),
-			)));
+			));
 		$auth->expects($this->any())
 			->method('acl_gets')
 			->with('a_group', 'a_groupadd', 'a_groupdel')
-			->will($this->returnValue(false));
+			->willReturn(false);
 	}
 
 	/**

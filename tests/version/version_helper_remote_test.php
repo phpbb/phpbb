@@ -40,38 +40,30 @@ class version_helper_remote_test extends \phpbb_test_case
 		$container = new \phpbb_mock_container_builder();
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
 		$db = new \phpbb\db\driver\factory($container);
-		$this->cache = $this->getMockBuilder('\phpbb\cache\service')
-			->addMethods(array('get'))
-			->setConstructorArgs(array(new \phpbb\cache\driver\dummy(), $config, $db, $phpbb_dispatcher, '../../', 'php'))
-			->getMock();
-
-		$this->cache->expects($this->any())
-			->method('get')
-			->withAnyParameters()
-			->will($this->returnValue(false));
+		$this->cache = new \phpbb\cache\service(
+			new \phpbb\cache\driver\dummy(),
+			$config,
+			$db,
+			$phpbb_dispatcher,
+			'../../',
+			'php'
+		);
 
 		$this->guzzle_mock = $this->getMockBuilder('\GuzzleHttp\Client')
-			->addMethods(['set_data'])
 			->onlyMethods(['request'])
 			->getMock();
-		$this->guzzle_mock->method('set_data')
-			->will($this->returnCallback(function($data)
-				{
-					$this->guzzle_data = $data;
-				}
-			));
 		$this->guzzle_mock->method('request')
-			->will($this->returnCallback(function()
+			->willReturnCallback(function()
 				{
 					return new \GuzzleHttp\Psr7\Response($this->guzzle_status, [], $this->guzzle_data);
 				}
-			));
+			);
 
 		$this->file_downloader = $this->getMockBuilder('\phpbb\file_downloader')
 			->onlyMethods(['create_client'])
 			->getMock();
 		$this->file_downloader->method('create_client')
-			->will($this->returnValue($this->guzzle_mock));
+			->willReturn($this->guzzle_mock);
 
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 
@@ -305,7 +297,7 @@ class version_helper_remote_test extends \phpbb_test_case
 	 */
 	public function test_get_versions($input, $valid_data, $expected_return = '', $expected_exception = '')
 	{
-		$this->guzzle_mock->set_data($input);
+		$this->guzzle_data = $input;
 
 		// version_helper->get_versions() doesn't return a value on VERSIONCHECK_FAIL but only throws exception
 		// so the $return is undefined. Define it here
@@ -334,11 +326,11 @@ class version_helper_remote_test extends \phpbb_test_case
 			->getMock();
 
 		$guzzle_mock->method('request')
-			->will($this->returnCallback(function()
+			->willReturnCallback(function()
 				{
 					return new \GuzzleHttp\Psr7\Response(200, [], file_get_contents(__DIR__ . '/fixture/30x.txt'));
 				}
-			));
+			);
 
 		$file_downloader = $this->getMockBuilder(\phpbb\file_downloader::class)
 			->onlyMethods(['create_client'])
@@ -402,11 +394,11 @@ class version_helper_remote_test extends \phpbb_test_case
 			->getMock();
 
 		$this->guzzle_mock->method('request')
-			->will($this->returnCallback(function()
+			->willReturnCallback(function()
 				{
 					return new \GuzzleHttp\Psr7\Response(404, [], '');
 				}
-			));
+			);
 
 		$file_downloader = $this->getMockBuilder(\phpbb\file_downloader::class)
 			->onlyMethods(['create_client'])
@@ -428,13 +420,13 @@ class version_helper_remote_test extends \phpbb_test_case
 			->getMock();
 
 		$this->guzzle_mock->method('request')
-			->will($this->returnCallback(function($method, $uri)
+			->willReturnCallback(function($method, $uri)
 				{
 					$request = new \GuzzleHttp\Psr7\Request('GET', $uri);
 					$response = new \GuzzleHttp\Psr7\Response(404, [], '');
 					throw new RequestException('FILE_NOT_FOUND', $request, $response);
 				}
-			));
+			);
 
 		$file_downloader = $this->getMockBuilder(\phpbb\file_downloader::class)
 			->onlyMethods(['create_client'])
@@ -456,13 +448,13 @@ class version_helper_remote_test extends \phpbb_test_case
 			->getMock();
 
 		$this->guzzle_mock->method('request')
-			->will($this->returnCallback(function($method, $uri)
+			->willReturnCallback(function($method, $uri)
 			{
 				$request = new \GuzzleHttp\Psr7\Request('GET', $uri);
 				$response = new \GuzzleHttp\Psr7\Response(302, [], '');
 				throw new RequestException('FILE_MOVED', $request, $response);
 			}
-			));
+			);
 
 		$file_downloader = $this->getMockBuilder(\phpbb\file_downloader::class)
 			->onlyMethods(['create_client'])
@@ -483,12 +475,12 @@ class version_helper_remote_test extends \phpbb_test_case
 			->getMock();
 
 		$this->guzzle_mock->method('request')
-			->will($this->returnCallback(function($method, $uri)
+			->willReturnCallback(function($method, $uri)
 				{
 					$request = new \GuzzleHttp\Psr7\Request('GET', $uri);
 					throw new RequestException('FILE_NOT_FOUND', $request);
 				}
-			));
+			);
 
 		$file_downloader = $this->getMockBuilder(\phpbb\file_downloader::class)
 			->onlyMethods(['create_client'])
@@ -510,11 +502,11 @@ class version_helper_remote_test extends \phpbb_test_case
 			->getMock();
 
 		$this->guzzle_mock->method('request')
-			->will($this->returnCallback(function($method, $uri)
+			->willReturnCallback(function($method, $uri)
 				{
 					throw new \RuntimeException('FSOCK_NOT_SUPPORTED');
 				}
-			));
+			);
 
 		$file_downloader = $this->getMockBuilder(\phpbb\file_downloader::class)
 			->onlyMethods(['create_client'])

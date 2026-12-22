@@ -57,7 +57,7 @@ class phpbb_avatar_driver_gravatar_test extends \phpbb_database_test_case
 			->onlyMethods(['assign_vars'])
 			->getMock();
 		$this->template->method('assign_vars')
-			->will($this->returnCallback([$this, 'template_assign_vars']));
+			->willReturnCallback([$this, 'template_assign_vars']);
 		$this->user = $this->getMockBuilder(\phpbb\user::class)
 			->disableOriginalConstructor()
 			->getMock();

@@ -12,6 +12,7 @@
  */
 
 require_once __DIR__ . '/../template/template_test_case.php';
+require_once __DIR__ . '/tasks/mock_task_with_method.php';
 
 class phpbb_cron_wrapper_test extends phpbb_template_template_test_case
 {
@@ -109,11 +110,7 @@ class phpbb_cron_wrapper_test extends phpbb_template_template_test_case
 
 	public function test_call_forwards_to_task()
 	{
-		$this->task = $this->getMockBuilder(\phpbb\cron\task\task::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['get_name', 'run', 'is_runnable', 'should_run'])
-			->addMethods(['some_method'])
-			->getMock();
+		$this->task = $this->createMock(phpbb_cron_task_mock_with_method::class);
 		$this->routing_helper = $this->createMock(\phpbb\routing\helper::class);
 
 		$this->wrapper = new \phpbb\cron\task\wrapper(

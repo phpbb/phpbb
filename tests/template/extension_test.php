@@ -47,11 +47,11 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 		$filesystem->expects($this->any())
 			->method('exists')
 			->with($this->stringContains('theme/png/'))
-			->will($this->returnValueMap([
+			->willReturnMap([
 				['phpBB/styles/chameleon/theme/png/phone.png', true],
 				['phpBB/styles/chameleon/theme/png/pencil.png', true],
 				['phpBB/styles/chameleon/theme/png/user.png', false],
-			]));
+			]);
 		$request = new phpbb_mock_request;
 		$symfony_request = new \phpbb\symfony_request(
 			$request

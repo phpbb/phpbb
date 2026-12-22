@@ -118,6 +118,7 @@ abstract class phpbb_cache_common_test_case extends phpbb_database_test_case
 		$result = $db->sql_query($sql, 300);
 		$expected = array('config_name' => 'foo', 'config_value' => '23', 'is_dynamic' => 0);
 		$this->assertEquals($expected, $db->sql_fetchrow($result));
+		$db->sql_freeresult($result);
 
 		$db->sql_query('DELETE FROM phpbb_config');
 
@@ -126,6 +127,7 @@ abstract class phpbb_cache_common_test_case extends phpbb_database_test_case
 
 		$result = $db->sql_query($sql, 300);
 		$this->assertSame(false, $db->sql_fetchrow($result));
+		$db->sql_freeresult($result);
 
 		$db->sql_close();
 	}

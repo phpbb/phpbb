@@ -141,7 +141,7 @@ class phpbb_content_visibility_get_visibility_sql_test extends phpbb_database_te
 		$auth->expects($this->any())
 			->method('acl_get')
 			->with($this->stringContains('_'), $this->anything())
-			->will($this->returnValueMap($permissions));
+			->willReturnMap($permissions);
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$lang = new \phpbb\language\language($lang_loader);
 		$user = new \phpbb\user($lang, '\phpbb\datetime');

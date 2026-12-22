@@ -207,13 +207,13 @@ class phpbb_path_helper_test extends phpbb_test_case
 		$symfony_request = $this->createMock('\phpbb\symfony_request');
 		$symfony_request->expects($this->any())
 			->method('getPathInfo')
-			->will($this->returnValue($getPathInfo));
+			->willReturn($getPathInfo);
 		$symfony_request->expects($this->any())
 			->method('getRequestUri')
-			->will($this->returnValue($getRequestUri));
+			->willReturn($getRequestUri);
 		$symfony_request->expects($this->any())
 			->method('getScriptName')
-			->will($this->returnValue($getScriptName));
+			->willReturn($getScriptName);
 
 		$path_helper = new \phpbb\path_helper(
 			$symfony_request,
@@ -469,7 +469,7 @@ class phpbb_path_helper_test extends phpbb_test_case
 			->willReturn('/community');
 		$symfony_request->expects($this->any())
 			->method('getPathInfo')
-			->will($this->returnValue('foo/bar'));
+			->willReturn('foo/bar');
 
 		$request = $this->createMock('phpbb\request\request');
 		$request->method('is_ajax')

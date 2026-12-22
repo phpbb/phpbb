@@ -131,9 +131,9 @@ class notification_method_email_test extends phpbb_tests_notification_base
 		$empty_queue_method = $class->getMethod('empty_queue');
 
 		$this->notification_method_email->method('notify_using_messenger')
-			->will($this->returnCallback(function () use ($notification_method_email, $empty_queue_method) {
+			->willReturnCallback(function () use ($notification_method_email, $empty_queue_method) {
 				$empty_queue_method->invoke($notification_method_email);
-			}));
+			});
 
 		$phpbb_container->set('notification.method.email', $this->notification_method_email);
 

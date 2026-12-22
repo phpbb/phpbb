@@ -35,7 +35,7 @@ class phpbb_security_hash_test extends phpbb_test_case
 			->expects($this->any())
 			->method('get')
 			->with('passwords.manager')
-			->will($this->returnValue($passwords_manager));
+			->willReturn($passwords_manager);
 	}
 
 	public function test_check_hash_with_phpass()

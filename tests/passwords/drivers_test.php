@@ -160,9 +160,9 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 			array(false, 'foobar', 'ae2fc75e20ee25d4520766788fbc96ae'),
 			array(false, 'foobar', 'ae2fc75e20ee25d4520766788fbc96aeddsf'),
 			array(false, 'fööbar', 'ae2fc75e20ee25d4520766788fbc96ae'),
-			array(true, 'fööbar', 'ae2fc75e20ee25d4520766788fbc96ae', utf8_decode('fööbar')),
-			array(true, 'fööbar', '$H$966CepJh9RC3hFIm7aKywR6jEn0kpA0', utf8_decode('fööbar')),
-			array(true, 'fööbar', '$H$9rNjgwETtmc8befO8JL1xFMrrMw8MC.', self::utf8_to_cp1252(utf8_decode('fööbar'))),
+			array(true, 'fööbar', 'ae2fc75e20ee25d4520766788fbc96ae', mb_convert_encoding('fööbar', 'ISO-8859-1', 'UTF-8')),
+			array(true, 'fööbar', '$H$966CepJh9RC3hFIm7aKywR6jEn0kpA0', mb_convert_encoding('fööbar', 'ISO-8859-1', 'UTF-8')),
+			array(true, 'fööbar', '$H$9rNjgwETtmc8befO8JL1xFMrrMw8MC.', self::utf8_to_cp1252(mb_convert_encoding('fööbar', 'ISO-8859-1', 'UTF-8'))),
 			array(true, 'fööbar', '$H$9rNjgwETtmc8befO8JL1xFMrrMw8MC.', self::utf8_to_cp1252('fööbar')),
 		);
 	}

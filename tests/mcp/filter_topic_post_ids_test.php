@@ -29,7 +29,7 @@ class phpbb_mcp_filter_topic_post_ids_test extends phpbb_database_test_case
 		$db = $this->new_dbal();
 	}
 
-	public function data_filter_topic_post_ids()
+	public static function data_filter_topic_post_ids()
 	{
 		return [
 			'all posts of topic'				=> [[1, 2, 3], 1, [1, 2, 3]],

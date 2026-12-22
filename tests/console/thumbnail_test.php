@@ -59,10 +59,10 @@ class phpbb_console_command_thumbnail_test extends phpbb_database_test_case
 		$this->phpEx = $phpEx;
 
 		$this->cache = $this->createMock('\phpbb\cache\service');
-		$this->cache->expects(self::any())->method('obtain_attach_extensions')->will(self::returnValue(array(
+		$this->cache->expects(self::any())->method('obtain_attach_extensions')->willReturn(array(
 			'png' => array('display_cat' => attachment_category::IMAGE),
 			'txt' => array('display_cat' => attachment_category::NONE),
-		)));
+		));
 
 		$phpbb_filesystem = new \phpbb\filesystem\filesystem();
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();

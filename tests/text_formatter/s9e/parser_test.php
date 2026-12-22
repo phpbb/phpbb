@@ -23,7 +23,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 		$cache->expects($this->once())
 		      ->method('get')
 		      ->with('_foo_parser')
-		      ->will($this->returnValue($mock));
+		      ->willReturn($mock);
 
 		$factory = $this->getMockBuilder('phpbb\\textformatter\\s9e\\factory')
 		                ->disableOriginalConstructor()
@@ -47,7 +47,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 		$mock->expects($this->once())
 		     ->method('parse')
 		     ->with('test')
-		     ->will($this->returnValue('<t>test</t>'));
+		     ->willReturn('<t>test</t>');
 
 		$cache = new phpbb_mock_cache;
 		$cache->put('_foo_parser', $mock);
@@ -76,14 +76,14 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 		$mock->expects($this->once())
 		     ->method('parse')
 		     ->with('test')
-		     ->will($this->returnValue('<t>test</t>'));
+		     ->willReturn('<t>test</t>');
 
 		$factory = $this->getMockBuilder('phpbb\\textformatter\\s9e\\factory')
 		                ->disableOriginalConstructor()
 		                ->getMock();
 		$factory->expects($this->once())
 		        ->method('regenerate')
-		        ->will($this->returnValue(array('parser' => $mock)));
+		        ->willReturn(array('parser' => $mock));
 
 		$parser = new \phpbb\textformatter\s9e\parser(
 			new phpbb_mock_cache,
@@ -183,7 +183,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 				'core.text_formatter_s9e_parser_setup',
 				$this->callback(array($this, 'setup_event_callback'))
 			)
-			->will($this->returnArgument(1));
+			->willReturnArgument(1);
 
 		new \phpbb\textformatter\s9e\parser(
 			$container->get('cache.driver'),
@@ -209,7 +209,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 		$dispatcher
 			->expects($this->any())
 			->method('trigger_event')
-			->will($this->returnArgument(1));
+			->willReturnArgument(1);
 
 		$parser = new \phpbb\textformatter\s9e\parser(
 			$container->get('cache.driver'),

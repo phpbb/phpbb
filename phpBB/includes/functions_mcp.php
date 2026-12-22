@@ -127,7 +127,6 @@ function phpbb_extra_url($additional_parameters = [])
 function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = false)
 {
 	global $auth, $db, $config, $phpbb_container, $user;
-	static $rowset = array();
 
 	$topics = array();
 
@@ -136,91 +135,59 @@ function phpbb_get_topic_data($topic_ids, $acl_list = false, $read_tracking = fa
 		return array();
 	}
 
-	// cache might not contain read tracking info, so we can't use it if read
-	// tracking information is requested
-	if (!$read_tracking)
-	{
-		$cache_topic_ids = array_intersect($topic_ids, array_keys($rowset));
-		$topic_ids = array_diff($topic_ids, array_keys($rowset));
-	}
-	else
-	{
-		$cache_topic_ids = array();
-	}
-
 	/** @var \phpbb\content_visibility $phpbb_content_visibility */
 	$phpbb_content_visibility = $phpbb_container->get('content.visibility');
 
-	if (count($topic_ids))
+	$sql_array = array(
+		'SELECT'	=> 't.*, f.*',
+
+		'FROM'		=> array(
+			TOPICS_TABLE	=> 't',
+		),
+
+		'LEFT_JOIN'	=> array(
+			array(
+				'FROM'	=> array(FORUMS_TABLE => 'f'),
+				'ON'	=> 'f.forum_id = t.forum_id'
+			)
+		),
+
+		'WHERE'		=> $db->sql_in_set('t.topic_id', $topic_ids)
+	);
+
+	if ($read_tracking && $config['load_db_lastread'])
 	{
-		$sql_array = array(
-			'SELECT'	=> 't.*, f.*',
+		$sql_array['SELECT'] .= ', tt.mark_time, ft.mark_time as forum_mark_time';
 
-			'FROM'		=> array(
-				TOPICS_TABLE	=> 't',
-			),
-
-			'LEFT_JOIN'	=> array(
-				array(
-					'FROM'	=> array(FORUMS_TABLE => 'f'),
-					'ON'	=> 'f.forum_id = t.forum_id'
-				)
-			),
-
-			'WHERE'		=> $db->sql_in_set('t.topic_id', $topic_ids)
+		$sql_array['LEFT_JOIN'][] = array(
+			'FROM'	=> array(TOPICS_TRACK_TABLE => 'tt'),
+			'ON'	=> 'tt.user_id = ' . $user->data['user_id'] . ' AND t.topic_id = tt.topic_id'
 		);
 
-		if ($read_tracking && $config['load_db_lastread'])
-		{
-			$sql_array['SELECT'] .= ', tt.mark_time, ft.mark_time as forum_mark_time';
-
-			$sql_array['LEFT_JOIN'][] = array(
-				'FROM'	=> array(TOPICS_TRACK_TABLE => 'tt'),
-				'ON'	=> 'tt.user_id = ' . $user->data['user_id'] . ' AND t.topic_id = tt.topic_id'
-			);
-
-			$sql_array['LEFT_JOIN'][] = array(
-				'FROM'	=> array(FORUMS_TRACK_TABLE => 'ft'),
-				'ON'	=> 'ft.user_id = ' . $user->data['user_id'] . ' AND t.forum_id = ft.forum_id'
-			);
-		}
-
-		$sql = $db->sql_build_query('SELECT', $sql_array);
-		$result = $db->sql_query($sql);
-
-		while ($row = $db->sql_fetchrow($result))
-		{
-			$rowset[$row['topic_id']] = $row;
-
-			if (!$auth->acl_get('f_read', $row['forum_id']) || !$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
-			{
-				continue;
-			}
-
-			if ($acl_list && !$auth->acl_gets($acl_list, $row['forum_id']))
-			{
-				continue;
-			}
-
-			$topics[$row['topic_id']] = $row;
-		}
-		$db->sql_freeresult($result);
+		$sql_array['LEFT_JOIN'][] = array(
+			'FROM'	=> array(FORUMS_TRACK_TABLE => 'ft'),
+			'ON'	=> 'ft.user_id = ' . $user->data['user_id'] . ' AND t.forum_id = ft.forum_id'
+		);
 	}
 
-	foreach ($cache_topic_ids as $id)
-	{
-		$row = $rowset[$id];
+	$sql = $db->sql_build_query('SELECT', $sql_array);
+	$result = $db->sql_query($sql);
 
+	while ($row = $db->sql_fetchrow($result))
+	{
 		if (!$auth->acl_get('f_read', $row['forum_id']) || !$phpbb_content_visibility->is_visible('topic', $row['forum_id'], $row))
 		{
 			continue;
 		}
 
-		if (!$acl_list || $auth->acl_gets($acl_list, $row['forum_id']))
+		if ($acl_list && !$auth->acl_gets($acl_list, $row['forum_id']))
 		{
-			$topics[$id] = $row;
+			continue;
 		}
+
+		$topics[$row['topic_id']] = $row;
 	}
+	$db->sql_freeresult($result);
 
 	return $topics;
 }

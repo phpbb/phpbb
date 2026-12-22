@@ -404,7 +404,7 @@ class phpbb_download_download_allowed_test extends phpbb_test_case
 		else
 		{
 			$this->db->method('sql_fetchrow')
-				->will($this->onConsecutiveCalls(...$fetchrow_sequence));
+				->willReturnOnConsecutiveCalls(...$fetchrow_sequence);
 		}
 
 		$this->request->method('header')->willReturnCallback(function ($key) use ($referer) {

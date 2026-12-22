@@ -392,9 +392,9 @@ class phpbb_content_visibility_delete_post_test extends phpbb_database_test_case
 		$auth->expects($this->any())
 			->method('acl_get')
 			->with($this->stringContains('_'), $this->anything())
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array('m_approve', 1, true),
-			)));
+			));
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$lang = new \phpbb\language\language($lang_loader);
 		$user = new \phpbb\user($lang, '\phpbb\datetime');

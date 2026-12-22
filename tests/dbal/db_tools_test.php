@@ -401,7 +401,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 		// pretend all tables exist
 		$db_tools->expects($this->any())->method('sql_table_exists')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
 		// drop tables
 		$matcher = $this->exactly(2);
@@ -435,9 +435,9 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 		// pretend all columns exist
 		$db_tools->expects($this->any())->method('sql_column_exists')
-			->will($this->returnValue(true));
+			->willReturn(true);
 		$db_tools->expects($this->any())->method('sql_column_exists')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
 		// drop columns
 		$matcher = $this->exactly(2);

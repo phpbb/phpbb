@@ -67,7 +67,7 @@ class phpbb_console_user_add_test extends phpbb_console_user_base
 				->getMock();
 			$helper->expects($this->any())
 				->method('ask')
-				->will($this->returnCallback($ask));
+				->willReturnCallback($ask);
 			$this->question = $helper;
 			$command->getHelperSet()->set($helper, 'question');
 		}

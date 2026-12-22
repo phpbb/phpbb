@@ -36,7 +36,7 @@ class phpbb_profilefield_type_url_test extends phpbb_test_case
 		$user = $this->createMock('\phpbb\user');
 		$user->expects($this->any())
 			->method('lang')
-			->will($this->returnCallback(array($this, 'return_callback_implode')));
+			->willReturnCallback(array($this, 'return_callback_implode'));
 
 		$request = $this->createMock('\phpbb\request\request');
 		$template = $this->createMock('\phpbb\template\template');

@@ -76,7 +76,7 @@ class phpbb_functional_mcp_warn_post_visibility_test extends phpbb_functional_te
 		return $data;
 	}
 
-	public function data_warn_post()
+	public static function data_warn_post()
 	{
 		return [
 			'approved post'		=> ['approved', 'Approved warn visibility reply', true],

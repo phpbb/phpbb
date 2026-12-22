@@ -31,7 +31,7 @@ class phpbb_notification_submit_post_type_post_in_queue_test extends phpbb_notif
 			->with($this->anything(),
 				$this->stringContains('_'),
 				$this->greaterThan(0))
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array(
 					false,
 					'm_approve',
@@ -55,7 +55,7 @@ class phpbb_notification_submit_post_type_post_in_queue_test extends phpbb_notif
 						),
 					),
 				),
-			)));
+			));
 	}
 
 	/**

@@ -361,6 +361,7 @@ class phpbb_log_function_view_log_test extends phpbb_database_test_case
 			{
 				$test_cases[$case]['expected'][$data_set] = $expected_data_sets[$expected];
 			}
+			$test_cases[$case] = array_values($test_cases[$case]);
 		}
 
 		return $test_cases;
@@ -391,12 +392,12 @@ class phpbb_log_function_view_log_test extends phpbb_database_test_case
 			->method('acl_get')
 			->with($this->stringContains('_'),
 				$this->anything())
-			->will($this->returnValueMap($acl_get_map));
+			->willReturnMap($acl_get_map);
 		$auth->expects($this->any())
 			->method('acl_gets')
 			->with($this->stringContains('_'),
 				$this->anything())
-			->will($this->returnValueMap($acl_gets_map));
+			->willReturnMap($acl_gets_map);
 
 		$user = new phpbb_mock_user;
 		$user->optionset('viewcensors', false);

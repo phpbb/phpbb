@@ -325,9 +325,20 @@ abstract class phpbb_database_test_case extends TestCase
 		$this->assertEquals($expected, $rows, $message);
 	}
 
+	public function create_mock_builder(string $class_name)
+	{
+		return $this->getMockBuilder($class_name);
+	}
+
 	public function setExpectedTriggerError($errno, $message = '')
 	{
 		$this->get_test_case_helpers()->setExpectedTriggerError($errno, $message);
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode($errno);
+		if ($message)
+		{
+			$this->expectExceptionMessage((string) $message);
+		}
 	}
 
 	protected function create_connection_manager($config)

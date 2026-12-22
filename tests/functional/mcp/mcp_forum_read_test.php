@@ -91,7 +91,7 @@ class phpbb_functional_mcp_forum_read_test extends phpbb_functional_test_case
 		return $data;
 	}
 
-	public function data_forum_views()
+	public static function data_forum_views()
 	{
 		return [
 			'forum view'			=> ['i=main&mode=forum_view', 'Forum Read Hidden Topic', ''],

@@ -54,7 +54,7 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 		$this->request->expects($this->once())
 			->method('server')
 			->with('REMOTE_USER')
-			->will($this->returnValue('foobar'));
+			->willReturn('foobar');
 
 		$this->assertFalse($this->provider->init());
 	}
@@ -92,7 +92,7 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 		$this->request->expects($this->once())
 			->method('untrimmed_variable')
 			->with('PHP_AUTH_PW', '', true, request_interface::SERVER)
-			->will($this->returnValue('example'));
+			->willReturn('example');
 
 		$expected = array(
 			'status'		=> LOGIN_SUCCESS,
@@ -129,7 +129,7 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 		$this->request->expects($this->once())
 			->method('untrimmed_variable')
 			->with('PHP_AUTH_PW', '', true, request_interface::SERVER)
-			->will($this->returnValue('example'));
+			->willReturn('example');
 
 		$expected = array(
 			'status'		=> LOGIN_SUCCESS,
@@ -314,12 +314,12 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 	{
 		$user = array(
 			'username'	=> 'foobar',
-			'user_type'
-			);
+			'user_type'	=> USER_NORMAL,
+		);
 		$this->request->expects($this->once())
 			->method('server')
 			->with('REMOTE_USER')
-			->will($this->returnValue('foobar'));
+			->willReturn('foobar');
 
 		$this->assertTrue($this->provider->validate_session($user));
 	}
@@ -328,7 +328,7 @@ class phpbb_auth_provider_apache_test extends phpbb_database_test_case
 	{
 		$user = array(
 			'username'	=> 'foobar',
-			'user_type'
+			'user_type'	=> USER_NORMAL,
 		);
 		$this->request->expects($this->exactly(2))
 			->method('server')

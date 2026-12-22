@@ -542,7 +542,7 @@ class phpbb_filespec_test extends phpbb_test_case
 			->getMock();
 		$plupload_mock->expects($this->any())
 			->method('is_active')
-			->will($this->returnValue(true));
+			->willReturn(true);
 		$plupload_property->setValue($filespec, $plupload_mock);
 		$is_uploaded = $reflection_filespec->getMethod('is_uploaded');
 

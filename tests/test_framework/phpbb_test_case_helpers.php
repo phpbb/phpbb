@@ -116,12 +116,6 @@ class phpbb_test_case_helpers
 		);
 
 		$this->expectedTriggerError = true;
-		$this->test_case->expectException(Exception::class);
-		$this->test_case->expectExceptionCode($errno);
-		if ($message)
-		{
-			$this->test_case->expectExceptionMessage((string) $message);
-		}
 	}
 
 	public function makedirs($path)
@@ -437,13 +431,11 @@ class phpbb_test_case_helpers
 		}
 
 		// Mock the DAL, make it return data from the fixture
-		$db_driver = $this->test_case->getMockBuilder('phpbb\\db\\driver\\driver')
+		$db_driver = $this->test_case->create_mock_builder('phpbb\\db\\driver\\driver')
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->getMock();
-		$mb = $this->test_case->getMockBuilder('phpbb\\textformatter\\data_access');
+		$mb = $this->test_case->create_mock_builder('phpbb\\textformatter\\data_access');
 		$mb->onlyMethods(array('get_bbcodes', 'get_censored_words', 'get_smilies', 'get_styles'));
 		$mb->setConstructorArgs(array(
 			$db_driver,
@@ -457,18 +449,14 @@ class phpbb_test_case_helpers
 		$dal = $mb->getMock();
 		$container->set('text_formatter.data_access', $dal);
 
-		$dal->expects($this->test_case->any())
-		    ->method('get_bbcodes')
-		    ->will($this->test_case->returnValue($tables['phpbb_bbcodes']));
-		$dal->expects($this->test_case->any())
-		    ->method('get_smilies')
-		    ->will($this->test_case->returnValue($tables['phpbb_smilies']));
-		$dal->expects($this->test_case->any())
-		    ->method('get_styles')
-		    ->will($this->test_case->returnValue($tables['phpbb_styles']));
-		$dal->expects($this->test_case->any())
-		    ->method('get_censored_words')
-		    ->will($this->test_case->returnValue($tables['phpbb_words']));
+		$dal->method('get_bbcodes')
+		    ->willReturn($tables['phpbb_bbcodes']);
+		$dal->method('get_smilies')
+		    ->willReturn($tables['phpbb_smilies']);
+		$dal->method('get_styles')
+		    ->willReturn($tables['phpbb_styles']);
+		$dal->method('get_censored_words')
+		    ->willReturn($tables['phpbb_words']);
 
 		// Cache the parser and renderer with a key based on this method's arguments
 		$cache = new \phpbb\cache\driver\file($cache_dir);
@@ -496,13 +484,12 @@ class phpbb_test_case_helpers
 		// Create a path_helper
 		if (!$container->has('path_helper') || $container->getDefinition('path_helper')->isSynthetic())
 		{
-			$path_helper = $this->test_case->getMockBuilder('phpbb\\path_helper')
+			$path_helper = $this->test_case->create_mock_builder('phpbb\\path_helper')
 				->disableOriginalConstructor()
 				->onlyMethods(array('get_web_root_path'))
 				->getMock();
-			$path_helper->expects($this->test_case->any())
-				->method('get_web_root_path')
-				->will($this->test_case->returnValue('phpBB/'));
+			$path_helper->method('get_web_root_path')
+				->willReturn('phpBB/');
 
 			$container->set('path_helper', $path_helper);
 		}
@@ -562,7 +549,7 @@ class phpbb_test_case_helpers
 		}
 
 		// Get a log interface
-		$log = ($container->has('log')) ? $container->get('log') : $this->test_case->getMockBuilder('phpbb\\log\\log_interface')->getMock();
+		$log = ($container->has('log')) ? $container->get('log') : $this->test_case->create_mock_builder('phpbb\\log\\log_interface')->getMock();
 
 		// Create and register the text_formatter.s9e.factory service
 		$factory = new \phpbb\textformatter\s9e\factory($dal, $cache, $dispatcher, $config, new \phpbb\textformatter\s9e\link_helper, $log, $cache_dir, $cache_key_parser, $cache_key_renderer);
@@ -586,13 +573,12 @@ class phpbb_test_case_helpers
 			$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 			$lang = new \phpbb\language\language($lang_loader);
 
-			$user = $this->test_case->getMockBuilder('\phpbb\user')
+			$user = $this->test_case->create_mock_builder('\phpbb\user')
 					->setConstructorArgs(array($lang, '\phpbb\datetime'))
 					->onlyMethods(array('format_date'))
 					->getMock();
-			$user->expects($this->test_case->any())
-			     ->method('format_date')
-			     ->will($this->test_case->returnCallback(__CLASS__ . '::format_date'));
+			$user->method('format_date')
+			     ->willReturnCallback(__CLASS__ . '::format_date');
 
 			// Set default required user data
 			$user->data['is_bot'] = false;

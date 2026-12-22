@@ -39,7 +39,6 @@ class phpbb_acp_main_is_effectively_utf8_test extends phpbb_test_case
 	{
 		$acp_main = new acp_main();
 		$method = new ReflectionMethod($acp_main, 'is_effectively_utf8');
-		$method->setAccessible(true);
 
 		$this->assertSame($expected, $method->invoke($acp_main, $value));
 	}

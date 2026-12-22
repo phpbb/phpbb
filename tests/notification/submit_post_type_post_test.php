@@ -31,7 +31,7 @@ class phpbb_notification_submit_post_type_post_test extends phpbb_notification_s
 			->with($this->anything(),
 				$this->stringContains('_'),
 				$this->greaterThan(0))
-			->will($this->returnValueMap(array(
+			->willReturnMap(array(
 				array(
 					array(3, 4, 5, 6),
 					'f_read',
@@ -52,7 +52,7 @@ class phpbb_notification_submit_post_type_post_test extends phpbb_notification_s
 						),
 					),
 				),
-			)));
+			));
 	}
 
 	/**
