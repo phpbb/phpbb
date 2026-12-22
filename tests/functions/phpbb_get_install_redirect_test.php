@@ -11,6 +11,9 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\BackupGlobals;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_get_install_redirect_test extends phpbb_test_case
 {
 	public static function data_redirect(): array
@@ -53,10 +56,8 @@ class phpbb_get_install_redirect_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @backupGlobals enabled
-	 * @dataProvider data_redirect
-	 */
+	#[BackupGlobals(true)]
+	#[DataProvider('data_redirect')]
 	public function test_install_redirect($server_vars, $expected)
 	{
 		$phpbb_root_path = '/';

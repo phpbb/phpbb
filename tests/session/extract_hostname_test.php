@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../test_framework/phpbb_session_test_case.php';
 
 class phpbb_session_extract_hostname_test extends phpbb_session_test_case
@@ -43,7 +45,7 @@ class phpbb_session_extract_hostname_test extends phpbb_session_test_case
 		];
 	}
 
-	/** @dataProvider extract_current_hostname_data */
+	#[DataProvider('extract_current_hostname_data')]
 	function test_extract_current_hostname($host, $server_name_config, $cookie_domain_config, $expected)
 	{
 		$output = $this->session_facade->extract_current_hostname(

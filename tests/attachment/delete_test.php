@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once(__DIR__ . '/../../phpBB/includes/functions_admin.php');
 
 class phpbb_attachment_delete_test extends \phpbb_database_test_case
@@ -68,9 +70,7 @@ class phpbb_attachment_delete_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_attachment_delete
-	 */
+	#[DataProvider('data_attachment_delete')]
 	public function test_attachment_delete($mode, $ids, $resync, $expected)
 	{
 		// We need to reset the attachment ID sequence to properly test this
@@ -92,9 +92,7 @@ class phpbb_attachment_delete_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_attachment_unlink
-	 */
+	#[DataProvider('data_attachment_unlink')]
 	public function test_attachment_delete_success($exists_success, $expected, $throw_exception = false)
 	{
 		$this->storage = $this->createMock('\phpbb\storage\storage');

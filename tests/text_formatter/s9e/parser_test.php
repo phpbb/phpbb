@@ -11,6 +11,9 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
+
 class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 {
 	public function test_load_from_cache()
@@ -95,9 +98,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 		$this->assertSame('<t>test</t>', $parser->parse('test'));
 	}
 
-	/**
-	* @dataProvider get_options_tests()
-	*/
+	#[DataProvider('get_options_tests')]
 	public function test_options($adapter_method, $adapter_arg, $concrete_method, $concrete_arg)
 	{
 		$mock = $this->getMockBuilder('s9e\\TextFormatter\\Parser')
@@ -169,9 +170,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @testdox The constructor triggers a core.text_formatter_s9e_parser_setup event
-	*/
+	#[TestDox('The constructor triggers a core.text_formatter_s9e_parser_setup event')]
 	public function test_setup_event()
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();
@@ -199,9 +198,7 @@ class phpbb_textformatter_s9e_parser_test extends phpbb_test_case
 			&& $vars['parser'] instanceof \phpbb\textformatter\s9e\parser;
 	}
 
-	/**
-	* @testdox parse() triggers a core.text_formatter_s9e_parse_before and core.text_formatter_s9e_parse_after events
-	*/
+	#[TestDox('parse() triggers a core.text_formatter_s9e_parse_before and core.text_formatter_s9e_parse_after events')]
 	public function test_parse_event()
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();

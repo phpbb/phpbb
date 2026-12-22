@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_plupload_test extends phpbb_test_case
 {
 	public static function generate_resize_string_data()
@@ -40,9 +42,7 @@ class phpbb_plupload_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider generate_resize_string_data
-	*/
+	#[DataProvider('generate_resize_string_data')]
 	public function test_generate_resize_string($config_width, $config_height, $config_quality, $config_metadata, $expected)
 	{
 		global $phpbb_root_path, $phpEx;
@@ -109,9 +109,7 @@ class phpbb_plupload_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_chunk_size
-	 */
+	#[DataProvider('data_get_chunk_size')]
 	public function test_get_chunk_size($limits_ary, $expected)
 	{
 		global $phpbb_root_path, $phpEx;

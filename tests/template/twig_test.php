@@ -15,6 +15,7 @@ namespace phpbb\tests\template;
 
 use phpbb\filesystem\helper as filesystem_helper;
 use phpbb\template\twig\twig;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class twig_test extends \phpbb_test_case
 {
@@ -108,9 +109,7 @@ class twig_test extends \phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_user_style
-	 */
+	#[DataProvider('data_get_user_style')]
 	public function test_get_user_style($user_style, $expected)
 	{
 		$this->user->style = $user_style;

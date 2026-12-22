@@ -11,11 +11,12 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/common_avatar_test_case.php';
 
-/**
- * @group functional
- */
+#[Group('functional')]
 class phpbb_functional_avatar_acp_groups_test extends phpbb_functional_common_avatar_test_case
 {
 	public function get_url()
@@ -66,9 +67,7 @@ class phpbb_functional_avatar_acp_groups_test extends phpbb_functional_common_av
 		);
 	}
 
-	/**
-	* @dataProvider avatar_acp_groups_data
-	*/
+	#[DataProvider('avatar_acp_groups_data')]
 	public function test_avatar_acp_groups($expected, $avatar_type, $data)
 	{
 		$this->assert_avatar_submit($expected, $avatar_type, $data);

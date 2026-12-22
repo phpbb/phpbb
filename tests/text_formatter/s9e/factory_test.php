@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\TestDox;
+
 require_once __DIR__ . '/../../test_framework/phpbb_database_test_case.php';
 
 class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
@@ -208,9 +210,7 @@ class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @testdox {INTTEXT} is supported in custom BBCodes
-	*/
+	#[TestDox('{INTTEXT} is supported in custom BBCodes')]
 	public function test_inttext_token()
 	{
 		$fixture = __DIR__ . '/fixtures/inttext_token.xml';
@@ -227,9 +227,7 @@ class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
 		$this->assertSame($expected, $renderer->render($parser->parse($original)));
 	}
 
-	/**
-	* @testdox Preserves comments in custom BBCodes
-	*/
+	#[TestDox('Preserves comments in custom BBCodes')]
 	public function test_preserve_comments()
 	{
 		$fixture = __DIR__ . '/fixtures/preserve_comments.xml';
@@ -242,9 +240,7 @@ class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
 		$this->assertSame($expected, $renderer->render($parser->parse($original)));
 	}
 
-	/**
-	* @testdox Accepts unsafe custom BBCodes
-	*/
+	#[TestDox('Accepts unsafe custom BBCodes')]
 	public function test_unsafe_bbcode()
 	{
 		$fixture = __DIR__ . '/fixtures/unsafe_bbcode.xml';
@@ -257,9 +253,7 @@ class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
 		$this->assertSame($expected, $renderer->render($parser->parse($original)));
 	}
 
-	/**
-	* @testdox Accepts unsafe default BBCodes
-	*/
+	#[TestDox('Accepts unsafe default BBCodes')]
 	public function test_unsafe_default_bbcodes()
 	{
 		$fixture   = __DIR__ . '/fixtures/unsafe_default_bbcodes.xml';
@@ -273,9 +267,7 @@ class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
 		$this->assertSame($expected, $renderer->render($parser->parse($original)));
 	}
 
-	/**
-	* @testdox Logs malformed BBCodes
-	*/
+	#[TestDox('Logs malformed BBCodes')]
 	public function test_malformed_bbcodes()
 	{
 		$log = $this->getMockBuilder('phpbb\\log\\log_interface')->getMock();
@@ -290,9 +282,7 @@ class phpbb_textformatter_s9e_factory_test extends phpbb_database_test_case
 		$this->get_test_case_helpers()->set_s9e_services($container, $fixture);
 	}
 
-	/**
-	* @testdox get_configurator() triggers events before and after configuration
-	*/
+	#[TestDox('get_configurator() triggers events before and after configuration')]
 	public function test_configure_events()
 	{
 		$this->dispatcher = $this->createMock('phpbb\\event\\dispatcher_interface');

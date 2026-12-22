@@ -12,6 +12,7 @@
  */
 
 use phpbb\filesystem\helper as filesystem_helper;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_filesystem_helper_realpath_test extends phpbb_test_case
 {
@@ -59,17 +60,13 @@ class phpbb_filesystem_helper_realpath_test extends phpbb_test_case
 		}
 	}
 
-	/**
-	 * @dataProvider realpath_resolve_absolute_without_symlinks_data
-	 */
+	#[DataProvider('realpath_resolve_absolute_without_symlinks_data')]
 	public function test_realpath_absolute_without_links($path, $expected)
 	{
 		$this->assertEquals($expected, self::$filesystem_helper_phpbb_own_realpath->invoke(null, $path));
 	}
 
-	/**
-	 * @dataProvider realpath_resolve_relative_without_symlinks_data
-	 */
+	#[DataProvider('realpath_resolve_relative_without_symlinks_data')]
 	public function test_realpath_relative_without_links($path, $expected)
 	{
 		if (!function_exists('getcwd'))

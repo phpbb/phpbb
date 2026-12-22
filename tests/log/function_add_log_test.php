@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_log_function_add_log_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -139,9 +141,7 @@ class phpbb_log_function_add_log_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider add_log_function_data
-	*/
+	#[DataProvider('add_log_function_data')]
 	public function test_add_log_function($expected, $user_id, $mode, $required1, $additional1 = null, $additional2 = null, $additional3 = null)
 	{
 		global $db, $cache, $user, $phpbb_log, $phpbb_dispatcher, $phpbb_root_path, $phpEx;

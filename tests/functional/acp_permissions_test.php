@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_acp_permissions_test extends phpbb_functional_test_case
 {
 	protected function setUp(): void
@@ -86,9 +87,7 @@ class phpbb_functional_acp_permissions_test extends phpbb_functional_test_case
 		);
 	}
 
-	/**
-	* @dataProvider permissions_data
-	*/
+	#[DataProvider('permissions_data')]
 	public function test_change_permission($description, $permission_type, $permission, $mode, $object_name, $object_id)
 	{
 		// Get the form

@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_ucp_allow_pm_test extends phpbb_functional_test_case
 {
 	protected static $data = array();

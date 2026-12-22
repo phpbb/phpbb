@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_transfer.php';
 
-/**
-* @group slow
-*/
+#[Group('slow')]
 class phpbb_network_ftp_fsock_pasv_epsv_test extends phpbb_test_case
 {
 	protected static $ipv4;

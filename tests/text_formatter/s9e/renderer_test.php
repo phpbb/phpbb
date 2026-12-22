@@ -11,6 +11,9 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestDox;
+
 class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 {
 	public function get_cache_dir()
@@ -75,9 +78,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_options_cases
-	*/
+	#[DataProvider('get_options_cases')]
 	public function test_options($original, $expected, $calls)
 	{
 		$container = new phpbb_mock_container_builder;
@@ -124,9 +125,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_default_options_cases
-	*/
+	#[DataProvider('get_default_options_cases')]
 	public function test_default_options($original, $expected, $setup = null)
 	{
 		$container = new phpbb_mock_container_builder;
@@ -262,9 +261,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 		$this->assertSame('FOO_BAR', $renderer->render('<r><FOO/></r>'));
 	}
 
-	/**
-	* @dataProvider get_option_names
-	*/
+	#[DataProvider('get_option_names')]
 	public function test_get_option($option_name)
 	{
 		global $phpbb_container;
@@ -370,9 +367,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 		}
 	}
 
-	/**
-	* @testdox The constructor triggers a core.text_formatter_s9e_renderer_setup event
-	*/
+	#[TestDox('The constructor triggers a core.text_formatter_s9e_renderer_setup event')]
 	public function test_setup_event()
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();
@@ -401,9 +396,7 @@ class phpbb_textformatter_s9e_renderer_test extends phpbb_test_case
 			&& $vars['renderer'] instanceof \phpbb\textformatter\s9e\renderer;
 	}
 
-	/**
-	* @testdox render() triggers a core.text_formatter_s9e_render_before and core.text_formatter_s9e_render_after events
-	*/
+	#[TestDox('render() triggers a core.text_formatter_s9e_render_before and core.text_formatter_s9e_render_after events')]
 	public function test_render_event()
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();

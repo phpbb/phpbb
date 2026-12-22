@@ -11,9 +11,11 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_mcp_main_test extends phpbb_functional_test_case
 {
 	public function test_create_topics()
@@ -54,9 +56,7 @@ class phpbb_functional_mcp_main_test extends phpbb_functional_test_case
 }
 
 
-	/**
-	 * @depends test_create_topics
-	 */
+	#[Depends('test_create_topics')]
 	public function test_mcp_view_forum($post)
 	{
 		$this->add_lang(['common']);
@@ -91,10 +91,8 @@ class phpbb_functional_mcp_main_test extends phpbb_functional_test_case
 		];
 	}
 
-	/**
-	 * @depends test_mcp_view_forum
-	 * @dataProvider mcp_view_forum_actions_data
-	 */
+	#[Depends('test_mcp_view_forum')]
+	#[DataProvider('mcp_view_forum_actions_data')]
 	public function test_mcp_view_forum_actions($action, $message, $require_confirmation, $post)
 	{
 		$topic_id_1 = $post[0]['topic_id'];
@@ -148,9 +146,7 @@ class phpbb_functional_mcp_main_test extends phpbb_functional_test_case
 		$this->assertStringContainsString($this->lang($message), $crawler->filter('#message p')->text());
 	}
 
-	/**
-	 * @depends test_mcp_view_forum_actions
-	 */
+	#[Depends('test_mcp_view_forum_actions')]
 	public function test_mcp_view_forum_permanently_delete_topic()
 	{
 		$this->add_lang(['common', 'mcp']);
@@ -218,10 +214,8 @@ class phpbb_functional_mcp_main_test extends phpbb_functional_test_case
 		return $post;
 	}
 
-	/**
-	 * @depends test_create_topic_with_replies
-	 * @dataProvider mcp_view_topic_actions_data
-	 */
+	#[Depends('test_create_topic_with_replies')]
+	#[DataProvider('mcp_view_topic_actions_data')]
 	public function test_mcp_view_topic_actions($action, $message, $require_confirmation, $post)
 	{
 		$this->add_lang(['common', 'mcp']);

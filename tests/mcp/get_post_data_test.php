@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_mcp.php';
 
 class phpbb_mcp_get_post_data_test extends phpbb_database_test_case
@@ -65,9 +67,7 @@ class phpbb_mcp_get_post_data_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_orphaned_poster
-	*/
+	#[DataProvider('data_orphaned_poster')]
 	public function test_orphaned_poster($read_tracking)
 	{
 		global $config;

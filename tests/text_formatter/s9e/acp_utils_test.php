@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_textformatter_s9e_acp_utils_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider get_analyse_bbcode_tests
-	*/
+	#[DataProvider('get_analyse_bbcode_tests')]
 	public function test_analyse_bbcode($definition, $template, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();

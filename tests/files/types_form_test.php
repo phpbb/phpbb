@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_files_types_form_test extends phpbb_test_case
 {
 	/** @var \phpbb\filesystem\filesystem */
@@ -130,9 +132,7 @@ class phpbb_files_types_form_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_upload_form
-	 */
+	#[DataProvider('data_upload_form')]
 	public function test_upload_form($upload, $expected, $plupload = array())
 	{
 		$this->request = $this->createMock('\phpbb\request\request');

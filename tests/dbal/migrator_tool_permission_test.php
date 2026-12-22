@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 {
 	/** @var \phpbb\auth\auth */
@@ -82,9 +84,7 @@ class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider exists_data
-	*/
+	#[DataProvider('exists_data')]
 	public function test_exists($auth_option, $global, $expected)
 	{
 		$this->assertEquals($expected, $this->tool->exists($auth_option, $global));
@@ -200,9 +200,7 @@ class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_test_permission_set
-	*/
+	#[DataProvider('data_test_permission_set')]
 	public function test_permission_set($group_name, $auth_option, $type, $has_permission)
 	{
 		$this->tool->permission_set($group_name, $auth_option, $type, $has_permission);
@@ -242,9 +240,7 @@ class phpbb_dbal_migrator_tool_permission_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_test_permission_role_exists
-	 */
+	#[DataProvider('data_test_permission_role_exists')]
 	public function test_permission_role_exists($role_name, $expected)
 	{
 		$this->assertEquals($expected, $this->tool->role_exists($role_name));

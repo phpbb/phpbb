@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/template_test_case.php';
 
 class phpbb_template_extension_test extends phpbb_template_template_test_case
@@ -303,9 +305,7 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_template_extensions
-	 */
+	#[DataProvider('data_template_extensions')]
 	public function test_template_extensions($file, $vars, $block_vars, $destroy_array, $expected, $lang_vars = [])
 	{
 		$this->run_template($file, $vars, $block_vars, $destroy_array, $expected, $lang_vars);
@@ -525,9 +525,7 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_template_icon_extension
-	 */
+	#[DataProvider('data_template_icon_extension')]
 	public function test_template_icon_extension($vars, $lang_vars, $expected)
 	{
 		$file = 'extension_icon_test.html';

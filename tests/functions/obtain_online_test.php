@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_obtain_online_test extends phpbb_database_test_case
 {
 	protected $db;
@@ -41,9 +43,7 @@ class phpbb_functions_obtain_online_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider obtain_guest_count_data
-	*/
+	#[DataProvider('obtain_guest_count_data')]
 	public function test_obtain_guest_count($forum_id, $expected)
 	{
 		$this->db->sql_query('DELETE FROM phpbb_sessions');
@@ -107,9 +107,7 @@ class phpbb_functions_obtain_online_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider obtain_users_online_data
-	*/
+	#[DataProvider('obtain_users_online_data')]
 	public function test_obtain_users_online($forum_id, $display_guests, $expected)
 	{
 		$this->db->sql_query('DELETE FROM phpbb_sessions');
@@ -153,9 +151,7 @@ class phpbb_functions_obtain_online_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider obtain_users_online_string_data
-	*/
+	#[DataProvider('obtain_users_online_string_data')]
 	public function test_obtain_users_online_string($forum_id, $display_guests, $expected)
 	{
 		$this->db->sql_query('DELETE FROM phpbb_sessions');

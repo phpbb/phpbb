@@ -12,6 +12,7 @@
  */
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_functions_content_get_context_test extends TestCase
 {
@@ -223,10 +224,8 @@ class phpbb_functions_content_get_context_test extends TestCase
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_context
-	 * @dataProvider data_get_context_unicode
-	 */
+	#[DataProvider('data_get_context')]
+	#[DataProvider('data_get_context_unicode')]
 	public function test_get_context($text, $words, $length, $expected)
 	{
 		$this->assertEquals($expected, get_context($text, $words, $length));

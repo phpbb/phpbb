@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_captcha_qa_test extends \phpbb_database_test_case
 {
 	protected $request;
@@ -79,9 +81,7 @@ class phpbb_captcha_qa_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_acp_get_question_input
-	 */
+	#[DataProvider('data_acp_get_question_input')]
 	public function test_acp_get_question_input($value, $expected)
 	{
 		global $request;

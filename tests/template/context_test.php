@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class context_test extends phpbb_test_case
 {
 	protected $context;
@@ -86,9 +88,7 @@ class context_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider retrieve_block_vars_data
-	*/
+	#[DataProvider('retrieve_block_vars_data')]
 	public function test_retrieve_block_vars($blockname, $vararray, $result)
 	{
 		$this->assertEquals($result, $this->context->retrieve_block_vars($blockname, $vararray));

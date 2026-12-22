@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class lint_test extends phpbb_test_case
 {
 	protected static $php_binary;
@@ -39,9 +41,7 @@ class lint_test extends phpbb_test_case
 		}
 	}
 
-	/**
-	 * @dataProvider lint_data
-	 */
+	#[DataProvider('lint_data')]
 	public function test_lint($path)
 	{
 		$cmd = sprintf('(%s -l %s) 2>&1', self::$php_binary, escapeshellarg($path));

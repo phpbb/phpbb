@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_textformatter_s9e_bbcode_merger_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider get_merge_bbcodes_tests
-	*/
+	#[DataProvider('get_merge_bbcodes_tests')]
 	public function test_merge_bbcodes($usage_without, $template_without, $usage_with, $template_with, $expected_usage, $expected_template)
 	{
 		$container     = $this->get_test_case_helpers()->set_s9e_services();

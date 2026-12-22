@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_regex_url_test extends phpbb_test_case
 {
 	public static function url_test_data()
@@ -25,9 +27,7 @@ class phpbb_regex_url_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider url_test_data
-	*/
+	#[DataProvider('url_test_data')]
 	public function test_url($url, $expected)
 	{
 		$this->assertEquals($expected, preg_match('#^' . get_preg_expression('url') . '$#iu', $url));

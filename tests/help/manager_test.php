@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_help_manager_test extends phpbb_test_case
 {
 	/** @var \phpbb\help\manager */
@@ -55,13 +57,13 @@ class phpbb_help_manager_test extends phpbb_test_case
 	}
 
 	/**
-	 * @dataProvider add_block_data
 	 *
 	 * @param string $block_name
 	 * @param bool $switch
 	 * @param array $questions
 	 * @param bool $switch_expected
 	 */
+	#[DataProvider('add_block_data')]
 	public function test_add_block($block_name, $switch, $questions, $switch_expected)
 	{
 		$question_ary = $question_ary_upper = $template_call_args = [];
@@ -111,11 +113,11 @@ class phpbb_help_manager_test extends phpbb_test_case
 	}
 
 	/**
-	 * @dataProvider add_question_data
 	 *
 	 * @param string $question
 	 * @param string $answer
 	 */
+	#[DataProvider('add_question_data')]
 	public function test_add_question($question, $answer)
 	{
 		$this->language->expects($this->exactly(2))

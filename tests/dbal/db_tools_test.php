@@ -1,6 +1,7 @@
 <?php
 
 use Doctrine\DBAL\Schema\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
 *
@@ -179,9 +180,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider column_values
-	*/
+	#[DataProvider('column_values')]
 	public function test_created_column($column_name, $column_value)
 	{
 		if ($column_name === 'c_varbinary' && stripos(get_class($this->db), 'mysql') === false)

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_generate_string_list_test extends phpbb_test_case
 {
 	public $user;
@@ -55,9 +57,7 @@ class phpbb_generate_string_list_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider generate_string_list_data
-	*/
+	#[DataProvider('generate_string_list_data')]
 	public function test_generate_string_list($items, $expected_result)
 	{
 		$result = phpbb_generate_string_list($items, $this->user);

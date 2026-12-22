@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class short_ipv6__test extends phpbb_test_case
 {
 	public static function data_short_ipv6(): array
@@ -39,9 +41,7 @@ class short_ipv6__test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider data_short_ipv6
-	*/
+	#[DataProvider('data_short_ipv6')]
 	public function test_short_ipv6($ip, $length, $expected)
 	{
 		$this->assertEquals($expected, short_ipv6($ip, $length));

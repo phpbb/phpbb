@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../mock/lang.php';
 
 class phpbb_datetime_from_format_test extends phpbb_test_case
@@ -69,9 +71,7 @@ class phpbb_datetime_from_format_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider from_format_data()
-	*/
+	#[DataProvider('from_format_data')]
 	public function test_from_format($timezone, $format, $expected)
 	{
 		$this->user->timezone = new DateTimeZone($timezone);
@@ -136,9 +136,7 @@ class phpbb_datetime_from_format_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider relative_format_date_data()
-	 */
+	#[DataProvider('relative_format_date_data')]
 	public function test_relative_format_date($timestamp, $forcedate, $expected)
 	{
 		$this->user->timezone = new DateTimeZone('UTC');

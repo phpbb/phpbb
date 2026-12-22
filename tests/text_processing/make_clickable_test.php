@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_make_clickable_test extends phpbb_test_case
 {
 	public static function make_clickable_data()
@@ -90,9 +92,7 @@ class phpbb_text_processing_make_clickable_test extends phpbb_test_case
 		return $test_data;
 	}
 
-	/**
-	* @dataProvider make_clickable_data
-	*/
+	#[DataProvider('make_clickable_data')]
 	public function test_make_clickable($input, $expected)
 	{
 		$result = make_clickable($input, 'http://thisdomain.org');
@@ -135,9 +135,7 @@ class phpbb_text_processing_make_clickable_test extends phpbb_test_case
 		return $test_data;
 	}
 
-	/**
-	* @dataProvider make_clickable_mixed_serverurl_data
-	*/
+	#[DataProvider('make_clickable_mixed_serverurl_data')]
 	public function test_make_clickable_mixed_serverurl($input, $expected)
 	{
 		$result = make_clickable($input, 'https://www.phpbb.com');

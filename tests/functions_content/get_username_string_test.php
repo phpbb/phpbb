@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_content_get_username_string_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -42,9 +44,7 @@ class phpbb_functions_content_get_username_string_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_username_string_profile_data
-	*/
+	#[DataProvider('get_username_string_profile_data')]
 	public function test_get_username_string_profile($user_id, $username, $user_colour, $guest_username, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, get_username_string('profile', $user_id, $username, $user_colour, $guest_username, $custom_profile_url));
@@ -61,9 +61,7 @@ class phpbb_functions_content_get_username_string_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_username_string_username_data
-	*/
+	#[DataProvider('get_username_string_username_data')]
 	public function test_get_username_string_username($user_id, $username, $user_colour, $guest_username, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, get_username_string('username', $user_id, $username, $user_colour, $guest_username, $custom_profile_url));
@@ -79,9 +77,7 @@ class phpbb_functions_content_get_username_string_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_username_string_colour_data
-	*/
+	#[DataProvider('get_username_string_colour_data')]
 	public function test_get_username_string_colour($user_id, $username, $user_colour, $guest_username, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, get_username_string('colour', $user_id, $username, $user_colour, $guest_username, $custom_profile_url));
@@ -100,9 +96,7 @@ class phpbb_functions_content_get_username_string_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_username_string_full_data
-	*/
+	#[DataProvider('get_username_string_full_data')]
 	public function test_get_username_string_full($user_id, $username, $user_colour, $guest_username, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, get_username_string('full', $user_id, $username, $user_colour, $guest_username, $custom_profile_url));
@@ -118,9 +112,7 @@ class phpbb_functions_content_get_username_string_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_username_string_no_profile_data
-	*/
+	#[DataProvider('get_username_string_no_profile_data')]
 	public function test_get_username_string_no_profile($user_id, $username, $user_colour, $guest_username, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, get_username_string('no_profile', $user_id, $username, $user_colour, $guest_username, $custom_profile_url));

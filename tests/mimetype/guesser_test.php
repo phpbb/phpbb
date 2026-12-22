@@ -13,6 +13,8 @@
 
 namespace phpbb\mimetype;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/null_guesser.php';
 require_once __DIR__ . '/incorrect_guesser.php';
 
@@ -68,9 +70,7 @@ class guesser_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_guess_files
-	*/
+	#[DataProvider('data_guess_files')]
 	public function test_guess_files($expected, $file)
 	{
 		// We will always get application/octet-stream as mimetype if only the
@@ -91,9 +91,7 @@ class guesser_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_guess_files_no_fileinfo
-	*/
+	#[DataProvider('data_guess_files_no_fileinfo')]
 	public function test_guess_files_no_fileinfo($expected, $file)
 	{
 		$this->assertEquals($expected, $this->guesser_no_fileinfo->guess($this->path . '/../upload/fixture/' . $file));
@@ -127,9 +125,7 @@ class guesser_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_incorrect_guessers
-	*/
+	#[DataProvider('data_incorrect_guessers')]
 	public function test_incorrect_guesser($guessers)
 	{
 		$this->expectException(\LogicException::class);
@@ -165,9 +161,7 @@ class guesser_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_content_guesser
-	*/
+	#[DataProvider('data_content_guesser')]
 	public function test_content_guesser($expected, $guessers, $overload = false)
 	{
 		$supported = false;
@@ -229,9 +223,7 @@ class guesser_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_choose_mime_type
-	 */
+	#[DataProvider('data_choose_mime_type')]
 	public function test_choose_mime_type($expected, $mime_type, $guess)
 	{
 		$this->assertSame($expected, $this->guesser->choose_mime_type($mime_type, $guess));

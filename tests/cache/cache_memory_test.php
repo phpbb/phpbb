@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/cache_memory.php';
 
 class phpbb_cache_memory_test extends phpbb_database_test_case
@@ -98,9 +100,7 @@ class phpbb_cache_memory_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider cache_single_query_data
-	*/
+	#[DataProvider('cache_single_query_data')]
 	public function test_cache_single_query($sql_queries, $table)
 	{
 		foreach ($sql_queries as $query)

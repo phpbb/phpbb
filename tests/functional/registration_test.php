@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_registration_test extends phpbb_functional_test_case
 {
 	public function test_disable_captcha_on_registration()
@@ -30,9 +31,7 @@ class phpbb_functional_registration_test extends phpbb_functional_test_case
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('#main .successbox')->text());
 	}
 
-	/**
-	* @depends test_disable_captcha_on_registration
-	*/
+	#[Depends('test_disable_captcha_on_registration')]
 	public function test_register_new_account()
 	{
 		$this->add_lang('ucp');
@@ -59,9 +58,7 @@ class phpbb_functional_registration_test extends phpbb_functional_test_case
 		$this->assertContainsLang('ACCOUNT_ADDED', $crawler->filter('#message')->text());
 	}
 
-	/**
-	 * @depends test_register_new_account
-	 */
+	#[Depends('test_register_new_account')]
 	public function test_default_subscription_options()
 	{
 		$this->login('user-reg-test');
@@ -70,9 +67,7 @@ class phpbb_functional_registration_test extends phpbb_functional_test_case
 		$this->assert_checkbox_is_checked($crawler, 'notification.type.topic_notification.method.email');
 	}
 
-	/**
-	 * @depends test_disable_captcha_on_registration
-	 */
+	#[Depends('test_disable_captcha_on_registration')]
 	public function test_register_coppa_account()
 	{
 		$this->login();
@@ -120,9 +115,7 @@ class phpbb_functional_registration_test extends phpbb_functional_test_case
 		$crawler = self::submit($form);
 	}
 
-	/**
-	* @depends test_disable_captcha_on_registration
-	*/
+	#[Depends('test_disable_captcha_on_registration')]
 	public function test_register_new_account_with_cpf_numbers()
 	{
 		$this->add_lang(['ucp', 'acp/profile']);

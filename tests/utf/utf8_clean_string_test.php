@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_utf_utf8_clean_string_test extends phpbb_test_case
 {
 	public static function cleanable_strings()
@@ -22,9 +24,7 @@ class phpbb_utf_utf8_clean_string_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider cleanable_strings
-	*/
+	#[DataProvider('cleanable_strings')]
 	public function test_utf8_clean_string($input, $output, $label)
 	{
 		$this->assertEquals($output, utf8_clean_string($input), $label);

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/bbcode.php';
 require_once __DIR__ . '/../../phpBB/includes/message_parser.php';
 
@@ -239,9 +241,7 @@ class phpbb_bbcode_parser_test extends \phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider bbcode_firstpass_data
-	*/
+	#[DataProvider('bbcode_firstpass_data')]
 	public function test_bbcode_firstpass($description, $message, $expected, $incomplete = false)
 	{
 		if ($incomplete)

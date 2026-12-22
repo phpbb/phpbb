@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../test_framework/phpbb_search_test_case.php';
 
 class phpbb_search_native_test extends phpbb_search_test_case
@@ -255,9 +257,7 @@ class phpbb_search_native_test extends phpbb_search_test_case
 		);
 	}
 
-	/**
-	* @dataProvider keywords
-	*/
+	#[DataProvider('keywords')]
 	public function test_split_keywords($keywords, $terms, $ok, $must_contain, $must_not_contain, $common)
 	{
 		$rv = $this->search->split_keywords($keywords, $terms);
@@ -332,9 +332,7 @@ class phpbb_search_native_test extends phpbb_search_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_split_keywords_max
-	 */
+	#[DataProvider('data_split_keywords_max')]
 	public function test_split_max_keywords($keywords, $terms, $expect_error)
 	{
 		if ($expect_error)

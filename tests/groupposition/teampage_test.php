@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -27,9 +29,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_group_value_data
-	*/
+	#[DataProvider('get_group_value_data')]
 	public function test_get_group_value($group_id, $expected, $throws_exception)
 	{
 		global $cache;
@@ -125,9 +125,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider add_group_teampage_data
-	*/
+	#[DataProvider('add_group_teampage_data')]
 	public function test_add_group_teampage($group_id, $parent_id, $expected_added, $expected)
 	{
 		global $cache;
@@ -166,9 +164,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider add_category_teampage_data
-	*/
+	#[DataProvider('add_category_teampage_data')]
 	public function test_add_category_teampage($group_name, $expected_added, $expected)
 	{
 		global $cache;
@@ -231,9 +227,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_group_data
-	*/
+	#[DataProvider('delete_group_data')]
 	public function test_delete_group($group_id, $expected_deleted, $expected)
 	{
 		global $cache;
@@ -281,9 +275,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_teampage_data
-	*/
+	#[DataProvider('delete_teampage_data')]
 	public function test_delete_teampage($teampage_id, $expected_deleted, $expected)
 	{
 		global $cache;
@@ -442,9 +434,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider move_data
-	*/
+	#[DataProvider('move_data')]
 	public function test_move($group_id, $move_delta, $excepted_moved, $expected)
 	{
 		global $cache;
@@ -603,9 +593,7 @@ class phpbb_groupposition_teampage_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider move_teampage_data
-	*/
+	#[DataProvider('move_teampage_data')]
 	public function test_move_teampage($teampage_id, $move_delta, $excepted_moved, $expected)
 	{
 		global $cache;

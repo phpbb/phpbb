@@ -11,9 +11,9 @@
  *
  */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_extension_template_event_order_test extends phpbb_functional_test_case
 {
 	private static $helper;

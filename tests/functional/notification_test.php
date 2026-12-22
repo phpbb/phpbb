@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_notification_test extends phpbb_functional_test_case
 {
 	public static function user_subscription_data()
@@ -38,9 +39,7 @@ class phpbb_functional_notification_test extends phpbb_functional_test_case
 		);
 	}
 
-	/**
-	* @dataProvider user_subscription_data
-	*/
+	#[DataProvider('user_subscription_data')]
 	public function test_user_subscriptions($checkbox_name, $expected_status)
 	{
 		$this->login();

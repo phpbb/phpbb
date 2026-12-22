@@ -14,6 +14,7 @@
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use phpbb\console\command\user\activate;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/base.php';
 
@@ -67,9 +68,7 @@ class phpbb_console_user_activate_test extends phpbb_console_user_base
 		);
 	}
 
-	/**
-	 * @dataProvider activate_test_data
-	 */
+	#[DataProvider('activate_test_data')]
 	public function test_activate($username, $deactivate, $expected)
 	{
 		$command_tester = $this->get_command_tester();

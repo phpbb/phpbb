@@ -11,9 +11,11 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_user_password_reset_test extends phpbb_functional_test_case
 {
 	protected $user_data;
@@ -117,9 +119,7 @@ class phpbb_functional_user_password_reset_test extends phpbb_functional_test_ca
 		];
 	}
 
-	/**
-	 * @dataProvider data_reset_user_password
-	 */
+	#[DataProvider('data_reset_user_password')]
 	public function test_reset_user_password($expected, $user_id, $token)
 	{
 		$this->add_lang('ucp');
@@ -166,9 +166,7 @@ class phpbb_functional_user_password_reset_test extends phpbb_functional_test_ca
 		$this->assertStringContainsString($this->lang('LOGIN_ERROR_PASSWORD', '', ''), $crawler->filter('html')->text());
 	}
 
-	/**
-	 * @depends test_login
-	 */
+	#[Depends('test_login')]
 	public function test_activateAfterDeactivate()
 	{
 		// User is active, actkey should not exist
@@ -222,9 +220,7 @@ class phpbb_functional_user_password_reset_test extends phpbb_functional_test_ca
 		$this->assertContainsLang('ACTIVATION_EMAIL_SENT', $crawler->filter('html')->text());
 	}
 
-	/**
-	 * @depends test_activateAfterDeactivate
-	 */
+	#[Depends('test_activateAfterDeactivate')]
 	public function test_resendActivation()
 	{
 		// User is deactivated and should have actkey
@@ -249,9 +245,7 @@ class phpbb_functional_user_password_reset_test extends phpbb_functional_test_ca
 		$this->assertContainsLang('ACTIVATION_EMAIL_SENT', $crawler->filter('html')->text());
 	}
 
-	/**
-	 * @depends test_resendActivation
-	 */
+	#[Depends('test_resendActivation')]
 	public function test_resendUpdateExpiry()
 	{
 		// Change expiration of actkey to two days ago

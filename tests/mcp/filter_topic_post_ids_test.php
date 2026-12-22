@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_mcp.php';
 
 class phpbb_mcp_filter_topic_post_ids_test extends phpbb_database_test_case
@@ -43,9 +45,7 @@ class phpbb_mcp_filter_topic_post_ids_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	* @dataProvider data_filter_topic_post_ids
-	*/
+	#[DataProvider('data_filter_topic_post_ids')]
 	public function test_filter_topic_post_ids($post_ids, $topic_id, $expected)
 	{
 		$this->assertEquals($expected, phpbb_filter_topic_post_ids($post_ids, $topic_id));

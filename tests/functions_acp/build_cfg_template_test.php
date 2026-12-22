@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_acp.php';
 
 class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
@@ -69,9 +71,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_cfg_template_text_data
-	*/
+	#[DataProvider('build_cfg_template_text_data')]
 	public function test_build_cfg_template_text($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $user, $phpbb_dispatcher, $language;
@@ -140,9 +140,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_cfg_template_dimension_data
-	*/
+	#[DataProvider('build_cfg_template_dimension_data')]
 	public function test_build_cfg_template_dimension($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $user, $phpbb_dispatcher;
@@ -208,9 +206,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_cfg_template_number_data
-	*/
+	#[DataProvider('build_cfg_template_number_data')]
 	public function test_build_cfg_template_number($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $user, $phpbb_dispatcher;
@@ -243,9 +239,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_cfg_template_textarea_data
-	*/
+	#[DataProvider('build_cfg_template_textarea_data')]
 	public function test_build_cfg_template_textarea($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $user, $phpbb_dispatcher;
@@ -479,9 +473,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider build_cfg_template_radio_data
-	*/
+	#[DataProvider('build_cfg_template_radio_data')]
 	public function test_build_cfg_template_radio($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $language, $phpbb_dispatcher;
@@ -514,9 +506,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_cfg_template_append_data
-	*/
+	#[DataProvider('build_cfg_template_append_data')]
 	public function test_build_cfg_template_append($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $user, $phpbb_dispatcher;
@@ -604,9 +594,7 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider build_cfg_template_select_data
-	*/
+	#[DataProvider('build_cfg_template_select_data')]
 	public function test_build_cfg_template_select($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
 		global $module, $user, $phpbb_dispatcher, $language;

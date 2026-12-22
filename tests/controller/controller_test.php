@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_controller_controller_test extends phpbb_test_case
 {
@@ -115,9 +116,7 @@ class phpbb_controller_controller_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_get_arguments
-	 */
+	#[DataProvider('data_get_arguments')]
 	public function test_get_arguments($input, $expected, $set_attributes = array(), $exception = '', $exception_message = '')
 	{
 		$arg_resolver = new \phpbb\controller\argument_resolver();

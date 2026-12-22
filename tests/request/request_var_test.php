@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_request_var_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider request_variables
-	*/
+	#[DataProvider('request_variables')]
 	public function test_post($variable_value, $default, $multibyte, $expected)
 	{
 		$variable_name = 'name';
@@ -31,9 +31,7 @@ class phpbb_request_var_test extends phpbb_test_case
 		$this->assertEquals($expected, $result, $label);
 	}
 
-	/**
-	* @dataProvider request_variables
-	*/
+	#[DataProvider('request_variables')]
 	public function test_get($variable_value, $default, $multibyte, $expected)
 	{
 		$variable_name = 'name';
@@ -49,9 +47,7 @@ class phpbb_request_var_test extends phpbb_test_case
 		$this->assertEquals($expected, $result, $label);
 	}
 
-	/**
-	* @dataProvider request_variables
-	*/
+	#[DataProvider('request_variables')]
 	public function test_cookie($variable_value, $default, $multibyte, $expected)
 	{
 		$variable_name = 'name';
@@ -78,9 +74,9 @@ class phpbb_request_var_test extends phpbb_test_case
 	}
 
 	/**
-	* @dataProvider deep_access
 	* Only possible with 3.1.x (later)
 	*/
+	#[DataProvider('deep_access')]
 	public function test_deep_multi_dim_array_access($path, $default, $expected)
 	{
 		$this->unset_variables('var');

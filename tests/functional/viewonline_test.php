@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_viewonline_test extends phpbb_functional_test_case
 {
 	protected function get_forum_name_by_topic_id($topic_id)

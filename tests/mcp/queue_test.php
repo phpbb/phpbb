@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_mcp_queue_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -33,9 +35,8 @@ class phpbb_mcp_queue_test extends phpbb_database_test_case
 	/**
 	* Posts whose poster no longer exists in the users table must still be
 	* returned by the unapproved posts query in mcp_queue::main()
-	*
-	* @dataProvider data_unapproved_posts_query
 	*/
+	#[DataProvider('data_unapproved_posts_query')]
 	public function test_unapproved_posts_query($sort_order_sql, $expected_order)
 	{
 		$db = $this->new_dbal();

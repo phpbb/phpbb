@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_smilies_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider get_text_formatter_tests
-	*/
+	#[DataProvider('get_text_formatter_tests')]
 	public function test_text_formatter($original, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services(null, __DIR__ . '/fixtures/smilies.xml');

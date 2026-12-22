@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/base.php';
 
 
@@ -91,9 +93,7 @@ class phpbb_security_redirect_test extends phpbb_security_test_base
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
 	}
 
-	/**
-	* @dataProvider provider
-	*/
+	#[DataProvider('provider')]
 	public function test_redirect($test, $disable_cd_check, $expected_error, $expected_result)
 	{
 		global $user, $phpbb_root_path, $phpbb_path_helper;

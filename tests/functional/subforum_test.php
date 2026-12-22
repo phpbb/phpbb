@@ -11,9 +11,10 @@
  *
  */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_subforum_test extends phpbb_functional_test_case
 {
 	public function test_setup_forums()
@@ -58,9 +59,7 @@ class phpbb_functional_subforum_test extends phpbb_functional_test_case
 		self::submit($form);
 	}
 
-	/**
-	 * @depends test_setup_forums
-	 */
+	#[Depends('test_setup_forums')]
 	public function test_display_subforums()
 	{
 		$crawler = self::request('GET', "index.php?sid={$this->sid}");
@@ -68,9 +67,7 @@ class phpbb_functional_subforum_test extends phpbb_functional_test_case
 		$this->assertStringContainsString('Subforum Test #1.1.1', $crawler->html());
 	}
 
-	/**
-	 * @depends test_display_subforums
-	 */
+	#[Depends('test_display_subforums')]
 	public function test_display_subforums_limit()
 	{
 		$this->login();

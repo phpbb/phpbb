@@ -11,11 +11,14 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * Only posts visible to the user can be reported
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_report_post_visibility_test extends phpbb_functional_test_case
 {
 	const REPORTER = 'report-visibility-user';
@@ -69,10 +72,8 @@ class phpbb_functional_report_post_visibility_test extends phpbb_functional_test
 		];
 	}
 
-	/**
-	 * @depends test_setup
-	 * @dataProvider data_report_hidden_post
-	 */
+	#[Depends('test_setup')]
+	#[DataProvider('data_report_hidden_post')]
 	public function test_report_hidden_post($post, $data)
 	{
 		$this->add_lang('mcp');
@@ -97,9 +98,7 @@ class phpbb_functional_report_post_visibility_test extends phpbb_functional_test
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_report_visible_post($data)
 	{
 		$this->add_lang('mcp');

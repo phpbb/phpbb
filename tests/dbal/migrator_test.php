@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Depends;
+
 require_once __DIR__ . '/migration/dummy.php';
 require_once __DIR__ . '/migration/unfulfillable.php';
 require_once __DIR__ . '/migration/if.php';
@@ -532,9 +534,7 @@ class phpbb_dbal_migrator_test extends phpbb_database_test_case
 		return $db_table_schema;
 	}
 
-    /**
-     * @depends test_schema_generator
-     */
+	#[Depends('test_schema_generator')]
 	public function test_table_indexes(array $db_table_schema)
 	{
 		$table_keys = [];

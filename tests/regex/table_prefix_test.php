@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_regex_table_prefix_test extends phpbb_test_case
 {
 	public static function table_prefix_test_data()
@@ -27,9 +29,7 @@ class phpbb_regex_table_prefix_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider table_prefix_test_data
-	*/
+	#[DataProvider('table_prefix_test_data')]
 	public function test_table_prefix($prefix, $expected)
 	{
 		$this->assertEquals($expected, preg_match(get_preg_expression('table_prefix'), $prefix));

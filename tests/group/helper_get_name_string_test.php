@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/helper_test_case.php';
 
 class phpbb_group_helper_get_name_string_test extends phpbb_group_helper_test_case
@@ -27,9 +29,7 @@ class phpbb_group_helper_get_name_string_test extends phpbb_group_helper_test_ca
 		);
 	}
 
-	/**
-	* @dataProvider get_name_string_profile_data
-	*/
+	#[DataProvider('get_name_string_profile_data')]
 	public function test_get_name_string_profile($group_id, $group_name, $group_colour, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, $this->group_helper->get_name_string('profile', $group_id, $group_name, $group_colour, $custom_profile_url));
@@ -49,9 +49,7 @@ class phpbb_group_helper_get_name_string_test extends phpbb_group_helper_test_ca
 		);
 	}
 
-	/**
-	 * @dataProvider get_name_string_group_name_data
-	 */
+	#[DataProvider('get_name_string_group_name_data')]
 	public function test_get_name_string_group_name($group_id, $group_name, $group_colour, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, $this->group_helper->get_name_string('group_name', $group_id, $group_name, $group_colour, $custom_profile_url));
@@ -67,9 +65,7 @@ class phpbb_group_helper_get_name_string_test extends phpbb_group_helper_test_ca
 		);
 	}
 
-	/**
-	 * @dataProvider get_name_string_colour_data
-	 */
+	#[DataProvider('get_name_string_colour_data')]
 	public function test_get_name_string_colour($group_id, $group_name, $group_colour, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, $this->group_helper->get_name_string('colour', $group_id, $group_name, $group_colour, $custom_profile_url));
@@ -87,9 +83,7 @@ class phpbb_group_helper_get_name_string_test extends phpbb_group_helper_test_ca
 		);
 	}
 
-	/**
-	 * @dataProvider get_name_string_full_data
-	 */
+	#[DataProvider('get_name_string_full_data')]
 	public function test_get_name_string_full($group_id, $group_name, $group_colour, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, $this->group_helper->get_name_string('full', $group_id, $group_name, $group_colour, $custom_profile_url));
@@ -105,9 +99,7 @@ class phpbb_group_helper_get_name_string_test extends phpbb_group_helper_test_ca
 		);
 	}
 
-	/**
-	 * @dataProvider get_name_string_no_profile_data
-	 */
+	#[DataProvider('get_name_string_no_profile_data')]
 	public function test_get_name_string_no_profile($group_id, $group_name, $group_colour, $custom_profile_url, $expected)
 	{
 		$this->assertEquals($expected, $this->group_helper->get_name_string('no_profile', $group_id, $group_name, $group_colour, $custom_profile_url));

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../dbal/migration/dummy_order.php';
 require_once __DIR__ . '/../dbal/migration/dummy_order_0.php';
 require_once __DIR__ . '/../dbal/migration/dummy_order_1.php';
@@ -152,9 +154,7 @@ class schema_generator_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider column_add_after_data
-	*/
+	#[DataProvider('column_add_after_data')]
 	public function test_column_add_after($migration, $expected)
 	{
 		$this->get_schema_generator(array(

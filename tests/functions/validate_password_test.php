@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 require_once __DIR__ . '/validate_data_helper.php';
 
@@ -59,9 +61,7 @@ class phpbb_functions_validate_password_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_password_data
-	*/
+	#[DataProvider('validate_password_data')]
 	public function test_validate_password($pass_complexity, $expected)
 	{
 		global $config;

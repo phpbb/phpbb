@@ -19,6 +19,7 @@ use phpbb\messenger\queue;
 use phpbb\path_helper;
 use phpbb\symfony_request;
 use phpbb\template\assets_bag;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_email_smtpmail_test extends phpbb_test_case
 {
@@ -448,9 +449,7 @@ class phpbb_email_smtpmail_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider empty_subject_data
-	 */
+	#[DataProvider('empty_subject_data')]
 	public function test_empty_subject($subject)
 	{
 		[$pid, $log_file, $port] = $this->start_smtp_server();

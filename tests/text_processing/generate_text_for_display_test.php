@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_generate_text_for_display_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -23,9 +25,7 @@ class phpbb_text_processing_generate_text_for_display_test extends phpbb_test_ca
 		$config = new \phpbb\config\config(array());
 	}
 
-	/**
-	* @dataProvider get_legacy_tests
-	*/
+	#[DataProvider('get_legacy_tests')]
 	public function test_legacy($original, $expected, $uid = '', $bitfield = '', $flags = 0, $censor_text = true)
 	{
 		global $auth, $cache, $config, $user;
@@ -113,9 +113,7 @@ class phpbb_text_processing_generate_text_for_display_test extends phpbb_test_ca
 		$this->assertSame('apple', generate_text_for_display($original, '', '', 0, true));
 	}
 
-	/**
-	* @dataProvider get_text_formatter_tests
-	*/
+	#[DataProvider('get_text_formatter_tests')]
 	public function test_text_formatter($original, $expected, $censor_text = true, $setup = null)
 	{
 		global $auth, $user, $config, $phpbb_container;

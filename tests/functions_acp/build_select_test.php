@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_acp.php';
 
 class phpbb_functions_acp_build_select_test extends phpbb_test_case
@@ -88,9 +90,7 @@ class phpbb_functions_acp_build_select_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider build_select_data
-	*/
+	#[DataProvider('build_select_data')]
 	public function test_build_select($option_ary, $option_default, $expected)
 	{
 		global $language;

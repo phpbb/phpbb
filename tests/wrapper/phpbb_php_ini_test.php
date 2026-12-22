@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/phpbb_php_ini_fake.php';
 
 class phpbb_wrapper_phpbb_php_ini_test extends phpbb_test_case
@@ -65,9 +67,7 @@ class phpbb_wrapper_phpbb_php_ini_test extends phpbb_test_case
 		$this->assertSame(null, $this->php_ini->getBytes('-M'));
 	}
 
-	/**
-	* @dataProvider get_bytes_data
-	*/
+	#[DataProvider('get_bytes_data')]
 	public function test_get_bytes($expected, $value)
 	{
 		$actual = $this->php_ini->getBytes($value);

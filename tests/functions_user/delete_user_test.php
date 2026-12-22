@@ -7,6 +7,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
 class phpbb_functions_user_delete_user_test extends phpbb_database_test_case
@@ -200,9 +202,7 @@ class phpbb_functions_user_delete_user_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider first_last_post_data
-	*/
+	#[DataProvider('first_last_post_data')]
 	public function test_first_last_post_info($mode, $retain_username, $expected_posts, $expected_topics, $expected_forums)
 	{
 		$this->assertFalse(user_delete($mode, 2, $retain_username));
@@ -277,9 +277,7 @@ class phpbb_functions_user_delete_user_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider report_attachment_data
-	*/
+	#[DataProvider('report_attachment_data')]
 	public function test_report_attachment_info($mode, $expected_posts, $expected_reports, $expected_topics, $expected_attach)
 	{
 		$this->assertFalse(user_delete($mode, 2));
@@ -349,9 +347,7 @@ class phpbb_functions_user_delete_user_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_data
-	*/
+	#[DataProvider('delete_data')]
 	public function test_delete_data($mode, $expected_users, $expected_zebra, $expected_ban, $expected_sessions, $expected_logs, $expected_pms)
 	{
 		$this->assertFalse(user_delete($mode, 2));
@@ -447,9 +443,7 @@ class phpbb_functions_user_delete_user_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_user_id_data
-	*/
+	#[DataProvider('delete_user_id_data')]
 	public function test_delete_user_id_data($mode, $cleaned_tables)
 	{
 		$this->assertFalse(user_delete($mode, 2));

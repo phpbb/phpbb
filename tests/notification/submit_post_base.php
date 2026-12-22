@@ -14,6 +14,7 @@
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/../../phpBB/includes/functions_posting.php';
 
@@ -187,9 +188,7 @@ abstract class phpbb_notification_submit_post_base extends phpbb_database_test_c
 		$phpbb_container->set('notification_manager', $phpbb_notifications);
 	}
 
-	/**
-	* @dataProvider submit_post_data
-	*/
+	#[DataProvider('submit_post_data')]
 	public function test_submit_post($additional_post_data, $expected_before, $expected_after)
 	{
 		global $db, $auth, $user, $config, $phpEx, $phpbb_root_path, $phpbb_container, $phpbb_dispatcher, $phpbb_log, $request;

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_datetime_meridiem_test extends phpbb_test_case
 {
 	protected function setUp(): void
@@ -119,9 +121,7 @@ class phpbb_datetime_meridiem_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider format_data
-	*/
+	#[DataProvider('format_data')]
 	public function test_format($datetime, $time, $format, $expected)
 	{
 		$user = $this->get_user('xx', $datetime);

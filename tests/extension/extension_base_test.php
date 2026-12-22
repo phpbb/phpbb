@@ -10,6 +10,9 @@
 * the docs/CREDITS.txt file.
 *
 */
+
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/ext/vendor2/bar/migrations/bar.php';
 require_once __DIR__ . '/ext/vendor2/bar/migrations/foo.php';
 require_once __DIR__ . '/ext/vendor2/bar/migrations/migration.php';
@@ -67,9 +70,7 @@ class phpbb_extension_extension_base_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider data_test_suffix_get_classes
-	*/
+	#[DataProvider('data_test_suffix_get_classes')]
 	public function test_suffix_get_classes($extension_name, $expected)
 	{
 		$extension = $this->extension_manager->get_extension($extension_name);

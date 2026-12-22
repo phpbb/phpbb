@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_content_phpbb_clean_search_string_test extends phpbb_test_case
 {
 	public static function phpbb_clean_search_string_data()
@@ -30,9 +32,7 @@ class phpbb_functions_content_phpbb_clean_search_string_test extends phpbb_test_
 		);
 	}
 
-	/**
-	* @dataProvider phpbb_clean_search_string_data
-	*/
+	#[DataProvider('phpbb_clean_search_string_data')]
 	public function test_phpbb_clean_search_string($search_string, $expected)
 	{
 		$this->assertEquals($expected, phpbb_clean_search_string($search_string));

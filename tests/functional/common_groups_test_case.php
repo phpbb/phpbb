@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 abstract class phpbb_functional_common_groups_test_case extends phpbb_functional_test_case
 {
 	abstract protected function get_url();
@@ -86,9 +87,7 @@ abstract class phpbb_functional_common_groups_test_case extends phpbb_functional
 		);
 	}
 
-	/**
-	* @dataProvider groups_manage_test_data
-	*/
+	#[DataProvider('groups_manage_test_data')]
 	public function test_groups_manage($input, $expected)
 	{
 		$this->group_manage_login();

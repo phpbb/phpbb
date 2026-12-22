@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../test_framework/phpbb_session_test_case.php';
 
 class phpbb_session_extract_page_test extends phpbb_session_test_case
@@ -155,7 +157,7 @@ class phpbb_session_extract_page_test extends phpbb_session_test_case
 		);
 	}
 
-	/** @dataProvider extract_current_page_data */
+	#[DataProvider('extract_current_page_data')]
 	function test_extract_current_page($root_path, $getScriptName, $getQueryString, $getBasePath, $getPathInfo, $expected)
 	{
 		global $symfony_request, $request, $phpbb_filesystem;

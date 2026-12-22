@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/template_test_case.php';
 
 class phpbb_template_template_test extends phpbb_template_template_test_case
@@ -543,9 +545,7 @@ class phpbb_template_template_test extends phpbb_template_template_test_case
 		$this->display('test');
 	}
 
-	/**
-	* @dataProvider template_data
-	*/
+	#[DataProvider('template_data')]
 	public function test_template($file, array $vars, array $block_vars, array $destroy, $expected, $lang_vars = array(), $incomplete_message = '')
 	{
 		if ($incomplete_message)
@@ -839,9 +839,7 @@ EOT
 		);
 	}
 
-	/**
-	* @dataProvider alter_block_array_data
-	*/
+	#[DataProvider('alter_block_array_data')]
 	public function test_alter_block_array($alter_block, array $vararray, $key, $mode, $expect, $description)
 	{
 		$this->template->set_filenames(array('test' => 'loop_nested.html'));
@@ -1049,9 +1047,7 @@ EOT
 		);
 	}
 
-	/**
-	* @dataProvider assign_block_vars_array_data
-	*/
+	#[DataProvider('assign_block_vars_array_data')]
 	public function test_assign_block_vars_array($block_data)
 	{
 		$this->template->set_filenames(array('test' => 'loop_nested.html'));

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_profilefield_type_dropdown_test extends phpbb_test_case
 {
 	protected $cp;
@@ -120,9 +122,7 @@ class phpbb_profilefield_type_dropdown_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_profile_field_data
-	*/
+	#[DataProvider('validate_profile_field_data')]
 	public function test_validate_profile_field($value, $field_options, $expected, $description)
 	{
 		$field_options = array_merge($this->field_options, $field_options);
@@ -163,9 +163,7 @@ class phpbb_profilefield_type_dropdown_test extends phpbb_test_case
 	}
 
 
-	/**
-	* @dataProvider profile_value_data
-	*/
+	#[DataProvider('profile_value_data')]
 	public function test_get_profile_value($value, $field_options, $expected, $description)
 	{
 		$field_options = array_merge($this->field_options, $field_options);
@@ -211,9 +209,7 @@ class phpbb_profilefield_type_dropdown_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider profile_value_raw_data
-	*/
+	#[DataProvider('profile_value_raw_data')]
 	public function test_get_profile_value_raw($value, $field_options, $expected, $description)
 	{
 		$field_options = array_merge($this->field_options, $field_options);

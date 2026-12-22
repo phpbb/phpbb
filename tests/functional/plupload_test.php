@@ -11,9 +11,10 @@
 *
 */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_plupload_test extends phpbb_functional_test_case
 {
 	const CHUNKS = 4;
@@ -80,9 +81,7 @@ class phpbb_functional_plupload_test extends phpbb_functional_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider get_urls
-	 */
+	#[DataProvider('get_urls')]
 	public function test_chunked_upload($url)
 	{
 		$chunk_size = ceil(filesize($this->path . 'valid.jpg') / self::CHUNKS);
@@ -137,9 +136,7 @@ class phpbb_functional_plupload_test extends phpbb_functional_test_case
 		fclose($handle);
 	}
 
-	/**
-	 * @dataProvider get_urls
-	 */
+	#[DataProvider('get_urls')]
 	public function test_normal_upload($url)
 	{
 		$file = array(

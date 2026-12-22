@@ -12,6 +12,7 @@
 */
 
 use phpbb\template\asset;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_template_asset_test extends phpbb_test_case
 {
@@ -28,9 +29,7 @@ class phpbb_template_asset_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider set_path_data
-	 */
+	#[DataProvider('set_path_data')]
 	public function test_set_path($phpbb_root_path, $path, $expected)
 	{
 		$path_helper = $this->getMockBuilder('\phpbb\path_helper')

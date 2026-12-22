@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_files_types_local_test extends phpbb_test_case
 {
 	/** @var \phpbb\filesystem\filesystem */
@@ -131,9 +133,7 @@ class phpbb_files_types_local_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_upload_form
-	 */
+	#[DataProvider('data_upload_form')]
 	public function test_upload_form($filename, $upload_ary, $expected)
 	{
 		$filespec = new \phpbb\files\filespec(

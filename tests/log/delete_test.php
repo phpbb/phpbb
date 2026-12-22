@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_log_delete_test extends phpbb_database_test_case
 {
 	protected $log;
@@ -133,9 +135,7 @@ class phpbb_log_delete_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider log_delete_data
-	*/
+	#[DataProvider('log_delete_data')]
 	public function test_log_delete($expected_before, $expected_after, $delete_conditions, $mode, $count_logs, $limit, $offset, $forum_id, $topic_id, $user_id, $log_time, $sort_by, $keywords)
 	{
 		$this->assertSame($expected_before, $this->get_ids($this->log->get_logs($mode, $count_logs, $limit, $offset, $forum_id, $topic_id, $user_id, $log_time, $sort_by, $keywords)), 'before');

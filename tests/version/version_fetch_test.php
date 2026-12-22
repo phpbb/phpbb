@@ -11,9 +11,9 @@
 *
 */
 
-/*
-* @group slow
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('slow')]
 class phpbb_version_fetch_test extends phpbb_test_case
 {
 	protected $cache, $version_helper;

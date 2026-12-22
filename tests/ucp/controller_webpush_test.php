@@ -17,6 +17,7 @@ use phpbb\request\request_interface;
 use phpbb\ucp\controller\webpush;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class test_ucp_controller_webpush_test extends phpbb_database_test_case
 {
@@ -159,9 +160,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_notification_exceptions
-	 */
+	#[DataProvider('data_notification_exceptions')]
 	public function test_notification_no_data($is_ajax, $is_bot, $user_type, $user_id, $request_data, $expected_message)
 	{
 		$this->request->method('is_ajax')->willReturn($is_ajax);
@@ -530,9 +529,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_subscribe_missing_endpoint
-	 */
+	#[DataProvider('data_subscribe_missing_endpoint')]
 	public function test_subscribe_missing_endpoint(array $payload): void
 	{
 		$this->form_helper->method('check_form_tokens')->willReturn(true);
@@ -577,9 +574,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_provider_subscribe_supported_endpoint
-	 */
+	#[DataProvider('data_provider_subscribe_supported_endpoint')]
 	public function test_subscribe_supported_endpoint($data_provider)
 	{
 		$this->dispatcher->method('trigger_event')

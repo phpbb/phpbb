@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_style_select_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -135,9 +137,7 @@ class phpbb_functions_style_select_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	* @dataProvider style_select_data
-	*/
+	#[DataProvider('style_select_data')]
 	public function test_style_select($default, $all, $expected)
 	{
 		global $db;

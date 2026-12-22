@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../template/template_test_case.php';
 
 class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
@@ -186,9 +188,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		);
 	}
 
-	/**
-	* @dataProvider generate_template_pagination_data
-	*/
+	#[DataProvider('generate_template_pagination_data')]
 	public function test_generate_template_pagination($base_url, $start_name, $num_items, $per_page, $start_item, $expect)
 	{
 		$this->pagination->generate_template_pagination($base_url, 'pagination', $start_name, $num_items, $per_page, $start_item);
@@ -197,9 +197,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		$this->assertEquals(str_replace("\t", '', $expect), $this->display('test'));
 	}
 
-	/**
-	 * @dataProvider generate_template_pagination_data
-	 */
+	#[DataProvider('generate_template_pagination_data')]
 	public function test_generate_template_pagination_sub($base_url, $start_name, $num_items, $per_page, $start_item, $expect)
 	{
 		// Block needs to be assigned before pagination
@@ -213,9 +211,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		$this->assertEquals(str_replace("\t", '', $expect), $this->display('test'));
 	}
 
-	/**
-	 * @dataProvider generate_template_pagination_data
-	 */
+	#[DataProvider('generate_template_pagination_data')]
 	public function test_generate_template_pagination_double_nested($base_url, $start_name, $num_items, $per_page, $start_item, $expect)
 	{
 		// Block needs to be assigned before pagination
@@ -251,9 +247,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		);
 	}
 
-	/**
-	* @dataProvider on_page_data
-	*/
+	#[DataProvider('on_page_data')]
 	public function test_on_page($num_items, $per_page, $start_item, $expect_return)
 	{
 		$this->assertEquals($expect_return, $this->pagination->on_page($num_items, $per_page, $start_item));
@@ -300,9 +294,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_start_data
-	*/
+	#[DataProvider('validate_start_data')]
 	public function test_validate_start($start, $num_items, $expect)
 	{
 		$this->assertEquals($expect, $this->pagination->validate_start($start, 10, $num_items));
@@ -326,9 +318,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		);
 	}
 
-	/**
-	* @dataProvider reverse_start_data
-	*/
+	#[DataProvider('reverse_start_data')]
 	public function test_reverse_start($start, $limit, $num_items, $expect)
 	{
 		$this->assertEquals($expect, $this->pagination->reverse_start($start, $limit, $num_items));
@@ -352,9 +342,7 @@ class phpbb_pagination_pagination_test extends phpbb_template_template_test_case
 		);
 	}
 
-	/**
-	* @dataProvider reverse_limit_data
-	*/
+	#[DataProvider('reverse_limit_data')]
 	public function test_reverse_limit($start, $per_page, $num_items, $expect)
 	{
 		$this->assertEquals($expect, $this->pagination->reverse_limit($start, $per_page, $num_items));

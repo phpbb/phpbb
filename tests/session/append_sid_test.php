@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_session_append_sid_test extends phpbb_test_case
 {
 
@@ -42,9 +44,7 @@ class phpbb_session_append_sid_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider append_sid_data
-	*/
+	#[DataProvider('append_sid_data')]
 	public function test_append_sid($url, $params, $is_amp, $session_id, $expected, $description)
 	{
 		global $phpbb_dispatcher;

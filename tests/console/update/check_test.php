@@ -14,14 +14,13 @@
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
 use phpbb\console\command\update\check;
+use PHPUnit\Framework\Attributes\Group;
 
 require_once __DIR__ . '/../../../phpBB/includes/functions_admin.php';
 require_once __DIR__ . '/../../../phpBB/includes/functions.php';
 require_once __DIR__ . '/../../../phpBB/includes/utf/utf_tools.php';
 
-/**
-* @slow
-*/
+#[Group('slow')]
 class phpbb_console_command_check_test extends phpbb_test_case
 {
 	protected $version_helper;

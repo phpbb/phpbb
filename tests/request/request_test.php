@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_request_test extends phpbb_test_case
 {
 	/** @var \phpbb\request\type_cast_helper_interface */
@@ -240,9 +242,7 @@ class phpbb_request_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_is_secure
-	 */
+	#[DataProvider('data_is_secure')]
 	public function test_is_secure($server_data, $expected)
 	{
 		$this->assertFalse($this->request->is_secure());

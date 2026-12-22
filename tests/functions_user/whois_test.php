@@ -7,6 +7,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
 class phpbb_functions_user_whois_test extends phpbb_test_case
@@ -40,9 +42,7 @@ class phpbb_functions_user_whois_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider ips_data
-	*/
+	#[DataProvider('ips_data')]
 	public function test_ip_whois($ip)
 	{
 		$ip_whois = user_ipwhois($ip);

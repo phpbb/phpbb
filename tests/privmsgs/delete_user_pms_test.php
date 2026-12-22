@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_privmsgs.php';
 
 class phpbb_privmsgs_delete_user_pms_test extends phpbb_database_test_case
@@ -80,9 +82,7 @@ class phpbb_privmsgs_delete_user_pms_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_user_pms_data
-	*/
+	#[DataProvider('delete_user_pms_data')]
 	public function test_delete_user_pms($delete_user, $remaining_privmsgs, $remaining_privmsgs_to)
 	{
 		global $db, $phpbb_container;

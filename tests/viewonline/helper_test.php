@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_viewonline_helper_test extends phpbb_test_case
 {
 	protected $viewonline_helper;
@@ -97,9 +99,7 @@ class phpbb_viewonline_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider session_pages_data
-	*/
+	#[DataProvider('session_pages_data')]
 	public function test_get_user_page($session_page, $expected)
 	{
 		$on_page = $this->viewonline_helper->get_user_page($session_page);
@@ -167,9 +167,7 @@ class phpbb_viewonline_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider get_location_data
-	 */
+	#[DataProvider('get_location_data')]
 	public function test_get_location($session_page, $forum_id, $has_access, $expected_location, $expected_url)
 	{
 		$this->auth->method('acl_get')->willReturn($has_access);

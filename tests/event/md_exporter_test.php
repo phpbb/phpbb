@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_event_md_exporter_test extends phpbb_test_case
 {
 	static public function crawl_eventsmd_data()
@@ -137,13 +139,13 @@ class phpbb_event_md_exporter_test extends phpbb_test_case
 	}
 
 	/**
-	 * @dataProvider crawl_eventsmd_data
 	 *
 	 * @param string $file
 	 * @param string $min_version
 	 * @param string $max_version
 	 * @param array $events
 	 */
+	#[DataProvider('crawl_eventsmd_data')]
 	public function test_crawl_eventsmd($file, $min_version, $max_version, $events)
 	{
 		$exporter = new \phpbb\event\md_exporter(__DIR__ . '/fixtures/', null, $min_version, $max_version);
@@ -159,9 +161,7 @@ class phpbb_event_md_exporter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider crawl_phpbb_eventsmd_data
-	 */
+	#[DataProvider('crawl_phpbb_eventsmd_data')]
 	public function test_crawl_phpbb_eventsmd($filter)
 	{
 		global $phpbb_root_path;
@@ -191,9 +191,7 @@ class phpbb_event_md_exporter_test extends phpbb_test_case
 		return $data_provider;
 	}
 
-	/**
-	 * @dataProvider crawl_template_file_data
-	 */
+	#[DataProvider('crawl_template_file_data')]
 	public function test_crawl_template_file($filter, $file)
 	{
 		global $phpbb_root_path;

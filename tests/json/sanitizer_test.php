@@ -12,6 +12,7 @@
  */
 
 use phpbb\json\sanitizer as json_sanitizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_json_sanitizer_test extends phpbb_test_case
 {
@@ -25,9 +26,7 @@ class phpbb_json_sanitizer_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_decode
-	 */
+	#[DataProvider('data_decode')]
 	public function test_decode_data($input, $output)
 	{
 		$this->assertEquals($output, json_sanitizer::decode($input));

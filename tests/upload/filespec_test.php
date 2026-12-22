@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_filespec_test extends phpbb_test_case
 {
 	const TEST_COUNT = 100;
@@ -137,9 +139,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider additional_checks_variables
-	 */
+	#[DataProvider('additional_checks_variables')]
 	public function test_additional_checks($filename, $expected)
 	{
 		$upload = new phpbb_mock_fileupload();
@@ -177,9 +177,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider check_content_variables
-	 */
+	#[DataProvider('check_content_variables')]
 	public function test_check_content($filename, $expected)
 	{
 		$disallowed_content = explode('|', $this->config['mime_triggers']);
@@ -202,9 +200,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider clean_filename_variables
-	 */
+	#[DataProvider('clean_filename_variables')]
 	public function test_clean_filename_real($filename)
 	{
 		$bad_chars = array("'", "\\", ' ', '/', ':', '*', '?', '"', '<', '>', '|');
@@ -261,9 +257,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_clean_filename_avatar
-	 */
+	#[DataProvider('data_clean_filename_avatar')]
 	public function test_clean_filename_avatar($filename, $expected, $mode, $prefix = '', $user_id = '')
 	{
 		$filespec = new \phpbb\files\filespec($this->filesystem, $this->language, new \bantu\IniGetWrapper\IniGetWrapper, new \FastImageSize\FastImageSize(), $this->phpbb_root_path, $this->mimetype_guesser);
@@ -296,9 +290,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider get_extension_variables
-	 */
+	#[DataProvider('get_extension_variables')]
 	public function test_get_extension($filename, $expected)
 	{
 		$this->assertEquals($expected, \phpbb\files\filespec::get_extension($filename));
@@ -318,9 +310,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider is_image_variables
-	 */
+	#[DataProvider('is_image_variables')]
 	public function test_is_image($filename, $mimetype, $expected)
 	{
 		$filespec = $this->get_filespec(array('tmp_name' => $this->path . $filename, 'type' => $mimetype));
@@ -341,9 +331,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider is_image_get_mimetype
-	 */
+	#[DataProvider('is_image_get_mimetype')]
 	public function test_is_image_get_mimetype($filename, $mimetype, $expected)
 	{
 		if (!class_exists('finfo') && strtolower(substr(PHP_OS, 0, 3)) === 'win')
@@ -368,9 +356,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider move_file_variables
-	 */
+	#[DataProvider('move_file_variables')]
 	public function test_move_file($tmp_name, $realname, $mime_type, $extension, $error, $expected)
 	{
 		// Global $phpbb_root_path and $phpEx are required by phpbb_chmod
@@ -417,9 +403,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_move_file_copy
-	 */
+	#[DataProvider('data_move_file_copy')]
 	public function test_move_file_copy($tmp_name, $move_success, $open_basedir_on, $expected_error)
 	{
 		// Initialise a blank filespec object for use with trivial methods
@@ -484,9 +468,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_move_file_imagesize
-	 */
+	#[DataProvider('data_move_file_imagesize')]
 	public function test_move_file_imagesize($imagesize_return, $expected_error)
 	{
 		// Initialise a blank filespec object for use with trivial methods
@@ -518,9 +500,7 @@ class phpbb_filespec_test extends phpbb_test_case
 		$this->assertSame($expected_error, $filespec->error);
 	}
 
-	/**
-	* @dataProvider clean_filename_variables
-	*/
+	#[DataProvider('clean_filename_variables')]
 	public function test_uploadname($filename)
 	{
 		$type_cast_helper = new \phpbb\request\type_cast_helper();

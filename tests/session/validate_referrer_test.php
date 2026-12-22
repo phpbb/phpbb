@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../test_framework/phpbb_session_test_case.php';
 
 class phpbb_session_validate_referrer_test extends phpbb_session_test_case
@@ -44,7 +46,7 @@ class phpbb_session_validate_referrer_test extends phpbb_session_test_case
 		);
 	}
 
-	/** @dataProvider referrer_inputs */
+	#[DataProvider('referrer_inputs')]
 	function test_referrer_inputs(
 		$check_script_path,
 		$referrer,

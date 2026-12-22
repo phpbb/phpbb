@@ -7,6 +7,9 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 require_once __DIR__ . '/../mock/user.php';
 require_once __DIR__ . '/validate_data_helper.php';
@@ -58,9 +61,7 @@ class phpbb_functions_validate_email_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_email_data
-	*/
+	#[DataProvider('validate_email_data')]
 	public function test_validate_email($case, $errors, $email)
 	{
 		$this->set_validation_prerequisites(false);
@@ -82,10 +83,8 @@ class phpbb_functions_validate_email_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validate_email_mx_data
-	* @group slow
-	*/
+	#[DataProvider('validate_email_mx_data')]
+	#[Group('slow')]
 	public function test_validate_email_mx($case, $errors, $email)
 	{
 		$this->set_validation_prerequisites(true);

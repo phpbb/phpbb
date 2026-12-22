@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_dbal_write_sequence_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -28,9 +30,7 @@ class phpbb_dbal_write_sequence_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider write_sequence_data
-	*/
+	#[DataProvider('write_sequence_data')]
 	public function test_write_sequence($username, $expected)
 	{
 		$db = $this->new_dbal();

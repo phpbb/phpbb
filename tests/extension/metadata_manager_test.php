@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_extension_metadata_manager_test extends phpbb_database_test_case
 {
 	protected $class_loader;
@@ -173,9 +175,7 @@ class phpbb_extension_metadata_manager_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validator_non_existing_data
-	*/
+	#[DataProvider('validator_non_existing_data')]
 	public function test_validator_non_existing($field_name)
 	{
 		$manager = $this->get_metadata_manager('validator');
@@ -233,9 +233,7 @@ class phpbb_extension_metadata_manager_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider validator_invalid_data
-	 */
+	#[DataProvider('validator_invalid_data')]
 	public function test_validator_invalid($field_name, $field_value)
 	{
 		$manager = $this->get_metadata_manager('validator');
@@ -332,9 +330,7 @@ class phpbb_extension_metadata_manager_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider validator_requirements_data
-	*/
+	#[DataProvider('validator_requirements_data')]
 	public function test_validator_requirements($php_version, $phpbb_version, $expected_php, $expected_phpbb, $incomplete_reason = '')
 	{
 		if ($incomplete_reason)

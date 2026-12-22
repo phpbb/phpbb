@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/mcp/mcp_post.php';
 
 class phpbb_mcp_post_ip_test extends phpbb_database_test_case
@@ -39,9 +41,7 @@ class phpbb_mcp_post_ip_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_get_num_ips
-	 */
+	#[DataProvider('data_get_num_ips')]
 	public function test_get_num_ips($expected, $poster_id)
 	{
 		$ip_forums = [1, 2, 3, 4];
@@ -74,9 +74,7 @@ class phpbb_mcp_post_ip_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_get_num_posters
-	 */
+	#[DataProvider('data_get_num_posters')]
 	public function test_get_num_posters($expected, $ip)
 	{
 		$ip_forums = [1, 2, 3, 4];

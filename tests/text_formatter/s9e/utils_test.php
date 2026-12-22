@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_textformatter_s9e_utils_test extends phpbb_test_case
 {
-	/**
-	* @dataProvider get_unparse_tests
-	*/
+	#[DataProvider('get_unparse_tests')]
 	public function test_unparse($original, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();
@@ -42,9 +42,7 @@ class phpbb_textformatter_s9e_utils_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_clean_formatting_tests
-	*/
+	#[DataProvider('get_clean_formatting_tests')]
 	public function test_clean_formatting($original, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();
@@ -75,9 +73,7 @@ class phpbb_textformatter_s9e_utils_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_outermost_quote_authors_tests
-	*/
+	#[DataProvider('get_outermost_quote_authors_tests')]
 	public function test_get_outermost_quote_authors($original, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();
@@ -113,9 +109,7 @@ class phpbb_textformatter_s9e_utils_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_generate_quote_tests
-	*/
+	#[DataProvider('get_generate_quote_tests')]
 	public function test_generate_quote($text, $params, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();
@@ -233,9 +227,7 @@ class phpbb_textformatter_s9e_utils_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_remove_bbcode_tests
-	*/
+	#[DataProvider('get_remove_bbcode_tests')]
 	public function test_remove_bbcode($original, $name, $depth, $expected)
 	{
 		$container = $this->get_test_case_helpers()->set_s9e_services();

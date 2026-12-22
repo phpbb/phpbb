@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
 class phpbb_functions_user_group_user_attributes_test extends phpbb_database_test_case
@@ -122,9 +124,7 @@ class phpbb_functions_user_group_user_attributes_test extends phpbb_database_tes
 		);
 	}
 
-	/**
-	* @dataProvider group_user_attributes_data
-	*/
+	#[DataProvider('group_user_attributes_data')]
 	public function test_group_user_attributes($description, $user_id, $group_id, $group_row, $expected)
 	{
 		global $auth, $cache, $db, $phpbb_dispatcher, $user, $phpbb_container, $phpbb_log, $phpbb_root_path, $phpEx;

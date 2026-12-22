@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_groupposition_legend_test extends phpbb_database_test_case
 {
 	public function getDataSet()
@@ -27,9 +29,7 @@ class phpbb_groupposition_legend_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_group_value_data
-	*/
+	#[DataProvider('get_group_value_data')]
 	public function test_get_group_value($group_id, $expected, $throws_exception)
 	{
 		global $cache;
@@ -81,9 +81,7 @@ class phpbb_groupposition_legend_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider add_group_data
-	*/
+	#[DataProvider('add_group_data')]
 	public function test_add_group($group_id, $expected_added, $expected)
 	{
 		global $cache;
@@ -167,9 +165,7 @@ class phpbb_groupposition_legend_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider delete_group_data
-	*/
+	#[DataProvider('delete_group_data')]
 	public function test_delete_group($group_id, $skip_group, $expected_deleted, $expected)
 	{
 		global $cache;
@@ -220,9 +216,7 @@ class phpbb_groupposition_legend_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider move_up_data
-	*/
+	#[DataProvider('move_up_data')]
 	public function test_move_up($group_id, $excepted_moved, $expected)
 	{
 		global $cache;
@@ -273,9 +267,7 @@ class phpbb_groupposition_legend_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider move_down_data
-	*/
+	#[DataProvider('move_down_data')]
 	public function test_move_down($group_id, $excepted_moved, $expected)
 	{
 		global $cache;
@@ -369,9 +361,7 @@ class phpbb_groupposition_legend_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	* @dataProvider move_data
-	*/
+	#[DataProvider('move_data')]
 	public function test_move($group_id, $increment, $excepted_moved, $expected)
 	{
 		global $cache;

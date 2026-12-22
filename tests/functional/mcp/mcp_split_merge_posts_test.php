@@ -11,11 +11,13 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * Splitting and merging posts only moves posts of the source topic
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_mcp_split_merge_posts_test extends phpbb_functional_test_case
 {
 	public function test_setup()
@@ -48,9 +50,7 @@ class phpbb_functional_mcp_split_merge_posts_test extends phpbb_functional_test_
 		return $data;
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_split_all_only_topic_posts($data)
 	{
 		$this->add_lang('mcp');
@@ -78,9 +78,7 @@ class phpbb_functional_mcp_split_merge_posts_test extends phpbb_functional_test_
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_merge_posts_only_topic_posts($data)
 	{
 		$this->add_lang('mcp');

@@ -12,6 +12,7 @@
  */
 
 use Symfony\Component\HttpFoundation\JsonResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_manifest_controller_test extends phpbb_test_case
 {
@@ -97,9 +98,7 @@ class phpbb_manifest_controller_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider manifest_data
-	 */
+	#[DataProvider('manifest_data')]
 	public function test_manifest($configs, $expected)
 	{
 		foreach ($configs as $key => $value)
@@ -122,9 +121,7 @@ class phpbb_manifest_controller_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider manifest_with_bot_data
-	 */
+	#[DataProvider('manifest_with_bot_data')]
 	public function test_manifest_with_bot($is_bot, $expected)
 	{
 		$this->user->data['is_bot'] = $is_bot;

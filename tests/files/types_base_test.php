@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_files_types_base_test extends phpbb_test_case
 {
 	/** @var \phpbb\filesystem\filesystem */
@@ -63,9 +65,7 @@ class phpbb_files_types_base_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_check_upload_size
-	 */
+	#[DataProvider('data_check_upload_size')]
 	public function test_check_upload_size($filename, $max_filesize, $expected)
 	{
 		$php_ini = $this->createMock('\bantu\IniGetWrapper\IniGetWrapper');

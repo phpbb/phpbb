@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once(__DIR__ . '/attachments_mock_feed.php');
 
 class phpbb_feed_attachments_base_test extends phpbb_database_test_case
@@ -85,9 +87,7 @@ class phpbb_feed_attachments_base_test extends phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_fetch_attachments
-	 */
+	#[DataProvider('data_fetch_attachments')]
 	public function test_fetch_attachments($post_ids, $topic_ids, $expected_exception = false)
 	{
 		$this->attachments_mocks_feed->post_ids = $post_ids;

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_extension_finder_test extends phpbb_test_case
 {
 	/** @var \phpbb\extension\manager */
@@ -83,9 +85,7 @@ class phpbb_extension_finder_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider set_extensions_data
-	 */
+	#[DataProvider('set_extensions_data')]
 	public function test_set_extensions($extensions, $expected)
 	{
 		$classes = $this->finder

@@ -11,11 +11,11 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\Group;
+
 require_once __DIR__ . '/../../phpBB/includes/functions_posting.php';
 
-/**
-* @group functional
-*/
+#[Group('functional')]
 class phpbb_functional_download_test extends phpbb_functional_test_case
 {
 	protected $data = array();

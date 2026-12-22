@@ -11,11 +11,14 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * Disapproving only deletes posts that are waiting for approval
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_mcp_disapprove_visibility_test extends phpbb_functional_test_case
 {
 	const POSTER = 'disapprove-poster';
@@ -73,10 +76,8 @@ class phpbb_functional_mcp_disapprove_visibility_test extends phpbb_functional_t
 		];
 	}
 
-	/**
-	 * @depends test_setup
-	 * @dataProvider data_disapprove_not_in_queue
-	 */
+	#[Depends('test_setup')]
+	#[DataProvider('data_disapprove_not_in_queue')]
 	public function test_disapprove_not_in_queue($post, $visibility, $data)
 	{
 		$this->add_lang('mcp');
@@ -94,9 +95,7 @@ class phpbb_functional_mcp_disapprove_visibility_test extends phpbb_functional_t
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_disapprove_only_queue($data)
 	{
 		$this->add_lang('mcp');

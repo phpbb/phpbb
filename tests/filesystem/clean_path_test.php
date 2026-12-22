@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_filesystem_clean_path_test extends phpbb_test_case
 {
 	protected $filesystem;
@@ -44,9 +46,7 @@ class phpbb_filesystem_clean_path_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider clean_path_data
-	*/
+	#[DataProvider('clean_path_data')]
 	public function test_clean_path($input, $expected)
 	{
 		$this->assertEquals($expected, $this->filesystem->clean_path($input));

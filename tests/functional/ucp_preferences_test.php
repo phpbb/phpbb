@@ -11,9 +11,10 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_ucp_preferences_test extends phpbb_functional_test_case
 {
 	public function test_submitting_preferences_view()
@@ -37,9 +38,7 @@ class phpbb_functional_ucp_preferences_test extends phpbb_functional_test_case
 		$this->assertContainsLang('PREFERENCES_UPDATED', $crawler->filter('#message')->text());
 	}
 
-	/**
-	 * @depends test_submitting_preferences_view
-	 */
+	#[Depends('test_submitting_preferences_view')]
 	public function test_submitting_invalid_preferences_view()
 	{
 		$this->add_lang('ucp');
@@ -69,9 +68,7 @@ class phpbb_functional_ucp_preferences_test extends phpbb_functional_test_case
 		$this->assertContainsLang('WRONG_DATA_TOPIC_SK', $crawler->filter('#cp-main')->text());
 	}
 
-	/**
-	 * @depends test_submitting_invalid_preferences_view
-	 */
+	#[Depends('test_submitting_invalid_preferences_view')]
 	public function test_read_preferences_view()
 	{
 		$this->add_lang('ucp');
@@ -89,9 +86,7 @@ class phpbb_functional_ucp_preferences_test extends phpbb_functional_test_case
 		$this->assertEquals('1', $form->get('post_st')->getValue());
 	}
 
-	/**
-	 * @depends test_read_preferences_view
-	 */
+	#[Depends('test_read_preferences_view')]
 	public function test_reset_preferences_default()
 	{
 		$this->add_lang('ucp');

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_version_helper_test extends phpbb_test_case
 {
 	protected $cache;
@@ -79,9 +81,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider is_stable_data
-	*/
+	#[DataProvider('is_stable_data')]
 	public function test_is_stable($version, $expected)
 	{
 		$this->assertSame($expected, $this->version_helper->is_stable($version));
@@ -196,9 +196,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider get_suggested_updates_data
-	*/
+	#[DataProvider('get_suggested_updates_data')]
 	public function test_get_suggested_updates($current_version, $versions, $expected)
 	{
 		global $phpbb_root_path, $phpEx;
@@ -367,9 +365,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider get_latest_on_current_branch_data
-	*/
+	#[DataProvider('get_latest_on_current_branch_data')]
 	public function test_get_latest_on_current_branch($current_version, $versions, $expected)
 	{
 		global $phpbb_root_path, $phpEx;
@@ -700,9 +696,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider get_update_on_branch_data
-	 */
+	#[DataProvider('get_update_on_branch_data')]
 	public function test_get_update_on_branch($current_version, $versions, $expected)
 	{
 		global $phpbb_root_path, $phpEx;
@@ -1107,9 +1101,7 @@ class phpbb_version_helper_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider get_ext_update_on_branch_data
-	 */
+	#[DataProvider('get_ext_update_on_branch_data')]
 	public function test_get_ext_update_on_branch($phpbb_version, $ext_version, $versions, $expected)
 	{
 		global $phpbb_root_path, $phpEx;

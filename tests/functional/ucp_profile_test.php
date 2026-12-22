@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_ucp_profile_test extends phpbb_functional_test_case
 {
 	public function test_submitting_profile_info()

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_wrapper_gmgetdate_test extends phpbb_test_case
 {
 	public static function phpbb_gmgetdate_data(): array
@@ -24,9 +26,7 @@ class phpbb_wrapper_gmgetdate_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider phpbb_gmgetdate_data
-	 */
+	#[DataProvider('phpbb_gmgetdate_data')]
 	public function test_phpbb_gmgetdate($timezone_identifier)
 	{
 		if ($timezone_identifier)

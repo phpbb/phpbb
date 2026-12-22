@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once dirname(__FILE__) . '/../../phpBB/includes/acp/acp_main.php';
 
 class phpbb_acp_main_is_effectively_utf8_test extends phpbb_test_case
@@ -32,9 +34,7 @@ class phpbb_acp_main_is_effectively_utf8_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	* @dataProvider is_effectively_utf8_data
-	*/
+	#[DataProvider('is_effectively_utf8_data')]
 	public function test_is_effectively_utf8($value, $expected)
 	{
 		$acp_main = new acp_main();

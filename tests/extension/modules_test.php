@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/ext/vendor2/foo/acp/a_info.php';
 require_once __DIR__ . '/ext/vendor2/foo/mcp/a_info.php';
 require_once __DIR__ . '/ext/vendor2/foo/acp/fail_info.php';
@@ -185,9 +187,7 @@ class phpbb_extension_modules_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider module_auth_test_data
-	*/
+	#[DataProvider('module_auth_test_data')]
 	public function test_modules_auth($module_auth, $expected)
 	{
 		global $phpbb_extension_manager, $phpbb_dispatcher;

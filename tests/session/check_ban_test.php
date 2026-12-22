@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/../test_framework/phpbb_session_test_case.php';
 
 class phpbb_session_check_ban_test extends phpbb_session_test_case
@@ -119,7 +121,7 @@ class phpbb_session_check_ban_test extends phpbb_session_test_case
 		$cache = $this->backup_cache;
 	}
 
-	/** @dataProvider check_banned_data */
+	#[DataProvider('check_banned_data')]
 	public function test_check_is_banned($test_msg, $user_id, $user_ips, $user_email, $return, $should_be_banned)
 	{
 		$is_banned = false;

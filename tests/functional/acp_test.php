@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_acp_test extends phpbb_functional_test_case
 {
 	public function test_all_acp_module_links()

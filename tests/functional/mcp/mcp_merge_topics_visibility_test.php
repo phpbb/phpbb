@@ -11,11 +11,14 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
+
 /**
 * Merging topics as a moderator with m_merge but without m_approve
-*
-* @group functional
 */
+#[Group('functional')]
 class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional_test_case
 {
 	const MODERATOR = 'merge-moderator';
@@ -95,9 +98,7 @@ class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional
 		return $data;
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_merge_moves_all_posts($data)
 	{
 		$this->add_lang('mcp');
@@ -148,9 +149,7 @@ class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_merge_only_forum($data)
 	{
 		$this->add_lang('mcp');
@@ -186,9 +185,7 @@ class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_merge_not_available($data)
 	{
 		$this->add_lang('mcp');
@@ -212,10 +209,8 @@ class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional
 		];
 	}
 
-	/**
-	 * @depends test_setup
-	 * @dataProvider data_merge_destination_not_available
-	 */
+	#[Depends('test_setup')]
+	#[DataProvider('data_merge_destination_not_available')]
 	public function test_merge_destination_not_available($destination, $data)
 	{
 		$this->add_lang('mcp');
@@ -235,9 +230,7 @@ class phpbb_functional_mcp_merge_topics_visibility_test extends phpbb_functional
 		$this->logout();
 	}
 
-	/**
-	 * @depends test_setup
-	 */
+	#[Depends('test_setup')]
 	public function test_merge_destination_as_source($data)
 	{
 		$this->add_lang('mcp');

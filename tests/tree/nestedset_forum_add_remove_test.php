@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/nestedset_forum_base.php';
 
 class phpbb_tests_tree_nestedset_forum_add_remove_test extends phpbb_tests_tree_nestedset_forum_base
@@ -43,9 +45,7 @@ class phpbb_tests_tree_nestedset_forum_add_remove_test extends phpbb_tests_tree_
 		);
 	}
 
-	/**
-	* @dataProvider delete_data
-	*/
+	#[DataProvider('delete_data')]
 	public function test_delete($forum_id, $expected_deleted, $expected)
 	{
 		$this->assertEquals($expected_deleted, $this->set->delete($forum_id));
@@ -64,9 +64,7 @@ class phpbb_tests_tree_nestedset_forum_add_remove_test extends phpbb_tests_tree_
 		);
 	}
 
-	/**
-	* @dataProvider delete_throws_data
-	*/
+	#[DataProvider('delete_throws_data')]
 	public function test_delete_throws($explain, $forum_id)
 	{
 		$this->expectException('OutOfBoundsException');
@@ -105,9 +103,7 @@ class phpbb_tests_tree_nestedset_forum_add_remove_test extends phpbb_tests_tree_
 		);
 	}
 
-	/**
-	* @dataProvider insert_data
-	*/
+	#[DataProvider('insert_data')]
 	public function test_insert($expected_data, $expected)
 	{
 		$this->assertEquals($expected_data, $this->set->insert(array(

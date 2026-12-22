@@ -11,6 +11,9 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+
 class phpbb_dbal_migrator_tool_permission_role_test extends phpbb_database_test_case
 {
 	/** @var \phpbb\auth\auth */
@@ -117,9 +120,7 @@ class phpbb_dbal_migrator_tool_permission_role_test extends phpbb_database_test_
 		];
 	}
 
-	/**
-	 * @dataProvider data_test_new_role_exists
-	 */
+	#[DataProvider('data_test_new_role_exists')]
 	public function test_permission_new_role_exists($role_name, $expected)
 	{
 		$this->assertEquals($expected, (bool) $this->tool->role_exists($role_name));
@@ -152,9 +153,7 @@ class phpbb_dbal_migrator_tool_permission_role_test extends phpbb_database_test_
 		];
 	}
 
-	/**
-	 * @dataProvider data_test_permission_assign_new_roles
-	 */
+	#[DataProvider('data_test_permission_assign_new_roles')]
 	public function test_permission_assign_new_roles($ug_type, $forum_id, $group_name, $auth, $role_name, $clear_prefetch = true)
 	{
 		$auth_option = key($auth);
@@ -173,11 +172,9 @@ class phpbb_dbal_migrator_tool_permission_role_test extends phpbb_database_test_
 		$this->assertEquals($expected, !empty($new_perm_state), "$auth_option is " . ($expected ? 'empty' : 'not empty') . " for $group_name");
 	}
 
-	/**
-	 * @dataProvider data_test_permission_assign_new_roles
-	 * @depends test_permission_new_role_exists
-	 * @depends test_permission_assign_new_roles
-	 */
+	#[DataProvider('data_test_permission_assign_new_roles')]
+	#[Depends('test_permission_new_role_exists')]
+	#[Depends('test_permission_assign_new_roles')]
 	public function test_permission_new_role_remove($ug_type, $forum_id, $group_name, $auth, $role_name)
 	{
 		$auth_option = key($auth);

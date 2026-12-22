@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_avatar_driver_local_test extends \phpbb_test_case
 {
 	/** @var array */
@@ -57,9 +59,7 @@ class phpbb_avatar_driver_local_test extends \phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_prepare_form
-	 */
+	#[DataProvider('data_prepare_form')]
 	public function test_prepare_form($avatar_list, $requested_category, $expected_category, $expected_avatars)
 	{
 		global $phpbb_root_path, $phpEx;

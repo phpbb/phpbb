@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_attachment_resync_test extends \phpbb_database_test_case
 {
 	/** @var \phpbb\db\driver\driver_interface */
@@ -45,9 +47,7 @@ class phpbb_attachment_resync_test extends \phpbb_database_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider data_resync
-	 */
+	#[DataProvider('data_resync')]
 	public function test_resync($type, $ids, $sql_id, $exist_table, $exist_data, $resync_data)
 	{
 		$sql_prefix = ($type) ?: 'post';

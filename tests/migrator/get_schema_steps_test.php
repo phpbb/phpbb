@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class get_schema_steps_test extends phpbb_test_case
 {
 	protected $helper;
@@ -196,9 +198,7 @@ class get_schema_steps_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider schema_provider
-	 */
+	#[DataProvider('schema_provider')]
 	public function test_get_schema_steps($schema_changes, $expected)
 	{
 		$this->assertEquals($expected, $this->helper->get_schema_steps($schema_changes));

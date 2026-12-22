@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_get_formatted_filesize_test extends phpbb_test_case
 {
 	public static function get_formatted_filesize_test_data()
@@ -61,9 +63,7 @@ class phpbb_get_formatted_filesize_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider get_formatted_filesize_test_data
-	*/
+	#[DataProvider('get_formatted_filesize_test_data')]
 	public function test_get_formatted_filesize($input, $expected)
 	{
 		$output = get_formatted_filesize($input);

@@ -13,6 +13,7 @@
 
 use phpbb\config\config;
 use phpbb\cron\task\core\version_check;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/../../phpBB/includes/functions.php';
 
@@ -97,9 +98,7 @@ class phpbb_cron_task_core_version_check_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider should_run_data
-	 */
+	#[DataProvider('should_run_data')]
 	public function test_should_run($last_cron, $interval, $expected)
 	{
 		$this->config['version_check_last_cron'] = $last_cron;

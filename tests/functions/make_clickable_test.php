@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_functions_make_clickable_test extends phpbb_test_case
 {
 	/**
@@ -210,28 +212,22 @@ class phpbb_functions_make_clickable_test extends phpbb_test_case
 		$symfony_request = new \phpbb\symfony_request($request);
 	}
 
-	/**
-	 * @dataProvider data_test_make_clickable_url_positive
-	 * @dataProvider data_test_make_clickable_url_idn
-	 */
+	#[DataProvider('data_test_make_clickable_url_positive')]
+	#[DataProvider('data_test_make_clickable_url_idn')]
 	public function test_urls_matching_positive($url, $expected)
 	{
 		global $user, $request, $symfony_request, $config;
 		$this->assertSame($expected, make_clickable($url));
 	}
 
-	/**
-	 * @dataProvider data_test_make_clickable_local_url_idn
-	 */
+	#[DataProvider('data_test_make_clickable_local_url_idn')]
 	public function test_local_urls_matching_idn($url, $expected)
 	{
 		global $user, $request, $symfony_request, $config;
 		$this->assertSame($expected, make_clickable($url, "http://www.домен.рф"));
 	}
 
-	/**
-	 * @dataProvider data_test_make_clickable_custom_classes
-	 */
+	#[DataProvider('data_test_make_clickable_custom_classes')]
 	public function test_make_clickable_custom_classes($url, $server_url, $class, $expected)
 	{
 		global $user, $request, $symfony_request, $config;

@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_text_processing_censor_text_test extends phpbb_test_case
 {
 	public static function censor_text_data()
@@ -73,9 +75,7 @@ class phpbb_text_processing_censor_text_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	* @dataProvider censor_text_data
-	*/
+	#[DataProvider('censor_text_data')]
 	public function test_censor_text($input, $expected)
 	{
 		$label = 'Testing word censor: ' . $input;
