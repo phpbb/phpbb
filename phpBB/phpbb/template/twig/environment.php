@@ -84,6 +84,7 @@ class environment extends \Twig\Environment
 			'debug'			=> false,
 			'auto_reload'	=> (bool) $this->phpbb_config['load_tplcompile'],
 			'autoescape'	=> false,
+			'use_yield'		=> true,
 		), $options);
 
 		parent::__construct($loader, $options);
