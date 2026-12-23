@@ -215,7 +215,7 @@ class environment extends \Twig\Environment
 	 */
 	public function load($name): \Twig\TemplateWrapper
 	{
-		if ($name instanceof \Twig\TemplateWrapper || $name instanceof \Twig\Template)
+		if ($name instanceof \Twig\TemplateWrapper)
 		{
 			return parent::load($name);
 		}
