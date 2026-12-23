@@ -568,9 +568,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider scalar_json_data
-	 */
+	#[DataProvider('scalar_json_data')]
 	public function test_subscribe_rejects_scalar_json(string $payload): void
 	{
 		$this->configure_valid_subscription_request();
@@ -580,9 +578,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		$this->controller->subscribe($this->create_raw_symfony_request($payload));
 	}
 
-	/**
-	 * @dataProvider scalar_json_data
-	 */
+	#[DataProvider('scalar_json_data')]
 	public function test_unsubscribe_rejects_scalar_json(string $payload): void
 	{
 		$this->configure_valid_subscription_request();
@@ -603,9 +599,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider unsupported_endpoint_data
-	 */
+	#[DataProvider('unsupported_endpoint_data')]
 	public function test_subscribe_unsupported_endpoint(string $endpoint)
 	{
 		$this->dispatcher->method('trigger_event')->willReturnCallback(static function($event_name, $args) {
