@@ -46,7 +46,7 @@
 					<select id="{{ storage.get_name }}" name="{{ storage.get_name }}[provider]" data-togglable-settings="true">
 						{% for provider in PROVIDERS %}
 							{% if provider.is_available %}
-								<option value="{{ get_class(provider) }}"{{ attribute(config, 'storage\\' ~ storage.get_name ~ '\\provider') ==  get_class(provider) ? ' selected' : '' }} data-toggle-setting="#{{ storage.get_name }}_{{ provider.get_name }}_settings">
+								<option value="{{ get_class(provider) }}"{{ config['storage\\' ~ storage.get_name ~ '\\provider'] ==  get_class(provider) ? ' selected' : '' }} data-toggle-setting="#{{ storage.get_name }}_{{ provider.get_name }}_settings">
 									{{ provider.get_title }}
 								</option>
 							{% endif %}
@@ -70,7 +70,7 @@
 							</dt>
 							<dd>
 								{% set input_name = storage.get_name ~ '[' ~ name ~ ']' %}
-								{% set input_value = attribute(config, 'storage\\' ~ storage.get_name ~ '\\config\\' ~ name) %}
+								{% set input_value = config['storage\\' ~ storage.get_name ~ '\\config\\' ~ name] %}
 								{% set form_macro = options.form_macro %}
 
 								{% if form_macro.tag == 'input' %}

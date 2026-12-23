@@ -50,7 +50,7 @@ class includeparser extends \Twig\TokenParser\AbstractTokenParser
 
 		$stream->expect(\Twig\Token::BLOCK_END_TYPE);
 
-		return new \phpbb\template\twig\node\includenode($expr, $variables, $only, $ignoreMissing, $token->getLine(), $this->getTag());
+		return new \phpbb\template\twig\node\includenode($expr, $variables, $only, $ignoreMissing, $token->getLine());
 	}
 
 	/**
