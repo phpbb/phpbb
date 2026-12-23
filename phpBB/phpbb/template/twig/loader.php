@@ -237,7 +237,7 @@ class loader extends \Twig\Loader\FilesystemLoader
 			{
 				array_pop($parts);
 			}
-			elseif ('' !== $part && '.' !== $part)
+			else if ('' !== $part && '.' !== $part)
 			{
 				$parts[] = $part;
 			}
@@ -294,7 +294,7 @@ class loader extends \Twig\Loader\FilesystemLoader
 			{
 				--$level;
 			}
-			elseif ('.' !== $part)
+			else if ('.' !== $part)
 			{
 				++$level;
 			}
@@ -312,7 +312,7 @@ class loader extends \Twig\Loader\FilesystemLoader
 	 * Find a template that traverses outside the configured paths but resolves
 	 * to a file within a safe directory.
 	 */
-	private function find_template_in_safe_directories(string $namespace, string $shortname): ?string
+	private function find_template_in_safe_directories(string $namespace, string $shortname): string|null
 	{
 		if (empty($this->safe_directories) || empty($this->paths[$namespace]))
 		{
