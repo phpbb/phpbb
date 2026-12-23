@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_form_helper_test extends phpbb_test_case
 {
 	protected $config;
@@ -50,9 +52,7 @@ class phpbb_form_helper_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider check_data
-	 */
+	#[DataProvider('check_data')]
 	public function test_check_form_tokens($user_id, $lifetime, $timespan, $age, $has_time, $has_token, $expected, $token_override = null): void
 	{
 		$this->config['form_token_lifetime'] = $lifetime;

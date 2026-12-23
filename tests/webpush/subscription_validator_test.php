@@ -12,6 +12,7 @@
  */
 
 use phpbb\webpush\subscription\validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_webpush_subscription_validator_test extends phpbb_test_case
 {
@@ -47,9 +48,7 @@ class phpbb_webpush_subscription_validator_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider endpoint_data
-	 */
+	#[DataProvider('endpoint_data')]
 	public function test_endpoint_url(string $endpoint, bool $expected): void
 	{
 		$this->assertSame($expected, validator::is_valid_endpoint_url($endpoint));
