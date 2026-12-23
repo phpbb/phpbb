@@ -22,13 +22,13 @@ $phpbb_root_path = (defined('PHPBB_ROOT_PATH')) ? PHPBB_ROOT_PATH : './';
 $phpEx = substr(strrchr(__FILE__, '.'), 1);
 include($phpbb_root_path . 'common.' . $phpEx);
 
-if (basename($symfony_request->getScriptName()) === 'app.php')
+if (basename($symfony_request->getBaseUrl()) === 'app.' . $phpEx)
 {
-	$base_path = $symfony_request->getBasePath();
-	$path_info = $symfony_request->getPathInfo();
+	$base_path = rtrim('/' . ltrim($symfony_request->getBasePath(), '/\\'), '/');
+	$path_info = '/' . ltrim($symfony_request->getPathInfo(), '/');
 	$query_string = $symfony_request->getQueryString();
 
-	$url = $base_path . '/index.php' . $path_info . ($query_string ? '?' . $query_string : '');
+	$url = $base_path . '/index.' . $phpEx . $path_info . ($query_string ? '?' . $query_string : '');
 
 	$response = new RedirectResponse($url, 301);
 	$response->send();
