@@ -48,6 +48,7 @@ class phpbb_messenger_method_email_test extends \phpbb_test_case
 		$this->assets_bag = new assets_bag();
 		$this->cache_path = $phpbb_root_path . 'cache/' . PHPBB_ENVIRONMENT . '/twig';
 		$this->config = new config([
+			'default_lang' => 'en',
 			'force_server_vars' => false,
 		]);
 		$config = $this->config;
