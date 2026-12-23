@@ -35,24 +35,24 @@ class phpbb_functional_memberlist_test extends phpbb_functional_test_case
 
 	public function test_memberlist_first_char_outside_alphabet()
 	{
-		$this->create_user('Жанна-memberlist');
+		$this->create_user('Þorn-memberlist');
 		$this->create_user('7-memberlist');
 		$this->login();
 
 		// Characters which are not part of the board language's alphabet are listed under "other"
 		$crawler = self::request('GET', 'memberlist.php?first_char=other&sid=' . $this->sid);
-		$this->assertStringContainsString('Жанна-memberlist', $crawler->text());
+		$this->assertStringContainsString('Þorn-memberlist', $crawler->text());
 		$this->assertStringContainsString('7-memberlist', $crawler->text());
 		$this->assertStringNotContainsString('memberlist-test-user', $crawler->text());
 
 		// Multibyte characters can be filtered for, regardless of their case
-		$crawler = self::request('GET', 'memberlist.php?first_char=' . urlencode('Ж') . '&sid=' . $this->sid);
-		$this->assertStringContainsString('Жанна-memberlist', $crawler->text());
+		$crawler = self::request('GET', 'memberlist.php?first_char=' . urlencode('Þ') . '&sid=' . $this->sid);
+		$this->assertStringContainsString('Þorn-memberlist', $crawler->text());
 		$this->assertStringNotContainsString('7-memberlist', $crawler->text());
 
 		// Multibyte characters are kept in the sort links
 		$sort_link = $crawler->filter('a[href*="sk=a"]')->attr('href');
-		$this->assertStringContainsString('first_char=' . urlencode('Ж'), $sort_link);
+		$this->assertStringContainsString('first_char=' . urlencode('Þ'), $sort_link);
 
 		// "0" is not treated as an empty filter
 		$crawler = self::request('GET', 'memberlist.php?first_char=0&sid=' . $this->sid);
