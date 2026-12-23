@@ -58,6 +58,10 @@ class phpbb_functional_notification_mcp_test extends phpbb_functional_test_case
 			$reply['post_id'],
 			"mcp.php?i=reports&mode=report_details&r={$report_id}"
 		);
+
+		// The board is shared with the other tests, so don't leave reports behind
+		$this->delete_report("mcp.php?i=reports&mode=report_details&p={$topic['post_id']}");
+		$this->delete_report("mcp.php?i=reports&mode=report_details&r={$report_id}");
 	}
 
 	public function test_report_pm_details()
@@ -90,6 +94,8 @@ class phpbb_functional_notification_mcp_test extends phpbb_functional_test_case
 			$message_id,
 			"mcp.php?i=pm_reports&mode=pm_report_details&r={$report_id}"
 		);
+
+		$this->delete_report("mcp.php?i=pm_reports&mode=pm_report_details&r={$report_id}");
 	}
 
 	public function test_queue_details()
@@ -132,14 +138,9 @@ class phpbb_functional_notification_mcp_test extends phpbb_functional_test_case
 			"mcp.php?i=queue&mode=approve_details&p={$post_id}"
 		);
 
-		// Approving a topic marks further notifications as read
-		$this->add_lang('mcp');
-		$crawler = self::request('GET', "mcp.php?i=queue&mode=approve_details&t={$topic_id}&sid={$this->sid}");
-		$form = $crawler->selectButton($this->lang('APPROVE'))->form();
-		$crawler = self::submit($form);
-		$form = $crawler->selectButton($this->lang('YES'))->form();
-		$crawler = self::submit($form);
-		$this->assertStringContainsString($this->lang('TOPIC_APPROVED_SUCCESS'), $crawler->text());
+		// Approving marks further notifications as read and empties the queue again
+		$this->approve("mcp.php?i=queue&mode=approve_details&t={$topic_id}", 'TOPIC_APPROVED_SUCCESS');
+		$this->approve("mcp.php?i=queue&mode=approve_details&p={$post_id}", 'POST_APPROVED_SUCCESS');
 
 		// Passing short type names would have added them as new types
 		$sql = 'SELECT notification_type_name
@@ -157,6 +158,23 @@ class phpbb_functional_notification_mcp_test extends phpbb_functional_test_case
 		$crawler = self::request('GET', "{$url}?sid={$this->sid}");
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
 		self::submit($form);
+	}
+
+	protected function delete_report($url)
+	{
+		$this->add_lang('mcp');
+		$crawler = self::request('GET', "{$url}&sid={$this->sid}");
+		$crawler = self::submit($crawler->selectButton($this->lang('DELETE_REPORT'))->form());
+		self::submit($crawler->selectButton($this->lang('YES'))->form());
+	}
+
+	protected function approve($url, $success_message)
+	{
+		$this->add_lang('mcp');
+		$crawler = self::request('GET', "{$url}&sid={$this->sid}");
+		$crawler = self::submit($crawler->selectButton($this->lang('APPROVE'))->form());
+		$crawler = self::submit($crawler->selectButton($this->lang('YES'))->form());
+		$this->assertStringContainsString($this->lang($success_message), $crawler->text());
 	}
 
 	/**
