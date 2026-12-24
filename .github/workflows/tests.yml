@@ -148,6 +148,7 @@ jobs:
                 ports:
                     - 3306:3306
                 options: >-
+                    --tmpfs /var/lib/mysql
                     --health-cmd="mariadb-admin ping || mysqladmin ping"
                     --health-interval=10s
                     --health-timeout=5s
@@ -289,10 +290,12 @@ jobs:
                     POSTGRES_HOST: localhost
                     POSTGRES_USER: postgres
                     POSTGRES_PASSWORD: postgres
+                    PGDATA: /pgtmpfs/data
                 ports:
                     - 5432:5432
                 options: >-
                     -v /var/run/postgresql:/var/run/postgresql
+                    --tmpfs /pgtmpfs
                     --health-cmd "pg_isready -U postgres"
                     --health-interval 10s
                     --health-timeout 5s

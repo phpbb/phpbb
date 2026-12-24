@@ -16,6 +16,9 @@
 */
 abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 {
+	/** @var string|null SQL layer needed by the search backend, null if it is not limited to one */
+	protected $required_sql_layer = null;
+
 	protected function assert_search_found($keywords, $posts_found, $words_highlighted, $sort_key = '')
 	{
 		$this->purge_cache();
@@ -114,6 +117,11 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 	public function test_search_backend()
 	{
+		if ($this->required_sql_layer !== null && $this->db->get_sql_layer() != $this->required_sql_layer)
+		{
+			$this->markTestSkipped('Search backend is not supported by the database');
+		}
+
 		$this->add_lang('common');
 
 		// Create a new standard user if needed, topic and post to test searh for author
