@@ -33,7 +33,7 @@ class phpbb_migrator_remove_short_notification_types_test extends phpbb_database
 			$phpEx,
 			'phpbb_'
 		);
-		$migration->remove_short_notification_types();
+		$migration->remove_short_types();
 
 		$sql = 'SELECT notification_type_name
 			FROM phpbb_notification_types
