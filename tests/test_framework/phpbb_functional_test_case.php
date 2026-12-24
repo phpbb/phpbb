@@ -12,6 +12,7 @@
 */
 use Symfony\Component\BrowserKit\CookieJar;
 use Symfony\Component\BrowserKit\HttpBrowser;
+use Symfony\Component\BrowserKit\Request;
 use Symfony\Component\HttpClient\NativeHttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -47,6 +48,12 @@ class phpbb_functional_test_case extends phpbb_test_case
 	protected static $config = array();
 	protected static $already_installed = false;
 	protected static $db_connection = null;
+
+	/**
+	* Sessions that can be reused by later logins of the same user
+	* @var array
+	*/
+	protected static $sessions = [];
 
     public function __get($property)
     {
@@ -125,7 +132,7 @@ class phpbb_functional_test_case extends phpbb_test_case
 		parent::setUp();
 
 		$this->setBackupStaticPropertiesExcludeList([
-			'phpbb_functional_test_case' => ['config', 'already_installed'],
+			'phpbb_functional_test_case' => ['config', 'already_installed', 'sessions'],
 		]);
 
 		if (!self::$install_success)
@@ -1056,9 +1063,23 @@ class phpbb_functional_test_case extends phpbb_test_case
 		return group_user_add($group_id, false, $usernames, $group_name, $default, $leader);
 	}
 
+	/**
+	* Log in to the board
+	*
+	* A session created by an earlier login of the same user is reused if it is
+	* still valid. Use the login form directly to test the login process itself.
+	*
+	* @param string $username Username, the password is expected to be the username repeated twice
+	* @param bool $autologin Whether to tick "Remember me", always creates a new session
+	*/
 	protected static function login($username = 'admin', $autologin = false)
 	{
 		self::add_lang('ucp');
+
+		if (!$autologin && self::restore_session($username, false))
+		{
+			return;
+		}
 
 		$crawler = self::request('GET', 'ucp.php?mode=login');
 		$button = $crawler->selectButton(self::lang('LOGIN'));
@@ -1082,6 +1103,91 @@ class phpbb_functional_test_case extends phpbb_test_case
 				self::$session_id = $cookie->getValue();
 			}
 		}
+
+		if (!$autologin)
+		{
+			self::store_session($username, false);
+		}
+	}
+
+	/**
+	* Get the database row of the current session and its user
+	*
+	* @param string $session_id Session ID
+	* @return array|false Session data or false if the session does not exist
+	*/
+	private static function get_session_data($session_id)
+	{
+		$db = self::get_db();
+		$sql = 'SELECT s.session_time, s.session_admin, u.user_id, u.username_clean, u.user_password, u.user_type
+			FROM ' . SESSIONS_TABLE . ' s, ' . USERS_TABLE . " u
+			WHERE s.session_id = '" . $db->sql_escape($session_id) . "'
+				AND u.user_id = s.session_user_id";
+		$result = $db->sql_query($sql);
+		$row = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		return $row;
+	}
+
+	/**
+	* Remember the current session for later logins
+	*
+	* @param string $username Username
+	* @param bool $admin Whether this is an ACP session
+	*/
+	private static function store_session($username, $admin)
+	{
+		self::$sessions[$username][(int) $admin] = [
+			'sid'		=> self::$session_id,
+			'cookies'	=> self::$cookieJar->all(),
+			'data'		=> self::get_session_data(self::$session_id),
+		];
+	}
+
+	/**
+	* Restore a remembered session if nothing relevant has changed since the login
+	*
+	* @param string $username Username
+	* @param bool $admin Whether an ACP session is needed
+	* @return bool True if the session was restored, false if a real login is needed
+	*/
+	private static function restore_session($username, $admin)
+	{
+		if (empty(self::$sessions[$username][(int) $admin]['data']))
+		{
+			return false;
+		}
+
+		$session = self::$sessions[$username][(int) $admin];
+		$data = self::get_session_data($session['sid']);
+
+		// Do not get anywhere near the default session length of one hour
+		$is_valid = $data && $data['session_time'] > time() - 1800;
+
+		// The session may have been removed or the user may have been changed by a test
+		foreach (['session_admin', 'user_id', 'username_clean', 'user_password', 'user_type'] as $column)
+		{
+			$is_valid = $is_valid && $data[$column] === $session['data'][$column];
+		}
+
+		if (!$is_valid)
+		{
+			unset(self::$sessions[$username][(int) $admin]);
+			return false;
+		}
+
+		foreach ($session['cookies'] as $cookie)
+		{
+			self::$cookieJar->set($cookie);
+		}
+		self::$session_id = $session['sid'];
+
+		// Relative URLs are resolved against the last visited page, so pretend to have just used the login form
+		$login_page = $admin ? 'adm/index.php' : 'ucp.php?mode=login';
+		self::$client->getHistory()->add(new Request(self::$root_url . $login_page, 'GET'));
+
+		return true;
 	}
 
 	protected static function logout()
@@ -1100,6 +1206,7 @@ class phpbb_functional_test_case extends phpbb_test_case
 	/**
 	* Login to the ACP
 	* You must run login() before calling this.
+	* Like login(), this reuses an earlier ACP session if it is still valid.
 	*/
 	protected static function admin_login($username = 'admin')
 	{
@@ -1109,6 +1216,11 @@ class phpbb_functional_test_case extends phpbb_test_case
 		if (empty(self::$session_id))
 		{
 			self::fail('$this->sid is empty. Make sure you call login() before admin_login()');
+			return;
+		}
+
+		if (self::restore_session($username, true))
+		{
 			return;
 		}
 
@@ -1134,6 +1246,8 @@ class phpbb_functional_test_case extends phpbb_test_case
 						self::$session_id = $cookie->getValue();
 					}
 				}
+
+				self::store_session($username, true);
 
 				break;
 			}
