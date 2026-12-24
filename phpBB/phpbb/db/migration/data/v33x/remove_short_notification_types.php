@@ -13,11 +13,13 @@
 
 namespace phpbb\db\migration\data\v33x;
 
+use phpbb\db\migration\migration;
+
 /**
  * Remove notification types which were added with their short name by passing
  * that short name to the notification manager. No notifications use them.
  */
-class remove_short_notification_types extends \phpbb\db\migration\migration
+class remove_short_notification_types extends migration
 {
 	public static function depends_on()
 	{
@@ -27,11 +29,11 @@ class remove_short_notification_types extends \phpbb\db\migration\migration
 	public function update_data()
 	{
 		return [
-			['custom', [[$this, 'remove_short_notification_types']]],
+			['custom', [[$this, 'remove_short_types']]],
 		];
 	}
 
-	public function remove_short_notification_types()
+	public function remove_short_types()
 	{
 		$short_names = [
 			'post_in_queue',
