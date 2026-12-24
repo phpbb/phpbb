@@ -45,9 +45,9 @@ jobs:
                     - 3306:3306
                 options: >-
                     --health-cmd="mariadb-admin ping || mysqladmin ping"
-                    --health-interval=10s
+                    --health-interval=2s
                     --health-timeout=5s
-                    --health-retries=3
+                    --health-retries=15
 
             postgres:
                 image: ${{ matrix.postgres_image }}
@@ -60,17 +60,17 @@ jobs:
                 options: >-
                     -v /var/run/postgresql:/var/run/postgresql
                     --health-cmd "pg_isready -U postgres"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
