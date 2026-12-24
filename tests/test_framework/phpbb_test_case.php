@@ -32,7 +32,7 @@ class phpbb_test_case extends TestCase
 			'PHP_Token_Stream' => ['customTokens'],
 			'PHP_Token_Stream_CachingFactory' => ['cache'],
 
-			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns'],
+			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns', 'core_schema_file'],
 		];
 		$this->excludeBackupStaticAttributes($backupStaticAttributesBlacklist);
 	}

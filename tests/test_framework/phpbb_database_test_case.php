@@ -23,6 +23,9 @@ abstract class phpbb_database_test_case extends TestCase
 	/** @var array<string, list<string>>|null Cached MSSQL identity columns indexed by table name */
 	private static $mssql_identity_columns;
 
+	/** @var string|null Cached core migration schema file path */
+	private static $core_schema_file;
+
 	private $db_connections = [];
 
 	protected $test_case_helpers;
@@ -54,7 +57,7 @@ abstract class phpbb_database_test_case extends TestCase
 			'PHP_Token_Stream' => ['customTokens'],
 			'PHP_Token_Stream_CachingFactory' => ['cache'],
 
-			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns'],
+			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns', 'core_schema_file'],
 		];
 
 		if (version_compare(self::$phpunit_version, '9.0', '>='))
@@ -82,31 +85,42 @@ abstract class phpbb_database_test_case extends TestCase
 		global $phpbb_root_path, $phpEx;
 
 		$setup_extensions = static::setup_extensions();
-
-		$finder = new \phpbb\finder(new \phpbb\filesystem\filesystem(), $phpbb_root_path, null, $phpEx);
-		$finder->core_path('phpbb/db/migration/data/');
-		if (!empty($setup_extensions))
-		{
-			$finder->set_extensions($setup_extensions)
-				->extension_directory('/migrations');
-		}
-		$classes = $finder->get_classes();
-
-		$schema_sha1 = sha1(serialize($classes));
-		self::$schema_file = __DIR__ . '/../tmp/' . $schema_sha1 . '.json';
 		self::$install_schema_file = __DIR__ . '/../../phpBB/install/schemas/schema.json';
 
-		if (!file_exists(self::$schema_file))
+		if (empty($setup_extensions) && self::$core_schema_file !== null && file_exists(self::$core_schema_file))
 		{
+			self::$schema_file = self::$core_schema_file;
+		}
+		else
+		{
+			$finder = new \phpbb\finder(new \phpbb\filesystem\filesystem(), $phpbb_root_path, null, $phpEx);
+			$finder->core_path('phpbb/db/migration/data/');
+			if (!empty($setup_extensions))
+			{
+				$finder->set_extensions($setup_extensions)
+					->extension_directory('/migrations');
+			}
+			$classes = $finder->get_classes();
 
-			global $table_prefix;
+			$schema_sha1 = sha1(serialize($classes));
+			self::$schema_file = __DIR__ . '/../tmp/' . $schema_sha1 . '.json';
 
-			$db = new \phpbb\db\driver\sqlite3();
-			$factory = new \phpbb\db\tools\factory();
-			$db_tools = $factory->get($db, true);
+			if (!file_exists(self::$schema_file))
+			{
+				global $table_prefix;
 
-			$schema_generator = new \phpbb\db\migration\schema_generator($classes, new \phpbb\config\config(array()), $db, $db_tools, $phpbb_root_path, $phpEx, $table_prefix);
-			file_put_contents(self::$schema_file, json_encode($schema_generator->get_schema()));
+				$db = new \phpbb\db\driver\sqlite3();
+				$factory = new \phpbb\db\tools\factory();
+				$db_tools = $factory->get($db, true);
+
+				$schema_generator = new \phpbb\db\migration\schema_generator($classes, new \phpbb\config\config(array()), $db, $db_tools, $phpbb_root_path, $phpEx, $table_prefix);
+				file_put_contents(self::$schema_file, json_encode($schema_generator->get_schema()));
+			}
+
+			if (empty($setup_extensions))
+			{
+				self::$core_schema_file = self::$schema_file;
+			}
 		}
 
 		copy(self::$schema_file, self::$install_schema_file);
