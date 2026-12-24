@@ -55,6 +55,7 @@
 /vagrant/composer.lock
 /vagrant/vendor
 node_modules
+/build/coverage
 /build/package_signature
 
 # Excludes IDE / editors files

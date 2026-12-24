@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+	The data-ajax controls of several pages on one, as Neptune's templates render them (utility
+	classes that no script reads are left out). Update it with the templates:
+	viewtopic_topic_tools.html, viewtopic_quickmod.html, memberlist_view.html,
+	notification_dropdown.html and, for #phpbb_alert, footer.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>(3) Welcome to phpBB</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<div id="notification-dropdown-parent" class="relative">
+		<button id="notification-button" type="button" aria-expanded="false" aria-controls="notification-menu" title="Notifications">
+			<span data-notification-count>3</span>
+		</button>
+		<div id="notification-menu" class="dropdown notification-menu hidden" role="region" aria-label="Notifications">
+			<a href="/index.php?mark_notification=all" data-ajax="notification.mark_all_read">Mark all read</a>
+			<ul class="notification-list">
+				<li data-notification-unread class="bg-sky-50/70 dark:bg-sky-950/25">
+					<a href="/index.php?mark_notification=1" data-real-url="/viewtopic.php?p=1"><span class="notification-title">First</span></a>
+					<a href="/index.php?mark_notification=1" class="mark_read" title="Mark read" aria-label="Mark read" data-ajax="notification.mark_read"><span class="c-status-dot"></span></a>
+				</li>
+				<li data-notification-unread class="bg-sky-50/70 dark:bg-sky-950/25">
+					<a href="/index.php?mark_notification=2" data-real-url="/viewtopic.php?p=2"><span class="notification-title">Second</span></a>
+					<a href="/index.php?mark_notification=2" class="mark_read" title="Mark read" aria-label="Mark read" data-ajax="notification.mark_read"><span class="c-status-dot"></span></a>
+				</li>
+			</ul>
+		</div>
+	</div>
+
+	<main>
+		<a href="/viewtopic.php?t=1&amp;watch=topic&amp;hash=aaaa"
+		   class="watch-topic-link relative inline-flex h-10 w-10 border-slate-200 bg-white"
+		   title="Subscribe topic"
+		   data-ajax="toggle_link"
+		   data-toggle-text="Unsubscribe topic"
+		   data-toggle-url="/viewtopic.php?t=1&amp;unwatch=topic&amp;hash=aaaa"
+		   data-update-all=".watch-topic-link"
+		   data-toggle-class="border-brand-600 bg-brand-50 border-slate-200 bg-white"
+		   data-toggle-icon-class="fa-bell fa-bell-slash fas far"><i class="o-icon o-icon-font fa-fw fa-bell-slash far w-4 h-4" title="Subscribe topic" aria-hidden="true"></i><span class="sr-only">Subscribe topic</span></a>
+
+		<a href="/viewtopic.php?t=1&amp;bookmark=1&amp;hash=aaaa"
+		   class="bookmark-link relative inline-flex h-10 w-10 border-slate-200 bg-white"
+		   title="Bookmark topic"
+		   data-ajax="alt_text"
+		   data-alt-text="Remove from bookmarks"
+		   data-update-all=".bookmark-link"
+		   data-toggle-class="border-brand-600 bg-brand-50 border-slate-200 bg-white"
+		   data-toggle-icon-class="fas far"><i class="o-icon o-icon-font fa-fw fa-bookmark far w-4 h-4" title="Bookmark topic" aria-hidden="true"></i><span class="sr-only">Bookmark topic</span></a>
+
+		<div class="relative inline-block" data-dropdown id="topic-tools-parent">
+			<button type="button" id="topic-tools-button" data-dropdown-button aria-expanded="false" aria-controls="topic-tools-menu" title="Topic tools" aria-label="Topic tools">…</button>
+			<div id="topic-tools-menu" data-dropdown-menu data-dropdown-clamp class="hidden">
+				<ul class="topic-tools-contents">
+					<li><a href="/viewtopic.php?t=1&amp;bump=topic&amp;hash=aaaa" data-ajax="true">Bump topic</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="relative inline-block" data-dropdown id="quickmod-parent">
+			<button type="button" id="quickmod-button" data-dropdown-button aria-expanded="false" aria-controls="quickmod-menu" title="Quick-mod tools"><span>Quick-mod tools</span></button>
+			<div id="quickmod-menu" data-dropdown-menu data-dropdown-clamp class="hidden">
+				<ul class="quickmod-contents">
+					<li><a href="/mcp.php?t=1&amp;quickmod=1&amp;action=delete_topic" data-ajax="true" data-refresh="true">Delete topic</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div>
+			<a href="/ucp.php?i=zebra&amp;add=someone" data-ajax="zebra" class="c-button-secondary">Add friend</a>
+			<a href="/ucp.php?i=zebra&amp;mode=foes&amp;add=someone" data-ajax="zebra" class="c-button-secondary">Add foe</a>
+		</div>
+	</main>
+
+	<template id="phpbb_alert" data-l-loading="Loading..." data-l-err="Error" data-l-timeout-processing-req="Request timed out.">
+		<dialog class="phpbb-alert c-alert-dialog" role="alertdialog" aria-labelledby="phpbb_alert_title" aria-describedby="phpbb_alert_text">
+			<div class="alert_box relative w-full px-6 pt-6 pb-5" tabindex="-1">
+				<button type="button" class="alert_close absolute top-2.5 end-2.5 h-8 w-8" title="Close window"><span class="sr-only">Close window</span></button>
+				<span class="alert_icon" aria-hidden="true"></span>
+				<h3 id="phpbb_alert_title" class="alert_title"></h3>
+				<p id="phpbb_alert_text" class="alert_text"></p>
+				<div class="alert_countdown" hidden></div>
+			</div>
+		</dialog>
+	</template>
+
+	<script src="/theme.js"></script>
+</body>
+</html>

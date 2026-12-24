@@ -2228,7 +2228,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 
 	const showResult = (link, res) => {
-		callbacks[link.dataset.ajax](link, res);
+		// A warning means the action failed, so the page stays as it is
+		if (!res.S_USER_WARNING) {
+			callbacks[link.dataset.ajax](link, res);
+		}
 
 		const refreshUrl = link.dataset.refresh === 'true' && res.REFRESH_DATA?.url
 			? String(res.REFRESH_DATA.url).replace(/&amp;/g, '&')

@@ -530,6 +530,38 @@ jobs:
               run: |
                   phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Test Suite' --display-all-issues --stop-on-error
 
+    # Browser tests for the Neptune style's JavaScript
+    javascript-tests:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        name: JavaScript
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Setup node
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+            - name: Setup node dependencies
+              run: npm ci
+
+            - name: Install browsers
+              run: npx playwright install --with-deps chromium firefox webkit
+
+            - name: Run JavaScript tests
+              run: npm run test:js:coverage
+
+            - name: Upload coverage
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: javascript-coverage
+                  path: build/coverage/js/lcov.info
+                  if-no-files-found: warn
+
     # Test with PostgreSQL on Windows
     windows-tests:
         runs-on: windows-2025

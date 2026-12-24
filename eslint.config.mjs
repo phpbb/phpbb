@@ -61,10 +61,10 @@ const mainConfig = {
 	},
 };
 
-// Neptune and the build scripts use the modern array style, [a, b]; the older core files keep
+// Neptune, its tests and the build scripts use the modern array style, [a, b]; the older core files keep
 // the spaced one, [ a, b ], from the main config
 const modernArrayConfig = {
-	files: ['phpBB/styles/neptune/**/*.js', 'scripts/**/*.js', 'tailwind.config.js'],
+	files: ['phpBB/styles/neptune/**/*.js', 'scripts/**/*.js', 'tests/javascript/**/*.js', 'tailwind.config.js'],
 	rules: {
 		'array-bracket-spacing': ['error', 'never'],
 	},
