@@ -143,6 +143,8 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->login();
 		$this->admin_login();
 
+		$this->set_common_word_threshold(0);
+
 		$this->create_search_index('\phpbb\search\fulltext_native');
 
 		$post = $this->create_topic(2, 'Test Topic 1 foosubject', 'This is a test topic posted by the barsearch testing framework.');
@@ -187,6 +189,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 				$this->delete_topic($topic_multiple_results_count1['topic_id']);
 				$this->delete_topic($topic_multiple_results_count2['topic_id']);
 				$this->delete_topic($topic_list_topics['topic_id']);
+				$this->set_common_word_threshold(5);
 				$this->markTestSkipped("Search backend is not supported/running");
 			}
 
@@ -234,6 +237,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->delete_topic($topic_multiple_results_count1['topic_id']);
 		$this->delete_topic($topic_multiple_results_count2['topic_id']);
 		$this->delete_topic($topic_list_topics['topic_id']);
+		$this->set_common_word_threshold(5);
 	}
 
 	public function test_caching_search_results()
@@ -561,6 +565,15 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->assertStringNotContainsString('<r>', $post_body_html);
 
 		$this->delete_topic($topic['topic_id']);
+	}
+
+	protected function set_common_word_threshold($threshold)
+	{
+		$sql = 'UPDATE ' . CONFIG_TABLE . '
+			SET config_value = ' . (int) $threshold . "
+			WHERE config_name = 'fulltext_native_common_thres'";
+		$this->db->sql_query($sql);
+		$this->purge_cache();
 	}
 
 	protected function create_search_index($backend = null)
