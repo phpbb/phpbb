@@ -166,17 +166,17 @@ jobs:
                 options: >-
                     --tmpfs /var/lib/mysql
                     --health-cmd="mariadb-admin ping || mysqladmin ping"
-                    --health-interval=10s
+                    --health-interval=2s
                     --health-timeout=5s
-                    --health-retries=3
+                    --health-retries=15
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
@@ -313,17 +313,17 @@ jobs:
                     -v /var/run/postgresql:/var/run/postgresql
                     --tmpfs /pgtmpfs
                     --health-cmd "pg_isready -U postgres"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
@@ -423,18 +423,18 @@ jobs:
                     - 1433:1433
                 options: >-
                     --health-cmd="/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Pssw0rd_12' -Q \"Use [master]; IF DB_ID(N'phpbb_tests') IS NULL CREATE DATABASE [phpbb_tests] COLLATE Latin1_General_CI_AS\" || exit 1"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 25
                     --health-start-period 10s
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 

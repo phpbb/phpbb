@@ -16,6 +16,10 @@ MYISAM=$2
 
 if [ "$DB" == "postgres" ]
 then
+	psql -c "ALTER SYSTEM SET fsync = off;" -U postgres
+	psql -c "ALTER SYSTEM SET full_page_writes = off;" -U postgres
+	psql -c "ALTER SYSTEM SET synchronous_commit = off;" -U postgres
+	psql -c "SELECT pg_reload_conf();" -U postgres
 	psql -c 'DROP DATABASE IF EXISTS phpbb_tests;' -U postgres
 	psql -c 'create database phpbb_tests;' -U postgres
 	psql -c "ALTER DATABASE phpbb_tests SET statement_timeout = '60s';" -U postgres
@@ -31,6 +35,11 @@ then
 		$pdo->exec("ALTER DATABASE [phpbb_tests] SET RECOVERY SIMPLE");
 		$pdo->exec("ALTER DATABASE [phpbb_tests] SET DELAYED_DURABILITY = FORCED");
 	'
+fi
+
+if [ "$DB" == "mysql" ] || [ "$DB" == "mariadb" ]
+then
+	mysql -h 127.0.0.1 -u root -e 'SET GLOBAL innodb_flush_log_at_trx_commit = 0; SET GLOBAL sync_binlog = 0;'
 fi
 
 if [ "$MYISAM" == '1' ]

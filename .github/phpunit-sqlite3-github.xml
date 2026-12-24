@@ -27,6 +27,8 @@
 	</groups>
 
 	<php>
+		<server name="PHPBB_TEST_DBMS" value="phpbb\db\driver\sqlite3" />
+		<server name="PHPBB_TEST_DBHOST" value="/dev/shm/phpbb_unit_tests.sqlite3" />
 		<server name="PHPBB_TEST_REDIS_HOST" value="localhost" />
 		<server name="PHPBB_TEST_MEMCACHED_HOST" value="localhost" />
 		<server name="PHPBB_TEST_TABLE_PREFIX" value="phpbb_"/>
