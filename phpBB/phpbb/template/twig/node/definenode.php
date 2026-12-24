@@ -33,29 +33,16 @@ class definenode extends \Twig\Node\Node
 
 		if ($this->getAttribute('capture'))
 		{
-			$use_yield = $compiler->getEnvironment()->useYield();
-
 			$compiler
 				->write("\$value = ('' === \$value = ")
-				->raw($use_yield ? "implode('', iterator_to_array(" : "\\Twig\\Extension\\CoreExtension::captureOutput(")
+				->raw("implode('', iterator_to_array(")
 				->raw("(function () use (&\$context, \$macros, \$blocks) {\n")
 				->indent()
 				->subcompile($this->getNode('value'))
-				->write("yield from [];\n")
+				->write("return; yield;\n")
 				->outdent()
-				->write("})()")
-			;
-
-			if ($use_yield)
-			{
-				$compiler->raw(', false))');
-			}
-			else
-			{
-				$compiler->raw(')');
-			}
-
-			$compiler->raw(") ? '' : new \\Twig\\Markup(\$value, \$this->env->getCharset());\n");
+				->write("})(), false))")
+				->raw(") ? '' : new \\Twig\\Markup(\$value, \$this->env->getCharset());\n");
 		}
 		else
 		{

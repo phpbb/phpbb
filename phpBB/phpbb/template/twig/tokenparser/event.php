@@ -57,7 +57,7 @@ class event extends \Twig\TokenParser\AbstractTokenParser
 	*
 	* @return \Twig\Node\Node A Twig\Node instance
 	*/
-	public function parse(\Twig\Token $token)
+	public function parse(\Twig\Token $token): \Twig\Node\Node
 	{
 		$expr = $this->parser->parseExpression();
 
@@ -72,7 +72,7 @@ class event extends \Twig\TokenParser\AbstractTokenParser
 	*
 	* @return string The tag name
 	*/
-	public function getTag()
+	public function getTag(): string
 	{
 		return 'EVENT';
 	}

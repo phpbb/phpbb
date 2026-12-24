@@ -43,7 +43,7 @@
 	</thead>
 	<tbody>
 		{% for list in ['enabled', 'disabled', 'not_installed'] %}
-			{% set blockname = attribute(loops, list) %}
+			{% set blockname = loops[list] %}
 			{% if blockname|length %}
 			<tr>
 				<td class="row3" colspan="4"><strong>{{ lang('EXTENSIONS_' ~ list|upper) }}</strong>

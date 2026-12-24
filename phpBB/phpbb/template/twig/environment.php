@@ -84,6 +84,7 @@ class environment extends \Twig\Environment
 			'debug'			=> false,
 			'auto_reload'	=> (bool) $this->phpbb_config['load_tplcompile'],
 			'autoescape'	=> false,
+			'use_yield'		=> true,
 		), $options);
 
 		parent::__construct($loader, $options);
@@ -215,7 +216,7 @@ class environment extends \Twig\Environment
 	 */
 	public function load($name): \Twig\TemplateWrapper
 	{
-		if ($name instanceof \Twig\TemplateWrapper || $name instanceof \Twig\Template)
+		if ($name instanceof \Twig\TemplateWrapper)
 		{
 			return parent::load($name);
 		}
