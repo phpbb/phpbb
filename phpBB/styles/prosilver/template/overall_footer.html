@@ -11,6 +11,11 @@
 		<p class="footer-row">
 			<span class="footer-copyright">{{ CREDIT_LINE }}</span>
 		</p>
+		{% if definition.STYLE_LANG.STYLE_AUTHOR_CREDIT %}
+		<p class="footer-row">
+			<span class="footer-copyright">{{ definition.STYLE_LANG.STYLE_AUTHOR_CREDIT }}</span>
+		</p>
+		{% endif %}
 		<!-- IF TRANSLATION_INFO -->
 		<p class="footer-row">
 			<span class="footer-copyright">{{ TRANSLATION_INFO }}</span>

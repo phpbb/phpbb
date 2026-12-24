@@ -3993,6 +3993,8 @@ function page_header($page_title = '', $display_online_list = false, $item_id = 
 		'T_THEME_NAME'			=> rawurlencode($user->style['style_path']),
 		'T_THEME_LANG_NAME'		=> $user->lang_name,
 		'T_TEMPLATE_NAME'		=> $user->style['style_path'],
+		'T_TEMPLATE_LANG_NAME'	=> $user->lang_name,
+		'T_DEFAULT_LANG_NAME'	=> $config['default_lang'],
 		'T_SUPER_TEMPLATE_NAME'	=> rawurlencode((isset($user->style['style_parent_tree']) && $user->style['style_parent_tree']) ? $user->style['style_parent_tree'] : $user->style['style_path']),
 		'T_IMAGES'				=> 'images',
 		'T_SMILIES'				=> $config['smilies_path'],

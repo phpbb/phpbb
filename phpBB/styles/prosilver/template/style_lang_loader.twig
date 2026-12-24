@@ -1,0 +1,18 @@
+{# 1. Load mandatory fallback language (en) #}
+{%- DEFINE STYLE_LANG_DATA = {} -%}
+{%- include 'language/en/style_lang.twig' ignore missing -%}
+{%- DEFINE STYLE_LANG = {}|merge(definition.STYLE_LANG_DATA ?? {}) -%}
+
+{# 2. Merge board default language (if different from 'en') #}
+{%- if T_DEFAULT_LANG_NAME and T_DEFAULT_LANG_NAME != 'en' -%}
+	{%- DEFINE STYLE_LANG_DATA = {} -%}
+	{%- include 'language/' ~ T_DEFAULT_LANG_NAME ~ '/style_lang.twig' ignore missing -%}
+	{%- DEFINE STYLE_LANG = definition.STYLE_LANG|merge(definition.STYLE_LANG_DATA ?? {}) -%}
+{%- endif -%}
+
+{# 3. Merge active user language (if different from 'en' and board default) #}
+{%- if T_TEMPLATE_LANG_NAME and T_TEMPLATE_LANG_NAME != 'en' and T_TEMPLATE_LANG_NAME != T_DEFAULT_LANG_NAME -%}
+	{%- DEFINE STYLE_LANG_DATA = {} -%}
+	{%- include 'language/' ~ T_TEMPLATE_LANG_NAME ~ '/style_lang.twig' ignore missing -%}
+	{%- DEFINE STYLE_LANG = definition.STYLE_LANG|merge(definition.STYLE_LANG_DATA ?? {}) -%}
+{%- endif -%}
