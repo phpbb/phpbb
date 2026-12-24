@@ -576,18 +576,26 @@ jobs:
                   [System.Environment]::SetEnvironmentVariable('PATH',$Env:PATH+";${env:PGBIN}")
                   $env:PGPASSWORD = 'root'
 
+                  Set-MpPreference -ExclusionPath "${env:PGDATA}" # Exclude PGDATA directory from Windows Defender
+
                   # Optimize PostgreSQL for testing performance
                   psql -c "ALTER SYSTEM SET fsync = off;" -U postgres
+                  psql -c "ALTER SYSTEM SET full_page_writes = off;" -U postgres
                   psql -c "ALTER SYSTEM SET synchronous_commit = off;" -U postgres
                   psql -c "ALTER SYSTEM SET checkpoint_completion_target = 0.9;" -U postgres
                   psql -c "ALTER SYSTEM SET wal_buffers = '16MB';" -U postgres
                   psql -c "ALTER SYSTEM SET shared_buffers = '128MB';" -U postgres
+
+                  # Restart PostgreSQL so ALTER SYSTEM settings take effect
+                  Restart-Service -Name $postgreSqlSvc.Name
+                  $postgreSqlSvc.Refresh()
+                  $postgreSqlSvc.WaitForStatus($runningStatus, $maxStartTimeout)
+
                   psql -c 'DROP DATABASE IF EXISTS phpbb_tests;' -U postgres
                   psql -c 'create database phpbb_tests;' -U postgres
                   psql -c "ALTER DATABASE phpbb_tests SET statement_timeout = '60s';" -U postgres
                   psql -c "ALTER DATABASE phpbb_tests SET lock_timeout = '30s';" -U postgres
 
-                  Set-MpPreference -ExclusionPath "${env:PGDATA}" # Exclude PGDATA directory from Windows Defender
             - name: Run unit tests
               timeout-minutes: 10
               run: |
