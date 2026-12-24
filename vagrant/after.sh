@@ -5,9 +5,12 @@ PHPBB_PATH="/home/vagrant/phpbb"
 PHPBB_CONFIG="${PHPBB_PATH}/phpBB/config.php"
 PHPBB_INSTALL="${PHPBB_PATH}/vagrant/phpbb-install-config.yml"
 
-# Ensure composer deps are installed
+# Ensure composer deps are installed (skip when vendor/ is already up to date with composer.lock)
 cd ${PHPBB_PATH}/phpBB
-php${PHP_VERSION} ../composer install
+if [ ! -f vendor/autoload.php ] || [ composer.lock -nt vendor/autoload.php ]
+then
+    php${PHP_VERSION} ../composer install --no-interaction --prefer-dist
+fi
 
 # Backup and remove current config.php file
 if [ -e ${PHPBB_CONFIG} ]
