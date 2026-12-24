@@ -79,7 +79,7 @@ jobs:
 
             - name: Check code with psalm
               run: |
-                  phpBB/vendor/bin/psalm --output-format=github
+                  phpBB/vendor/bin/psalm --threads=4 --output-format=github
 
             - name: Check image ICC profiles
               run: |
