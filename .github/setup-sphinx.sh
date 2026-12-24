@@ -11,6 +11,12 @@
 set -e
 set -x
 
+if [ ! -f /tmp/.apt-updated ]
+then
+	sudo apt-get update -y --allow-releaseinfo-change
+	touch /tmp/.apt-updated
+fi
+
 sudo apt-get install -q -y sphinxsearch
 
 DIR=$(dirname "$0")

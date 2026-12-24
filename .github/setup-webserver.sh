@@ -11,6 +11,12 @@
 set -e
 set -x
 
+if [ ! -f /tmp/.apt-updated ]
+then
+	sudo apt-get update -y --allow-releaseinfo-change
+	touch /tmp/.apt-updated
+fi
+
 sudo apt-get install -y nginx coreutils
 
 sudo service nginx stop
