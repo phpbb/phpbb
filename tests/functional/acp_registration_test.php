@@ -23,7 +23,7 @@ class phpbb_functional_acp_registration_test extends phpbb_functional_test_case
 			WHERE config_name = 'email_enable'";
 		$db->sql_query($sql);
 
-		$this->purge_cache();
+		$this->purge_data_cache();
 	}
 
 	public function test_submitting_activation_method()
