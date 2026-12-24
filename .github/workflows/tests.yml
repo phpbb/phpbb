@@ -107,6 +107,7 @@ jobs:
                 include:
                     - php: '7.2'
                       db: "mariadb:10.1"
+                      LINT: 1
                     - php: '7.2'
                       db: "mariadb:10.6"
                     - php: '7.2'
@@ -129,23 +130,32 @@ jobs:
                       FUNCTIONAL: 1
                     - php: '7.3'
                       db: "mysql:5.7"
+                      LINT: 1
                     - php: '7.4'
                       db: "mysql:8.0"
+                      LINT: 1
                     - php: '8.0'
                       db: "mysql:5.7"
+                      LINT: 1
                     - php: '8.1'
                       db: "mysql:5.7"
+                      LINT: 1
                     - php: '8.2'
                       db: "mysql:5.7"
+                      LINT: 1
                     - php: '8.3'
                       db: "mysql:5.7"
+                      LINT: 1
                     - php: '8.4'
                       db: "mysql:5.7"
+                      LINT: 1
                     - php: '8.5'
                       db: "mysql:8.4"
+                      LINT: 1
                     - php: '8.6'
                       db: "mysql:8.4"
                       FUNCTIONAL: 1
+                      LINT: 1
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -237,7 +247,7 @@ jobs:
                   .github/setup-sphinx.sh
 
             - name: Lint tests
-              if: ${{ matrix.SLOWTESTS != 1 && steps.database-type.outputs.db == 'mysql' }}
+              if: ${{ matrix.LINT == 1 }}
               run: phpBB/vendor/bin/phpunit tests/lint_test.php
 
             - name: Run functional tests
