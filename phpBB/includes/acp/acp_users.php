@@ -1163,13 +1163,13 @@ class acp_users
 				);
 
 				/**
-				* Modify the user overview data before assigning it to the template
-				*
-				* @event core.acp_users_overview_modify_template_data
-				* @var	array	user_row			Array with user data
-				* @var	array	template_data		Array with the user overview data to be assigned to the template
-				* @since 3.3.21-RC1
-				*/
+				 * Modify the user overview data before assigning it to the template
+				 *
+				 * @event core.acp_users_overview_modify_template_data
+				 * @var	array	user_row			Array with user data
+				 * @var	array	template_data		Array with the user overview data to be assigned to the template
+				 * @since 3.3.21-RC1
+				 */
 				$vars = array('user_row', 'template_data');
 				extract($phpbb_dispatcher->trigger_event('core.acp_users_overview_modify_template_data', compact($vars)));
 
