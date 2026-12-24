@@ -534,6 +534,11 @@ class phpbb_database_test_connection_manager
 	*/
 	public function database_synchronisation($table_column_map)
 	{
+		if (!in_array($this->config['dbms'], ['phpbb\db\driver\oracle', 'phpbb\db\driver\postgres', 'phpbb\db\driver\sqlite3'], true))
+		{
+			return;
+		}
+
 		$this->ensure_connected(__METHOD__);
 		$queries = array();
 

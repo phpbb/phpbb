@@ -22,6 +22,17 @@ then
 	psql -c "ALTER DATABASE phpbb_tests SET lock_timeout = '30s';" -U postgres
 fi
 
+if [ "$DB" == "mssql" ]
+then
+	# Use simple recovery and forced delayed durability to avoid synchronous transaction log flushes in CI
+	php -r '
+		$pdo = new PDO("sqlsrv:Server=127.0.0.1;Database=master", "sa", "Pssw0rd_12");
+		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+		$pdo->exec("ALTER DATABASE [phpbb_tests] SET RECOVERY SIMPLE");
+		$pdo->exec("ALTER DATABASE [phpbb_tests] SET DELAYED_DURABILITY = FORCED");
+	'
+fi
+
 if [ "$MYISAM" == '1' ]
 then
 	mysql -h 127.0.0.1 -u root -e 'SET GLOBAL storage_engine=MyISAM;'

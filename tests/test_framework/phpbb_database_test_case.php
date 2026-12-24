@@ -17,11 +17,20 @@ abstract class phpbb_database_test_case extends TestCase
 {
 	static private $already_connected;
 
-	private $db_connections;
+	/** @var phpbb_database_test_connection_manager|null */
+	private static $connection_manager;
+
+	/** @var array<string, list<string>>|null Cached MSSQL identity columns indexed by table name */
+	private static $mssql_identity_columns;
+
+	private $db_connections = [];
 
 	protected $test_case_helpers;
 
 	protected $fixture_xml_data;
+
+	/** @var array<string, PHPUnit\DbUnit\DataSet\DefaultDataSet|PHPUnit\DbUnit\DataSet\XmlDataSet> */
+	private $xml_data_sets = [];
 
 	static protected $schema_file;
 
@@ -45,7 +54,7 @@ abstract class phpbb_database_test_case extends TestCase
 			'PHP_Token_Stream' => ['customTokens'],
 			'PHP_Token_Stream_CachingFactory' => ['cache'],
 
-			'phpbb_database_test_case' => ['already_connected'],
+			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns'],
 		];
 
 		if (version_compare(self::$phpunit_version, '9.0', '>='))
@@ -119,6 +128,9 @@ abstract class phpbb_database_test_case extends TestCase
 	{
 		parent::tearDown();
 
+		$this->xml_data_sets = [];
+		$this->fixture_xml_data = null;
+
 		// Close all database connections from this test
 		if (!empty($this->db_connections))
 		{
@@ -126,6 +138,7 @@ abstract class phpbb_database_test_case extends TestCase
 			{
 				$db->sql_close();
 			}
+			$this->db_connections = [];
 		}
 	}
 
@@ -136,10 +149,7 @@ abstract class phpbb_database_test_case extends TestCase
 		// Resynchronise tables if a fixture was loaded
 		if (isset($this->fixture_xml_data))
 		{
-			$config = $this->get_database_config();
-			$manager = $this->create_connection_manager($config);
-			$manager->connect();
-			$manager->post_setup_synchronisation($this->fixture_xml_data);
+			$this->get_connection_manager(true)->post_setup_synchronisation($this->fixture_xml_data);
 		}
 	}
 
@@ -152,10 +162,7 @@ abstract class phpbb_database_test_case extends TestCase
 	*/
 	protected function database_synchronisation($table_column_map)
 	{
-		$config = $this->get_database_config();
-		$manager = $this->create_connection_manager($config);
-		$manager->connect();
-		$manager->database_synchronisation($table_column_map);
+		$this->get_connection_manager(true)->database_synchronisation($table_column_map);
 	}
 
 	/**
@@ -166,13 +173,20 @@ abstract class phpbb_database_test_case extends TestCase
 	 */
 	public function createXMLDataSet($path)
 	{
+		if (isset($this->xml_data_sets[$path]))
+		{
+			$this->fixture_xml_data = $this->xml_data_sets[$path];
+			return $this->fixture_xml_data;
+		}
+
 		$this->fixture_xml_data = parent::createXMLDataSet($path);
 
 		// Extend XML data set on MSSQL
 		if (strpos($this->get_database_config()['dbms'], 'mssql') !== false)
 		{
+			$pdo = $this->get_connection_manager(true)->get_pdo();
+
 			$newXmlData = new PHPUnit\DbUnit\DataSet\DefaultDataSet([]);
-			$db = $this->new_dbal();
 			foreach ($this->fixture_xml_data as $key => $value)
 			{
 				/** @var PHPUnit\DbUnit\DataSet\DefaultTableMetaData $tableMetaData */
@@ -180,13 +194,7 @@ abstract class phpbb_database_test_case extends TestCase
 				$columns = $tableMetaData->getColumns();
 				$primaryKeys = $tableMetaData->getPrimaryKeys();
 
-				$sql = "SELECT COLUMN_NAME AS identity_column
-					FROM INFORMATION_SCHEMA.COLUMNS
-					WHERE COLUMNPROPERTY(object_id(TABLE_SCHEMA + '.' + TABLE_NAME), COLUMN_NAME, 'IsIdentity') = 1
-						AND TABLE_NAME = '$key'
-					ORDER BY TABLE_NAME";
-				$result = $db->sql_query($sql);
-				$identity_columns = $db->sql_fetchrowset($result);
+				$identity_columns = $this->get_mssql_identity_columns($pdo, $key);
 				$has_default_identity = false;
 				$add_primary_keys = false;
 
@@ -194,15 +202,15 @@ abstract class phpbb_database_test_case extends TestCase
 				// keys in data set and special identity column 'mssqlindex'
 				// that might have been added when no default identity column
 				// exists in the current table.
-				foreach ($identity_columns as $column)
+				foreach ($identity_columns as $identity_column)
 				{
-					if (in_array($column['identity_column'], $columns) && !in_array($column['identity_column'], $primaryKeys))
+					if (in_array($identity_column, $columns) && !in_array($identity_column, $primaryKeys))
 					{
-						$primaryKeys[] = $column['identity_column'];
+						$primaryKeys[] = $identity_column;
 						$add_primary_keys = true;
 					}
 
-					if ($column['identity_column'] === 'mssqlindex')
+					if ($identity_column === 'mssqlindex')
 					{
 						$has_default_identity = true;
 						break;
@@ -238,6 +246,9 @@ abstract class phpbb_database_test_case extends TestCase
 
 			$this->fixture_xml_data = $newXmlData;
 		}
+
+		$this->xml_data_sets[$path] = $this->fixture_xml_data;
+
 		return $this->fixture_xml_data;
 	}
 
@@ -263,23 +274,80 @@ abstract class phpbb_database_test_case extends TestCase
 		return $config;
 	}
 
+	protected function get_mssql_identity_columns(\PDO $pdo, string $table): array
+	{
+		if (self::$mssql_identity_columns === null)
+		{
+			self::$mssql_identity_columns = [];
+			$sql = 'SELECT t.name AS table_name, c.name AS identity_column
+				FROM sys.tables t
+				LEFT JOIN sys.identity_columns c ON c.object_id = t.object_id';
+			$stmt = $pdo->query($sql);
+			while ($row = $stmt->fetch(PDO::FETCH_ASSOC))
+			{
+				$table_name = $row['table_name'];
+				self::$mssql_identity_columns[$table_name] = self::$mssql_identity_columns[$table_name] ?? [];
+				if ($row['identity_column'] !== null)
+				{
+					self::$mssql_identity_columns[$table_name][] = $row['identity_column'];
+				}
+			}
+		}
+
+		if (!array_key_exists($table, self::$mssql_identity_columns))
+		{
+			$sql = 'SELECT c.name AS identity_column
+				FROM sys.tables t
+				LEFT JOIN sys.identity_columns c ON c.object_id = t.object_id
+				WHERE t.name = ?';
+			$stmt = $pdo->prepare($sql);
+			$stmt->execute([$table]);
+			$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+			if (!empty($rows))
+			{
+				self::$mssql_identity_columns[$table] = array_values(array_filter(
+					array_column($rows, 'identity_column'),
+					static function ($column)
+					{
+						return $column !== null;
+					}
+				));
+			}
+		}
+
+		return self::$mssql_identity_columns[$table] ?? [];
+	}
+
+	protected function get_connection_manager(bool $connect = false): phpbb_database_test_connection_manager
+	{
+		if (self::$connection_manager === null)
+		{
+			self::$connection_manager = $this->create_connection_manager($this->get_database_config());
+		}
+
+		if ($connect && self::$connection_manager->get_pdo() === null)
+		{
+			self::$connection_manager->connect();
+		}
+
+		return self::$connection_manager;
+	}
+
 	public function getConnection()
 	{
-		$config = $this->get_database_config();
-
-		$manager = $this->create_connection_manager($config);
+		$manager = $this->get_connection_manager();
 
 		if (!self::$already_connected)
 		{
 			$manager->recreate_db();
-		}
-
-		$manager->connect();
-
-		if (!self::$already_connected)
-		{
+			$manager->connect();
 			$manager->load_schema($this->new_dbal());
 			self::$already_connected = true;
+			self::$mssql_identity_columns = null;
+		}
+		else if ($manager->get_pdo() === null)
+		{
+			$manager->connect();
 		}
 
 		return $this->createDefaultDBConnection($manager->get_pdo(), 'testdb');
