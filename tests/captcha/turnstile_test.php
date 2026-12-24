@@ -495,7 +495,14 @@ class phpbb_captcha_turnstile_test extends \phpbb_database_test_case
 
 		$language = $this->language;
 		$phpbb_container = new phpbb_mock_container_builder();
-		$form_helper = new form_helper($this->config, $this->request, $this->user);
+		$form_helper = $this->getMockBuilder(form_helper::class)
+			->setConstructorArgs([$this->config, $this->request, $this->user])
+			->onlyMethods(['check_form_tokens'])
+			->getMock();
+		$form_helper->expects($this->once())
+			->method('check_form_tokens')
+			->with('acp_captcha')
+			->willReturn(true);
 		$phpbb_container->set('form_helper', $form_helper);
 		$this->user->data['user_id'] = ANONYMOUS;
 		$this->user->data['user_form_salt'] = 'foobar';
@@ -503,24 +510,17 @@ class phpbb_captcha_turnstile_test extends \phpbb_database_test_case
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
 		$template = $this->template;
 
-		$form_tokens = $form_helper->get_form_tokens('acp_captcha');
-
 		// Mock the template assignments
 		$this->config->method('offsetGet')->willReturnMap([
 			['captcha_turnstile_sitekey', 'sitekey_value'],
 			['captcha_turnstile_theme', 'light'],
 		]);
-		$this->config['form_token_lifetime'] = 3600;
 
 		$this->request->method('is_set_post')->willReturnMap([
-			['creation_time', true],
-			['form_token', true],
 			['submit', true]
 		]);
 
 		$this->request->method('variable')->willReturnMap([
-			['creation_time', 0, false, request_interface::REQUEST, $form_tokens['creation_time']],
-			['form_token', '', false, request_interface::REQUEST, $form_tokens['form_token']],
 			['captcha_turnstile_sitekey', '', false, request_interface::REQUEST, 'newsitekey'],
 			['captcha_turnstile_theme', 'light', false, request_interface::REQUEST, 'auto'],
 		]);
@@ -528,7 +528,6 @@ class phpbb_captcha_turnstile_test extends \phpbb_database_test_case
 		$this->setExpectedTriggerError(E_USER_NOTICE, 'CONFIG_UPDATED');
 
 		$module_mock = new ModuleMock();
-		sleep(1); // sleep for a second to ensure form token validation succeeds
 
 		$this->turnstile->acp_page('', $module_mock);
 	}
