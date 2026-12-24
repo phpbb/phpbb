@@ -25,11 +25,17 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 	* Unlike purge_cache(), this keeps the compiled container, routes and
 	* templates, so the board does not have to rebuild them for every search.
 	*/
-	protected function purge_search_cache()
+	protected function purge_search_cache($include_global = false)
 	{
 		$cache_dir = $this->get_cache_driver()->cache_dir;
+		$patterns = ['data_search_results_*', 'sql_*'];
 
-		foreach (['data_search_results_*', 'sql_*'] as $pattern)
+		if ($include_global)
+		{
+			$patterns[] = 'data_global.*';
+		}
+
+		foreach ($patterns as $pattern)
 		{
 			foreach (glob($cache_dir . $pattern) ?: [] as $file)
 			{
@@ -265,7 +271,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 			$this->markTestSkipped("Sphinx search doesn't use phpBB search results caching");
 		}
 
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$this->login();
 		$this->admin_login();
 
@@ -276,11 +282,30 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		preg_match('!(\d+)!', $posts_found_text, $matches);
 		$posts_count = (int) $matches[1];
 
-		$this->assertStringContainsString("Search found $posts_count matches", $posts_found_text, $this->search_backend);
+		// Ensure enough posts exist for multi-page and multi-block cache pagination
+		$topic = null;
+		$min_posts = 10;
+		if ($posts_count < $min_posts)
+		{
+			$posts_to_create = $min_posts - $posts_count;
+			$topic = $this->create_topic(2, 'Search cache pagination topic', 'Search cache pagination post 0');
+			for ($i = 1; $i < $posts_to_create; $i++)
+			{
+				$this->create_post(2, $topic['topic_id'], 'Re: Search cache pagination topic', 'Search cache pagination post ' . $i);
+			}
+
+			$this->purge_search_cache();
+			$crawler = self::request('GET', 'search.php?author_id=2&sr=posts');
+			$posts_found_text = $crawler->filter('.searchresults-title')->text();
+			preg_match('!(\d+)!', $posts_found_text, $matches);
+			$posts_count = (int) $matches[1];
+		}
+
+		$this->assertStringContainsString("Search found $posts_count match", $posts_found_text, $this->search_backend);
 
 		// Set this value to cache less results than total count
 		$sql = 'UPDATE ' . CONFIG_TABLE . '
-			SET config_value = ' . floor($posts_count / 3) . "
+			SET config_value = ' . max(1, (int) floor($posts_count / 3)) . "
 			WHERE config_name = '" . $this->db->sql_escape('search_block_size') . "'";
 		$this->db->sql_query($sql);
 
@@ -289,13 +314,13 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$form = $crawler->selectButton('Submit')->form();
 		$values = $form->getValues();
 		$current_posts_per_page = $values['config[posts_per_page]'];
-		$values['config[posts_per_page]'] = floor($posts_count / 10);
+		$values['config[posts_per_page]'] = max(1, (int) floor($posts_count / 5));
 		$form->setValues($values);
 		$crawler = self::submit($form);
 		$this->assertEquals(1, $crawler->filter('.successbox')->count(), $this->search_backend);
 
 		// Now actually test caching search results
-		$this->purge_cache();
+		$this->purge_search_cache(true);
 
 		// Default sort direction is 'd' (descending), browse  the 1st page
 		$crawler = self::request('GET', 'search.php?author_id=2&sr=posts');
@@ -406,6 +431,12 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$form->setValues($values);
 		$crawler = self::submit($form);
 		$this->assertEquals(1, $crawler->filter('.successbox')->count(), $this->search_backend);
+		if ($topic !== null)
+		{
+			$this->delete_topic($topic['topic_id']);
+		}
+
+		$this->purge_search_cache(true);
 	}
 
 	protected function assert_search_list_topics_permission($forum_id, $topic_id)
@@ -570,7 +601,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 			WHERE post_id = ' . (int) $topic['post_id'];
 		$this->db->sql_query($sql);
 
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', 'search.php?author_id=2&sr=posts');
 
 		$page_text = $crawler->filter('#page-body')->text();
