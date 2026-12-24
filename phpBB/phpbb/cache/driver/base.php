@@ -34,7 +34,8 @@ abstract class base implements \phpbb\cache\driver\driver_interface
 		}
 		catch (\Exception $e)
 		{
-			return;
+			// No files to remove, but data held in memory still needs to be cleared
+			$iterator = [];
 		}
 
 		foreach ($iterator as $fileInfo)

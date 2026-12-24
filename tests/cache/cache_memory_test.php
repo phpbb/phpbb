@@ -33,6 +33,19 @@ class phpbb_cache_memory_test extends phpbb_database_test_case
 		$this->db = $db;
 	}
 
+	public function test_purge_without_cache_dir()
+	{
+		$this->cache->cache_dir = __DIR__ . '/../tmp/missing_cache_dir/';
+		$this->assertFileNotExists($this->cache->cache_dir);
+
+		$this->cache->put('test_key', 'test_value');
+		$this->assertEquals('test_value', $this->cache->get('test_key'));
+
+		$this->cache->purge();
+
+		$this->assertFalse($this->cache->get('test_key'));
+	}
+
 	static public function cache_single_query_data()
 	{
 		return array(
