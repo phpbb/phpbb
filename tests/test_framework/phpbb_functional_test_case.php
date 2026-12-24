@@ -260,6 +260,28 @@ class phpbb_functional_test_case extends phpbb_test_case
 		$cache->load();
 	}
 
+	/**
+	* Remove cached data and SQL query files without wiping the compiled
+	* Symfony container, routes, or Twig templates.
+	*
+	* @param array $patterns Glob patterns relative to the cache directory
+	*/
+	protected function purge_data_cache(array $patterns = ['data_*', 'sql_*'])
+	{
+		$cache = $this->get_cache_driver();
+
+		foreach ($patterns as $pattern)
+		{
+			foreach (glob($cache->cache_dir . $pattern) ?: [] as $file)
+			{
+				@unlink($file);
+			}
+		}
+
+		$cache->is_modified = false;
+		$cache->unload();
+	}
+
 	protected function get_extension_manager()
 	{
 		global $phpbb_root_path, $phpEx;

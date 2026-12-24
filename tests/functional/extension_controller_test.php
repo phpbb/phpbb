@@ -50,10 +50,7 @@ class phpbb_functional_extension_controller_test extends phpbb_functional_test_c
 		parent::setUp();
 
 		$this->phpbb_extension_manager = $this->get_extension_manager();
-
-		$this->purge_cache();
 	}
-
 	/**
 	* Check a controller for extension foo/bar.
 	*/

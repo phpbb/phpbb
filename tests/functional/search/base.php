@@ -27,7 +27,6 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 	*/
 	protected function purge_search_cache($include_global = false)
 	{
-		$cache_dir = $this->get_cache_driver()->cache_dir;
 		$patterns = ['data_search_results_*', 'sql_*'];
 
 		if ($include_global)
@@ -35,13 +34,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 			$patterns[] = 'data_global.*';
 		}
 
-		foreach ($patterns as $pattern)
-		{
-			foreach (glob($cache_dir . $pattern) ?: [] as $file)
-			{
-				@unlink($file);
-			}
-		}
+		$this->purge_data_cache($patterns);
 	}
 
 	protected function assert_search_found($keywords, $posts_found, $words_highlighted, $sort_key = '')
