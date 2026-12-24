@@ -19,9 +19,28 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 	/** @var string|null SQL layer needed by the search backend, null if it is not limited to one */
 	protected $required_sql_layer = null;
 
+	/**
+	* Remove cached search results and cached SQL queries
+	*
+	* Unlike purge_cache(), this keeps the compiled container, routes and
+	* templates, so the board does not have to rebuild them for every search.
+	*/
+	protected function purge_search_cache()
+	{
+		$cache_dir = $this->get_cache_driver()->cache_dir;
+
+		foreach (['data_search_results_*', 'sql_*'] as $pattern)
+		{
+			foreach (glob($cache_dir . $pattern) ?: [] as $file)
+			{
+				@unlink($file);
+			}
+		}
+	}
+
 	protected function assert_search_found($keywords, $posts_found, $words_highlighted, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', 'search.php?keywords=' . $keywords . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($posts_found, $crawler->filter('.postbody')->count(), $this->search_backend);
 		$this->assertEquals($words_highlighted, $crawler->filter('.posthilit')->count(), $this->search_backend);
@@ -30,7 +49,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 	protected function assert_search_found_topics($keywords, $topics_found, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', 'search.php?sr=topics&keywords=' . $keywords . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($topics_found, $crawler->filter('.row')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $topics_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
@@ -38,7 +57,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 	protected function assert_search_posts_by_author($author, $posts_found, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', 'search.php?author=' . $author . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($posts_found, $crawler->filter('.postbody')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $posts_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
@@ -46,7 +65,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 	protected function assert_search_topics_by_author($author, $topics_found, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', 'search.php?sr=topics&author=' . $author . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($topics_found, $crawler->filter('.row')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $topics_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
@@ -57,9 +76,9 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		// Test obtaining data from cache if sorting direction is set
 		if (!$sort_dir)
 		{
-			$this->purge_cache();
+			$this->purge_search_cache();
 		}
-		$crawler = self::request('GET', 'search.php?author_id=' . $author_id . ($sort_key ? "&sk=$sort_key" : '') . ($sort_dir ? "&sk=$sort_dir" : ''));
+		$crawler = self::request('GET', 'search.php?author_id=' . $author_id . ($sort_key ? "&sk=$sort_key" : '') . ($sort_dir ? "&sd=$sort_dir" : ''));
 		$this->assertEquals($posts_found, $crawler->filter('.postbody')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $posts_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
 	}
@@ -69,16 +88,16 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		// Test obtaining data from cache if sorting direction is set
 		if (!$sort_dir)
 		{
-			$this->purge_cache();
+			$this->purge_search_cache();
 		}
-		$crawler = self::request('GET', 'search.php?sr=topics&author_id=' . $author_id . ($sort_key ? "&sk=$sort_key" : '') . ($sort_dir ? "&sk=$sort_dir" : ''));
+		$crawler = self::request('GET', 'search.php?sr=topics&author_id=' . $author_id . ($sort_key ? "&sk=$sort_key" : '') . ($sort_dir ? "&sd=$sort_dir" : ''));
 		$this->assertEquals($topics_found, $crawler->filter('.row')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $topics_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
 	}
 
 	protected function assert_search_in_topic($topic_id, $keywords, $posts_found, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', "search.php?t=$topic_id&sf=msgonly&keywords=$keywords" . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($posts_found, $crawler->filter('.postbody')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $posts_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
@@ -86,7 +105,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 	protected function assert_search_in_forum($forum_id, $keywords, $posts_found, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', "search.php?fid[]=$forum_id&keywords=$keywords" . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($posts_found, $crawler->filter('.postbody')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $posts_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
@@ -94,7 +113,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 	protected function assert_search_topics_in_forum($forum_id, $keywords, $topics_found, $sort_key = '')
 	{
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$crawler = self::request('GET', "search.php?fid[]=$forum_id&sr=topics&keywords=$keywords" . ($sort_key ? "&sk=$sort_key" : ''));
 		$this->assertEquals($topics_found, $crawler->filter('.row')->count(), $this->search_backend);
 		$this->assertStringContainsString("Search found $topics_found match", $crawler->filter('.searchresults-title')->text(), $this->search_backend);
@@ -422,7 +441,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->assertStringContainsString('Listtopics foodescription', $crawler->filter('.topiclist.topics')->text(), $this->search_backend);
 		$this->assertEquals(0, $crawler->filter('.topiclist.topics a.topictitle')->count(), $this->search_backend);
 
-		$this->purge_cache();
+		$this->purge_search_cache();
 		$form = $crawler->filter('#forum-search')->form(['keywords' => 'foodescription']);
 		$crawler = self::submit($form);
 		$this->assertEquals(1, $crawler->filter('li.row')->count(), $this->search_backend);
@@ -446,7 +465,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 				{
 					$query = "$search_scope&sr=$show_results&sf=$search_fields";
 
-					$this->purge_cache();
+					$this->purge_search_cache();
 					$crawler = self::request('GET', 'search.php?' . $query);
 
 					$this->assertEquals(0, $crawler->filter('.search.post')->reduce(
