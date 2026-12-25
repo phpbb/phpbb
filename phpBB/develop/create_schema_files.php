@@ -12,10 +12,7 @@
 */
 
 /**
-* This file creates new schema files for every database.
-* The filenames will be prefixed with an underscore to not overwrite the current schema files.
-*
-* If you overwrite the original schema files please make sure you save the file with UNIX linefeeds.
+* This file creates the install/schemas/schema.json file from all core migrations.
 */
 
 use Doctrine\DBAL\Configuration;
@@ -28,13 +25,6 @@ use Doctrine\DBAL\Schema\SQLiteSchemaManager;
 use Symfony\Component\Yaml\Yaml;
 
 $schema_path = __DIR__ . '/../install/schemas/';
-$supported_dbms = array(
-	'mssql',
-	'mysql_41',
-	'oracle',
-	'postgres',
-	'sqlite',
-);
 $table_prefix = 'phpbb_';
 
 if (!is_writable($schema_path))
