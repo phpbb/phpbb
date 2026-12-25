@@ -540,6 +540,26 @@ test.describe('emoji picker on a phone', () => {
 		expect(await page.evaluate(() => window.keyboard)).toBeUndefined();
 	});
 
+	for (const [device, width] of [['a phone', 390], ['a tablet, where it stays open', 1024]]) {
+		test(`two emoji in a row go in at the caret on ${device}`, async({ page }) => {
+			await page.setViewportSize({ width, height: 780 });
+			await ready(page);
+			await page.keyboard.press('Escape');
+			await message(page).click();
+			await page.keyboard.type('onetwo');
+			for (let i = 0; i < 3; i++) {
+				await page.keyboard.press('ArrowLeft');
+			}
+			for (const text of ['one😃two', 'one😃😃two']) {
+				if (await picker(page).isHidden()) {
+					await button(page).click();
+				}
+				await cell(page, 'smileys', '😃').click();
+				await expect(message(page)).toHaveValue(text);
+			}
+		});
+	}
+
 	for (const [name, steps, closed] of [
 		['a long swipe closes it', [['pointerdown', 0, 0], ['pointermove', 150, 1000], ['pointermove', 400, 3000], ['pointerup', 400, 3500]], true],
 		['a quick flick closes it', [['pointerdown', 0, 0], ['pointermove', 30, 20], ['pointerup', 30, 30]], true],

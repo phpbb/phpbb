@@ -78,14 +78,29 @@ test.describe('More smilies', () => {
 		});
 	}
 
-	// Known bug: the menu's own Escape handler runs first, so by the time the dialog's looks for an
-	// open menu there is none left, and one Escape closes both
 	test('Escape closes an open menu first', async({ page }) => {
-		test.fail();
 		await start(page);
 		await activate(page.getByRole('button', { name: 'Font size' }));
 		await page.keyboard.press('Escape');
 		await expect(page.locator('#font-size-panel')).toBeHidden();
+		await expect(dialog(page)).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(dialog(page)).toBeHidden();
+	});
+
+	test('Escape closes an open page jump in the smilies first', async({ page }) => {
+		await board(page, 'editor.html', markup => markup.replace('data-smilies-footer hidden>', `data-smilies-footer>
+			<div class="page-jump" data-dropdown>
+				<button type="button" data-dropdown-button aria-expanded="false" aria-controls="jump">Jump to page</button>
+				<div id="jump" data-dropdown-menu class="hidden"><div data-page-jump><input type="number"></div></div>
+			</div>`), { [SMILIES]: 'smilies.html' });
+		await activate(link(page));
+		const jump = frame(page).getByRole('button', { name: 'Jump to page' });
+		await activate(jump);
+		await expect(frame(page).locator('#jump input')).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(frame(page).locator('#jump')).toBeHidden();
+		await expect(jump).toBeFocused();
 		await expect(dialog(page)).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(dialog(page)).toBeHidden();

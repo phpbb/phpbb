@@ -134,20 +134,25 @@ test.describe('smilies and attachments', () => {
 	test.describe('on a phone', () => {
 		test.use({ hasTouch: true });
 
-		// Known bug: in WebKit, setting the selection focuses the field, as it did in the emoji picker
-		test('a smiley leaves the keyboard down', async({ page, browserName }) => {
-			test.fail(browserName === 'webkit');
+		test('a smiley leaves the keyboard down', async({ page }) => {
 			// Desktop engines with touch still call the pointer fine
 			await page.addInitScript(() => {
 				const real = window.matchMedia.bind(window);
 				window.matchMedia = query => (query === '(pointer: coarse)' ? { matches: true } : real(query));
 			});
 			await board(page, PAGE);
-			await write(page, 'one[]two');
-			await message(page).evaluate(field => field.blur());
-			await page.locator('[data-insert-smiley]').click();
-			await expect(message(page)).toHaveValue('one :) two');
-			await expect(message(page)).not.toBeFocused();
+			// Typed and left by the tap itself: Chrome used to lose the caret then
+			await message(page).click();
+			await page.keyboard.type('onetwo');
+			for (let i = 0; i < 3; i++) {
+				await page.keyboard.press('ArrowLeft');
+			}
+			for (const expected of ['one :) |two', 'one :)  :) |two']) {
+				await page.locator('[data-insert-smiley]').tap();
+				expect(await state(page)).toBe(expected);
+				await expect(message(page)).not.toBeFocused();
+				await expect(message(page)).toBeEnabled();
+			}
 		});
 	});
 });

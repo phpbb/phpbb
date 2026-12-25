@@ -351,6 +351,11 @@
 			// WebKit focuses a field when its selection is set, unless the field is disabled
 			const { disabled } = ta;
 			ta.disabled = disabled || document.activeElement !== ta;
+			if (document.activeElement !== ta) {
+				// Chrome's selection stays in the field after it lost the focus, and the new text
+				// would send the caret to the start
+				document.getSelection()?.removeAllRanges();
+			}
 			ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
 			ta.disabled = disabled;
 			ta.dispatchEvent(new Event('input', { bubbles: true }));

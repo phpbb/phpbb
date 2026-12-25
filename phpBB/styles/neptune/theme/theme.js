@@ -1570,6 +1570,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		parent.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+				// Handled: a dialog the panel is in or beside stays open
+				e.preventDefault();
 				closeDropdown(entry, true);
 			}
 		});
@@ -2884,18 +2886,18 @@ document.addEventListener('DOMContentLoaded', () => {
 		return form?.elements[win.text_name] || win.document.querySelector('textarea[data-editor]');
 	};
 
+	// Focusing the textarea raises the on-screen keyboard, which covers the smilies dialog the text
+	// came from; on touch an unfocused textarea takes the text without it (no undo step)
+	const keepsKeyboardDown = (textarea) => textarea.ownerDocument.activeElement !== textarea && window.matchMedia('(pointer: coarse)').matches;
+
 	// Replace the selection with text, keeping the edit undoable
-	const replaceSelection = (textarea, text, keepKeyboardDown = false) => {
+	const replaceSelection = (textarea, text) => {
 		let done = false;
-		// Focusing the textarea raises the on-screen keyboard, which covers the smilies dialog the
-		// text came from; on touch an unfocused textarea takes the text without it (no undo step)
-		if (!(keepKeyboardDown && textarea.ownerDocument.activeElement !== textarea && window.matchMedia('(pointer: coarse)').matches)) {
-			textarea.focus({ preventScroll: true });
-			try {
-				done = textarea.ownerDocument.execCommand('insertText', false, text);
-			} catch {
-				done = false;
-			}
+		textarea.focus({ preventScroll: true });
+		try {
+			done = textarea.ownerDocument.execCommand('insertText', false, text);
+		} catch {
+			done = false;
 		}
 		if (!done) {
 			textarea.setRangeText(text, textarea.selectionStart, textarea.selectionEnd, 'end');
@@ -2915,9 +2917,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		const insert = spaces ? ` ${text} ` : text;
 		const { selectionStart: start, selectionEnd: end } = textarea;
-		textarea.setSelectionRange(start, start);
-		replaceSelection(textarea, insert, true);
-		textarea.setSelectionRange(start + insert.length, end + insert.length);
+		if (keepsKeyboardDown(textarea)) {
+			// WebKit focuses a field whose text or selection a script sets, unless it is disabled
+			const { disabled } = textarea;
+			textarea.disabled = true;
+			// Chrome's selection stays in the field after it lost the focus, and the new text would
+			// send the caret to the start
+			textarea.ownerDocument.getSelection()?.removeAllRanges();
+			textarea.setRangeText(insert, start, start, 'end');
+			textarea.setSelectionRange(start + insert.length, end + insert.length);
+			textarea.disabled = disabled;
+			textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		} else {
+			textarea.setSelectionRange(start, start);
+			replaceSelection(textarea, insert);
+			textarea.setSelectionRange(start + insert.length, end + insert.length);
+		}
 		if (popup) {
 			textarea.blur();
 		}
@@ -3402,8 +3417,9 @@ const framedPage = (() => {
 		dropSkipLink: () => document.querySelector('a[href="#main-content"]')?.remove(),
 		// Escape inside an iframe never reaches the parent's dialog
 		forwardEscape: (eventName) => document.addEventListener('keydown', (event) => {
-			// Not while an IME is composing: there Escape cancels the candidate, not the dialog
-			if (event.key === 'Escape' && !event.isComposing && event.keyCode !== 229) {
+			// Not while an IME is composing: there Escape cancels the candidate, not the dialog. Nor
+			// when it closed something in the page, such as the page jump
+			if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229) {
 				window.parent.dispatchEvent(new window.parent.CustomEvent(eventName));
 			}
 		}),
