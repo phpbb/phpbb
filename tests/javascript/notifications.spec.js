@@ -1,5 +1,5 @@
 import { test, expect } from './test';
-import { activate, board, html, json, networkError } from './helpers';
+import { activate, atOnce, board, hang, html, json, later, networkError } from './helpers';
 
 const PAGE = 'data-ajax.html';
 const row = (page, index) => page.locator('.notification-list li').nth(index);
@@ -49,14 +49,56 @@ test.describe('notifications', () => {
 		});
 	}
 
-	test('an unread one is marked read on the way to its page', async({ page, browserName }) => {
+	test('an unread one is marked read on the way to its page', async({ page }) => {
 		const { requests, visits } = await openPanel(page, json({ success: true }));
 		await activate(row(page, 1).locator('a').first());
 		await expect(page).toHaveTitle('Plain page');
 		expect(visits).toEqual(['/viewtopic.php?p=2']);
-		// Playwright's Firefox (132) ignores fetch()'s keepalive, so leaving the page can drop the request
-		if (browserName !== 'firefox') {
-			await expect.poll(() => requests.map(({ url }) => url)).toEqual(['/index.php?mark_notification=2']);
+		await expect.poll(() => requests.map(({ url }) => url)).toEqual(['/index.php?mark_notification=2']);
+	});
+
+	// Firefox before 133
+	test.describe('without keepalive', () => {
+		test.beforeEach(({ page }) => page.addInitScript(() => {
+			delete Request.prototype.keepalive;
+		}));
+
+		test('the page waits until it is marked read', async({ page }) => {
+			const answer = later(json({ success: true }));
+			const { requests, visits } = await openPanel(page, answer);
+			await atOnce(page, async() => {
+				await activate(row(page, 1).locator('a').first());
+				await expect.poll(() => requests.length).toBe(1);
+				expect(visits).toEqual([]);
+				answer.release();
+				await expect(page).toHaveTitle('Plain page');
+			});
+			expect(visits).toEqual(['/viewtopic.php?p=2']);
+		});
+
+		for (const [name, response] of [['a failure', networkError()], ['a second without an answer', hang()]]) {
+			test(`the page opens after ${name}`, async({ page }) => {
+				const { visits } = await openPanel(page, response);
+				await activate(row(page, 1).locator('a').first());
+				await expect(page).toHaveTitle('Plain page');
+				expect(visits).toEqual(['/viewtopic.php?p=2']);
+			});
 		}
+
+		test('a click for a new tab is left to the browser', async({ page }) => {
+			const { requests, visits } = await openPanel(page, json({ success: true }));
+			const prevented = await row(page, 1).locator('a').first().evaluate((link) => {
+				let result = null;
+				window.addEventListener('click', (event) => {
+					result = event.defaultPrevented;
+					event.preventDefault();
+				}, { once: true });
+				link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+				return result;
+			});
+			expect(prevented).toBe(false);
+			await expect.poll(() => requests.length).toBe(1);
+			expect(visits).toEqual([]);
+		});
 	});
 });

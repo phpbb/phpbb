@@ -186,9 +186,7 @@ test.describe('mentions cache', () => {
 		expect(keywords(requests)).toEqual(['an', 'and']);
 	});
 
-	// Known bug: the caches are plain objects, so "constructor" finds Object's own property instead of
-	// a list of names. Make this a plain test() once mentions.js looks up own entries only.
-	test.fail('finds names that are also JavaScript property names', async({ page }) => {
+	test('finds names that are also JavaScript property names', async({ page }) => {
 		const errors = [];
 		page.on('pageerror', error => errors.push(error.message));
 		await start(page, answerWith([user(3, 'constantin')], false), answerWith([user(4, 'constructor')]));

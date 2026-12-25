@@ -27,8 +27,9 @@
 	const topicId = textarea.dataset.topicId || 0;
 	const userId = String(textarea.dataset.userId || '');
 
-	const cachedNames = {};
-	const cachedAll = {};
+	// Without a prototype, or a query like "constructor" would find Object's own properties
+	const cachedNames = Object.create(null);
+	const cachedAll = Object.create(null);
 	const DEBOUNCE_MS = 200;
 	/** A lookup that has had no answer after this long counts as failed, instead of leaving the list empty */
 	const FETCH_TIMEOUT_MS = 10000;

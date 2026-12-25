@@ -378,8 +378,17 @@ const followNotification = (event) => {
 	const markUrl = link.href;
 	link.href = link.dataset.realUrl;
 	link.removeAttribute('data-real-url');
-	markNotificationRead(markUrl).catch(() => {});
+	const marked = markNotificationRead(markUrl).catch(() => {});
 	showNotificationRead(link.closest('[data-notification-unread]'));
+
+	// Firefox before 133 has no keepalive and can drop the request when the page goes: there a click
+	// that opens the link in this tab waits for the answer, for a second at most
+	if (!('keepalive' in Request.prototype) && event.type === 'click' && !event.defaultPrevented
+		&& !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+		event.preventDefault();
+		Promise.race([marked, new Promise(resolve => setTimeout(resolve, 1000))])
+			.then(() => window.location.assign(link.href));
+	}
 };
 document.addEventListener('click', followNotification);
 document.addEventListener('auxclick', followNotification);
