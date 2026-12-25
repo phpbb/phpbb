@@ -69,9 +69,7 @@ test.describe('growing textareas', () => {
 		expect(await height(field)).toBe(400);
 	});
 
-	// Known bug: grow() takes the focus on an empty field for emptying it. Make this a plain test()
-	// once theme.js resets the height on input only.
-	test.fail('a size the reader dragged stays when an empty field gets the focus', async({ page }) => {
+	test('a size the reader dragged stays when an empty field gets the focus', async({ page }) => {
 		await board(page, PAGE);
 		const field = page.locator('#reason');
 

@@ -2415,6 +2415,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		};
 
 		const choose = (option) => {
+			// A search still waiting for the typing pause would open the list again
+			clearTimeout(timer);
+			lastRequest++;
 			input.value = option.dataset.value;
 			close();
 			input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -2466,7 +2469,11 @@ document.addEventListener('DOMContentLoaded', () => {
 					}
 				})
 				// Live search is an extra: when it fails, the form still searches on submit
-				.catch(close);
+				.catch(() => {
+					if (request === lastRequest) {
+						show([]);
+					}
+				});
 		};
 
 		input.addEventListener('input', () => {
@@ -2474,7 +2481,8 @@ document.addEventListener('DOMContentLoaded', () => {
 			const keyword = input.value.trim();
 			if (keyword.length < minLength) {
 				lastRequest++;
-				close();
+				// Emptied too, or the arrow keys would bring back names for the old text
+				show([]);
 				return;
 			}
 			timer = setTimeout(() => search(keyword), 350);
@@ -2559,7 +2567,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 
 	document.addEventListener('input', event => grow(event.target));
-	document.addEventListener('focusin', event => grow(event.target));
+	// Not for an empty field, whose size the reader may have dragged
+	document.addEventListener('focusin', event => event.target.value && grow(event.target));
 	document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('textarea').forEach(grow));
 })();
 

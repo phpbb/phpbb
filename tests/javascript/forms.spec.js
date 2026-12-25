@@ -68,9 +68,13 @@ test.describe('data-confirm', () => {
 
 	test('a submit cancelled after the question does not skip the next one', async({ page }) => {
 		const { visits } = await ask(page);
-		await page.locator('#notes').evaluate(form => form.addEventListener('submit', event => event.preventDefault(), { once: true }));
+		await page.locator('#notes').evaluate(form => form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			window.cancelled = true;
+		}, { once: true }));
 		await activate(accept(page));
-		await expect(confirmBox(page)).toBeHidden();
+		// The dialog is hidden a moment before its close event submits the form
+		await page.waitForFunction(() => window.cancelled);
 		await page.locator('#del-all').press('Enter');
 		await expect(confirmBox(page)).toBeVisible();
 		expect(visits).toEqual([]);

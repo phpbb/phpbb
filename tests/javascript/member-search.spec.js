@@ -214,9 +214,7 @@ test.describe('member search', () => {
 		await expect(alertBox(page)).toHaveCount(0);
 	});
 
-	// Known bug: close() keeps the old options, and ArrowDown opens whatever is there. Make this a
-	// plain test() once theme.js empties the list.
-	test.fail('the arrow keys do not bring back names for a text that is gone', async({ page }) => {
+	test('the arrow keys do not bring back names for a text that is gone', async({ page }) => {
 		await search(page, members('anna'));
 
 		await field(page).fill('ann');
@@ -227,9 +225,33 @@ test.describe('member search', () => {
 		await expectClosed(page);
 	});
 
-	// Known bug: choose() leaves the search timer running, which opens a cached list again. Make this
-	// a plain test() once theme.js stops it.
-	test.fail('a name chosen during the typing pause stays chosen', async({ page }) => {
+	test('a failed search leaves no names for the text before it', async({ page }) => {
+		const { requests } = await search(page, members('anna'), coreException('No.', 500));
+
+		await field(page).fill('ann');
+		await expect(list(page)).toBeVisible();
+		await field(page).fill('annx');
+		await expect.poll(() => requests.length).toBe(2);
+		await expectClosed(page);
+		await field(page).press('ArrowDown');
+		await expectClosed(page);
+	});
+
+	test('an older search that fails late leaves the newer list open', async({ page }) => {
+		const late = later(coreException('No.', 500));
+		const { requests } = await search(page, late, members('annb'));
+
+		await field(page).fill('ann');
+		await expect.poll(() => requests.length).toBe(1);
+		await field(page).fill('annb');
+		await expect(list(page)).toBeVisible();
+		late.release();
+		await settle(page);
+		await expect(options(page)).toHaveText(['annb']);
+		await expect(list(page)).toBeVisible();
+	});
+
+	test('a name chosen during the typing pause stays chosen', async({ page }) => {
 		const { requests } = await search(page, members('anna', 'annb'), members('anna'));
 
 		await field(page).fill('ann');
