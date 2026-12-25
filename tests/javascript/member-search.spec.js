@@ -1,5 +1,5 @@
 import { test, expect } from './test';
-import { advance, alertBox, board, coreException, hang, html, json, later } from './helpers';
+import { advance, alertBox, atOnce, board, coreException, hang, html, json, later, type } from './helpers';
 
 const PAGE = 'member-search.html';
 
@@ -32,7 +32,7 @@ test.describe('member search', () => {
 	test('lists the members once, after a pause in typing', async({ page }) => {
 		const { requests } = await search(page, members('admin', 'administrator'));
 
-		await field(page).pressSequentially('admi');
+		await type(page, 'admi');
 		await expect(options(page)).toHaveText(['admin', 'administrator']);
 		await expect(list(page)).toBeVisible();
 		await expect(field(page)).toHaveAttribute('aria-expanded', 'true');
@@ -259,9 +259,11 @@ test.describe('member search', () => {
 		await field(page).fill('anna');
 		await expect(options(page)).toHaveCount(1);
 		// "ann" is cached now, so its list comes straight after the pause
-		await field(page).fill('ann');
-		await field(page).press('ArrowDown');
-		await field(page).press('Enter');
+		await atOnce(page, async() => {
+			await field(page).fill('ann');
+			await field(page).press('ArrowDown');
+			await field(page).press('Enter');
+		});
 		await expect(field(page)).toHaveValue('anna');
 		await settle(page);
 		await expectClosed(page);

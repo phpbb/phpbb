@@ -59,6 +59,10 @@ const scripts = new Map();
 fs.readdirSync(rawDir).forEach((file) => {
 	JSON.parse(fs.readFileSync(path.join(rawDir, file), 'utf8')).forEach(({ url, functions }) => {
 		const name = `${theme}/${path.posix.basename(new URL(url).pathname)}`;
+		// Core's libraries on the test pages aren't Neptune's
+		if (!fs.existsSync(path.join(root, name))) {
+			return;
+		}
 		if (!scripts.has(name)) {
 			const source = fs.readFileSync(path.join(root, name), 'utf8');
 			scripts.set(name, { source, ran: new Uint8Array(source.length) });

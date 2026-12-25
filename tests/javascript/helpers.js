@@ -6,7 +6,17 @@ import { expect } from '@playwright/test';
 const ORIGIN = 'http://board.test';
 
 const THEME = path.join(__dirname, '..', '..', 'phpBB', 'styles', 'neptune', 'theme');
+const ASSETS = path.join(__dirname, '..', '..', 'phpBB', 'assets', 'javascript');
 const FIXTURES = path.join(__dirname, 'fixtures');
+
+/** The scripts and styles a fixture page can load from / */
+const FILES = {
+	'stylesheet.css': path.join(THEME, 'stylesheet.css'),
+	'theme.js': path.join(THEME, 'theme.js'),
+	'attachments.js': path.join(THEME, 'attachments.js'),
+	'mentions.js': path.join(THEME, 'mentions.js'),
+	'tribute.min.js': path.join(ASSETS, 'tribute.min.js'),
+};
 
 export const fixture = name => fs.readFileSync(path.join(FIXTURES, name), 'utf8');
 
@@ -53,15 +63,16 @@ export const coreConfirm = (body, action) => json({
 });
 
 /**
- * Open a fixture page with the real theme.js and stylesheet.css.
+ * Open a fixture page with the style's real scripts and stylesheet.css.
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} name File in fixtures/
+ * @param {function(string): string} edit Changes the page's markup, for a test that needs other settings
  * @returns {Promise<{answer: function(...function): void, requests: object[], visits: string[], posts: string[]}>}
  *   answer() queues one answer per script request, requests lists those requests, and visits the
  *   pages the browser was sent to after the fixture, with their form data in posts
  */
-export const board = async(page, name) => {
+export const board = async(page, name, edit = markup => markup) => {
 	const queue = [];
 	const requests = [];
 	const visits = [];
@@ -71,22 +82,24 @@ export const board = async(page, name) => {
 	// Runs at normal speed; advance() moves it forward
 	await page.clock.install();
 
-	await page.route('**/*', (route) => {
+	// WebKit reads the contents of a File through a blob: request, which must reach the browser
+	await page.route(url => url.protocol !== 'blob:', (route) => {
 		const request = route.request();
 		const url = request.url();
 
 		if (url === start) {
-			return route.fulfill({ contentType: 'text/html', body: fixture(name).replace('\t<!-- footer.html -->\n', () => fixture('footer.html')) });
+			return route.fulfill({ contentType: 'text/html', body: edit(fixture(name).replace('\t<!-- footer.html -->\n', () => fixture('footer.html'))) });
 		}
-		if (url === ORIGIN + '/theme.js' || url === ORIGIN + '/stylesheet.css') {
-			return route.fulfill({ path: path.join(THEME, path.basename(url)) });
+		const file = FILES[url.slice(ORIGIN.length + 1)];
+		if (file) {
+			return route.fulfill({ path: file });
 		}
 		if (request.isNavigationRequest()) {
 			visits.push(url.slice(ORIGIN.length));
 			posts.push(request.postData() || '');
 			return route.fulfill({ contentType: 'text/html', body: '<title>Plain page</title>' });
 		}
-		if (request.resourceType() === 'fetch') {
+		if (['fetch', 'xhr'].includes(request.resourceType())) {
 			requests.push({
 				url: url.slice(ORIGIN.length),
 				method: request.method(),
@@ -126,6 +139,22 @@ export const advance = async(page, ms) => {
 	}
 	await page.clock.resume();
 };
+
+/**
+ * Do something while the page's clock stands still, for steps that have to fit in a script's short
+ * wait: a busy machine can take longer than that for a single key.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {function(): Promise<void>} steps
+ */
+export const atOnce = async(page, steps) => {
+	await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
+	await steps();
+	await page.clock.resume();
+};
+
+/** Type into the focused field without a pause, so a script that waits for one asks the server once */
+export const type = (page, text) => atOnce(page, () => page.keyboard.type(text));
 
 /** Activate a link with the keyboard: Safari doesn't focus a link on click */
 export const activate = async(link) => {
