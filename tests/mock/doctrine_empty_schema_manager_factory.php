@@ -31,6 +31,11 @@ class phpbb_mock_doctrine_empty_schema_manager_factory implements SchemaManagerF
 			{
 				return [];
 			}
+
+			public function introspectTableNames(): array
+			{
+				return [];
+			}
 		};
 	}
 }
