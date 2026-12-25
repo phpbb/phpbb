@@ -77,8 +77,7 @@ abstract class phpbb_database_test_case extends TestCase
 			}
 			$classes = $finder->get_classes();
 
-			$schema_sha1 = sha1(serialize($classes));
-			self::$schema_file = __DIR__ . '/../tmp/' . $schema_sha1 . '.json';
+			self::$schema_file = __DIR__ . '/../tmp/' . self::get_schema_hash($classes) . '.json';
 
 			if (!file_exists(self::$schema_file))
 			{
@@ -111,6 +110,26 @@ abstract class phpbb_database_test_case extends TestCase
 		copy(self::$schema_file, self::$install_schema_file);
 
 		parent::setUpBeforeClass();
+	}
+
+	/**
+	 * Get hash of everything the generated schema depends on, so that the cached
+	 * schema file is regenerated whenever any of it changes
+	 *
+	 * @param array $classes Migration class names
+	 * @return string SHA1 hash
+	 */
+	protected static function get_schema_hash(array $classes): string
+	{
+		global $phpbb_root_path, $table_prefix;
+
+		$files = [$phpbb_root_path . 'phpbb/db/migration/schema_generator.php'];
+		foreach ($classes as $class)
+		{
+			$files[] = (new ReflectionClass($class))->getFileName();
+		}
+
+		return sha1(serialize([$table_prefix, $classes, array_map('sha1_file', $files)]));
 	}
 
 	public static function tearDownAfterClass(): void
