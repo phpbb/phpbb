@@ -18,6 +18,13 @@
 * If you overwrite the original schema files please make sure you save the file with UNIX linefeeds.
 */
 
+use Doctrine\DBAL\Configuration;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Driver\SQLite3\Driver as SQLite3Driver;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\DBAL\Schema\AbstractSchemaManager;
+use Doctrine\DBAL\Schema\SchemaManagerFactory;
+use Doctrine\DBAL\Schema\SQLiteSchemaManager;
 use Symfony\Component\Yaml\Yaml;
 
 $schema_path = __DIR__ . '/../install/schemas/';
@@ -52,38 +59,28 @@ $classes = $finder->core_path('phpbb/')
 
 $db = new \phpbb\db\driver\sqlite3();
 
-// The database is not used by db\tools when we generate the schema but it requires a doctrine DBAL object
-// which always tries to connect to the database in the constructor. Which means if we want a valid doctrine
-// Connection object that is not connected to any database we have to do that.
-$ref = new ReflectionClass(\Doctrine\DBAL\Connection::class);
-$db_doctrine = $ref->newInstanceWithoutConstructor();
-
-// Create a mock SchemaManager that returns an empty array for listTableNames()
-$schema_manager_mock = new class extends \Doctrine\DBAL\Schema\SqliteSchemaManager {
-	public function listTableNames() {
-		return [];
-	}
-
-	public function __construct()
+// Some migrations inspect existing tables, so generate against an empty
+// database connection that never connects and does not require ext-sqlite3.
+$configuration = new Configuration();
+$configuration->setSchemaManagerFactory(new class implements SchemaManagerFactory
+{
+	public function createSchemaManager(Connection $connection): AbstractSchemaManager
 	{
-		//parent::__construct($connection, $platform);
-	}
-};
+		return new class($connection, new SQLitePlatform()) extends SQLiteSchemaManager
+		{
+			public function listTableNames(): array
+			{
+				return [];
+			}
 
-$schema_manager_factory_mock = new class($schema_manager_mock) implements \Doctrine\DBAL\Schema\SchemaManagerFactory {
-	private $schema_manager;
-	public function __construct($schema_manager) {
-		$this->schema_manager = $schema_manager;
+			public function introspectTableNames(): array
+			{
+				return [];
+			}
+		};
 	}
-	public function createSchemaManager($connection): \Doctrine\DBAL\Schema\AbstractSchemaManager
-	{
-		return $this->schema_manager;
-	}
-};
-
-$schema_manager_factory = new \ReflectionProperty($db_doctrine, 'schemaManagerFactory');
-$schema_manager_factory->setAccessible(true);
-$schema_manager_factory->setValue($db_doctrine, new $schema_manager_factory_mock($schema_manager_mock));
+});
+$db_doctrine = new Connection([], new SQLite3Driver(), $configuration);
 
 $factory = new \phpbb\db\tools\factory();
 $db_tools = $factory->get($db_doctrine, true);
