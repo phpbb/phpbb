@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dataset>
+	<table name="phpbb_notification_types">
+		<column>notification_type_id</column>
+		<column>notification_type_name</column>
+		<column>notification_type_enabled</column>
+		<row>
+			<value>1</value>
+			<value>notification.type.report_post</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>2</value>
+			<value>report_post</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>3</value>
+			<value>report_pm</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>4</value>
+			<value>topic</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>5</value>
+			<value>quote</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>6</value>
+			<value>topic_in_queue</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>7</value>
+			<value>post_in_queue</value>
+			<value>1</value>
+		</row>
+		<row>
+			<value>8</value>
+			<value>vendor.extension.notification.type.topic</value>
+			<value>1</value>
+		</row>
+	</table>
+</dataset>
