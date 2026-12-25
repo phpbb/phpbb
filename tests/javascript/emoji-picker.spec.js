@@ -39,7 +39,6 @@ const open = async(page) => {
 	await activate(button(page));
 	await expect(picker(page)).toBeVisible();
 };
-/** Not with Escape: see the test for it */
 const close = async(page) => {
 	await picker(page).evaluate(element => element.hidePopover());
 	await expect(picker(page)).toBeHidden();
@@ -78,9 +77,7 @@ test.describe('emoji picker', () => {
 	});
 
 	for (const [name, place] of [['the search', search], ['the grid', page => cells(page).first()]]) {
-		test(`Escape in ${name} closes it`, async({ page, browserName }) => {
-			// Known bug: WebKit keeps Escape in a text field to itself, so the popover doesn't get it
-			test.fail(browserName === 'webkit' && name === 'the search');
+		test(`Escape in ${name} closes it`, async({ page }) => {
 			await ready(page);
 			await place(page).focus();
 			await page.keyboard.press('Escape');
@@ -403,15 +400,15 @@ test.describe('emoji picker, keyboard', () => {
 		expect(await focused(page)).toBe('face 0');
 	});
 
-	// Known bug: with nothing right below, it skips to the next section, although ArrowUp comes back
-	// to that row. Make this a plain test() once emoji-picker.js looks at the last row first.
-	test.fail('ArrowDown goes to the last row where that row is shorter', async({ page }) => {
+	test('ArrowDown goes to the last row where that row is shorter', async({ page }) => {
 		await ready(page);
 		const last = await columns(page) - 1;
 		expect(last).toBeLessThan(9);
 		await cells(page, 'smileys').nth(last).focus();
 		await page.keyboard.press('ArrowDown');
 		expect(await focused(page)).toBe('face 9');
+		await page.keyboard.press('ArrowDown');
+		expect(await focused(page)).toBe('victory hand');
 	});
 
 	test('left and right swap in right-to-left languages', async({ page }) => {
@@ -523,18 +520,22 @@ test.describe('emoji picker on a phone', () => {
 		await expect(picker(page)).toBeFocused();
 	});
 
-	test('a pick closes it and never focuses the message', async({ page, browserName }) => {
-		// Known bug: in WebKit setRangeText() focuses the field, which raises the keyboard on an iPhone
-		test.fail(browserName === 'webkit');
+	test('a pick closes it and never focuses the message', async({ page }) => {
 		await ready(page);
 		await page.evaluate(() => {
-			document.getElementById('message').addEventListener('focus', () => {
+			const field = document.getElementById('message');
+			field.value = 'one two';
+			field.setSelectionRange(3, 3);
+			document.getElementById('emoji-button').focus();
+			field.addEventListener('focus', () => {
 				window.keyboard = true;
 			});
 		});
 		await cell(page, 'smileys', '😃').click();
 		await expect(picker(page)).toBeHidden();
-		await expect(message(page)).toHaveValue('😃');
+		await expect(message(page)).toHaveValue('one😃 two');
+		await expect(message(page)).toBeEnabled();
+		await expect(message(page)).toHaveJSProperty('selectionStart', 5);
 		await expect(button(page)).toBeFocused();
 		expect(await page.evaluate(() => window.keyboard)).toBeUndefined();
 	});

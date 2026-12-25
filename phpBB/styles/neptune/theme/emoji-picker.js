@@ -348,7 +348,11 @@
 			}
 		}
 		if (!done) {
+			// WebKit focuses a field when its selection is set, unless the field is disabled
+			const { disabled } = ta;
+			ta.disabled = disabled || document.activeElement !== ta;
 			ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+			ta.disabled = disabled;
 			ta.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 	};
@@ -496,6 +500,10 @@
 		if (ev.key === 'ArrowDown' && first) {
 			ev.preventDefault();
 			first.focus();
+		} else if (ev.key === 'Escape' && picker.matches(':popover-open')) {
+			// WebKit keeps Escape in a text field to itself, so the popover would stay open
+			ev.preventDefault();
+			picker.hidePopover();
 		} else if (ev.key === 'Enter') {
 			ev.preventDefault();
 			if (first) {
@@ -556,7 +564,8 @@
 				target = all[all.length - 1];
 				break;
 			case 'ArrowDown': {
-				target = cells[index + cols];
+				// A shorter last row may have nothing right below: go to its end
+				target = cells[index + cols] || (Math.floor(index / cols) < Math.floor((cells.length - 1) / cols) ? cells[cells.length - 1] : null);
 				if (!target) {
 					const next = grid.closest('.c-emoji-section').nextElementSibling?.querySelectorAll('.c-emoji');
 					if (next && next.length) {

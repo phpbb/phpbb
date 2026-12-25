@@ -1,5 +1,5 @@
 import { test, expect } from './test';
-import { activate, advance, alertBox, board, coreMessage, expectAlert, hang, html, json, later, networkError } from './helpers';
+import { activate, advance, alertBox, board, coreException, coreMessage, expectAlert, hang, html, json, later, networkError } from './helpers';
 
 const PAGE = 'avatars.html';
 const URL_ = '/ucp.php?i=ucp_profile&mode=avatar';
@@ -258,6 +258,7 @@ test.describe('avatars, failed uploads', () => {
 	for (const [name, response, text] of [
 		['core refuses the picture', refused('The file is too big.', 'Try <strong>another</strong>.'), 'The file is too big.Try another.'],
 		['the answer is an HTML page', html('<title>Login</title>'), FAILED],
+		['core throws an exception', coreException('No avatars for you.', 403), 'No avatars for you.'],
 		['the server fails', html('Oops', 500), FAILED],
 		['the network fails', networkError(), FAILED],
 	]) {
@@ -279,14 +280,14 @@ test.describe('avatars, failed uploads', () => {
 		});
 	}
 
-	// Known bug: avatars.js takes every answer with a MESSAGE_TITLE for a saved avatar. Make this a plain
-	// test() once it looks for core's `success: true`.
-	test.fail('a message from core instead of an answer is not a saved avatar', async({ page }) => {
+	test('a message from core instead of an answer is not a saved avatar', async({ page }) => {
 		// trigger_error(): the board was disabled, or the account banned, since the page was opened
 		await start(page, [coreMessage('Sorry but this board is currently unavailable.', { S_USER_WARNING: true, S_USER_NOTICE: false })]);
 		await choose(page, 200, 100);
 		await save(page).click();
-		await expect(page.getByText('Sorry but this board is currently unavailable.')).toBeVisible();
+		await expect(error(page)).toHaveText('Sorry but this board is currently unavailable.');
+		await expect(dialog(page)).toBeVisible();
+		await expect(alertBox(page)).toHaveCount(0);
 		await expect(current(page)).toHaveAttribute('src', '/download/file.php?avatar=2.png');
 	});
 
@@ -334,14 +335,42 @@ test.describe('avatars, failed uploads', () => {
 		await expect(save(page)).not.toHaveAttribute('aria-disabled');
 	});
 
-	// Known bug: Submit does nothing, as Cropper.js has no picture to crop. Make this a plain test() once
-	// avatars.js reports the picture or leaves it to the server.
-	test.fail('a picture the browser cannot read does not leave Submit without a word', async({ page }) => {
-		const { requests } = await start(page, [refused('Not an image.')]);
+	test('a picture the browser cannot read is left to the server', async({ page }) => {
+		const { posts } = await start(page);
+		// Every address made for a file is given back once the picture was tried
+		await page.evaluate(() => {
+			const { revokeObjectURL } = URL;
+			URL.revokeObjectURL = (url) => {
+				window.tried = true;
+				revokeObjectURL.call(URL, url);
+			};
+		});
 		await input(page).setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from('nonsense') });
-		if (await dialog(page).isVisible()) {
-			await save(page).click();
-		}
-		await expect.poll(async() => requests.length > 0 || await error(page).isVisible() || !await dialog(page).isVisible()).toBe(true);
+		await page.waitForFunction(() => window.tried);
+		await expect(dialog(page)).toBeHidden();
+		expect(await input(page).evaluate(element => element.files[0].name)).toBe('me.png');
+		await page.locator('input[name="submit"]').click();
+		await expect(page).toHaveTitle('Plain page');
+		expect(posts).toHaveLength(1);
+	});
+
+	test('a type changed before the picture was read opens nothing', async({ page }) => {
+		await start(page);
+		const file = await picture(page, 200, 100);
+		await page.evaluate(() => {
+			document.getElementById('avatar_upload_file').addEventListener('change', () => {
+				const select = document.getElementById('avatar_driver');
+				select.value = 'avatar_driver_gravatar';
+				select.dispatchEvent(new Event('change', { bubbles: true }));
+			});
+			const { revokeObjectURL } = URL;
+			URL.revokeObjectURL = (url) => {
+				window.tried = true;
+				revokeObjectURL.call(URL, url);
+			};
+		});
+		await input(page).setInputFiles(file);
+		await page.waitForFunction(() => window.tried);
+		await expect(dialog(page)).toBeHidden();
 	});
 });

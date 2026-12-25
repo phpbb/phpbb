@@ -242,10 +242,22 @@
 	input.addEventListener('change', () => {
 		const file = input.files && input.files[0];
 
-		// Not an image the browser can show: leave it to the server to reject
-		if (file && file.type.startsWith('image/')) {
-			open(file);
+		if (!file || !file.type.startsWith('image/')) {
+			return;
 		}
+
+		// Not an image the browser can show: leave it to the server to reject
+		const probe = new Image();
+		const url = URL.createObjectURL(file);
+		probe.onload = () => {
+			URL.revokeObjectURL(url);
+			// Unless another file or avatar type was chosen meanwhile
+			if (input.files[0] === file && !dialog.open) {
+				open(file);
+			}
+		};
+		probe.onerror = () => URL.revokeObjectURL(url);
+		probe.src = url;
 	});
 
 	// Buttons: data-cropper-action="method[,arg1[,arg2]]" calls that Cropper.js method
@@ -334,7 +346,7 @@
 	 * @param {string} dataUrl The uploaded image
 	 */
 	function done(response, dataUrl) {
-		if (response && response.success !== false && !response.error && response.MESSAGE_TITLE) {
+		if (response && response.success && !response.error && response.MESSAGE_TITLE) {
 			saved = true;
 			closeDialog();
 			showAsCurrent(dataUrl);
@@ -353,7 +365,8 @@
 		if (response && response.error) {
 			showError((response.error.messages || []).join('<br>'));
 		} else {
-			showError(settings.dataset.lErrorText || '');
+			// trigger_error() (the board was disabled, the account banned) or an exception: core's own words
+			showError((response && (response.MESSAGE_TEXT || response.message)) || settings.dataset.lErrorText || '');
 		}
 	}
 
