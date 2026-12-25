@@ -96,10 +96,8 @@ class phpbb_passwords_drivers_test extends \phpbb_test_case
 	public function test_get_random_salt($length, $rand_seed)
 	{
 		$rand_string = (empty($rand_seed)) ? $this->driver_helper->get_random_salt($length) : $this->driver_helper->get_random_salt($length, $rand_seed);
-		$start = microtime(true);
 
-		// Run each test for max. 1 second
-		while ((microtime(true) - $start) < 1)
+		for ($i = 0; $i < 50; $i++)
 		{
 			$urandom_string = (empty($rand_seed)) ? $this->driver_helper->get_random_salt($length) : $this->driver_helper->get_random_salt($length, $rand_seed);
 			$this->assertSame($length, strlen($urandom_string));

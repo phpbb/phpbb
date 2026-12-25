@@ -21,6 +21,8 @@ class phpbb_database_test_connection_manager
 	private $dbms;
 	/** @var \PDO */
 	private $pdo;
+	/** @var array<string, list<string>>|null Cached PostgreSQL sequence columns indexed by table name */
+	private $postgres_sequence_columns;
 
 	/**
 	* Constructor
@@ -189,6 +191,8 @@ class phpbb_database_test_connection_manager
 	*/
 	public function recreate_db()
 	{
+		$this->postgres_sequence_columns = null;
+
 		switch ($this->config['dbms'])
 		{
 			case 'phpbb\db\driver\sqlite3':
@@ -328,6 +332,8 @@ class phpbb_database_test_connection_manager
 	protected function load_schema_from_file($directory, \phpbb\db\driver\driver_interface $db, \Doctrine\DBAL\Connection $doctrine)
 	{
 		global $table_prefix;
+
+		$this->postgres_sequence_columns = null;
 
 		$schema = $this->dbms['SCHEMA'];
 
@@ -520,6 +526,11 @@ class phpbb_database_test_connection_manager
 	*/
 	public function database_synchronisation($table_column_map)
 	{
+		if (!in_array($this->config['dbms'], ['phpbb\db\driver\oracle', 'phpbb\db\driver\postgres', 'phpbb\db\driver\sqlite3'], true))
+		{
+			return;
+		}
+
 		$this->ensure_connected(__METHOD__);
 		$queries = array();
 
@@ -571,36 +582,40 @@ class phpbb_database_test_connection_manager
 			break;
 
 			case 'phpbb\db\driver\postgres':
-				// Get the sequences attached to the tables
-				$sql = 'SELECT column_name, table_name FROM information_schema.columns
-					WHERE table_name IN (' . implode(', ', $table_names) . ")
-						AND strpos(column_default, '_seq''::regclass') > 0";
-				$result = $this->pdo->query($sql);
+				// Cache sequence columns for all tables in the schema
+				if ($this->postgres_sequence_columns === null)
+				{
+					$sql = "SELECT column_name, table_name FROM information_schema.columns
+						WHERE strpos(column_default, '_seq''::regclass') > 0";
+					$result = $this->pdo->query($sql);
+
+					$this->postgres_sequence_columns = array();
+					while ($row = $result->fetch(PDO::FETCH_ASSOC))
+					{
+						$this->postgres_sequence_columns[$row['table_name']][] = $row['column_name'];
+					}
+				}
 
 				$setval_queries = array();
-				while ($row = $result->fetch(PDO::FETCH_ASSOC))
+				foreach ($table_column_map as $table_name => $column_names)
 				{
-					// Get the columns used in the fixture for this table
-					$column_names = $table_column_map[$row['table_name']];
-
-					// Skip sequences that weren't specified in the fixture
-					if (!in_array($row['column_name'], $column_names))
+					if (empty($this->postgres_sequence_columns[$table_name]))
 					{
 						continue;
 					}
 
-					// Get the old value if it exists, or use 1 if it doesn't
-					$sql = "SELECT COALESCE((SELECT MAX({$row['column_name']}) + 1 FROM {$row['table_name']}), 1) AS val";
-					$result_max = $this->pdo->query($sql);
-					$row_max = $result_max->fetch(PDO::FETCH_ASSOC);
-
-					if ($row_max)
+					foreach ($this->postgres_sequence_columns[$table_name] as $column_name)
 					{
-						$seq_name = $this->pdo->quote($row['table_name'] . '_seq');
-						$max_val = (int) $row_max['val'];
+						// Skip sequences that weren't specified in the fixture
+						if (!in_array($column_name, $column_names))
+						{
+							continue;
+						}
+
+						$seq_name = $this->pdo->quote($table_name . '_seq');
 
 						// The last parameter is false so that the system doesn't increment it again
-						$setval_queries[] = "SETVAL($seq_name, $max_val, false)";
+						$setval_queries[] = "SETVAL($seq_name, COALESCE((SELECT MAX($column_name) + 1 FROM $table_name), 1), false)";
 					}
 				}
 

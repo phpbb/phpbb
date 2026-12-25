@@ -326,7 +326,7 @@ class phpbb_test_case_helpers
 				continue;
 			}
 
-			if (is_dir($path . $file))
+			if (!is_link($path . $file) && is_dir($path . $file))
 			{
 				$this->empty_dir($path . $file);
 

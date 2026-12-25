@@ -28,7 +28,7 @@ class phpbb_functional_feed_test extends phpbb_functional_test_case
 			'phpbb_functional_feed_test' => ['init_values'],
 		]);
 
-		$this->purge_cache();
+		$this->purge_data_cache();
 	}
 
 	public function test_setup_config_before_state()

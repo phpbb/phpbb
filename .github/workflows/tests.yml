@@ -36,10 +36,6 @@ jobs:
         name: PHP ${{ matrix.php }} - ${{ matrix.db }}
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
               with:
@@ -83,7 +79,7 @@ jobs:
 
             - name: Check code with psalm
               run: |
-                  phpBB/vendor/bin/psalm --output-format=github
+                  phpBB/vendor/bin/psalm --threads=4 --output-format=github
 
             - name: Check image ICC profiles
               run: |
@@ -92,6 +88,15 @@ jobs:
             - name: Check executable files
               run: |
                   .github/check-executable-files.sh ./
+
+            - name: Setup node
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+                  cache: 'npm'
+
+            - name: Setup node dependencies
+              run: npm ci
 
             - name: Check stylesheets
               run: |
@@ -140,17 +145,22 @@ jobs:
                       FUNCTIONAL: 1
                     - php: '8.2'
                       db: "mysql:8.4"
+                      LINT: 1
                     - php: '8.2'
                       db: "mysql:9.7"
                     - php: '8.3'
                       db: "mysql:8.0"
+                      LINT: 1
                     - php: '8.4'
                       db: "mysql:8.4"
+                      LINT: 1
                     - php: '8.5'
                       db: "mysql:8.4"
+                      LINT: 1
                     - php: '8.6'
                       db: "mysql:8.4"
                       FUNCTIONAL: 1
+                      LINT: 1
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -165,25 +175,21 @@ jobs:
                 options: >-
                     --tmpfs /var/lib/mysql
                     --health-cmd="mariadb-admin ping || mysqladmin ping"
-                    --health-interval=10s
+                    --health-interval=2s
                     --health-timeout=5s
-                    --health-retries=3
+                    --health-retries=15
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 
@@ -198,7 +204,7 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, mysqli, pdo, pdo_mysql, ldap
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, mysqli, pdo, pdo_mysql${{ matrix.SLOWTESTS == 1 && ', ldap' || '' }}
                   coverage: none
 
             - name: Get Composer Cache Directory
@@ -221,8 +227,9 @@ jobs:
                   DB: ${{steps.database-type.outputs.db}}
                   PHP_VERSION: ${{ matrix.php }}
                   NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ matrix.SLOWTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
               run: |
-                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0}
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
 
             - name: Setup database
               env:
@@ -237,18 +244,22 @@ jobs:
                   .github/setup-ldap.sh
 
             - name: Setup node
+              if: ${{ matrix.SLOWTESTS == 1 }}
               uses: actions/setup-node@v6
               with:
                   node-version: 24
+                  cache: 'npm'
             - name: Setup node dependencies
+              if: ${{ matrix.SLOWTESTS == 1 }}
               run: npm ci
 
             - name: Setup SPHINX
+              if: ${{ matrix.SLOWTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) }}
               run: |
                   .github/setup-sphinx.sh
 
             - name: Lint tests
-              if: ${{ matrix.SLOWTESTS != 1 && steps.database-type.outputs.db == 'mysql' }}
+              if: ${{ matrix.LINT == 1 }}
               run: phpBB/vendor/bin/phpunit tests/lint_test.php
 
             - name: Run functional tests
@@ -318,25 +329,21 @@ jobs:
                     -v /var/run/postgresql:/var/run/postgresql
                     --tmpfs /pgtmpfs
                     --health-cmd "pg_isready -U postgres"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 
@@ -374,8 +381,9 @@ jobs:
                   DB: ${{steps.database-type.outputs.db}}
                   PHP_VERSION: ${{ matrix.php }}
                   NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
               run: |
-                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0}
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
 
             - name: Setup database
               env:
@@ -383,13 +391,6 @@ jobs:
                   MYISAM: '0'
               run: |
                   .github/setup-database.sh $DB $MYISAM
-
-            - name: Setup node
-              uses: actions/setup-node@v6
-              with:
-                  node-version: 24
-            - name: Setup node dependencies
-              run: npm ci
 
             - name: Run functional tests
               if: ${{ github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1 }}
@@ -440,28 +441,24 @@ jobs:
                 ports:
                     - 1433:1433
                 options: >-
-                    --health-cmd="PATH=$PATH:/opt/mssql-tools18/bin:/opt/mssql-tools/bin sqlcmd -C -S localhost -U sa -P 'Pssw0rd_12' -Q \"Use [master]; CREATE DATABASE [phpbb_tests] COLLATE Latin1_General_CI_AS\" || exit 1"
-                    --health-interval 10s
+                    --health-cmd="PATH=$PATH:/opt/mssql-tools18/bin:/opt/mssql-tools/bin sqlcmd -C -S localhost -U sa -P 'Pssw0rd_12' -Q \"Use [master]; IF DB_ID(N'phpbb_tests') IS NULL CREATE DATABASE [phpbb_tests] COLLATE Latin1_General_CI_AS\" || exit 1"
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 25
                     --health-start-period 10s
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 
@@ -469,7 +466,7 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, sqlsrv, pdo, pdo_sqlsrv
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pdo${{ matrix.db == 'mssql' && ', sqlsrv, pdo_sqlsrv' || '' }}
                   coverage: none
 
             - name: Get Composer Cache Directory
@@ -492,8 +489,9 @@ jobs:
                   DB: ${{ matrix.db }}
                   PHP_VERSION: ${{ matrix.php }}
                   NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
               run: |
-                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0}
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
 
             - name: Setup database
               env:
@@ -501,13 +499,6 @@ jobs:
                   MYISAM: '0'
               run: |
                   .github/setup-database.sh $DB $MYISAM
-
-            - name: Setup node
-              uses: actions/setup-node@v6
-              with:
-                  node-version: 24
-            - name: Setup node dependencies
-              run: npm ci
 
             - name: Run functional tests
               if: ${{ github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1 }}
@@ -585,18 +576,25 @@ jobs:
                   [System.Environment]::SetEnvironmentVariable('PATH',$Env:PATH+";${env:PGBIN}")
                   $env:PGPASSWORD = 'root'
 
+                  Set-MpPreference -ExclusionPath "${env:PGDATA}" # Exclude PGDATA directory from Windows Defender
+
                   # Optimize PostgreSQL for testing performance
                   psql -c "ALTER SYSTEM SET fsync = off;" -U postgres
+                  psql -c "ALTER SYSTEM SET full_page_writes = off;" -U postgres
                   psql -c "ALTER SYSTEM SET synchronous_commit = off;" -U postgres
                   psql -c "ALTER SYSTEM SET checkpoint_completion_target = 0.9;" -U postgres
                   psql -c "ALTER SYSTEM SET wal_buffers = '16MB';" -U postgres
                   psql -c "ALTER SYSTEM SET shared_buffers = '128MB';" -U postgres
+
+                  # Restart PostgreSQL so ALTER SYSTEM settings take effect
+                  Restart-Service -Name $postgreSqlSvc.Name
+                  $postgreSqlSvc.Refresh()
+                  $postgreSqlSvc.WaitForStatus($runningStatus, $maxStartTimeout)
+
                   psql -c 'DROP DATABASE IF EXISTS phpbb_tests;' -U postgres
                   psql -c 'create database phpbb_tests;' -U postgres
                   psql -c "ALTER DATABASE phpbb_tests SET statement_timeout = '60s';" -U postgres
                   psql -c "ALTER DATABASE phpbb_tests SET lock_timeout = '30s';" -U postgres
-
-                  Set-MpPreference -ExclusionPath "${env:PGDATA}" # Exclude PGDATA directory from Windows Defender
 
             - name: Run unit tests
               timeout-minutes: 10

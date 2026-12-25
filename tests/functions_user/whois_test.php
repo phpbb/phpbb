@@ -8,9 +8,11 @@
 */
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 require_once __DIR__ . '/../../phpBB/includes/functions_user.php';
 
+#[Group('slow')]
 class phpbb_functions_user_whois_test extends phpbb_test_case
 {
 	protected function setUp(): void

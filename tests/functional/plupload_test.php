@@ -46,7 +46,7 @@ class phpbb_functional_plupload_test extends phpbb_functional_test_case
 		parent::setUp();
 		$this->set_pm_attach_config(1);
 		$this->set_extension_group_permission(1);
-		$this->purge_cache();
+		$this->purge_data_cache();
 		$this->path = __DIR__ . '/fixtures/files/';
 		$this->add_lang('posting');
 		$this->login();

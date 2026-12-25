@@ -11,6 +11,12 @@
 set -e
 set -x
 
+if [ ! -f /tmp/.apt-updated ]
+then
+	sudo apt-get update -y --allow-releaseinfo-change
+	touch /tmp/.apt-updated
+fi
+
 sudo apt-get -y install ldap-utils slapd
 mkdir /var/tmp/slapd
 cp .github/ldap/slapd.conf /var/tmp/slapd/slapd.conf

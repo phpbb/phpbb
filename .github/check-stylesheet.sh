@@ -11,8 +11,10 @@
 set -e
 set +x
 
-sudo npm install -g > /dev/null
-npm ci > /dev/null
+if [ ! -d node_modules ]
+then
+	npm ci > /dev/null
+fi
 set -x
 node_modules/stylelint/bin/stylelint.mjs "phpBB/styles/prosilver/theme/*.css"
 node_modules/stylelint/bin/stylelint.mjs "phpBB/adm/style/*.css"

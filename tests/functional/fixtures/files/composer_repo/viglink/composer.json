@@ -1,0 +1,17 @@
+{
+	"name": "phpbb/viglink",
+	"type": "phpbb-extension",
+	"description": "VigLink test fixture extension.",
+	"version": "1.0.0",
+	"license": "GPL-2.0-only",
+	"require": {
+		"php": ">=7.1.3",
+		"composer/installers": "*"
+	},
+	"extra": {
+		"display-name": "VigLink",
+		"soft-require": {
+			"phpbb/phpbb": ">=3.2.0"
+		}
+	}
+}

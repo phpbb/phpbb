@@ -11,22 +11,20 @@
 *
 */
 
-use PHPUnit\Framework\Attributes\DataProvider;
-
 class lint_test extends phpbb_test_case
 {
 	protected static $php_binary;
 
-	static public function setUpBeforeClass(): void
+	public static function setUpBeforeClass(): void
 	{
 		// Try to use PHP_BINARY constant if available so lint tests are run
 		// using the same php binary as phpunit. If not available (pre PHP
 		// 5.4), assume binary is called 'php' and is in PATH.
-		self::$php_binary = defined('PHP_BINARY') ? escapeshellcmd(PHP_BINARY) : 'php';
+		self::$php_binary = defined('PHP_BINARY') ? PHP_BINARY : 'php';
 
 		$output = array();
 		$status = 1;
-		exec(sprintf('(%s --version) 2>&1', self::$php_binary), $output, $status);
+		exec(sprintf('(%s -n --version) 2>&1', escapeshellcmd(self::$php_binary)), $output, $status);
 		if ($status)
 		{
 			$output = implode("\n", $output);
@@ -41,20 +39,83 @@ class lint_test extends phpbb_test_case
 		}
 	}
 
-	#[DataProvider('lint_data')]
-	public function test_lint($path)
+	public function test_lint()
 	{
-		$cmd = sprintf('(%s -l %s) 2>&1', self::$php_binary, escapeshellarg($path));
-		$output = array();
-		$status = 1;
-		exec($cmd, $output, $status);
-		$output = implode("\n", $output);
-		$this->assertEquals(0, $status, "PHP lint failed for $path:\n$output");
+		$files = self::check(__DIR__ . '/..');
+		$this->assertNotEmpty($files, 'No PHP files found to lint.');
+
+		// PHP 8.3+ supports linting multiple files in a single `php -l` invocation.
+		$batch_size = version_compare(PHP_VERSION, '8.3.0', '>=') ? 50 : 1;
+		$batches = array_chunk($files, $batch_size);
+		$concurrency = self::get_concurrency();
+
+		$errors = $this->run_lint_batches($batches, $concurrency);
+
+		$this->assertEmpty($errors, "PHP lint failed:\n" . implode("\n\n", $errors));
 	}
 
-	public static function lint_data(): array
+	protected function run_lint_batches(array $batches, int $concurrency): array
 	{
-		return self::check(__DIR__ . '/..');
+		$errors = array();
+		$running = array();
+		$next_batch = 0;
+		$total_batches = count($batches);
+
+		while ($next_batch < $total_batches || !empty($running))
+		{
+			while ($next_batch < $total_batches && count($running) < $concurrency)
+			{
+				$process = new \Symfony\Component\Process\Process(
+					array_merge(array(self::$php_binary, '-n', '-l'), $batches[$next_batch++])
+				);
+				$process->start();
+				$running[] = $process;
+			}
+
+			foreach ($running as $idx => $process)
+			{
+				if (!$process->isRunning())
+				{
+					if (!$process->isSuccessful())
+					{
+						$output = trim($process->getErrorOutput() . "\n" . $process->getOutput());
+						$filtered = array_filter(
+							preg_split("/\r\n|\n|\r/", $output),
+							static function ($line)
+							{
+								return $line !== '' && strpos($line, 'No syntax errors detected in ') !== 0;
+							}
+						);
+						$errors[] = !empty($filtered)
+							? implode("\n", $filtered)
+							: 'PHP lint failed (exit code ' . $process->getExitCode() . ')';
+					}
+
+					unset($running[$idx]);
+				}
+			}
+
+			if (!empty($running))
+			{
+				usleep(10000);
+			}
+		}
+
+		return $errors;
+	}
+
+	protected static function get_concurrency(): int
+	{
+		if (is_readable('/proc/cpuinfo'))
+		{
+			$cpuinfo = file_get_contents('/proc/cpuinfo');
+			if ($cpuinfo !== false && preg_match_all('/^processor\s*:/m', $cpuinfo, $matches))
+			{
+				return max(1, min(8, count($matches[0])));
+			}
+		}
+
+		return 4;
 	}
 
 	protected static function check($root): array
@@ -94,13 +155,14 @@ class lint_test extends phpbb_test_case
 					// https://gist.github.com/e003913ffd493da63cbc
 					__DIR__ . '/../phpBB/vendor',
 					__DIR__ . '/../node_modules',
+					__DIR__ . '/../vagrant/vendor',
 				)))
 			{
 				$files = array_merge($files, self::check($path));
 			}
-			else if (substr($filename, strlen($filename)-4) == '.php')
+			else if (substr($filename, strlen($filename) - 4) == '.php')
 			{
-				$files[] = array($path);
+				$files[] = $path;
 			}
 		}
 		closedir($dh);

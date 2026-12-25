@@ -18,60 +18,115 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 {
 	private static $helper;
 
+	private static $composer_repo_dir;
+
 	protected static $fixtures = array(
 		'./',
 	);
 
-	static public function setUpBeforeClass(): void
+	public static function setUpBeforeClass(): void
 	{
 		parent::setUpBeforeClass();
 
 		self::$helper = new phpbb_test_case_helpers(__CLASS__);
 		self::$helper->copy_ext_fixtures(__DIR__ . '/../extension/ext/', self::$fixtures);
+		self::$composer_repo_dir = self::create_local_composer_repo();
 	}
 
-	static public function tearDownAfterClass(): void
+	public static function tearDownAfterClass(): void
 	{
 		parent::tearDownAfterClass();
 
 		self::$helper->restore_original_ext_dir();
+
+		if (self::$composer_repo_dir && is_dir(self::$composer_repo_dir))
+		{
+			(new \phpbb\filesystem\filesystem())->remove(self::$composer_repo_dir);
+		}
+	}
+
+	protected static function create_local_composer_repo(): string
+	{
+		global $phpbb_root_path;
+
+		$repo_dir = realpath($phpbb_root_path . 'store') . '/test_composer_repo';
+		(new \phpbb\filesystem\filesystem())->mkdir($repo_dir);
+
+		// Point composer/installers at the locally installed vendor copy
+		$installed = json_decode(file_get_contents($phpbb_root_path . 'vendor/composer/installed.json'), true);
+		$installers_pkg = array_column($installed['packages'], null, 'name')['composer/installers'] ?? null;
+		self::assertNotNull($installers_pkg, 'composer/installers not found in vendor/composer/installed.json');
+		unset($installers_pkg['source'], $installers_pkg['install-path'], $installers_pkg['installation-source']);
+		$installers_pkg['dist'] = ['type' => 'path', 'url' => realpath($phpbb_root_path . 'vendor/composer/installers')];
+
+		// Point phpbb/viglink at the static fixture directory
+		$viglink_dir = realpath(__DIR__ . '/fixtures/files/composer_repo/viglink');
+		$viglink_pkg = json_decode(file_get_contents($viglink_dir . '/composer.json'), true);
+		$viglink_pkg['dist'] = ['type' => 'path', 'url' => $viglink_dir];
+
+		$packages = [
+			'packages' => [
+				'composer/installers'	=> [$installers_pkg['version'] => $installers_pkg],
+				'phpbb/viglink'			=> [$viglink_pkg['version'] => $viglink_pkg],
+			],
+		];
+		file_put_contents($repo_dir . '/packages.json', json_encode($packages, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+		return $repo_dir;
 	}
 
 	protected function setUp(): void
 	{
 		parent::setUp();
 
-		$this->purge_cache();
-
-		// Clear the phpbb_ext table
-		$this->db->sql_query('DELETE FROM phpbb_ext');
-
-		// Insert our base data
+		// Ordered by ext_name so we can compare directly with SELECT ... ORDER BY ext_name
 		$insert_rows = array(
 			array(
-				'ext_name'		=> 'vendor2/foo',
-				'ext_active'	=> true,
-				'ext_state'		=> 'b:0;',
-			),
-			array(
 				'ext_name'		=> 'vendor/moo',
-				'ext_active'	=> false,
+				'ext_active'	=> 0,
 				'ext_state'		=> 'b:0;',
 			),
 
 			// do not exist
 			array(
 				'ext_name'		=> 'vendor/test2',
-				'ext_active'	=> true,
+				'ext_active'	=> 1,
 				'ext_state'		=> 'b:0;',
 			),
 			array(
 				'ext_name'		=> 'vendor/test3',
-				'ext_active'	=> false,
+				'ext_active'	=> 0,
+				'ext_state'		=> 'b:0;',
+			),
+			array(
+				'ext_name'		=> 'vendor2/foo',
+				'ext_active'	=> 1,
 				'ext_state'		=> 'b:0;',
 			),
 		);
-		$this->db->sql_multi_insert('phpbb_ext', $insert_rows);
+
+		$result = $this->db->sql_query('SELECT ext_name, ext_active, ext_state FROM phpbb_ext ORDER BY ext_name');
+		$current_rows = array();
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$current_rows[] = array(
+				'ext_name'		=> $row['ext_name'],
+				'ext_active'	=> (int) $row['ext_active'],
+				'ext_state'		=> $row['ext_state'],
+			);
+		}
+		$this->db->sql_freeresult($result);
+
+		if ($current_rows !== $insert_rows)
+		{
+			$this->purge_cache();
+
+			// Clear the phpbb_ext table
+			$this->db->sql_query('DELETE FROM phpbb_ext');
+
+			// Insert our base data
+			$this->db->sql_multi_insert('phpbb_ext', $insert_rows);
+		}
 
 		$this->login();
 		$this->admin_login();
@@ -88,7 +143,7 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 		$package_type = 'phpbb-extension';
 
 		$available_extensions = json_decode(file_get_contents($fixture_file), true);
-		$this->cache->put('_composer_' . $package_type . '_available', $available_extensions, 24*60*60);
+		$this->get_cache_driver()->put('_composer_' . $package_type . '_available', $available_extensions, 24*60*60);
 	}
 
 	public function test_list()
@@ -268,7 +323,7 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 
 		$form = $crawler->selectButton('Submit')->form();
 		$form['minimum_stability']->select('dev');
-		$form['repositories'] = 'https://satis.phpbb.com/';
+		$form['repositories'] = 'file://localhost' . self::$composer_repo_dir;
 		$crawler = self::submit($form);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
 
@@ -321,6 +376,10 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 			}
 
 			$extension_filter($crawler, 'VigLink', $viglink_install_link);
+			if (isset($viglink_install_link))
+			{
+				break;
+			}
 		}
 
 		if (!isset($viglink_install_link))

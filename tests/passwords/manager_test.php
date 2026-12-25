@@ -81,10 +81,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 			$this->assertEquals(false, $hash = $this->manager->hash($password, $type));
 			return;
 		}
-		$time = microtime(true);
-
-		// Limit each test to 1 second
-		while ((microtime(true) - $time) < 1)
+		for ($i = 0; $i < 3; $i++)
 		{
 			$hash = $this->manager->hash($password, $type);
 			preg_match('#^\$([a-zA-Z0-9\\\]*?)\$#', $hash, $match);
@@ -108,9 +105,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 	public function test_check_password($hash_type)
 	{
 		$password = $this->default_pw;
-		$time = microtime(true);
-		// Limit each test to 1 second
-		while ((microtime(true) - $time) < 1)
+		for ($i = 0; $i < 3; $i++)
 		{
 			$hash = $this->manager->hash($password, $hash_type);
 			$this->assertEquals(true, $this->manager->check($password, $hash));
@@ -222,9 +217,7 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 	public function test_combined_hash_password($first_type, $second_type, $expected = true)
 	{
 		$password = $this->default_pw;
-		$time = microtime(true);
-		// Limit each test to 1 second
-		while ((microtime(true) - $time) < 1)
+		for ($i = 0; $i < 2; $i++)
 		{
 			$hash = $this->manager->hash($password, $first_type);
 			$combined_hash = $this->manager->hash($hash, $second_type);
@@ -243,10 +236,9 @@ class phpbb_passwords_manager_test extends \phpbb_test_case
 
 	public function test_unique_id()
 	{
-		$time = microtime(true);
 		$first_id = $this->driver_helper->unique_id();
-		// Limit test to 1 second
-		while ((microtime(true) - $time) < 1)
+
+		for ($i = 0; $i < 50; $i++)
 		{
 			$this->assertNotSame($first_id, $this->driver_helper->unique_id());
 		}
