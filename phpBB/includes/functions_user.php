@@ -2626,29 +2626,34 @@ function group_delete($group_id, $group_name = false)
 		$sql = 'SELECT u.user_id, u.username
 			FROM ' . USER_GROUP_TABLE . ' ug, ' . USERS_TABLE . " u
 			WHERE ug.group_id = $group_id
-				AND u.user_id = ug.user_id";
+				AND u.user_id = ug.user_id
+			ORDER BY u.user_id";
 		$result = $db->sql_query_limit($sql, 200, $start);
 
-		if ($row = $db->sql_fetchrow($result))
+		while ($row = $db->sql_fetchrow($result))
 		{
-			do
-			{
-				$user_id_ary[] = $row['user_id'];
-				$username_ary[] = $row['username'];
-
-				$start++;
-			}
-			while ($row = $db->sql_fetchrow($result));
-
-			group_user_del($group_id, $user_id_ary, $username_ary, $group_name);
-		}
-		else
-		{
-			$start = 0;
+			$user_id_ary[] = (int) $row['user_id'];
+			$username_ary[] = $row['username'];
 		}
 		$db->sql_freeresult($result);
+
+		if (count($user_id_ary))
+		{
+			group_user_del($group_id, $user_id_ary, $username_ary, $group_name);
+
+			// The removed members no longer match the query, so the next batch moves up.
+			// Only skip the members of this batch that are still in the group (for example
+			// because an extension kept them), otherwise members would be skipped or read again
+			$sql = 'SELECT COUNT(user_id) AS remaining
+				FROM ' . USER_GROUP_TABLE . "
+				WHERE group_id = $group_id
+					AND " . $db->sql_in_set('user_id', $user_id_ary);
+			$result = $db->sql_query($sql);
+			$start += (int) $db->sql_fetchfield('remaining');
+			$db->sql_freeresult($result);
+		}
 	}
-	while ($start);
+	while (count($user_id_ary));
 
 	// Delete group from legend and teampage
 	try
