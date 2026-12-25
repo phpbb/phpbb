@@ -59,17 +59,11 @@ class schema_generator_test extends phpbb_test_case
 
 		$this->config = new \phpbb\config\config(array());
 		$this->db = new \phpbb\db\driver\sqlite3();
-		// Some local setups may not configure a DB driver. If the configured
-		// 'dbms' is null, skip this test instead of failing with a TypeError in
-		// the connection factory which expects a non-null driver name.
-		$mock_config = new phpbb_mock_config_php_file();
-		if ($mock_config->get('dbms') === null)
-		{
-			self::markTestSkipped('Skipping schema generator tests: dbms is not configured (null) in local environment.');
-		}
-		$this->doctrine_db = \phpbb\db\doctrine\connection_factory::get_connection($mock_config);
+		$configuration = new \Doctrine\DBAL\Configuration();
+		$configuration->setSchemaManagerFactory(new phpbb_mock_doctrine_empty_schema_manager_factory());
+		$this->doctrine_db = new \Doctrine\DBAL\Connection([], new \Doctrine\DBAL\Driver\SQLite3\Driver(), $configuration);
 		$factory = new \phpbb\db\tools\factory();
-		$this->db_tools = $factory->get($this->doctrine_db);
+		$this->db_tools = $factory->get($this->doctrine_db, true);
 		$this->db_tools->set_table_prefix($this->table_prefix);
 	}
 
