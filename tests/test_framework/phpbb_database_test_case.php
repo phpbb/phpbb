@@ -69,37 +69,21 @@ abstract class phpbb_database_test_case extends TestCase
 		else
 		{
 			$finder = new \phpbb\finder\finder(null, false, $phpbb_root_path, $phpEx);
-			$finder->core_path('phpbb/db/migration/data/');
+			$finder->core_path('phpbb/db/migration/data/')
+				->suffix('.' . $phpEx);
 			if (!empty($setup_extensions))
 			{
 				$finder->set_extensions($setup_extensions)
 					->extension_directory('/migrations');
 			}
-			$classes = $finder->get_classes();
+			$files = $finder->find();
 
-			$schema_sha1 = sha1(serialize($classes));
-			self::$schema_file = __DIR__ . '/../tmp/' . $schema_sha1 . '.json';
+			self::$schema_file = __DIR__ . '/../tmp/' . self::get_schema_hash($files) . '.json';
 
 			if (!file_exists(self::$schema_file))
 			{
-				global $table_prefix;
-
-				$db = new \phpbb\db\driver\sqlite3();
-				// Some local setups may not configure a DB driver. If the configured
-				// 'dbms' is null, skip this test instead of failing with a TypeError in
-				// the connection factory which expects a non-null driver name.
-				$mock_config = new phpbb_mock_config_php_file();
-				if ($mock_config->get('dbms') === null)
-				{
-					self::markTestSkipped('Skipping schema generator tests: dbms is not configured (null) in local environment.');
-				}
-				$doctrine = \phpbb\db\doctrine\connection_factory::get_connection($mock_config);
-				$factory = new \phpbb\db\tools\factory();
-				$db_tools = $factory->get($doctrine, true);
-				$db_tools->set_table_prefix($table_prefix);
-
-				$schema_generator = new \phpbb\db\migration\schema_generator($classes, new \phpbb\config\config(array()), $db, $db_tools, $phpbb_root_path, $phpEx, $table_prefix, self::get_core_tables());
-				file_put_contents(self::$schema_file, json_encode($schema_generator->get_schema()));
+				$classes = $finder->get_classes_from_files($files);
+				file_put_contents(self::$schema_file, json_encode(self::generate_schema($classes)));
 			}
 
 			if (empty($setup_extensions))
@@ -111,6 +95,54 @@ abstract class phpbb_database_test_case extends TestCase
 		copy(self::$schema_file, self::$install_schema_file);
 
 		parent::setUpBeforeClass();
+	}
+
+	/**
+	 * Generate the database schema defined by the given migrations
+	 *
+	 * @param array $classes Migration class names
+	 * @return array Database schema
+	 */
+	public static function generate_schema(array $classes): array
+	{
+		global $phpbb_root_path, $phpEx, $table_prefix;
+
+		// Some migrations inspect the existing tables, so generate against an
+		// empty database to not be affected by leftovers in the test database.
+		// The driver is only needed to create the connection object, it never
+		// connects and therefore does not require the SQLite extension.
+		$configuration = new \Doctrine\DBAL\Configuration();
+		$configuration->setSchemaManagerFactory(new phpbb_mock_doctrine_empty_schema_manager_factory());
+		$doctrine = new \Doctrine\DBAL\Connection([], new \Doctrine\DBAL\Driver\SQLite3\Driver(), $configuration);
+		$factory = new \phpbb\db\tools\factory();
+		$db_tools = $factory->get($doctrine, true);
+		$db_tools->set_table_prefix($table_prefix);
+
+		$schema_generator = new \phpbb\db\migration\schema_generator($classes, new \phpbb\config\config([]), new \phpbb\db\driver\sqlite3(), $db_tools, $phpbb_root_path, $phpEx, $table_prefix, self::get_core_tables());
+
+		return $schema_generator->get_schema();
+	}
+
+	/**
+	 * Get hash of everything the generated schema depends on, so that the cached
+	 * schema file is regenerated whenever any of it changes
+	 *
+	 * @param array $files Migration files as returned by the finder
+	 * @return string SHA1 hash
+	 */
+	protected static function get_schema_hash(array $files): string
+	{
+		global $phpbb_root_path, $table_prefix;
+
+		$files = array_keys($files);
+		$paths = glob($phpbb_root_path . 'phpbb/db/migration/*.php');
+		$paths[] = $phpbb_root_path . 'config/default/container/tables.yml';
+		foreach ($files as $file)
+		{
+			$paths[] = $phpbb_root_path . $file;
+		}
+
+		return sha1(serialize([$table_prefix, $files, array_map('sha1_file', $paths)]));
 	}
 
 	public static function tearDownAfterClass(): void
