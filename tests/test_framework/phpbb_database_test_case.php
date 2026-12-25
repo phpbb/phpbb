@@ -94,20 +94,22 @@ abstract class phpbb_database_test_case extends TestCase
 		else
 		{
 			$finder = new \phpbb\finder(new \phpbb\filesystem\filesystem(), $phpbb_root_path, null, $phpEx);
-			$finder->core_path('phpbb/db/migration/data/');
+			$finder->core_path('phpbb/db/migration/data/')
+				->suffix('.' . $phpEx);
 			if (!empty($setup_extensions))
 			{
 				$finder->set_extensions($setup_extensions)
 					->extension_directory('/migrations');
 			}
-			$classes = $finder->get_classes();
+			$files = $finder->find();
 
-			$schema_sha1 = sha1(serialize($classes));
-			self::$schema_file = __DIR__ . '/../tmp/' . $schema_sha1 . '.json';
+			self::$schema_file = __DIR__ . '/../tmp/' . self::get_schema_hash($files) . '.json';
 
 			if (!file_exists(self::$schema_file))
 			{
 				global $table_prefix;
+
+				$classes = $finder->get_classes_from_files($files);
 
 				$db = new \phpbb\db\driver\sqlite3();
 				$factory = new \phpbb\db\tools\factory();
@@ -126,6 +128,27 @@ abstract class phpbb_database_test_case extends TestCase
 		copy(self::$schema_file, self::$install_schema_file);
 
 		parent::setUpBeforeClass();
+	}
+
+	/**
+	 * Get hash of everything the generated schema depends on, so that the cached
+	 * schema file is regenerated whenever any of it changes
+	 *
+	 * @param array $files Migration files as returned by the finder
+	 * @return string SHA1 hash
+	 */
+	protected static function get_schema_hash(array $files): string
+	{
+		global $phpbb_root_path, $table_prefix;
+
+		$files = array_keys($files);
+		$paths = glob($phpbb_root_path . 'phpbb/db/migration/*.php');
+		foreach ($files as $file)
+		{
+			$paths[] = $phpbb_root_path . $file;
+		}
+
+		return sha1(serialize([$table_prefix, $files, array_map('sha1_file', $paths)]));
 	}
 
 	static public function tearDownAfterClass(): void
