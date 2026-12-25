@@ -377,15 +377,7 @@ class phpbb_database_test_connection_manager
 			$classes = $finder->core_path('phpbb/db/migration/data/')
 				->get_classes();
 
-			$db = new \phpbb\db\driver\sqlite3();
-			$doctrine = \phpbb\db\doctrine\connection_factory::get_connection(new phpbb_mock_config_php_file());
-			$factory = new \phpbb\db\tools\factory();
-			$db_tools = $factory->get($doctrine, true);
-			$db_tools->set_table_prefix($table_prefix);
-			$tables = phpbb_database_test_case::get_core_tables();
-
-			$schema_generator = new \phpbb\db\migration\schema_generator($classes, new \phpbb\config\config(array()), $db, $db_tools, $phpbb_root_path, $phpEx, $table_prefix, $tables);
-			$db_table_schema = $schema_generator->get_schema();
+			$db_table_schema = phpbb_database_test_case::generate_schema($classes);
 		}
 
 		$factory = new \phpbb\db\tools\factory();
