@@ -45,9 +45,9 @@ jobs:
                     - 3306:3306
                 options: >-
                     --health-cmd="mysqladmin ping"
-                    --health-interval=10s
+                    --health-interval=2s
                     --health-timeout=5s
-                    --health-retries=3
+                    --health-retries=15
 
             postgres:
                 image: ${{ matrix.postgres_image }}
@@ -60,17 +60,17 @@ jobs:
                 options: >-
                     -v /var/run/postgresql:/var/run/postgresql
                     --health-cmd "pg_isready -U postgres"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
 
             redis:
                 image: redis
                 options: >-
                     --health-cmd "redis-cli ping"
-                    --health-interval 10s
+                    --health-interval 2s
                     --health-timeout 5s
-                    --health-retries 5
+                    --health-retries 15
                 ports:
                     - 6379:6379
 
@@ -81,10 +81,6 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context="$STATUS_CONTEXT" -f target_url="$STATUS_URL" -f description="Running"
-
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
 
             - name: Checkout repository
               uses: actions/checkout@v6

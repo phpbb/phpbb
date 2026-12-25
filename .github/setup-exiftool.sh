@@ -10,4 +10,10 @@
 #
 set -e
 
+if [ ! -f /tmp/.apt-updated ]
+then
+	sudo apt-get update -y --allow-releaseinfo-change
+	touch /tmp/.apt-updated
+fi
+
 sudo apt-get install -y parallel libimage-exiftool-perl

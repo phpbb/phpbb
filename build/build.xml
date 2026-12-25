@@ -77,6 +77,7 @@
 	<target name="sniff">
 		<exec command="phpBB/vendor/bin/phpcs
 				-s -p
+				--parallel=4
 				--extensions=php
 				--standard=build/code_sniffer/ruleset-php-strict-core.xml
 				--ignore=${project.basedir}/phpBB/phpbb/db/migration/data/v30x/*
@@ -102,6 +103,7 @@
 		</php>
 		<exec command="phpBB/vendor/bin/phpcs
 				-s -p
+				--parallel=4
 				--extensions=php
 				--standard=build/code_sniffer/ruleset-php-legacy-core.xml
 				--ignore=${sniffIgnoreList}
@@ -113,6 +115,7 @@
 			<then>
 				<exec command="phpBB/vendor/bin/phpcs
 						-s -p
+						--parallel=4
 						--extensions=php
 						--standard=build/code_sniffer/ruleset-php-extensions.xml
 						--ignore=${project.basedir}/phpBB/ext/*/tests/*,${project.basedir}/phpBB/ext/*/vendor/*
