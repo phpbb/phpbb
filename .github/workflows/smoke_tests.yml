@@ -82,10 +82,6 @@ jobs:
               run: |
                   gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context="$STATUS_CONTEXT" -f target_url="$STATUS_URL" -f description="Running"
 
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 

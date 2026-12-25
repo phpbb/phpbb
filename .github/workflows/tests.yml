@@ -36,10 +36,6 @@ jobs:
         name: PHP ${{ matrix.php }} - ${{ matrix.db }}
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
               with:
@@ -185,10 +181,6 @@ jobs:
                     - 6379:6379
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 
@@ -203,7 +195,7 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, mysqli, sqlite, pdo_sqlite, intl, gd, exif, iconv, sqlsrv, pdo_sqlsrv, ldap
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, mysqli, pdo, pdo_mysql${{ matrix.SLOWTESTS == 1 && ', ldap' || '' }}
                   coverage: none
 
             - name: Get Composer Cache Directory
@@ -227,8 +219,9 @@ jobs:
                   DB: ${{steps.database-type.outputs.db}}
                   PHP_VERSION: ${{ matrix.php }}
                   NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ matrix.SLOWTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
               run: |
-                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0}
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
 
             - name: Setup database
               env:
@@ -243,6 +236,7 @@ jobs:
                   .github/setup-ldap.sh
 
             - name: Setup SPHINX
+              if: ${{ matrix.SLOWTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) }}
               run: |
                   .github/setup-sphinx.sh
 
@@ -334,10 +328,6 @@ jobs:
                     - 6379:6379
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 
@@ -376,8 +366,9 @@ jobs:
                   DB: ${{steps.database-type.outputs.db}}
                   PHP_VERSION: ${{ matrix.php }}
                   NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
               run: |
-                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0}
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
 
             - name: Setup database
               env:
@@ -449,10 +440,6 @@ jobs:
 
 
         steps:
-            - name: Update Ubuntu package lists
-              run: |
-                  sudo apt-get update -y  --allow-releaseinfo-change
-
             - name: Checkout repository
               uses: actions/checkout@v6
 
@@ -460,7 +447,7 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, mysqli, sqlite, pdo_sqlite, intl, gd, exif, iconv, sqlsrv, pdo_sqlsrv, ldap
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pdo${{ matrix.db == 'mssql' && ', sqlsrv, pdo_sqlsrv' || ', sqlite, pdo_sqlite' }}
                   coverage: none
 
             - name: Get Composer Cache Directory
@@ -484,8 +471,9 @@ jobs:
                   DB: ${{ matrix.db }}
                   PHP_VERSION: ${{ matrix.php }}
                   NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
               run: |
-                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0}
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
 
             - name: Setup database
               env:

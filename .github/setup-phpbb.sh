@@ -14,11 +14,11 @@ set -x
 DB=$1
 PHP_VERSION=$2
 NOTESTS=$3
+RUN_FUNCTIONAL=${4:-1}
 
 if [ "$NOTESTS" == '1' ]
 then
 	.github/setup-exiftool.sh
-	.github/setup-unbuffer.sh
 fi
 
 if [ "$DB" == "mssql" ]
@@ -55,7 +55,7 @@ then
 	fi
 fi
 
-if [ "$NOTESTS" != '1' ]
+if [ "$NOTESTS" != '1' ] && [ "$RUN_FUNCTIONAL" == '1' ]
 then
 	.github/setup-webserver.sh
 fi
