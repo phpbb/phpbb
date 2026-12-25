@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: posting_body.html, posting_editor.html, posting_attach_body.html,
+	posting_topic_review.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Post a reply</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/posting.php?mode=reply&amp;t=7" id="postform">
+		<div id="format-buttons" class="relative flex flex-wrap items-center gap-1.5 p-2">
+			<button type="button" name="addbbcode0" value=" B " data-bbcode="0" title="Bold text" aria-label="Bold text">B</button>
+			<button type="button" name="addbbcode8" value="Code" data-bbcode="8" title="Code display" aria-label="Code display">C</button>
+			<button type="button" name="addbbcode12" value="List=" data-bbcode="12" title="Ordered list" aria-label="Ordered list">1</button>
+			<button type="button" name="addlistitem" value="[*]" data-bbcode="-1" title="List item" aria-label="List item">*</button>
+			<div class="sm:relative" data-dropdown>
+				<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-size-panel" title="Font size" aria-label="Font size">A</button>
+				<div id="font-size-panel" data-dropdown-menu class="hidden absolute start-0 top-full mt-2 w-max z-50">
+					<button type="button" data-bbcode-size="85">Small</button>
+					<button type="button" data-bbcode-size="150">Large</button>
+				</div>
+			</div>
+			<div class="sm:relative" data-dropdown>
+				<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-colour-panel" title="Font colour" aria-label="Font colour">A</button>
+				<div id="font-colour-panel" data-dropdown-menu class="hidden absolute start-0 top-full mt-2 w-max z-50">
+					<button type="button" data-bbcode-colour="#C53030" title="Font colour #C53030" aria-label="Font colour #C53030" class="relative w-7 h-7"></button>
+					<label><input type="color" value="#2B6CB0" data-bbcode-colour-custom> <span>Font colour…</span></label>
+				</div>
+			</div>
+			<button type="button" name="addbbcode22" value="spoiler" data-bbcode="22" data-bbcode-name="'[spoiler]', '[/spoiler]'" title="Spoiler" class="bbcode-spoiler">spoiler</button>
+		</div>
+
+		<textarea name="message" id="message" rows="15" cols="76" aria-label="Message body" data-editor class="inputbox c-input"></textarea>
+
+		<button type="button" data-insert-smiley=":)" title="Smile"><img src="/images/smilies/smile.gif" width="15" height="17" alt="Smile"></button>
+		<a href="/posting.php?mode=smilies&amp;f=2" data-frame-dialog="smilies-dialog" target="_blank" rel="opener">View more smilies</a>
+		<dialog id="smilies-dialog" data-frame-dialog-host data-modeless data-draggable aria-labelledby="smilies-dialog-title" class="open:flex flex-col fixed z-50 m-0 inset-x-4 bottom-4 top-auto w-auto md:start-auto md:end-6 md:top-24 md:bottom-auto md:w-[min(30rem,calc(100vw-3rem))] h-[min(19rem,calc(100vh-2rem))] max-w-none max-h-none p-0 overflow-hidden">
+			<div data-drag-handle class="touch-none flex items-center justify-between gap-4 ps-5 pe-3 py-3 select-none">
+				<h2 id="smilies-dialog-title" class="text-sm">Smilies</h2>
+				<button type="button" data-dialog-close title="Close window" aria-label="Close window" class="relative size-8">x</button>
+			</div>
+			<iframe title="Smilies" src="about:blank" class="block w-full flex-1 min-h-0 border-0"></iframe>
+		</dialog>
+
+		<ul>
+			<li><button type="button" class="c-button-secondary hidden" data-attach-inline="0" data-attach-filename="tree.png" aria-label="Place inline: tree.png">Place inline</button></li>
+			<li><button type="button" class="c-button-secondary hidden" data-attach-inline="1" data-attach-filename="busy.png" aria-label="Place inline: busy.png" aria-disabled="true">Place inline</button></li>
+		</ul>
+		<button type="submit" name="post" class="default-submit-action c-button-primary">Submit</button>
+	</form>
+
+	<div id="topicreview" data-bbcode-enabled="1" class="topicreview max-h-[36rem] overflow-y-auto">
+		<article id="pr12" class="post">
+			<button type="button" data-quote="12" data-quote-author="Ada &quot;Countess&quot; L" data-quote-wrote="wrote" data-quote-post-id="12" data-quote-time="1766000000" data-quote-user-id="5" title="Quote Ada">Quote Ada</button>
+			<div class="content"><p id="review-text">First line, second line</p></div>
+			<div id="message_12" hidden>First line &amp;amp; &lt;b&gt;<br>second&nbsp;line</div>
+		</article>
+		<article id="pr11" class="post">
+			<a href="#postingbox" data-quote="11" data-quote-author="Bob" data-quote-wrote="wrote" data-quote-time="1765000000" data-quote-user-id="6" title="Quote Bob">Quote Bob</a>
+			<div id="message_11" style="display: none;">Hi</div>
+		</article>
+		<article id="pr10" class="post">
+			<button type="button" data-quote="10" data-quote-author="Eve" data-quote-wrote="wrote" data-quote-time="1764000000" data-quote-user-id="7" title="Quote Eve">Quote Eve</button>
+		</article>
+	</div>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

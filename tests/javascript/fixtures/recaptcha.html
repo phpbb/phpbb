@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: captcha_recaptcha.html (v2), captcha_recaptcha_v3.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Register</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form id="register" method="post" action="/ucp.php?mode=register">
+		<input type="text" name="username" id="username" value="Ada">
+		<div class="g-recaptcha" data-sitekey="key" data-callback="phpbbRecaptchaOnSubmit" data-size="invisible"></div>
+		<button type="submit" name="preview" value="1" id="preview">Preview</button>
+		<button type="submit" name="submit" value="Submit" id="submit">Submit</button>
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

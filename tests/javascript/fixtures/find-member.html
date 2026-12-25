@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: memberlist_body.html (S_IN_SEARCH_POPUP).
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Find a member</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<a href="#main-content" class="sr-only">Skip to content</a>
+	<main id="main-content">
+		<form method="post" id="results" action="/memberlist.php?mode=searchuser" data-form-name="postform" data-field-name="username_list">
+			<ul>
+				<li><input type="checkbox" name="user" value="Ada" aria-label="Mark Ada" class="c-check"> <span id="member-name-0">Ada</span> <button type="button" id="member-select-0" aria-labelledby="member-select-0 member-name-0" data-insert-user="Ada">Select</button></li>
+				<li><input type="checkbox" name="user" value="Bob" aria-label="Mark Bob" class="c-check"> <span id="member-name-1">Bob</span> <button type="button" id="member-select-1" aria-labelledby="member-select-1 member-name-1" data-insert-user="Bob">Select</button></li>
+				<li><input type="checkbox" name="user" value="Eve" aria-label="Mark Eve" class="c-check"> <span id="member-name-2">Eve</span> <button type="button" id="member-select-2" aria-labelledby="member-select-2 member-name-2" data-insert-user="Eve">Select</button></li>
+			</ul>
+			<input type="submit" name="submit" value="Select marked" class="c-button-primary">
+			<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="1" class="c-text-action">Mark all</button>
+			<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="0" class="c-text-action">Unmark all</button>
+		</form>
+	</main>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

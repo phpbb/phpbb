@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: posting_smilies.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Smilies</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<a href="#main-content" class="sr-only">Skip to content</a>
+	<main id="main-content">
+		<div class="flex flex-wrap gap-1" data-smilies>
+			<button type="button" data-smiley=":)" title="Smile" class="min-w-11 min-h-11">Smile</button>
+			<button type="button" data-smiley=":(" title="Sad" class="min-w-11 min-h-11">Sad</button>
+		</div>
+		<div data-smilies-footer hidden>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div data-smilies-close-wrap hidden class="ms-auto">
+					<button type="button" data-smilies-close class="c-button-secondary">Close window</button>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

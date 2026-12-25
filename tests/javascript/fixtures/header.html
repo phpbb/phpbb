@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: base.html.twig, header.html, footer.html, back_to_top.html, display_options.html,
+	notification_dropdown.html, viewtopic_topic_tools.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Index page</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<header class="sticky top-0 z-40 bg-white">
+		<div class="flex items-center justify-between h-16">
+			<div class="relative hidden md:block dropdown-container" id="quick-links-parent">
+				<button id="quick-links-button" type="button" aria-expanded="false" aria-controls="quick-links-menu" aria-label="Quick links">Quick links</button>
+				<div id="quick-links-menu" class="hidden absolute start-0 mt-2 w-64 p-4 z-50"><ul><li><a href="/search.php?search_id=unanswered">Unanswered topics</a></li></ul></div>
+			</div>
+			<div class="c-bar-brand-reveal min-w-0"><a href="/index.php" class="c-bar-brand">My board</a></div>
+			<div class="relative dropdown-container" id="notification-dropdown-parent">
+				<button id="notification-button" type="button" aria-expanded="false" aria-controls="notification-menu" title="Notifications">Bell</button>
+				<div id="notification-menu" class="hidden absolute end-0 mt-2 w-80 z-50">
+					<div class="webpush-subscribe flex">
+						<button type="button" role="switch" aria-checked="false" id="subscribe_webpush" name="subscribe_webpush" class="relative inline-flex h-5 w-9" aria-label="Subscribe to web push"></button>
+						<button type="button" role="switch" aria-checked="true" id="unsubscribe_webpush" name="unsubscribe_webpush" class="hidden relative h-5 w-9" aria-label="Subscribed"></button>
+					</div>
+				</div>
+			</div>
+			<div class="relative ms-2" id="user-menu-parent">
+				<button id="user-menu-button" type="button" aria-expanded="false" aria-controls="user-menu">Ada</button>
+				<div id="user-menu" class="hidden absolute end-0 mt-2 w-56 z-50">
+					<button type="button" id="theme-switch">
+						<span data-theme-icon="light" class="hidden">L</span><span data-theme-icon="dark" class="hidden">D</span><span data-theme-icon="auto" class="hidden">A</span>
+						Appearance
+						<span aria-live="polite"><span data-theme-label="light" class="hidden">Light</span><span data-theme-label="dark" class="hidden">Dark</span><span data-theme-label="auto" class="hidden">Auto</span></span>
+					</button>
+				</div>
+			</div>
+			<button id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden p-2"><span class="sr-only">Menu</span><span id="hamburger-icon" class="block">=</span><span id="close-icon" class="hidden">x</span></button>
+		</div>
+		<div id="mobile-menu" class="hidden md:hidden pb-4"><a href="/faq.php">FAQ</a></div>
+	</header>
+	<div id="site-hero" class="c-site-hero" style="height: 200px">My board</div>
+
+	<nav id="nav-breadcrumbs" aria-label="Breadcrumbs">
+		<ol class="breadcrumbs flex">
+			<li class="crumb flex"><a itemprop="item" href="/index.php" id="crumb-index">Board index</a></li>
+			<li class="crumb flex"><a itemprop="item" href="/header.html?f=2&amp;sid=abc" id="crumb-last">Forum</a></li>
+		</ol>
+	</nav>
+
+	<main id="main-content" style="height: 3000px">
+		<form method="post" action="/viewforum.php?f=2" class="flex">
+			<div class="relative" data-dropdown id="sort-tools-parent">
+				<button type="button" id="sort-tools-button" data-dropdown-button aria-expanded="false" aria-controls="sort-tools-menu" title="Sort options" aria-label="Sort options" data-sort-days-active=", ">Sort</button>
+				<div id="sort-tools-menu" data-dropdown-menu data-dropdown-clamp class="hidden absolute end-0 w-64 max-w-[calc(100vw-1rem)] z-50">
+					<select name="st" id="st"><option value="0">All topics</option><option value="7" selected="selected">7 days</option></select>
+				</div>
+			</div>
+		</form>
+	</main>
+
+	<a href="#top" data-back-to-top inert title="Top" class="fixed bottom-6 end-6 z-40 w-11 h-11 invisible opacity-0 pointer-events-none data-[visible=true]:visible data-[visible=true]:opacity-100 data-[visible=true]:pointer-events-auto"><span class="sr-only">Top</span></a>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

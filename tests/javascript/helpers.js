@@ -72,29 +72,34 @@ export const coreConfirm = (body, action) => json({
  * Open a fixture page with the style's real scripts and stylesheet.css.
  *
  * @param {import('@playwright/test').Page} page
- * @param {string} name File in fixtures/
+ * @param {string} name File in fixtures/, with a query or fragment if the test needs one
  * @param {function(string): string} edit Changes the page's markup, for a test that needs other settings
+ * @param {Object<string, string>} pages Fixtures for further pages, by path: for an iframe or a tab
  * @returns {Promise<{answer: function(...function): void, requests: object[], visits: string[], posts: string[]}>}
  *   answer() queues one answer per script request, requests lists those requests, and visits the
  *   pages the browser was sent to after the fixture, with their form data in posts
  */
-export const board = async(page, name, edit = markup => markup) => {
+export const board = async(page, name, edit = markup => markup, pages = {}) => {
 	const queue = [];
 	const requests = [];
 	const visits = [];
 	const posts = [];
 	const start = ORIGIN + '/' + name;
+	const files = { ['/' + name.replace(/#.*/, '')]: name.replace(/[?#].*/, ''), ...pages };
+	const markup = file => fixture(file).replace('\t<!-- footer.html -->\n', () => fixture('footer.html'));
 
 	// Runs at normal speed; advance() moves it forward
 	await page.clock.install();
 
-	// WebKit reads the contents of a File through a blob: request, which must reach the browser
-	await page.route(url => url.protocol !== 'blob:', (route) => {
+	// The whole context, for tabs the page opens. WebKit reads the contents of a File through a blob:
+	// request, which must reach the browser.
+	await page.context().route(url => url.protocol !== 'blob:', (route) => {
 		const request = route.request();
 		const url = request.url();
 
-		if (url === start) {
-			return route.fulfill({ contentType: 'text/html', body: edit(fixture(name).replace('\t<!-- footer.html -->\n', () => fixture('footer.html'))) });
+		const document = request.isNavigationRequest() && files[url.slice(ORIGIN.length).replace(/#.*/, '')];
+		if (document) {
+			return route.fulfill({ contentType: 'text/html', body: edit(markup(document)) });
 		}
 		const file = FILES[url.slice(ORIGIN.length + 1)];
 		if (file) {

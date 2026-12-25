@@ -117,7 +117,7 @@ test.describe('emoji picker', () => {
 	});
 
 	test('undo takes it out again', async({ page, browserName }) => {
-		test.skip(browserName === 'webkit', 'WebKit forgets what a field can undo when the focus leaves it');
+		test.skip(browserName === 'webkit', 'Playwright\'s WebKit can\'t undo, not even typed text');
 		await ready(page);
 		await message(page).focus();
 		await page.keyboard.type('one');

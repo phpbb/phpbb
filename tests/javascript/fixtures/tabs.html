@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: mcp_topic.html, posting_body.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Tabs</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form id="mcp" method="post" action="/mcp.php?i=main&amp;mode=topic_view">
+		<section id="mcp-tabs" data-mcp-tabs data-active="split-panel" data-tab-on="is-on bg-white" data-tab-off="is-off">
+			<div role="tablist" aria-label="Display options">
+				<button type="button" role="tab" id="display-panel-tab" aria-controls="display-panel" data-tab="display-panel" class="is-off">Display options</button>
+				<button type="button" role="tab" id="split-panel-tab" aria-controls="split-panel" data-tab="split-panel" class="is-on bg-white">Split topic</button>
+				<button type="button" role="tab" id="merge-panel-tab" aria-controls="merge-panel" data-tab="merge-panel" class="is-off">Merge posts</button>
+			</div>
+			<div id="display-panel" role="tabpanel" aria-labelledby="display-panel-tab"><input type="number" name="posts_per_page" value="10"></div>
+			<div id="split-panel" role="tabpanel" aria-labelledby="split-panel-tab"><input type="text" name="subject"></div>
+			<div id="merge-panel" role="tabpanel" aria-labelledby="merge-panel-tab"><input type="number" min="0" max="9999999999" name="to_topic_id" id="to_topic_id" data-enter-none></div>
+		</section>
+	</form>
+
+	<form id="postform" method="post" action="/posting.php?mode=post&amp;f=2">
+		<input type="hidden" name="show_panel" value="options-panel">
+		<div id="posting-tabs" data-tabs data-tab-field="show_panel" data-active="options-panel" data-tab-on="is-on" data-tab-off="is-off">
+			<div id="tabs">
+				<a href="#options-panel" data-tab="options-panel" class="is-on">Options</a>
+				<a href="#poll-panel" data-tab="poll-panel" class="is-off">Poll creation</a>
+				<a href="#ext-panel" data-subpanel="ext-panel">Extension</a>
+			</div>
+			<div id="options-panel"><input type="checkbox" name="notify" id="notify" class="c-check"></div>
+			<div id="poll-panel"><input type="number" min="0" max="999" name="poll_length" id="poll_length" value="0" class="c-input"></div>
+			<div id="ext-panel">From an extension</div>
+		</div>
+		<button type="submit" name="post" id="post">Submit</button>
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>
