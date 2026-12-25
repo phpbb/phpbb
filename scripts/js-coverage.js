@@ -12,7 +12,7 @@ const { spawnSync } = require('child_process');
 const acorn = require('acorn');
 
 const root = path.join(__dirname, '..');
-const theme = 'phpBB/styles/neptune/theme';
+const folders = ['phpBB/styles/neptune/theme', 'phpBB/styles/neptune/template'];
 const rawDir = path.join(root, 'tests', 'tmp', 'js-coverage');
 const output = path.join(root, 'build', 'coverage', 'js', 'lcov.info');
 
@@ -58,9 +58,10 @@ const tests = spawnSync(process.execPath, [
 const scripts = new Map();
 fs.readdirSync(rawDir).forEach((file) => {
 	JSON.parse(fs.readFileSync(path.join(rawDir, file), 'utf8')).forEach(({ url, functions }) => {
-		const name = `${theme}/${path.posix.basename(new URL(url).pathname)}`;
+		const name = folders.map(folder => `${folder}/${path.posix.basename(new URL(url).pathname)}`)
+			.find(file => fs.existsSync(path.join(root, file)));
 		// Core's libraries on the test pages aren't Neptune's
-		if (!fs.existsSync(path.join(root, name))) {
+		if (!name) {
 			return;
 		}
 		if (!scripts.has(name)) {

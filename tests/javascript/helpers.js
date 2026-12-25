@@ -15,7 +15,13 @@ const FILES = {
 	'theme.js': path.join(THEME, 'theme.js'),
 	'attachments.js': path.join(THEME, 'attachments.js'),
 	'mentions.js': path.join(THEME, 'mentions.js'),
+	'emoji-picker.js': path.join(THEME, 'emoji-picker.js'),
+	'avatars.js': path.join(THEME, 'avatars.js'),
+	'timezone.js': path.join(THEME, '..', 'template', 'timezone.js'),
 	'tribute.min.js': path.join(ASSETS, 'tribute.min.js'),
+	'cropper.min.js': path.join(ASSETS, 'cropper.min.js'),
+	'hermite.js': path.join(ASSETS, 'hermite.js'),
+	'cropper.min.css': path.join(ASSETS, '..', 'css', 'cropper.min.css'),
 };
 
 export const fixture = name => fs.readFileSync(path.join(FIXTURES, name), 'utf8');

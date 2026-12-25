@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: ucp_profile_avatar.html, ucp_avatar_options.html, ucp_avatar_options_upload.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Edit avatar</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+	<link rel="stylesheet" href="/cropper.min.css">
+</head>
+<body>
+	<form id="ucp" method="post" action="/ucp.php?i=ucp_profile&amp;mode=avatar" enctype="multipart/form-data">
+		<div class="c-avatar-box"><img class="avatar" src="/download/file.php?avatar=2.png" width="90" height="90" alt="User avatar"></div>
+		<label for="avatar_delete"><input type="checkbox" name="avatar_delete" id="avatar_delete" class="c-check"> <span>Delete image</span></label>
+
+		<label for="avatar_driver">Avatar type:</label>
+		<select name="avatar_driver" id="avatar_driver" data-togglable-settings="true" class="c-select">
+			<option value="avatar_driver_gravatar" data-toggle-setting="#avatar_option_avatar_driver_gravatar">Gravatar</option>
+			<option value="avatar_driver_upload" selected="selected" data-toggle-setting="#avatar_option_avatar_driver_upload">Upload avatar</option>
+		</select>
+
+		<div id="avatar_options">
+			<div id="avatar_option_avatar_driver_gravatar">
+				<input type="email" name="avatar_gravatar_email" id="avatar_gravatar_email" aria-label="Gravatar email address">
+			</div>
+			<div id="avatar_option_avatar_driver_upload">
+				<label for="avatar_upload_file">Upload from your machine:</label>
+				<input type="hidden" name="MAX_FILE_SIZE" value="6144">
+				<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept=".gif,.jpg,.jpeg,.png" class="inputbox c-file-input">
+
+				<input type="hidden" id="avatar-cropper-data" name="avatar_cropper_data" value=""
+					data-min-width="20" data-max-width="90"
+					data-min-height="20" data-max-height="90"
+					data-allowed-extensions=".gif,.jpg,.jpeg,.png"
+					data-l-error-text="Something went wrong when processing your request.">
+
+				<dialog id="avatar-cropper" class="c-avatar-dialog c-avatar-cropper" aria-labelledby="avatar-cropper-title">
+					<div class="flex items-center justify-between">
+						<h3 id="avatar-cropper-title">Edit avatar</h3>
+						<button type="button" class="c-tool-button" data-cropper-action="cancel" title="Close window" aria-label="Close window">X</button>
+					</div>
+					<div class="flex-auto overflow-y-auto p-4 space-y-4">
+						<div class="c-avatar-cropper-stage mx-auto w-full max-w-md aspect-square overflow-hidden" tabindex="0" role="group" aria-labelledby="avatar-cropper-title" aria-describedby="avatar-cropper-keys">
+							<span id="avatar-cropper-keys" class="sr-only">Move left, Move right, Move up, Move down</span>
+							<img id="avatar-cropper-image" src="" alt="" class="block max-w-full">
+						</div>
+						<div class="flex flex-wrap items-center gap-4">
+							<div class="c-avatar-cropper-preview overflow-hidden" style="width: 90px; height: 90px;"></div>
+							<div>
+								<button class="c-tool-button" type="button" title="Zoom out" aria-label="Zoom out" data-cropper-action="zoom,-0.1">Z</button>
+								<input type="range" id="avatar-cropper-zoom" min="0" max="100" step="1" value="0" class="c-range" aria-label="Zoom in, Zoom out">
+								<button class="c-tool-button" type="button" title="Zoom in" aria-label="Zoom in" data-cropper-action="zoom,0.1">Z</button>
+								<button class="c-tool-button" type="button" title="Rotate left" aria-label="Rotate left" data-cropper-action="rotate,-90">R</button>
+								<button class="c-tool-button" type="button" title="Rotate right" aria-label="Rotate right" data-cropper-action="rotate,90">R</button>
+								<button class="c-tool-button" type="button" title="Flip horizontally" aria-label="Flip horizontally" data-cropper-action="scaleX">F</button>
+								<button class="c-tool-button" type="button" title="Reset" aria-label="Reset" data-cropper-action="reset">R</button>
+							</div>
+						</div>
+						<div id="avatar-cropper-error" role="alert" hidden>
+							<div class="c-error-box"><span class="avatar-cropper-error-text"></span></div>
+						</div>
+					</div>
+					<div class="flex justify-end gap-2">
+						<button type="button" class="c-button-secondary" data-cropper-action="cancel">Cancel</button>
+						<button type="button" class="c-button-primary" id="avatar-cropper-save">Submit</button>
+					</div>
+				</dialog>
+			</div>
+		</div>
+		<input type="submit" name="submit" value="Submit" class="button1 button c-button-primary">
+		<input type="hidden" name="creation_time" value="100">
+		<input type="hidden" name="form_token" value="TOKEN">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+	<script src="/cropper.min.js"></script>
+	<script src="/hermite.js"></script>
+	<script src="/avatars.js"></script>
+</body>
+</html>

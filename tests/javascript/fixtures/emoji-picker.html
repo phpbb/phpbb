@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: posting_editor.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Post a reply</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/posting.php?mode=reply&amp;t=7" id="postform">
+		<div class="flex">
+			<button type="button" id="emoji-button" popovertarget="emoji-picker" aria-haspopup="dialog" aria-expanded="false" title="Emoji" aria-label="Emoji" class="hidden ms-auto relative w-8 h-8">E</button>
+		</div>
+
+		<div id="emoji-picker" popover role="dialog" aria-label="Emoji" tabindex="-1" class="c-emoji-picker"
+			data-src="/styles/neptune/theme/" data-lang-dir="en" data-version="7"
+			data-l-results="Search results" data-l-no-results="No emoji found." data-l-error="The emoji could not be loaded." data-l-colon=":">
+			<div class="c-emoji-handle" aria-hidden="true"></div>
+			<div class="flex gap-2">
+				<input type="search" id="emoji-search" class="c-emoji-search inputbox c-input h-9 w-full text-sm" placeholder="Search emoji" aria-label="Search emoji" autocomplete="off" spellcheck="false">
+				<span id="emoji-tone-label" class="sr-only">Skin tone</span>
+				<button type="button" id="emoji-tone-button" class="c-emoji-tone c-tool-button" title="Skin tone" aria-labelledby="emoji-tone-label emoji-tone-button"></button>
+			</div>
+			<nav class="c-emoji-cats" aria-label="Emoji categories">
+				<button type="button" data-group="recent" title="Recently used" aria-label="Recently used" hidden>R</button>
+				<button type="button" data-group="smileys" title="Smileys" aria-label="Smileys">S</button>
+				<button type="button" data-group="people" title="People" aria-label="People">P</button>
+				<button type="button" data-group="nature" title="Animals and nature" aria-label="Animals and nature">A</button>
+				<button type="button" data-group="food" title="Food and drink" aria-label="Food and drink">F</button>
+				<button type="button" data-group="travel" title="Travel and places" aria-label="Travel and places">T</button>
+				<button type="button" data-group="activities" title="Activities" aria-label="Activities">A</button>
+				<button type="button" data-group="objects" title="Objects" aria-label="Objects">O</button>
+				<button type="button" data-group="symbols" title="Symbols" aria-label="Symbols">S</button>
+				<button type="button" data-group="flags" title="Flags" aria-label="Flags">F</button>
+			</nav>
+			<div class="c-emoji-scroll" tabindex="-1">
+				<p class="c-emoji-empty">Loading</p>
+			</div>
+			<div class="c-emoji-foot" aria-hidden="true"></div>
+			<p class="sr-only" role="status" data-emoji-status></p>
+		</div>
+
+		<textarea name="message" id="message" rows="15" cols="76" aria-label="Message body" data-editor class="inputbox c-input"></textarea>
+		<input type="submit" name="post" value="Submit">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+	<script src="/emoji-picker.js"></script>
+</body>
+</html>
