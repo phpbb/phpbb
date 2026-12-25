@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: forumlist_body.html, viewforum_body.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Forums</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<a id="mark-forums" href="/index.php?hash=aaaa&amp;mark=forums&amp;mark_time=1" data-ajax="mark_forums_read">Mark forums read</a>
+	<a id="mark-forums-menu" href="/index.php?hash=aaaa&amp;mark=forums&amp;mark_time=1" data-ajax="mark_forums_read">Mark forums read</a>
+	<a id="mark-topics" href="/viewforum.php?hash=aaaa&amp;f=2&amp;mark=topics&amp;mark_time=1" data-ajax="mark_topics_read">Mark topics read</a>
+
+	<main>
+		<a href="/viewforum.php?f=2" id="forum-status-2" title="Unread posts" tabindex="-1" class="row-item-link unread bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold">
+			<span class="sr-only" data-folder-label>Unread posts</span>
+			<span data-unread-dot><span class="c-status-dot"></span></span>
+		</a>
+		<a href="/viewforum.php?f=3" id="forum-status-3" title="Forum locked" tabindex="-1" class="row-item-link unread bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold">
+			<span class="sr-only" data-folder-label>Forum locked</span>
+			<span data-unread-dot><span class="c-status-dot"></span></span>
+		</a>
+		<a href="/viewforum.php?f=4" id="subforum-4" class="subforum c-hit unread font-bold font-black" title="Unread posts">Subforum</a>
+		<a href="/viewforum.php?f=5" id="subforum-5" class="subforum c-hit unread font-bold font-black" title="Link to forum">Link</a>
+
+		<div id="topic-1" class="w-10 h-10 bg-brand-500/15 text-brand-600 shadow-sm" title="Unread posts" data-topic-unread data-unread-class="bg-brand-500/15 text-brand-600 shadow-sm" data-read-class="bg-slate-100 text-slate-500" data-read-title="No unread posts">
+			<span class="sr-only">Unread posts</span>
+			<span data-unread-dot><span class="c-status-dot"></span></span>
+		</div>
+		<a id="title-1" href="/viewtopic.php?t=1&amp;view=unread#unread" data-read-href="/viewtopic.php?t=1">Topic 1</a>
+		<div id="topic-2" class="w-10 h-10 bg-purple-100 text-purple-700" title="Unread posts" data-topic-unread data-unread-class="bg-purple-100 text-purple-700" data-read-class="bg-purple-100 text-purple-700" data-read-title="Topic locked">
+			<span class="sr-only">Unread posts</span>
+			<span data-unread-dot><span class="c-status-dot"></span></span>
+		</div>
+		<a id="title-2" href="/viewtopic.php?t=2&amp;view=unread#unread" data-read-href="/viewtopic.php?t=2">Topic 2</a>
+	</main>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

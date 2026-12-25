@@ -1,0 +1,25 @@
+	<!-- What theme.js needs from footer.html; helpers.js puts it in every fixture page -->
+	<template id="phpbb_alert" data-l-loading="Loading..." data-l-err="Error" data-l-timeout-processing-req="Request timed out.">
+		<dialog class="phpbb-alert c-alert-dialog" role="alertdialog" aria-labelledby="phpbb_alert_title" aria-describedby="phpbb_alert_text">
+			<div class="alert_box relative w-full px-6 pt-6 pb-5" tabindex="-1">
+				<button type="button" class="alert_close absolute top-2.5 end-2.5 h-8 w-8" title="Close window"><span class="sr-only">Close window</span></button>
+				<span class="alert_icon" aria-hidden="true"></span>
+				<h3 id="phpbb_alert_title" class="alert_title"></h3>
+				<p id="phpbb_alert_text" class="alert_text"></p>
+				<div class="alert_countdown" hidden></div>
+			</div>
+		</dialog>
+	</template>
+
+	<template id="phpbb_confirm">
+		<dialog class="c-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="phpbb_confirm_title" aria-describedby="phpbb_confirm_text">
+			<div class="p-6">
+				<h2 id="phpbb_confirm_title" data-confirm-title data-default="Confirm"></h2>
+				<p id="phpbb_confirm_text" data-confirm-text></p>
+			</div>
+			<form method="dialog" class="flex flex-wrap justify-end gap-2 px-6 py-4">
+				<button type="submit" value="cancel" class="c-button-secondary" autofocus>Cancel</button>
+				<button type="submit" value="confirm" class="c-button-danger" data-confirm-accept>Confirm</button>
+			</form>
+		</dialog>
+	</template>

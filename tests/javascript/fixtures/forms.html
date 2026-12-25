@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: mcp_notes_user.html, ucp_notifications.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Forms</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/mcp.php?i=notes" id="notes">
+		<input type="text" name="usernote" id="usernote" value="">
+		<button type="submit" name="action[del_marked]" value="Delete marked" id="del-marked">Delete marked</button>
+		<button type="submit" name="action[del_all]" value="Delete all" id="del-all" class="c-button-danger-outline" data-confirm="Are you sure you wish to carry out this operation?">Delete all</button>
+		<button type="submit" name="action[titled]" value="1" id="titled" data-confirm="Really?" data-confirm-title="Remove notes">Remove</button>
+	</form>
+
+	<form method="post" action="/ucp.php?i=ucp_notifications" id="notifications">
+		<input type="checkbox" name="mark[]" value="1" id="mark-1" class="c-check">
+		<input type="checkbox" name="mark[]" value="2" id="mark-2" class="c-check">
+		<input type="checkbox" name="other" value="1" id="other" class="c-check">
+		<button type="submit" name="submit" value="Mark read" id="mark-read" data-mark-count="mark" data-label="Mark read">Mark read</button>
+		<button type="reset" id="reset">Reset</button>
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

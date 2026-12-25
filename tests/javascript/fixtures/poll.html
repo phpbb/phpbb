@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: viewtopic_body.html (poll).
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Topic with a poll</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/viewtopic.php?t=1" data-ajax="vote_poll" data-results="false" class="topic_poll group/poll">
+		<h2>Which one?</h2>
+		<p><span class="poll_max_votes">You may select 1 option</span></p>
+		<fieldset class="polls">
+			<legend class="sr-only">Which one?</legend>
+			<label for="vote_1" data-poll-option-id="1" data-voted="false" data-most="false" data-alt-text="You voted for this option" class="group relative block">
+				<span class="poll-fill absolute inset-y-0 start-0" style="width: 0%" aria-hidden="true"></span>
+				<span class="relative flex items-center gap-3">
+					<input type="radio" name="vote_id[]" id="vote_1" value="1" class="poll_option_select c-choice">
+					<span class="poll-voted-icon hidden"><span class="sr-only">You voted for this option</span></span>
+					<span>Option 1</span>
+					<span><span class="poll_option_percent">No votes</span> <span class="poll_option_result">0</span></span>
+				</span>
+			</label>
+			<label for="vote_2" data-poll-option-id="2" data-voted="false" data-most="false" data-alt-text="You voted for this option" class="group relative block">
+				<span class="poll-fill absolute inset-y-0 start-0" style="width: 0%" aria-hidden="true"></span>
+				<span class="relative flex items-center gap-3">
+					<input type="radio" name="vote_id[]" id="vote_2" value="2" class="poll_option_select c-choice">
+					<span class="poll-voted-icon hidden"><span class="sr-only">You voted for this option</span></span>
+					<span>Option 2</span>
+					<span><span class="poll_option_percent">No votes</span> <span class="poll_option_result">0</span></span>
+				</span>
+			</label>
+			<label for="vote_3" data-poll-option-id="3" data-voted="false" data-most="false" data-alt-text="You voted for this option" class="group relative block">
+				<span class="poll-fill absolute inset-y-0 start-0" style="width: 0%" aria-hidden="true"></span>
+				<span class="relative flex items-center gap-3">
+					<input type="radio" name="vote_id[]" id="vote_3" value="3" class="poll_option_select c-choice">
+					<span class="poll-voted-icon hidden"><span class="sr-only">You voted for this option</span></span>
+					<span>Option 3</span>
+					<span><span class="poll_option_percent">No votes</span> <span class="poll_option_result">0</span></span>
+				</span>
+			</label>
+		</fieldset>
+		<div>
+			<input type="submit" name="update" value="Submit vote" class="poll_vote c-button-primary">
+			<a href="/viewtopic.php?t=1&amp;view=viewpoll" class="poll_view_results">View results</a>
+			<p class="poll_total_votes">Total votes: <strong class="poll_total_vote_cnt">0</strong></p>
+		</div>
+		<p class="vote-submitted" role="status" data-message="Your vote has been cast."></p>
+		<input type="hidden" name="form_token" value="TOKEN">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

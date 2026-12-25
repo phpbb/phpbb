@@ -3,21 +3,9 @@ import {
 	activate, advance, alertBox, board, confirmBox, coreConfirm, coreException, coreMessage, expectAlert,
 	fixture, hang, html, json, networkError, scrim,
 } from './helpers';
+import { closeAlert, closedState, CONFIRM_ACTION, DELETE_URL, LINKS, PAGE, pageState, run } from './data-ajax';
 
-const PAGE = 'data-ajax.html';
-const CONFIRM_ACTION = '/mcp.php?t=1&quickmod=1&action=delete_topic&confirm_key=KEY';
-const DELETE_URL = '/mcp.php?t=1&quickmod=1&action=delete_topic';
 const TIMEOUT = 60000;
-
-/** One link per data-ajax type. menu: the button that opens its panel, which gets the focus back */
-const LINKS = [
-	{ type: 'toggle_link', url: '/viewtopic.php?t=1&watch=topic&hash=aaaa' },
-	{ type: 'alt_text', url: '/viewtopic.php?t=1&bookmark=1&hash=aaaa' },
-	{ type: 'true', url: '/viewtopic.php?t=1&bump=topic&hash=aaaa', menu: '#topic-tools-button' },
-	{ type: 'true with data-refresh', url: DELETE_URL, menu: '#quickmod-button' },
-	{ type: 'zebra', url: '/ucp.php?i=zebra&add=someone' },
-	{ type: 'notification.mark_all_read', url: '/index.php?mark_notification=all', menu: '#notification-button' },
-];
 
 /** Answers that aren't core's JSON: the link must work as a plain link */
 const UNUSABLE = [
@@ -29,34 +17,6 @@ const UNUSABLE = [
 	['a JSON error with an empty message', json({ message: '' }, 500)],
 	['a network failure', networkError()],
 ];
-
-const run = async(page, { url, menu }) => {
-	if (menu) {
-		await activate(page.locator(menu));
-	}
-	await activate(page.locator(`a[data-ajax][href="${url}"]`));
-};
-
-/** Everything a data-ajax callback may change; a failed action must leave it as it was */
-const pageState = page => page.evaluate(() => JSON.stringify([
-	document.title,
-	document.querySelector('main').innerHTML.replace(/ (aria-expanded|style)="[^"]*"/g, ''),
-	document.querySelector('.notification-list').innerHTML,
-	document.querySelector('#notification-button').innerHTML,
-]));
-
-/** The panels open and close on the way, which is not a change made by the action */
-const closedState = async(page, menu) => {
-	if (menu) {
-		await expect(page.locator(menu)).toHaveAttribute('aria-expanded', 'false');
-	}
-	return pageState(page);
-};
-
-const closeAlert = async(page) => {
-	await page.keyboard.press('Escape');
-	await expect(alertBox(page)).toHaveCount(0);
-};
 
 for (const link of LINKS) {
 	test.describe(`data-ajax ${link.type}`, () => {

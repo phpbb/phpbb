@@ -2,8 +2,8 @@
 <!--
 	The data-ajax controls of several pages on one, as Neptune's templates render them (utility
 	classes that no script reads are left out). Update it with the templates:
-	viewtopic_topic_tools.html, viewtopic_quickmod.html, memberlist_view.html,
-	notification_dropdown.html and, for #phpbb_alert, footer.html.
+	viewtopic_topic_tools.html, viewtopic_quickmod.html, memberlist_view.html
+	and notification_dropdown.html.
 -->
 <html lang="en" dir="ltr">
 <head>
@@ -17,7 +17,7 @@
 			<span data-notification-count>3</span>
 		</button>
 		<div id="notification-menu" class="dropdown notification-menu hidden" role="region" aria-label="Notifications">
-			<a href="/index.php?mark_notification=all" data-ajax="notification.mark_all_read">Mark all read</a>
+			<a href="/ucp.php?i=ucp_notifications&amp;mode=notification_list&amp;mark=all&amp;token=aaaa" data-ajax="notification.mark_all_read">Mark all read</a>
 			<ul class="notification-list">
 				<li data-notification-unread class="bg-sky-50/70 dark:bg-sky-950/25">
 					<a href="/index.php?mark_notification=1" data-real-url="/viewtopic.php?p=1"><span class="notification-title">First</span></a>
@@ -75,18 +75,7 @@
 		</div>
 	</main>
 
-	<template id="phpbb_alert" data-l-loading="Loading..." data-l-err="Error" data-l-timeout-processing-req="Request timed out.">
-		<dialog class="phpbb-alert c-alert-dialog" role="alertdialog" aria-labelledby="phpbb_alert_title" aria-describedby="phpbb_alert_text">
-			<div class="alert_box relative w-full px-6 pt-6 pb-5" tabindex="-1">
-				<button type="button" class="alert_close absolute top-2.5 end-2.5 h-8 w-8" title="Close window"><span class="sr-only">Close window</span></button>
-				<span class="alert_icon" aria-hidden="true"></span>
-				<h3 id="phpbb_alert_title" class="alert_title"></h3>
-				<p id="phpbb_alert_text" class="alert_text"></p>
-				<div class="alert_countdown" hidden></div>
-			</div>
-		</dialog>
-	</template>
-
+	<!-- footer.html -->
 	<script src="/theme.js"></script>
 </body>
 </html>

@@ -17,6 +17,18 @@ export const networkError = () => route => route.abort('failed');
 /** The request stays open until the page aborts it */
 export const hang = () => () => {};
 
+/** Hold an answer back until release() is called */
+export const later = (response) => {
+	let release;
+	const released = new Promise((resolve) => {
+		release = resolve;
+	});
+	return Object.assign(async(route) => {
+		await released;
+		await response(route);
+	}, { release });
+};
+
 /** trigger_error() for an AJAX request (msg_handler() in includes/functions.php) */
 export const coreMessage = (text, extra = {}) => json({
 	MESSAGE_TITLE: 'Information',
@@ -45,14 +57,15 @@ export const coreConfirm = (body, action) => json({
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} name File in fixtures/
- * @returns {Promise<{answer: function(...function): void, requests: object[], visits: string[]}>}
+ * @returns {Promise<{answer: function(...function): void, requests: object[], visits: string[], posts: string[]}>}
  *   answer() queues one answer per script request, requests lists those requests, and visits the
- *   pages the browser was sent to after the fixture
+ *   pages the browser was sent to after the fixture, with their form data in posts
  */
 export const board = async(page, name) => {
 	const queue = [];
 	const requests = [];
 	const visits = [];
+	const posts = [];
 	const start = ORIGIN + '/' + name;
 
 	// Runs at normal speed; advance() moves it forward
@@ -63,13 +76,14 @@ export const board = async(page, name) => {
 		const url = request.url();
 
 		if (url === start) {
-			return route.fulfill({ contentType: 'text/html', body: fixture(name) });
+			return route.fulfill({ contentType: 'text/html', body: fixture(name).replace('\t<!-- footer.html -->\n', () => fixture('footer.html')) });
 		}
 		if (url === ORIGIN + '/theme.js' || url === ORIGIN + '/stylesheet.css') {
 			return route.fulfill({ path: path.join(THEME, path.basename(url)) });
 		}
 		if (request.isNavigationRequest()) {
 			visits.push(url.slice(ORIGIN.length));
+			posts.push(request.postData() || '');
 			return route.fulfill({ contentType: 'text/html', body: '<title>Plain page</title>' });
 		}
 		if (request.resourceType() === 'fetch') {
@@ -92,6 +106,7 @@ export const board = async(page, name) => {
 		answer: (...answers) => queue.push(...answers),
 		requests,
 		visits,
+		posts,
 	};
 };
 
