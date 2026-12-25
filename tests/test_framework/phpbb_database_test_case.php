@@ -69,18 +69,20 @@ abstract class phpbb_database_test_case extends TestCase
 		else
 		{
 			$finder = new \phpbb\finder\finder(null, false, $phpbb_root_path, $phpEx);
-			$finder->core_path('phpbb/db/migration/data/');
+			$finder->core_path('phpbb/db/migration/data/')
+				->suffix('.' . $phpEx);
 			if (!empty($setup_extensions))
 			{
 				$finder->set_extensions($setup_extensions)
 					->extension_directory('/migrations');
 			}
-			$classes = $finder->get_classes();
+			$files = $finder->find();
 
-			self::$schema_file = __DIR__ . '/../tmp/' . self::get_schema_hash($classes) . '.json';
+			self::$schema_file = __DIR__ . '/../tmp/' . self::get_schema_hash($files) . '.json';
 
 			if (!file_exists(self::$schema_file))
 			{
+				$classes = $finder->get_classes_from_files($files);
 				file_put_contents(self::$schema_file, json_encode(self::generate_schema($classes)));
 			}
 
@@ -125,23 +127,22 @@ abstract class phpbb_database_test_case extends TestCase
 	 * Get hash of everything the generated schema depends on, so that the cached
 	 * schema file is regenerated whenever any of it changes
 	 *
-	 * @param array $classes Migration class names
+	 * @param array $files Migration files as returned by the finder
 	 * @return string SHA1 hash
 	 */
-	protected static function get_schema_hash(array $classes): string
+	protected static function get_schema_hash(array $files): string
 	{
 		global $phpbb_root_path, $table_prefix;
 
-		$files = [
-			$phpbb_root_path . 'phpbb/db/migration/schema_generator.php',
-			$phpbb_root_path . 'config/default/container/tables.yml',
-		];
-		foreach ($classes as $class)
+		$files = array_keys($files);
+		$paths = glob($phpbb_root_path . 'phpbb/db/migration/*.php');
+		$paths[] = $phpbb_root_path . 'config/default/container/tables.yml';
+		foreach ($files as $file)
 		{
-			$files[] = (new ReflectionClass($class))->getFileName();
+			$paths[] = $phpbb_root_path . $file;
 		}
 
-		return sha1(serialize([$table_prefix, $classes, array_map('sha1_file', $files)]));
+		return sha1(serialize([$table_prefix, $files, array_map('sha1_file', $paths)]));
 	}
 
 	public static function tearDownAfterClass(): void
