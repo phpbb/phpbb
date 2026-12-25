@@ -59,8 +59,6 @@ class phpbb_functional_viewonline_test extends phpbb_functional_test_case
 		// Log in as another user
 		self::$client->restart();
 		$this->login();
-		// PHP goes faster than DBMS, make sure session data got written to the database
-		sleep(1);
 		$crawler = self::request('GET', 'viewonline.php?sid=' . $this->sid);
 		// Make sure posting reply page is in the list
 		$this->assertStringContainsString('viewonline-test-user1', $crawler->text());
@@ -74,8 +72,6 @@ class phpbb_functional_viewonline_test extends phpbb_functional_test_case
 		// Log in as another user
 		self::$client->restart();
 		$this->login();
-		// PHP goes faster than DBMS, make sure session data got written to the database
-		sleep(1);
 		$crawler = self::request('GET', 'viewonline.php?sid=' . $this->sid);
 		// Make sure posting message page is in the list
 		$this->assertStringContainsString('viewonline-test-user1', $crawler->text());
@@ -90,8 +86,6 @@ class phpbb_functional_viewonline_test extends phpbb_functional_test_case
 		// Log in as another user
 		self::$client->restart();
 		$this->login();
-		// PHP goes faster than DBMS, make sure session data got written to the database
-		sleep(1);
 		$crawler = self::request('GET', 'viewonline.php?sid=' . $this->sid);
 		// Make sure posting message page is in the list
 		$this->assertStringContainsString('viewonline-test-user1', $crawler->text());
@@ -104,8 +98,6 @@ class phpbb_functional_viewonline_test extends phpbb_functional_test_case
 		// Log in as another user
 		self::$client->restart();
 		$this->login();
-		// PHP goes faster than DBMS, make sure session data got written to the database
-		sleep(1);
 		$crawler = self::request('GET', 'viewonline.php?sid=' . $this->sid);
 		// Make sure reading topic page is in the list
 		$this->assertStringContainsString('viewonline-test-user1', $crawler->text());
@@ -118,8 +110,6 @@ class phpbb_functional_viewonline_test extends phpbb_functional_test_case
 		// Log in as another user
 		self::$client->restart();
 		$this->login();
-		// PHP goes faster than DBMS, make sure session data got written to the database
-		sleep(1);
 		$crawler = self::request('GET', 'viewonline.php?sid=' . $this->sid);
 		// Make sure reading forum page is in the list
 		$this->assertStringContainsString('viewonline-test-user1', $crawler->text());
