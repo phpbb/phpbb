@@ -13,6 +13,7 @@
 
 namespace phpbb\notification\controller;
 
+use phpbb\auth\auth;
 use phpbb\controller\helper;
 use phpbb\db\driver\driver_interface;
 use phpbb\language\language;
@@ -35,6 +36,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class email_unsubscribe
 {
+	/** @var auth */
+	protected $auth;
+
 	/** @var driver_interface */
 	protected $db;
 
@@ -80,6 +84,7 @@ class email_unsubscribe
 	/**
 	 * Constructor
 	 *
+	 * @param auth $auth
 	 * @param driver_interface $db
 	 * @param email $email_method
 	 * @param helper $helper
@@ -95,10 +100,11 @@ class email_unsubscribe
 	 * @param string $topics_watch_table
 	 * @param string $users_table
 	 */
-	public function __construct(driver_interface $db, email $email_method, helper $helper, language $language, log_interface $log,
+	public function __construct(auth $auth, driver_interface $db, email $email_method, helper $helper, language $language, log_interface $log,
 								manager $manager, request $request, template $template, user $user, string $forums_table,
 								string $forums_watch_table, string $topics_table, string $topics_watch_table, string $users_table)
 	{
+		$this->auth = $auth;
 		$this->db = $db;
 		$this->email_method = $email_method;
 		$this->helper = $helper;
@@ -179,7 +185,7 @@ class email_unsubscribe
 		$type_label = $type_option !== null ? $this->get_type_label($type_option) : '';
 
 		$this->template->assign_vars([
-			'EMAIL_UNSUBSCRIBE_ITEM'	=> $item_title !== null ? $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_' . strtoupper($params['watch_mode']), censor_text($item_title)) : '',
+			'EMAIL_UNSUBSCRIBE_ITEM'	=> $item_title !== null ? $this->get_item_label($params['watch_mode'], $item_title) : '',
 			'EMAIL_UNSUBSCRIBE_TYPE'	=> $type_option !== null ? ($type_label !== '' ? $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_TYPE', $type_label) : $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_TYPE_GENERIC')) : '',
 			'U_EMAIL_UNSUBSCRIBE'		=> $this->helper->route('phpbb_notifications_unsubscribe', $params),
 		]);
@@ -208,7 +214,7 @@ class email_unsubscribe
 			if ($item_title !== null)
 			{
 				$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
-				$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_ITEM', [$item_title]);
+				$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id'], $item_title]);
 			}
 
 			return $this->message('EMAIL_UNSUBSCRIBE_DONE');
@@ -239,7 +245,7 @@ class email_unsubscribe
 		if ($scope === 'item' && $item_title !== null)
 		{
 			$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
-			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_ITEM', [$item_title]);
+			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id'], $item_title]);
 
 			return true;
 		}
@@ -335,7 +341,7 @@ class email_unsubscribe
 	 * @param string $mode	'topic' or 'forum'
 	 * @param int $item_id
 	 *
-	 * @return string|null Title of the item, null if the user is not watching it
+	 * @return string|null Title of the item, empty if the user can't read it, null if the user is not watching it
 	 */
 	protected function get_watched_item_title(int $user_id, string $mode, int $item_id): string|null
 	{
@@ -346,22 +352,46 @@ class email_unsubscribe
 
 		if ($mode === 'topic')
 		{
-			$sql = 'SELECT topic_title AS title
+			$sql = 'SELECT topic_title AS title, forum_id, topic_visibility
 				FROM ' . $this->topics_table . '
 				WHERE topic_id = ' . $item_id;
 		}
 		else
 		{
-			$sql = 'SELECT forum_name AS title
+			$sql = 'SELECT forum_name AS title, forum_id
 				FROM ' . $this->forums_table . '
 				WHERE forum_id = ' . $item_id;
 		}
 
 		$result = $this->db->sql_query($sql);
-		$title = $this->db->sql_fetchfield('title');
+		$row = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		return $title === false ? null : $title;
+		if (!$row)
+		{
+			return null;
+		}
+
+		$forum_id = (int) $row['forum_id'];
+		$is_visible = $mode === 'forum' || (int) $row['topic_visibility'] === ITEM_APPROVED;
+		$can_read = !empty($this->auth->acl_get_list($user_id, 'f_read', $forum_id)[$forum_id]['f_read']);
+
+		return $is_visible && $can_read ? $row['title'] : '';
+	}
+
+	/**
+	 * Get the label of the option to stop watching an item
+	 *
+	 * @param string $mode	'topic' or 'forum'
+	 * @param string $title	Title of the item, empty if the user can't read it
+	 *
+	 * @return string
+	 */
+	protected function get_item_label(string $mode, string $title): string
+	{
+		$lang_key = 'EMAIL_UNSUBSCRIBE_SCOPE_' . strtoupper($mode);
+
+		return $title !== '' ? $this->language->lang($lang_key, censor_text($title)) : $this->language->lang($lang_key . '_GENERIC');
 	}
 
 	/**

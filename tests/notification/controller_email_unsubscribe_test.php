@@ -40,6 +40,9 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 	/** @var array Language strings known to the controller, keys are returned for all others */
 	protected $lang_strings = [];
 
+	/** @var int[] Users with permission to read the forum */
+	protected $readers = [2, 3, 4];
+
 	/** @var array Log entries added by the controller */
 	protected $log_entries = [];
 
@@ -130,7 +133,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 
 		$language = $this->createMock(\phpbb\language\language::class);
 		$language->method('is_set')->willReturnCallback(fn ($key) => isset($this->lang_strings[$key]));
-		$language->method('lang')->willReturnCallback(fn ($key) => $this->lang_strings[$key] ?? $key);
+		$language->method('lang')->willReturnCallback(fn ($key, ...$args) => $this->lang_strings[$key] ?? implode(': ', [$key, ...$args]));
 
 		$log = $this->createMock(\phpbb\log\log_interface::class);
 		$log->method('add')->willReturnCallback(function ($mode, $user_id, $ip, $operation, $time, $data) {
@@ -146,7 +149,13 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 			return $template;
 		});
 
+		$auth = $this->createMock(\phpbb\auth\auth::class);
+		$auth->method('acl_get_list')->willReturnCallback(function ($user_id, $option, $forum_id) {
+			return in_array($user_id, $this->readers, true) ? [$forum_id => [$option => [$user_id]]] : [];
+		});
+
 		$controller = new email_unsubscribe(
+			$auth,
 			$this->db,
 			$this->email_method,
 			$helper,
@@ -339,6 +348,61 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame(0, $this->get_notify(2, 'notification.type.post'));
 		$this->assertSame(1, $this->get_notify(2, 'moderation_queue'));
 		$this->assertSame(1, $this->get_watch_status('phpbb_topics_watch', 'topic_id', 2));
+	}
+
+	public static function item_label_data(): array
+	{
+		return [
+			'readable topic'	=> ['notification.type.post', 'topic', [2], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC: Topic title'],
+			'unreadable topic'	=> ['notification.type.post', 'topic', [3], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
+			'deleted topic'		=> ['notification.type.post', 'topic', [2], ITEM_DELETED, 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
+			'readable forum'	=> ['notification.type.forum', 'forum', [2], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM: Forum title'],
+			'unreadable forum'	=> ['notification.type.forum', 'forum', [3], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM_GENERIC'],
+		];
+	}
+
+	#[DataProvider('item_label_data')]
+	public function test_item_title_needs_read_permission(string $type, string $mode, array $readers, int $visibility, string $expected): void
+	{
+		global $cache, $user;
+
+		// Needed to censor the title
+		$cache = new phpbb_mock_cache();
+		$user = new phpbb_mock_user();
+		$user->optionset('viewcensors', true);
+
+		$this->readers = $readers;
+		$this->db->sql_query('UPDATE phpbb_topics SET topic_visibility = ' . $visibility . ' WHERE topic_id = 1');
+
+		$this->handle(2, $type, $mode);
+
+		$this->assertSame($expected, $this->template_vars['EMAIL_UNSUBSCRIBE_ITEM']);
+	}
+
+	public static function item_log_data(): array
+	{
+		$one_click = ['List-Unsubscribe' => 'One-Click'];
+		$page = ['unsubscribe' => 'Unsubscribe', 'scope' => 'item'];
+
+		return [
+			'readable topic, one-click'		=> ['notification.type.post', 'topic', [2], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', 'Topic title'],
+			'readable topic, page'			=> ['notification.type.post', 'topic', [2], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', 'Topic title'],
+			'unreadable topic, one-click'	=> ['notification.type.post', 'topic', [], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', ''],
+			'unreadable topic, page'		=> ['notification.type.post', 'topic', [], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', ''],
+			'readable forum, one-click'		=> ['notification.type.forum', 'forum', [2], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_FORUM', 'Forum title'],
+			'unreadable forum, page'		=> ['notification.type.forum', 'forum', [], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_FORUM', ''],
+		];
+	}
+
+	#[DataProvider('item_log_data')]
+	public function test_unsubscribe_item_logs_id_and_readable_title(string $type, string $mode, array $readers, array $post, string $operation, string $title): void
+	{
+		$this->readers = $readers;
+
+		$this->handle(2, $type, $mode, 1, $post);
+
+		$this->assertFalse($this->get_watch_status('phpbb_' . $mode . 's_watch', $mode . '_id', 2));
+		$this->assertSame([[$operation, ['reportee_id' => 2, 1, $title]]], $this->log_entries);
 	}
 
 	public static function type_log_data(): array

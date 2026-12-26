@@ -28,10 +28,12 @@
 		<column>topic_id</column>
 		<column>forum_id</column>
 		<column>topic_title</column>
+		<column>topic_visibility</column>
 		<row>
 			<value>1</value>
 			<value>1</value>
 			<value>Topic title</value>
+			<value>1</value>
 		</row>
 	</table>
 	<table name="phpbb_topics_watch">

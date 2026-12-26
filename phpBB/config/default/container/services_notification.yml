@@ -263,6 +263,7 @@ services:
     notification.controller.email_unsubscribe:
         class: phpbb\notification\controller\email_unsubscribe
         arguments:
+            - '@auth'
             - '@dbal.conn'
             - '@notification.method.email'
             - '@controller.helper'
