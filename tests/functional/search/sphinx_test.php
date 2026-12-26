@@ -18,6 +18,8 @@ require_once __DIR__ . '/base.php';
 */
 class phpbb_functional_search_sphinx_test extends phpbb_functional_search_base
 {
+	private const SPHINX_CONF = '/etc/sphinxsearch/sphinx.conf';
+
 	protected $search_backend = '\phpbb\search\fulltext_sphinx';
 	private static $sphinx_ready;
 
@@ -32,13 +34,11 @@ class phpbb_functional_search_sphinx_test extends phpbb_functional_search_base
 		if (self::$sphinx_ready === null)
 		{
 			$sphinx_id = self::$config['fulltext_sphinx_id'] ?? 'gokw5rvjvvxp8kgj';
-			$conf_path = is_readable('/etc/sphinxsearch/sphinx.conf')
-				? '/etc/sphinxsearch/sphinx.conf'
-				: (is_readable('/etc/sphinx/sphinx.conf') ? '/etc/sphinx/sphinx.conf' : '');
 
-			self::$sphinx_ready = $conf_path !== ''
-				&& (is_executable('/usr/bin/searchd') || is_executable('/usr/local/bin/searchd'))
-				&& strpos((string) file_get_contents($conf_path), 'index_phpbb_' . $sphinx_id . '_main') !== false;
+			self::$sphinx_ready = is_readable(self::SPHINX_CONF)
+				&& is_executable('/usr/bin/searchd')
+				&& is_executable('/usr/bin/indexer')
+				&& strpos((string) file_get_contents(self::SPHINX_CONF), 'index_phpbb_' . $sphinx_id . '_main') !== false;
 		}
 
 		if (!self::$sphinx_ready)
@@ -58,8 +58,12 @@ class phpbb_functional_search_sphinx_test extends phpbb_functional_search_base
 			$output = [];
 			$retval = null;
 
-			// Rotate index in-place if searchd is running, otherwise build index and start searchd
-			exec('sudo -S sh -c "if pidof searchd >/dev/null; then indexer --all --rotate; else indexer --all && service sphinxsearch start; fi" 2>&1', $output, $retval);
+			// Stop sphinxsearch if running, rebuild index, and start sphinxsearch with the updated index
+			$cmd = sprintf(
+				'service sphinxsearch stop || true; /usr/bin/indexer --config %s --all && service sphinxsearch start',
+				escapeshellarg(self::SPHINX_CONF)
+			);
+			exec('sudo -S sh -c ' . escapeshellarg($cmd) . ' 2>&1', $output, $retval);
 			$this->assertSame(0, $retval, "Sphinx index build/start failed:\n" . implode("\n", $output));
 		}
 	}
