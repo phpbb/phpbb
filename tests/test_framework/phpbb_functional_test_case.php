@@ -1778,8 +1778,10 @@ class phpbb_functional_test_case extends phpbb_test_case
 		$driver_helper = new \phpbb\passwords\driver\helper($config);
 
 		$passwords_drivers = array(
-			'passwords.driver.bcrypt_2y'	=> new \phpbb\passwords\driver\bcrypt_2y($config, $driver_helper),
-			'passwords.driver.bcrypt'		=> new \phpbb\passwords\driver\bcrypt($config, $driver_helper),
+			'passwords.driver.argon2id'		=> new \phpbb\passwords\driver\argon2id($config, $driver_helper, 64, 1, 1),
+			'passwords.driver.argon2i'		=> new \phpbb\passwords\driver\argon2i($config, $driver_helper, 64, 1, 1),
+			'passwords.driver.bcrypt_2y'	=> new \phpbb\passwords\driver\bcrypt_2y($config, $driver_helper, 4),
+			'passwords.driver.bcrypt'		=> new \phpbb\passwords\driver\bcrypt($config, $driver_helper, 4),
 			'passwords.driver.salted_md5'	=> new \phpbb\passwords\driver\salted_md5($config, $driver_helper),
 			'passwords.driver.phpass'		=> new \phpbb\passwords\driver\phpass($config, $driver_helper),
 		);

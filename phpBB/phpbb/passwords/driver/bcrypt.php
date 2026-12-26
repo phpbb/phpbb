@@ -31,8 +31,8 @@ class bcrypt extends base
 	{
 		parent::__construct($config, $helper);
 
-		// Don't allow cost factor to be below default setting
-		$this->cost_factor = max(10, $cost_factor);
+		// Ensure cost factor meets minimum valid Blowfish cost (4)
+		$this->cost_factor = max(4, (int) $cost_factor);
 	}
 
 	/**
@@ -76,7 +76,7 @@ class bcrypt extends base
 
 		if ($salt == '')
 		{
-			$salt = $prefix . $this->cost_factor . '$' . $this->get_random_salt();
+			$salt = $prefix . sprintf('%02d', $this->cost_factor) . '$' . $this->get_random_salt();
 		}
 
 		$hash = crypt($password, $salt);
