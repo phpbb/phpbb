@@ -67,15 +67,27 @@ class phpbb_search_sphinx_test extends phpbb_test_case
 	public static function data_split_keywords(): array
 	{
 		return [
-			['fooo baar', 'all', true, '+fooo +baar '],
-			['fooo baar', 'any', true, 'fooo baar '],
-			['barsearch-testing', 'all', true, '+barsearch +testing '],
-			['barsearch - testing', 'all', true, '+barsearch +testing '],
-			['barsearch -testing', 'all', true, '+barsearch -testing '],
-			['loremipsumdedo -', 'all', true, '+loremipsumdedo '],
-			['fooo |baar NOT baaz', 'all', true, '+fooo baar -baaz '],
-			['"exact phrase" -excluded', 'all', true, '+&quot;exact +phrase&quot; -excluded '],
+			['fooo baar', 'all', true, 'fooo baar'],
+			['fooo baar', 'any', true, 'fooo baar'],
+			['+fooo -baar |baaz', 'any', true, 'fooo baar baaz'],
+			['fooo OR baar', 'all', true, 'fooo | baar'],
+			['fooo |baar NOT baaz', 'all', true, 'fooo |baar -baaz'],
+			['barsearch-testing', 'all', true, 'barsearch-testing'],
+			['barsearch - testing', 'all', true, 'barsearch testing'],
+			['barsearch -testing', 'all', true, 'barsearch -testing'],
+			['loremipsumdedo -', 'all', true, 'loremipsumdedo'],
+			['"exact phrase" -excluded', 'all', true, '&quot;exact phrase&quot; -excluded'],
+			['"hello world"~10', 'all', true, '&quot;hello world&quot;~10'],
+			['"the world is a wonderful place"/3', 'all', true, '&quot;the world is a wonderful place&quot;/3'],
+			['aaa << bbb << ccc', 'all', true, 'aaa << bbb << ccc'],
+			['=cats =&quot;exact phrase&quot;', 'all', true, '=cats =&quot;exact phrase&quot;'],
+			['AT&amp;T P &amp; L $100 100% @user #tag', 'all', true, 'AT&amp;T P &amp; L $100 100% @user #tag'],
+			['| fooo || baar |', 'all', true, 'fooo | baar'],
+			['fooo - ()', 'all', true, 'fooo'],
 			['   -   ', 'all', false, ''],
+			['   +   ', 'all', false, ''],
+			['   |   ', 'all', false, ''],
+			['""', 'all', false, ''],
 			['', 'all', false, ''],
 		];
 	}
@@ -85,6 +97,59 @@ class phpbb_search_sphinx_test extends phpbb_test_case
 	{
 		$this->assertSame($expected_result, $this->search->split_keywords($keywords, $terms));
 		$this->assertSame($expected_query, $this->search->get_search_query());
+	}
+
+	public static function data_keyword_search_query(): array
+	{
+		return [
+			['fooo OR baar', 'all', 'fooo | baar'],
+			['fooo |baar NOT baaz', 'all', 'fooo |baar -baaz'],
+			['barsearch-testing', 'all', '("barsearch testing"|barsearchtesting*)'],
+			['barsearch - testing', 'all', 'barsearch testing'],
+			['barsearch -testing', 'all', 'barsearch -testing'],
+			['loremipsumdedo -', 'all', 'loremipsumdedo'],
+			['"hello world"~10', 'all', '"hello world"~10'],
+			['"the world is a wonderful place"/3', 'all', '"the world is a wonderful place"/3'],
+			['aaa << bbb << ccc', 'all', 'aaa << bbb << ccc'],
+			['=cats =&quot;exact phrase&quot;', 'all', '=cats ="exact phrase"'],
+			['AT&amp;T P &amp; L $100 100% @user #tag', 'all', 'AT&T P & L \$100 100% \@user #tag'],
+		];
+	}
+
+	#[DataProvider('data_keyword_search_query')]
+	public function test_keyword_search_preserves_sphinx_syntax(string $keywords, string $terms, string $expected_sphinx_query): void
+	{
+		$sphinx_client = $this->createMock(\SphinxClient::class);
+		$sphinx_client->expects($this->once())
+			->method('Query')
+			->with($expected_sphinx_query, 'index_phpbb_saw9zf2fdhp1goue_delta;index_phpbb_saw9zf2fdhp1goue_main')
+			->willReturn(['total_found' => 0]);
+		$sphinx_client->method('GetLastError')->willReturn('');
+
+		$reflection = new \ReflectionProperty($this->search, 'sphinx');
+		$reflection->setValue($this->search, $sphinx_client);
+
+		$this->assertTrue($this->search->split_keywords($keywords, $terms));
+
+		$id_ary = [];
+		$start = 0;
+		$this->assertFalse($this->search->keyword_search(
+			'posts',
+			'all',
+			$terms,
+			[],
+			't',
+			'd',
+			'0',
+			[],
+			'',
+			0,
+			[],
+			'',
+			$id_ary,
+			$start,
+			10
+		));
 	}
 
 	public function test_create_index_with_default_db_tools_prefix(): void
