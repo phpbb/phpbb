@@ -108,7 +108,7 @@ test.describe('alert', () => {
 
 	test('falls back to the browser\'s alert without its template', async({ page }) => {
 		await start(page);
-		// Not a real dialog: WebKit can hang when its page closes right after one
+		// Not a real dialog, which would block the page
 		const messages = await page.evaluate(() => {
 			const said = [];
 			window.alert = text => said.push(text);

@@ -93,7 +93,7 @@ test.describe('data-confirm', () => {
 
 	test('uses the browser\'s confirm without its template', async({ page }) => {
 		const { visits } = await board(page, PAGE);
-		// Not a real dialog: WebKit can hang when its page closes after one
+		// Not a real dialog, which would block the page
 		const answer = accept => page.evaluate((value) => {
 			document.getElementById('phpbb_confirm')?.remove();
 			window.questions = [];

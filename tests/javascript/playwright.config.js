@@ -10,6 +10,10 @@ export default defineConfig({
 	outputDir: path.join(__dirname, '..', 'tmp', 'playwright'),
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
+	// Once in a few thousand tests, Firefox or WebKit gets stuck closing the page of a test that is done
+	// ("Tearing down "context" exceeded the test timeout"). A retry starts a new browser, and the
+	// report lists the test as flaky.
+	retries: 1,
 	reporter: 'list',
 	use: {
 		contextOptions: { reducedMotion: 'reduce' },
