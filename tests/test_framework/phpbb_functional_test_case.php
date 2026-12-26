@@ -1872,43 +1872,28 @@ class phpbb_functional_test_case extends phpbb_test_case
 	}
 
 	/**
+	 * Update a board configuration value directly in the database for test setup/teardown
+	 *
+	 * @param string $config_name Configuration key
+	 * @param string|int $config_value Configuration value
+	 */
+	protected function set_config_value(string $config_name, string|int $config_value): void
+	{
+		$db = $this->get_db();
+		$sql = 'UPDATE ' . CONFIG_TABLE . "
+			SET config_value = '" . $db->sql_escape((string) $config_value) . "'
+			WHERE config_name = '" . $db->sql_escape($config_name) . "'";
+		$db->sql_query($sql);
+
+		$this->purge_data_cache(['data_global*']);
+	}
+
+	/**
 	 * Posting flood control
 	 */
 	protected function set_flood_interval($flood_interval)
 	{
-		$relogin_back = false;
-		$logged_in_username = $this->get_logged_in_user();
-		if ($logged_in_username && $logged_in_username !== 'admin')
-		{
-			$this->logout();
-			$relogin_back = true;
-		}
-
-		if (!$logged_in_username || $relogin_back)
-		{
-			$this->login();
-			$this->admin_login();
-		}
-
-		$this->add_lang('acp/common');
-		$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=post&sid=' . $this->sid);
-		$form = $crawler->selectButton('submit')->form([
-			'config[flood_interval]'	=> $flood_interval,
-		]);
-		$crawler = self::submit($form);
-		$this->assertContainsLang('CONFIG_UPDATED', $crawler->text());
-
-		// Get logged out back or get logged in in user back if needed
-		if (!$logged_in_username)
-		{
-			$this->logout();
-		}
-
-		if ($relogin_back)
-		{
-			$this->logout();
-			$this->login($logged_in_username);
-		}
+		$this->set_config_value('flood_interval', (int) $flood_interval);
 	}
 
 	/**
