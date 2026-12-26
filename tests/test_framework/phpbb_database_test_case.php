@@ -27,6 +27,9 @@ abstract class phpbb_database_test_case extends TestCase
 	/** @var string|null Cached core migration schema file path */
 	private static $core_schema_file;
 
+	/** @var PHPUnit\DbUnit\Operation\Operation|null */
+	private static $setup_operation;
+
 	private $db_connections = [];
 
 	protected $test_case_helpers;
@@ -194,7 +197,7 @@ abstract class phpbb_database_test_case extends TestCase
 			'PHP_Token_Stream' => ['customTokens'],
 			'PHP_Token_Stream_CachingFactory' => ['cache'],
 
-			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns', 'core_schema_file'],
+			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns', 'core_schema_file', 'setup_operation'],
 		]);
 
 		// Resynchronise tables if a fixture was loaded
@@ -382,6 +385,16 @@ abstract class phpbb_database_test_case extends TestCase
 		}
 
 		return self::$connection_manager;
+	}
+
+	protected function getSetUpOperation()
+	{
+		if (self::$setup_operation === null)
+		{
+			self::$setup_operation = new phpbb_dbunit_clean_insert_operation();
+		}
+
+		return self::$setup_operation;
 	}
 
 	public function getConnection()
