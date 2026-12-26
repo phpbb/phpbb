@@ -266,6 +266,7 @@ jobs:
             - name: Run functional tests
               env:
                   DB: ${{steps.database-type.outputs.db}}
+                  PHPBB_TEST_SPHINX: ${{ matrix.SPHINX == 1 && '1' || '0' }}
               if: ${{ matrix.SLOWTESTS != 1 && matrix.NOTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) }}
               run: |
                   phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Functional Tests' --display-all-issues --stop-on-error
