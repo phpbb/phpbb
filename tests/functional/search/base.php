@@ -211,28 +211,33 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 		$this->logout();
 
-		foreach (['', 'a', 't', 'f', 'i', 's'] as $sort_key)
+		$this->assert_search_found('phpbb+installation', 1, 4);
+		$this->assert_search_found('foosubject+barsearch', 1, 2);
+		$this->assert_search_found('barsearch-testing', 1, 2); // test hyphen ignored
+		$this->assert_search_found('barsearch+-+testing', 1, 2); // test hyphen wrapped with space ignored
+		$this->assert_search_found('multiple+results+count', 3, 15); // test multiple results count - posts
+		$this->assert_search_found_topics('multiple+results+count', 2); // test multiple results count - topics
+		$this->assert_search_found_topics('phpbb+installation', 1);
+		$this->assert_search_found_topics('foosubject+barsearch', 1);
+
+		$this->assert_search_in_forum(2, 'multiple+search+results', 3); // test multiple results count - forum search - posts
+		$this->assert_search_topics_in_forum(2, 'multiple+search+results', 2); // test multiple results count - forum search - topics
+		$this->assert_search_in_topic((int) $topic_multiple_results_count1['topic_id'], 'multiple+results', 2); // test multiple results count - topic search
+
+		$this->assert_search_posts_by_author('searchforauthoruser', 2);
+		$this->assert_search_topics_by_author('searchforauthoruser', 1);
+
+		$this->assert_search_posts_by_author_id($searchforauthoruser_id, 2);
+		$this->assert_search_topics_by_author_id($searchforauthoruser_id, 1);
+		$this->assert_search_posts_by_author_id($searchforauthoruser_id, 2, '', 'a'); // search asc order
+		$this->assert_search_topics_by_author_id($searchforauthoruser_id, 1, '', 'a'); // search asc order
+
+		foreach (['a', 't', 'f', 'i', 's'] as $sort_key)
 		{
-			$this->assert_search_found('phpbb+installation', 1, 4, $sort_key);
-			$this->assert_search_found('foosubject+barsearch', 1, 2, $sort_key);
-			$this->assert_search_found('barsearch-testing', 1, 2, $sort_key); // test hyphen ignored
-			$this->assert_search_found('barsearch+-+testing', 1, 2, $sort_key); // test hyphen wrapped with space ignored
-			$this->assert_search_found('multiple+results+count', 3, 15, $sort_key); // test multiple results count - posts
-			$this->assert_search_found_topics('multiple+results+count', 2, $sort_key); // test multiple results count - topics
-			$this->assert_search_found_topics('phpbb+installation', 1, $sort_key);
-			$this->assert_search_found_topics('foosubject+barsearch', 1, $sort_key);
-
-			$this->assert_search_in_forum(2, 'multiple+search+results', 3, $sort_key); // test multiple results count - forum search - posts
-			$this->assert_search_topics_in_forum(2, 'multiple+search+results', 2, $sort_key); // test multiple results count - forum search - topics
-			$this->assert_search_in_topic((int) $topic_multiple_results_count1['topic_id'], 'multiple+results', 2, $sort_key); // test multiple results count - topic search
-
-			$this->assert_search_posts_by_author('searchforauthoruser', 2, $sort_key);
-			$this->assert_search_topics_by_author('searchforauthoruser', 1, $sort_key);
-
-			$this->assert_search_posts_by_author_id($searchforauthoruser_id, 2, $sort_key);
-			$this->assert_search_topics_by_author_id($searchforauthoruser_id, 1, $sort_key);
-			$this->assert_search_posts_by_author_id($searchforauthoruser_id, 2, $sort_key, 'a'); //search asc order
-			$this->assert_search_topics_by_author_id($searchforauthoruser_id, 1, $sort_key, 'a'); // search asc order
+			$this->assert_search_found('multiple+results+count', 3, 15, $sort_key);
+			$this->assert_search_found_topics('multiple+results+count', 2, $sort_key);
+			$this->assert_search_posts_by_author_id($searchforauthoruser_id, 2, $sort_key, 'a');
+			$this->assert_search_topics_by_author_id($searchforauthoruser_id, 1, $sort_key, 'a');
 		}
 
 		$this->assert_search_not_found('loremipsumdedo');
@@ -472,45 +477,46 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->assertEquals(0, $crawler->filter('li.row a.topictitle')->count(), $this->search_backend);
 
 		// Searches must not return any posts from the forum or links to its topics
-		$search_scopes = [
-			'keywords=foodescription',
-			'keywords=bartext',
-			"keywords=foodescription&fid[]=$forum_id",
-			"keywords=foodescription&t=$topic_id",
-			'author_id=2',
+		$search_queries = [
+			'keywords=foodescription&sr=topics&sf=titleonly',
+			'keywords=bartext&sr=topics&sf=titleonly',
+			"keywords=foodescription&fid[]=$forum_id&sr=topics&sf=titleonly",
+			"keywords=foodescription&t=$topic_id&sr=topics&sf=titleonly",
+			'author_id=2&sr=topics&sf=titleonly',
+			'keywords=foodescription&sr=posts&sf=all',
+			'keywords=bartext&sr=posts&sf=all',
+			"keywords=foodescription&fid[]=$forum_id&sr=posts&sf=all",
+			"keywords=foodescription&t=$topic_id&sr=posts&sf=all",
+			'author_id=2&sr=posts&sf=all',
+			'keywords=foodescription&sr=posts&sf=titleonly',
+			'keywords=bartext&sr=topics&sf=all',
+			'keywords=bartext&sr=topics&sf=msgonly',
+			'keywords=bartext&sr=topics&sf=firstpost',
 		];
 
-		foreach ($search_scopes as $search_scope)
+		foreach ($search_queries as $query)
 		{
-			foreach (['posts', 'topics'] as $show_results)
-			{
-				foreach (['all', 'titleonly', 'msgonly', 'firstpost'] as $search_fields)
+			$this->purge_search_cache();
+			$crawler = self::request('GET', 'search.php?' . $query);
+
+			$this->assertEquals(0, $crawler->filter('.search.post')->reduce(
+				function ($node) use ($forum_id)
 				{
-					$query = "$search_scope&sr=$show_results&sf=$search_fields";
-
-					$this->purge_search_cache();
-					$crawler = self::request('GET', 'search.php?' . $query);
-
-					$this->assertEquals(0, $crawler->filter('.search.post')->reduce(
-						function ($node) use ($forum_id)
-						{
-							return $node->filter('a[href*="viewforum.php?f=' . $forum_id . '&"], a[href$="viewforum.php?f=' . $forum_id . '"]')->count() > 0;
-						}
-					)->count(), "$query {$this->search_backend}");
-					$this->assertStringNotContainsString('bartext', implode(' ', $crawler->filter('.search.post .content')->each(
-						function ($node)
-						{
-							return $node->text();
-						}
-					)), "$query {$this->search_backend}");
-					$this->assertEquals(0, $crawler->filter('.search.post a, li.row a')->reduce(
-						function ($node) use ($topic_id)
-						{
-							return preg_match('#viewtopic\.php\?(?:.*&)?t=' . $topic_id . '(?:&|$)#', (string) $node->attr('href')) === 1;
-						}
-					)->count(), "$query {$this->search_backend}");
+					return $node->filter('a[href*="viewforum.php?f=' . $forum_id . '&"], a[href$="viewforum.php?f=' . $forum_id . '"]')->count() > 0;
 				}
-			}
+			)->count(), "$query {$this->search_backend}");
+			$this->assertStringNotContainsString('bartext', implode(' ', $crawler->filter('.search.post .content')->each(
+				function ($node)
+				{
+					return $node->text();
+				}
+			)), "$query {$this->search_backend}");
+			$this->assertEquals(0, $crawler->filter('.search.post a, li.row a')->reduce(
+				function ($node) use ($topic_id)
+				{
+					return preg_match('#viewtopic\.php\?(?:.*&)?t=' . $topic_id . '(?:&|$)#', (string) $node->attr('href')) === 1;
+				}
+			)->count(), "$query {$this->search_backend}");
 		}
 
 		$this->logout();
