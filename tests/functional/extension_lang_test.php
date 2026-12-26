@@ -14,7 +14,7 @@
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('functional')]
-class phpbb_functional_extension_global_lang_test extends phpbb_functional_test_case
+class phpbb_functional_extension_lang_test extends phpbb_functional_test_case
 {
 	private static $helper;
 
@@ -22,39 +22,22 @@ class phpbb_functional_extension_global_lang_test extends phpbb_functional_test_
 		'./',
 	);
 
-	static public function setUpBeforeClass(): void
+	public static function setUpBeforeClass(): void
 	{
 		parent::setUpBeforeClass();
 
 		self::$helper = new phpbb_test_case_helpers(__CLASS__);
 		self::$helper->copy_ext_fixtures(__DIR__ . '/fixtures/ext/', self::$fixtures);
+
+		self::install_ext('foo/bar');
 	}
 
-	static public function tearDownAfterClass(): void
+	public static function tearDownAfterClass(): void
 	{
 		parent::tearDownAfterClass();
 
+		self::uninstall_ext('foo/bar');
 		self::$helper->restore_original_ext_dir();
-	}
-
-	protected function setUp(): void
-	{
-		parent::setUp();
-
-		$this->get_db();
-		$this->purge_cache();
-	}
-
-	protected function tearDown(): void
-	{
-		$this->uninstall_ext('foo/bar');
-
-		parent::tearDown();
-	}
-
-	protected static function setup_extensions()
-	{
-		return ['foo/bar'];
 	}
 
 	public function test_load_extension_lang_globally()
@@ -67,5 +50,27 @@ class phpbb_functional_extension_global_lang_test extends phpbb_functional_test_
 
 		// language from ext/foo/bar/language/en/foo_global.php
 		$this->assertStringContainsString('Overwritten by foo', $crawler->filter('.skiplink')->text());
+	}
+
+	public function test_auto_include_permission_lang_from_extensions()
+	{
+		$this->login();
+		$this->admin_login();
+		$this->add_lang('acp/permissions');
+
+		// User permissions
+		$crawler = self::request('GET', 'adm/index.php?i=acp_permissions&icat=16&mode=setting_user_global&sid=' . $this->sid);
+
+		// Select admin
+		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
+		$data = array('username[0]' => 'admin');
+		$form->setValues($data);
+		$crawler = self::submit($form);
+
+		// language from language/en/acp/permissions_phpbb.php
+		$this->assertStringContainsString('Can attach files', $crawler->filter('body')->text());
+
+		// language from ext/foo/bar/language/en/permissions_foo.php
+		$this->assertStringContainsString('Can view foobar', $crawler->filter('body')->text());
 	}
 }

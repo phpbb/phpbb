@@ -42,14 +42,6 @@ class phpbb_functional_extension_template_event_order_test extends phpbb_functio
 		self::$helper->restore_original_ext_dir();
 	}
 
-	protected function setUp(): void
-	{
-		parent::setUp();
-
-		$this->purge_cache();
-	}
-
-
 	/**
 	 * Check extensions template event listener prioritizing
 	 */
@@ -65,14 +57,18 @@ class phpbb_functional_extension_template_event_order_test extends phpbb_functio
 		$this->assertStringContainsString('FOO_BAR_QUICK_LINK', $quick_links_menu->filter('li')->eq($quick_links_menu_nodes_count - 3)->filter('span')->text());
 
 		// Change template events order to default, put foo/bar event before foo/foo one
-		$this->disable_ext('foo/bar');
-		$this->disable_ext('foo/foo');
-
 		$this->assertTrue(copy(__DIR__ . '/fixtures/ext/foo/bar/event/template_event_order_higher.php', $phpbb_root_path . 'ext/foo/bar/event/template_event_order.php'));
 		$this->assertTrue(copy(__DIR__ . '/fixtures/ext/foo/foo/event/template_event_order_lower.php', $phpbb_root_path . 'ext/foo/foo/event/template_event_order.php'));
 
-		$this->install_ext('foo/bar');
-		$this->install_ext('foo/foo');
+		// Purge board cache and PHP-FPM OPcache once via ACP without disabling/re-enabling both extensions
+		$this->login();
+		$this->admin_login();
+		$crawler = self::request('GET', 'adm/index.php?i=acp_main&mode=main&sid=' . $this->sid);
+		$form = $crawler->filter('#action_purge_cache_form')->form();
+		$crawler = self::submit($form);
+		$form = $crawler->selectButton($this->lang('YES'))->form();
+		self::submit($form);
+		$this->logout();
 
 		$crawler = self::request('GET', 'index.php');
 		$quick_links_menu = $crawler->filter('ul[role="menu"]')->eq(0);
