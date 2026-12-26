@@ -38,8 +38,8 @@
 							</button>
 						</div>
 						<div class="shrink-0 flex flex-wrap gap-2">
-							<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" aria-describedby="webpush_explain" class="button c-button-primary" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
-							<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_UNSUBSCRIBE') }}" class="button c-button-secondary hidden">
+							<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" aria-describedby="webpush_explain" class="button c-button-primary c-button-wrap" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
+							<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" value="{{ lang('NOTIFY_WEBPUSH_UNSUBSCRIBE') }}" class="button c-button-secondary c-button-wrap hidden">
 						</div>
 					</div>
 
@@ -58,7 +58,7 @@
 						<div id="test_webpush_failed" class="hidden mt-4 rounded-lg bg-red-50 dark:bg-red-500/10 p-3">
 							<div class="flex flex-col sm:flex-row sm:items-center gap-3">
 								<p class="flex flex-1 items-start gap-1.5 text-red-800 dark:text-red-200">{{ Icon('font', 'circle-exclamation', '', true, 'w-3 h-3 mt-0.5 shrink-0') }}<span data-test-message></span></p>
-								<button type="button" id="resubscribe_webpush" class="c-button-primary hidden shrink-0">{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE_AGAIN') }}</button>
+								<button type="button" id="resubscribe_webpush" class="c-button-primary c-button-wrap hidden sm:shrink-0">{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE_AGAIN') }}</button>
 							</div>
 						</div>
 					</div>

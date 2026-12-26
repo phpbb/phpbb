@@ -71,7 +71,7 @@
 
 		{% if loops.to_recipient or loops.bcc_recipient %}
 			{#- Two columns only when both lists exist; a lone To list takes the full width instead of wrapping at half of it -#}
-			<div class="grid gap-5{% if loops.to_recipient and loops.bcc_recipient %} sm:grid-cols-2{% endif %}">
+			<div class="grid grid-cols-1 gap-5{% if loops.to_recipient and loops.bcc_recipient %} sm:grid-cols-2{% endif %}">
 				{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST, 'recipients-to') }}{% endif %}
 				{% if loops.bcc_recipient %}{{ recipient_list(loops.bcc_recipient, lang('BCC') ~ lang('COLON'), S_EDIT_POST, 'recipients-bcc') }}{% endif %}
 			</div>

@@ -135,7 +135,7 @@
 					    colour swatch and is not used -#}
 					<ul class="px-3 flex flex-wrap md:flex-col md:items-start gap-1.5">
 						{% for pm_colour_info in loops.pm_colour_info %}
-							<li class="pm-legend">{% include 'ucp_pm_tag.html' with {pm_class: pm_colour_info.CLASS, pm_label: pm_colour_info.LANG} %}</li>
+							<li class="pm-legend [&>.pm-tag]:whitespace-normal">{% include 'ucp_pm_tag.html' with {pm_class: pm_colour_info.CLASS, pm_label: pm_colour_info.LANG} %}</li>
 						{% endfor %}
 					</ul>
 				</div>

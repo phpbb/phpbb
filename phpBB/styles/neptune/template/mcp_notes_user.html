@@ -30,9 +30,9 @@
 		<section class="space-y-4">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h3 class="{{ section_title }}">{{ lang('FEEDBACK') }}</h3>
-				<div class="flex items-center gap-2">
+				<div class="flex min-w-0 flex-wrap items-center gap-2">
 					<label for="notes_keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-					<input type="search" name="keywords" id="notes_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 max-w-[60vw]" data-enter-click="#notes_filter" />
+					<input type="search" name="keywords" id="notes_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 min-w-0 flex-1 basis-32 max-w-56" data-enter-click="#notes_filter" />
 					<button type="submit" name="filter" id="notes_filter" value="{{ lang('SEARCH') }}" class="c-button-secondary">{{ lang('SEARCH') }}</button>
 				</div>
 			</div>

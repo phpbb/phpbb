@@ -899,6 +899,14 @@
 	}
 
 	/**
+	 * For a long label: it wraps instead of running off a narrow screen at large text sizes,
+	 * and the button grows with it. Same height as before while the label fits on one line.
+	 */
+	.c-button-wrap {
+		@apply h-auto min-h-10 max-w-full py-1 whitespace-normal [@media(pointer:coarse)]:h-auto [@media(pointer:coarse)]:min-h-11;
+	}
+
+	/**
 	 * BBCode output: posts, PMs, previews, signatures, forum rules and forum descriptions.
 	 * bbcode.html covers quote, code, list, url and attachment; other tags come from core's
 	 * defaults, so their look lives here, since preflight strips it.

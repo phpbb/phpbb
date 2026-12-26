@@ -15,10 +15,10 @@
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
 
-			<div class="forum-selection flex items-center gap-2">
+			<div class="forum-selection flex min-w-0 flex-wrap items-center gap-2">
 				<label for="fo" class="sr-only">{{ lang('FORUM') }}</label>
 				<span class="text-slate-400 dark:text-slate-500" aria-hidden="true">{{ Icon('font', 'filter', '', true, 'w-3.5 h-3.5') }}</span>
-				<select name="f" id="fo" class="c-select w-56 max-w-[60vw]">{{ S_FORUM_OPTIONS }}</select>
+				<select name="f" id="fo" class="c-select w-56 min-w-0 flex-1 basis-20 max-w-56">{{ S_FORUM_OPTIONS }}</select>
 				<button type="submit" name="sort" value="{{ lang('GO') }}" class="c-button-secondary">{{ lang('GO') }}</button>
 			</div>
 		</div>

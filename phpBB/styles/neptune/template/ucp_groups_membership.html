@@ -24,8 +24,8 @@
 
 				{% if loops.leader %}
 					<section class="space-y-0">
-						<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-							<span>{{ lang('GROUP_LEADER') }}</span>
+						<div class="flex flex-wrap items-center justify-between gap-x-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							<span class="min-w-0 break-words">{{ lang('GROUP_LEADER') }}</span>
 							<span class="flex-shrink-0">{{ lang('SELECT') }}</span>
 						</div>
 						<ul class="topiclist cplist two-columns divide-y divide-slate-100 dark:divide-slate-800 border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg overflow-hidden">
@@ -52,8 +52,8 @@
 
 				{% if loops.member %}
 					<section class="space-y-0">
-						<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-							<span>{{ lang('GROUP_MEMBER') }}</span>
+						<div class="flex flex-wrap items-center justify-between gap-x-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							<span class="min-w-0 break-words">{{ lang('GROUP_MEMBER') }}</span>
 							<span class="flex-shrink-0">{{ lang('SELECT') }}</span>
 						</div>
 						<ul class="topiclist cplist two-columns divide-y divide-slate-100 dark:divide-slate-800 border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg overflow-hidden">
@@ -82,8 +82,8 @@
 			{% if loops.pending %}
 				<div class="pt-6 border-t border-slate-200 dark:border-slate-800">
 					<section class="space-y-0">
-						<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-							<span>{{ lang('GROUP_PENDING') }}</span>
+						<div class="flex flex-wrap items-center justify-between gap-x-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							<span class="min-w-0 break-words">{{ lang('GROUP_PENDING') }}</span>
 							<span class="flex-shrink-0">{{ lang('SELECT') }}</span>
 						</div>
 						<ul class="topiclist cplist two-columns divide-y divide-slate-100 dark:divide-slate-800 border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg overflow-hidden">
@@ -109,8 +109,8 @@
 			{% if loops.nonmember %}
 				<div class="pt-6 border-t border-slate-200 dark:border-slate-800">
 					<section class="space-y-0">
-						<div class="flex items-center justify-between gap-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-							<span>{{ lang('GROUP_NONMEMBER') }}</span>
+						<div class="flex flex-wrap items-center justify-between gap-x-4 px-3 py-2 rounded-t-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+							<span class="min-w-0 break-words">{{ lang('GROUP_NONMEMBER') }}</span>
 							<span class="flex-shrink-0">{{ lang('SELECT') }}</span>
 						</div>
 						<ul class="topiclist cplist two-columns divide-y divide-slate-100 dark:divide-slate-800 border border-t-0 border-slate-200 dark:border-slate-800 rounded-b-lg overflow-hidden">
@@ -134,10 +134,10 @@
 			{% endif %}
 
 			{% if S_CHANGE_DEFAULT or SHOW_BUTTONS == 1 %}
-				<fieldset class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
+				<fieldset class="min-w-0 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
 					{% if S_CHANGE_DEFAULT %}
 						<div>
-							<input class="button1 button c-button-secondary" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
+							<input class="button1 button c-button-secondary c-button-wrap" type="submit" name="change_default" value="{{ lang('CHANGE_DEFAULT_GROUP') }}" />
 							{{ S_FORM_TOKEN }}
 						</div>
 					{% endif %}
@@ -145,9 +145,9 @@
 					{% if SHOW_BUTTONS == 1 %}
 						<div class="flex flex-wrap items-center gap-2 sm:ms-auto">
 							<label for="action" class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('SELECT') ~ lang('COLON') }}</label>
-							{#- The select and its button wrap as one unit, never the button alone -#}
-							<span class="flex min-w-0 items-center gap-2">
-								<select name="action" id="action" class="c-select min-w-0">
+							{#- The select and its button wrap as one unit; the button drops below only at very large text -#}
+							<span class="flex min-w-0 flex-wrap items-center gap-2">
+								<select name="action" id="action" class="c-select min-w-0 flex-1 basis-32 max-w-max">
 									<option value="join">{{ lang('JOIN_SELECTED') }}</option>
 									<option value="resign">{{ lang('RESIGN_SELECTED') }}</option>
 									<option value="demote">{{ lang('DEMOTE_SELECTED') }}</option>

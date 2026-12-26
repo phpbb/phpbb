@@ -61,7 +61,7 @@ body {
 a { color: hsl(var(--brand-700, 212 60% 36%)); } /* brand-700; print.css loads without stylesheet.css */
 hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1.25rem 0; }
 
-#page-header { padding-bottom: 1rem; border-bottom: 2px solid #1e293b; margin-bottom: 1rem; }
+#page-header { padding-bottom: 1rem; border-bottom: 2px solid #1e293b; margin-bottom: 1rem; overflow-wrap: anywhere; } /* the forum and topic addresses must wrap */
 #page-header h1 { font-size: 1.5rem; margin: 0 0 .125rem; font-weight: 700; }
 #page-header p { margin: 0 0 .75rem; color: #64748b; font-size: .8125rem; }
 #page-header h2 { font-size: 1.125rem; margin: 0; font-weight: 700; }

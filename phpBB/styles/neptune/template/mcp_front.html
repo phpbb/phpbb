@@ -24,7 +24,7 @@
 	{% set section_icon = 'w-4 h-4 flex-shrink-0 text-brand-600 dark:text-brand-400' %}
 	{% set section_link = 'c-hit inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
 	{% set section_desc = 'text-sm text-slate-600 dark:text-slate-400 [&_strong]:font-bold [&_strong]:text-slate-800 dark:[&_strong]:text-white' %}
-	{% set list_box = 'overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800' %}
+	{% set list_box = 'relative overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800' %}
 	{% set list_head = 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800' %}
 	{% set list_body = 'divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300' %}
 	{% set row_title = 'topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400' %}
@@ -49,7 +49,7 @@
 					<p class="{{ section_desc }}">{{ L_UNAPPROVED_TOTAL }}</p>
 
 					<form id="mcp_queue" method="post" action="{{ S_MCP_QUEUE_ACTION }}" class="rounded-xl border border-slate-200 dark:border-slate-800">
-						<div class="overflow-x-auto rounded-t-xl">
+						<div class="relative overflow-x-auto rounded-t-xl">
 							<table aria-label="{{ lang('LATEST_UNAPPROVED') }}" class="topiclist cplist w-full text-start text-xs">
 								<thead class="{{ list_head }}">
 									<tr>

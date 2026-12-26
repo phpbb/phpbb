@@ -14,7 +14,7 @@
 	</div>
 
 	{% EVENT memberlist_search_fields_before %}
-	<div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+	<div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
 		<div>
 			<label for="username" class="{{ search_label }}">{{ lang('USERNAME') ~ lang('COLON') }}</label>
 			{% if U_LIVE_SEARCH %}
@@ -44,25 +44,25 @@
 		</div>
 		<div>
 			<label for="joined" class="{{ search_label }}">{{ lang('JOINED') ~ lang('COLON') }}</label>
-			<div class="flex gap-2">
+			<div class="flex flex-wrap gap-2">
 				<select name="joined_select" aria-label="{{ lang('JOINED') }}" class="c-select">{{ S_JOINED_TIME_OPTIONS }}</select>
-				<input type="text" name="joined" id="joined" value="{{ JOINED }}" class="inputbox c-input w-full min-w-0" />
+				<input type="text" name="joined" id="joined" value="{{ JOINED }}" class="inputbox c-input min-w-0 flex-1 basis-28" />
 			</div>
 		</div>
 		{% if S_VIEWONLINE %}
 			<div>
 				<label for="active" class="{{ search_label }}">{{ lang('LAST_ACTIVE') ~ lang('COLON') }}</label>
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					<select name="active_select" aria-label="{{ lang('LAST_ACTIVE') }}" class="c-select">{{ S_ACTIVE_TIME_OPTIONS }}</select>
-					<input type="text" name="active" id="active" value="{{ ACTIVE }}" class="inputbox c-input w-full min-w-0" />
+					<input type="text" name="active" id="active" value="{{ ACTIVE }}" class="inputbox c-input min-w-0 flex-1 basis-28" />
 				</div>
 			</div>
 		{% endif %}
 		<div>
 			<label for="count" class="{{ search_label }}">{{ lang('POSTS') ~ lang('COLON') }}</label>
-			<div class="flex gap-2">
+			<div class="flex flex-wrap gap-2">
 				<select name="count_select" aria-label="{{ lang('POSTS') }}" class="c-select">{{ S_COUNT_OPTIONS }}</select>
-				<input type="number" min="0" name="count" id="count" value="{{ COUNT }}" class="inputbox c-input w-28" />
+				<input type="number" min="0" name="count" id="count" value="{{ COUNT }}" class="inputbox c-input min-w-0 flex-1 basis-20 max-w-28" />
 			</div>
 		</div>
 		{% if S_IP_SEARCH_ALLOWED %}
@@ -74,8 +74,8 @@
 		{% EVENT memberlist_search_sorting_options_before %}
 		<div>
 			<label for="sk" class="{{ search_label }}">{{ lang('SORT_BY') ~ lang('COLON') }}</label>
-			<div class="flex gap-2">
-				<select name="sk" id="sk" class="c-select w-full">{{ S_SORT_OPTIONS }}</select>
+			<div class="flex flex-wrap gap-2">
+				<select name="sk" id="sk" class="c-select min-w-0 flex-1 basis-20">{{ S_SORT_OPTIONS }}</select>
 				<select name="sd" aria-label="{{ lang('ORDER') }}" class="c-select">{{ S_ORDER_SELECT }}</select>
 			</div>
 		</div>

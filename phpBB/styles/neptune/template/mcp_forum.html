@@ -24,8 +24,8 @@
 			{# Prosilver's jumpbox: a dropdown of links to the other forums' MCP views #}
 			{% if S_DISPLAY_JUMPBOX and loops.jumpbox_forums %}
 				{% set jump_label = S_MERGE_SELECT ? lang('SELECT_TOPICS_FROM') : lang('MODERATE_FORUM') %}
-				<div class="relative" data-dropdown>
-					<button type="button" data-dropdown-button aria-expanded="false" aria-controls="mcp-forum-switch" class="c-button-secondary inline-flex items-center gap-2">
+				<div class="relative max-w-full" data-dropdown>
+					<button type="button" data-dropdown-button aria-expanded="false" aria-controls="mcp-forum-switch" class="c-button-secondary c-button-wrap inline-flex items-center gap-2">
 						{{ Icon('font', 'folder-tree', '', true, 'w-3.5 h-3.5') }}{{ jump_label }}{{ Icon('font', 'caret-down', '', true, 'w-3 h-3') }}
 					</button>
 					<div id="mcp-forum-switch" data-dropdown-menu data-dropdown-clamp class="hidden absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
@@ -175,10 +175,10 @@
 					<span aria-hidden="true">&bull;</span>
 					<button type="button" data-marklist="mcp" data-marklist-name="topic_id_list" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
 				</div>
-				{#- Never wraps: the select shrinks, so Submit stays beside it -#}
-				<div class="flex min-w-0 items-center justify-end gap-2">
+				{#- The select shrinks, so Submit stays beside it; it drops below only at very large text -#}
+				<div class="flex min-w-0 flex-wrap sm:flex-nowrap items-center justify-end gap-2">
 					<label for="forum_action" class="sr-only">{{ lang('SELECT_ACTION') }}</label>
-					<select name="action" id="forum_action" class="c-select min-w-0 flex-1 basis-40 sm:grow-0 sm:basis-64">
+					<select name="action" id="forum_action" class="c-select min-w-0 flex-1 basis-28 sm:grow-0 sm:basis-64">
 						<option value="" selected>{{ lang('SELECT_ACTION') }}</option>
 						{% if S_CAN_DELETE %}<option value="delete_topic">{{ lang('DELETE') }}</option>{% endif %}
 						{% if S_CAN_RESTORE %}<option value="restore_topic">{{ lang('RESTORE') }}</option>{% endif %}

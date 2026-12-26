@@ -11,9 +11,9 @@
 
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
-			<div class="flex items-center gap-2">
+			<div class="flex min-w-0 flex-wrap items-center gap-2">
 				<label for="logs_keywords" class="sr-only">{{ lang('SEARCH_KEYWORDS') }}</label>
-				<input type="search" name="keywords" id="logs_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 max-w-[60vw]" />
+				<input type="search" name="keywords" id="logs_keywords" value="{{ S_KEYWORDS }}" placeholder="{{ lang('SEARCH_KEYWORDS') }}" class="inputbox c-input w-56 min-w-0 flex-1 basis-32 max-w-56" />
 				<button type="submit" name="filter" value="{{ lang('SEARCH') }}" class="c-button-secondary">{{ lang('SEARCH') }}</button>
 			</div>
 		</div>

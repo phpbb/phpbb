@@ -47,10 +47,10 @@
 				<div class="{{ field_row }}">
 					<label for="st" class="{{ field_label }}">{{ lang('DISPLAY_POSTS') }}</label>
 					<div class="flex flex-wrap items-center gap-2">
-						{{ S_SELECT_SORT_DAYS|replace({'<select ': '<select class="c-select w-auto" '}) }}
+						{{ S_SELECT_SORT_DAYS|replace({'<select ': '<select class="c-select w-auto max-w-full" '}) }}
 						<label for="sk" class="text-sm text-slate-500 dark:text-slate-400">{{ lang('SORT_BY') }}</label>
-						{{ S_SELECT_SORT_KEY|replace({'<select ': '<select class="c-select w-auto" '}) }}
-						{{ S_SELECT_SORT_DIR|replace({'<select ': '<select class="c-select w-auto" aria-label="' ~ lang('SORT_DIRECTION')|e('html_attr') ~ '" '}) }}
+						{{ S_SELECT_SORT_KEY|replace({'<select ': '<select class="c-select w-auto max-w-full" '}) }}
+						{{ S_SELECT_SORT_DIR|replace({'<select ': '<select class="c-select w-auto max-w-full" aria-label="' ~ lang('SORT_DIRECTION')|e('html_attr') ~ '" '}) }}
 						<button type="submit" name="sort" value="{{ lang('GO') }}" class="c-button-secondary">{{ lang('GO') }}</button>
 					</div>
 				</div>
@@ -180,10 +180,10 @@
 					<span aria-hidden="true">&bull;</span>
 					<button type="button" data-marklist="mcp" data-marklist-name="post" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
 				</div>
-				{#- Never wraps: the select shrinks, so Submit stays beside it -#}
-				<div class="flex min-w-0 items-center justify-end gap-2">
+				{#- The select shrinks, so Submit stays beside it; it drops below only at very large text -#}
+				<div class="flex min-w-0 flex-wrap sm:flex-nowrap items-center justify-end gap-2">
 					<label for="topic_action" class="sr-only">{{ lang('SELECT_ACTION') }}</label>
-					<select name="action" id="topic_action" class="c-select min-w-0 flex-1 basis-40 sm:grow-0 sm:basis-72">
+					<select name="action" id="topic_action" class="c-select min-w-0 flex-1 basis-28 sm:grow-0 sm:basis-72">
 						<option value="" selected>{{ lang('SELECT_ACTION') }}</option>
 						{% if S_CAN_APPROVE %}<option value="approve">{{ lang('APPROVE_POSTS') }}</option>{% endif %}
 						{% if S_CAN_LOCK %}<option value="lock_post">{{ lang('LOCK_POST_POSTS') ~ lang('COLON') }} {{ lang('LOCK_POST_EXPLAIN') }}</option><option value="unlock_post">{{ lang('UNLOCK_POST_POSTS') }}</option>{% endif %}

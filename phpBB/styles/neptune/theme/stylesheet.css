@@ -2062,6 +2062,25 @@ a.username:is(.dark *) {
 }
 
 /**
+ * For a long label: it wraps instead of running off a narrow screen at large text sizes,
+ * and the button grows with it. Same height as before while the label fits on one line.
+ */
+.c-button-wrap {
+	height: auto;
+	min-height: 2.5rem;
+	max-width: 100%;
+	white-space: normal;
+	padding-top: 0.25rem;
+	padding-bottom: 0.25rem;
+}
+@media(pointer:coarse) {
+	.c-button-wrap {
+		height: auto;
+		min-height: 2.75rem;
+	}
+}
+
+/**
  * BBCode output: posts, PMs, previews, signatures, forum rules and forum descriptions.
  * bbcode.html covers quote, code, list, url and attachment; other tags come from core's
  * defaults, so their look lives here, since preflight strips it.
@@ -3926,6 +3945,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .min-w-\[8\.5rem\] {
 	min-width: 8.5rem;
 }
+.max-w-28 {
+	max-width: 7rem;
+}
 .max-w-2xl {
 	max-width: 42rem;
 }
@@ -3935,20 +3957,23 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .max-w-4xl {
 	max-width: 56rem;
 }
+.max-w-56 {
+	max-width: 14rem;
+}
 .max-w-7xl {
 	max-width: 80rem;
 }
 .max-w-\[16rem\] {
 	max-width: 16rem;
 }
-.max-w-\[60vw\] {
-	max-width: 60vw;
-}
 .max-w-\[calc\(100vw-1rem\)\] {
 	max-width: calc(100vw - 1rem);
 }
 .max-w-full {
 	max-width: 100%;
+}
+.max-w-max {
+	max-width: max-content;
 }
 .max-w-md {
 	max-width: 28rem;
@@ -3982,6 +4007,12 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .grow {
 	flex-grow: 1;
+}
+.basis-20 {
+	flex-basis: 5rem;
+}
+.basis-28 {
+	flex-basis: 7rem;
 }
 .basis-32 {
 	flex-basis: 8rem;
@@ -6940,6 +6971,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	.sm\:flex-none {
 		flex: none;
 	}
+	.sm\:shrink-0 {
+		flex-shrink: 0;
+	}
 	.sm\:grow-0 {
 		flex-grow: 0;
 	}
@@ -6969,6 +7003,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	}
 	.sm\:flex-col {
 		flex-direction: column;
+	}
+	.sm\:flex-nowrap {
+		flex-wrap: nowrap;
 	}
 	.sm\:items-start {
 		align-items: flex-start;
@@ -7195,6 +7232,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	.md\:flex-shrink-0 {
 		flex-shrink: 0;
 	}
+	.md\:shrink-0 {
+		flex-shrink: 0;
+	}
 	.md\:columns-2 {
 		columns: 2;
 	}
@@ -7399,6 +7439,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .\[\&\:\:-webkit-details-marker\]\:hidden::-webkit-details-marker {
 	display: none;
+}
+.\[\&\>\.pm-tag\]\:whitespace-normal>.pm-tag {
+	white-space: normal;
 }
 .\[\&\>dd\:not\(\:last-child\)\]\:mb-2>dd:not(:last-child) {
 	margin-bottom: 0.5rem;
