@@ -21,7 +21,7 @@ sudo apt-get install -q -y sphinxsearch
 
 DIR=$(dirname "$0")
 
-SPHINX_DAEMON_HOST="localhost"
+SPHINX_DAEMON_HOST="127.0.0.1"
 SPHINX_DAEMON_PORT="9312"
 SPHINX_CONF="$DIR/sphinx.conf"
 SPHINX_DATA_DIR="/var/run/sphinxsearch"
@@ -29,7 +29,7 @@ SPHINX_LOG="$SPHINX_DATA_DIR/log/searchd.log"
 SPHINX_QUERY_LOG="$SPHINX_DATA_DIR/log/sphinx-query.log"
 ID="saw9zf2fdhp1goue" # Randomly generated via phpBB unique_id()
 
-PHPBB_TEST_DBHOST="0.0.0.0"
+PHPBB_TEST_DBHOST="127.0.0.1"
 PHPBB_TEST_DBNAME="phpbb_tests"
 PHPBB_TEST_DBUSER="root"
 PHPBB_TEST_DBPASSWD=""
