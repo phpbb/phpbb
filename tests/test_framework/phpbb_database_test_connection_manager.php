@@ -166,6 +166,15 @@ class phpbb_database_test_connection_manager
 				* the phpBB MySQL driver does not set.
 				*/
 				$this->pdo->exec("SET SESSION sql_mode='TRADITIONAL'");
+
+				try
+				{
+					$this->pdo->exec('SET SESSION information_schema_stats_expiry = 0');
+				}
+				catch (PDOException $e)
+				{
+					// Supported on MySQL 8.0+; ignored on MariaDB
+				}
 			break;
 
 			default:

@@ -38,9 +38,7 @@
   <php>
     <server name="PHPBB_TEST_DBMS" value="phpbb\db\driver\sqlite3"/>
     <server name="PHPBB_TEST_DBHOST" value="/dev/shm/phpbb_unit_tests.sqlite3"/>
-    <server name="PHPBB_TEST_REDIS_HOST" value="0.0.0.0"/>
-    <server name="PHPBB_TEST_MEMCACHED_HOST" value="localhost"/>
     <server name="PHPBB_TEST_TABLE_PREFIX" value="phpbb_"/>
-    <server name="PHPBB_FUNCTIONAL_URL" value="http://localhost/"/>
+    <server name="PHPBB_FUNCTIONAL_URL" value="http://127.0.0.1/"/>
   </php>
 </phpunit>

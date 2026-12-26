@@ -48,18 +48,12 @@ jobs:
                   extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv
                   coverage: none
 
-            - name: Get Composer Cache Directory
-              id: composer-cache
-              run: |
-                  cd phpBB
-                  echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-                  cd ..
-
-            - name: Cache Composer dependencies
+            - name: Cache Composer vendor directory
+              id: vendor-cache
               uses: actions/cache@v6
               with:
-                  path: ${{ steps.composer-cache.outputs.dir }}
-                  key: composer-${{ matrix.php }}-${{ hashFiles('phpBB/composer.lock') }}
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
 
             - name: Setup environment for phpBB
               env:
@@ -143,6 +137,7 @@ jobs:
                     - php: '8.2'
                       db: "mysql:8.0"
                       FUNCTIONAL: 1
+                      CACHE_DRIVERS: 1
                     - php: '8.2'
                       db: "mysql:8.4"
                       LINT: 1
@@ -180,7 +175,7 @@ jobs:
                     --health-retries=15
 
             redis:
-                image: redis
+                image: ${{ matrix.CACHE_DRIVERS == 1 && 'redis:alpine' || '' }}
                 options: >-
                     --health-cmd "redis-cli ping"
                     --health-interval 2s
@@ -188,6 +183,11 @@ jobs:
                     --health-retries 15
                 ports:
                     - 6379:6379
+
+            memcached:
+                image: ${{ matrix.CACHE_DRIVERS == 1 && 'memcached:alpine' || '' }}
+                ports:
+                    - 11211:11211
 
         steps:
             - name: Checkout repository
@@ -204,23 +204,16 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, mysqli, pdo, pdo_mysql${{ matrix.SLOWTESTS == 1 && ', ldap' || '' }}
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, mysqli, pdo, pdo_mysql${{ matrix.SLOWTESTS == 1 && ', ldap' || '' }}${{ matrix.CACHE_DRIVERS == 1 && ', apcu, memcached, redis' || '' }}
+                  ini-values: ${{ matrix.CACHE_DRIVERS == 1 && 'apc.enable_cli=1' || '' }}
                   coverage: none
 
-            - name: Get Composer Cache Directory
-              id: composer-cache
-              env:
-                  PHP_VERSION: ${{ matrix.php }}
-              run: |
-                  cd phpBB
-                  echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-                  cd ..
-
-            - name: Cache Composer dependencies
+            - name: Cache Composer vendor directory
+              id: vendor-cache
               uses: actions/cache@v6
               with:
-                  path: ${{ steps.composer-cache.outputs.dir }}
-                  key: composer-${{ matrix.php }}-${{ hashFiles('phpBB/composer.lock') }}
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
 
             - name: Setup environment for phpBB
               env:
@@ -272,8 +265,13 @@ jobs:
             - name: Run unit tests
               env:
                   DB: ${{steps.database-type.outputs.db}}
+                  CACHE_DRIVERS: ${{ matrix.CACHE_DRIVERS == 1 && '1' || '0' }}
               if: ${{ matrix.SLOWTESTS != 1 && matrix.NOTESTS != 1 }}
               run: |
+                  if [ "$CACHE_DRIVERS" == "1" ]; then
+                      export PHPBB_TEST_REDIS_HOST=127.0.0.1
+                      export PHPBB_TEST_MEMCACHED_HOST=127.0.0.1
+                  fi
                   phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Test Suite' --display-all-issues --stop-on-error
 
             - name: Slow tests
@@ -333,16 +331,6 @@ jobs:
                     --health-timeout 5s
                     --health-retries 15
 
-            redis:
-                image: redis
-                options: >-
-                    --health-cmd "redis-cli ping"
-                    --health-interval 2s
-                    --health-timeout 5s
-                    --health-retries 15
-                ports:
-                    - 6379:6379
-
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
@@ -361,20 +349,12 @@ jobs:
                   extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pgsql, pdo, pdo_pgsql
                   coverage: none
 
-            - name: Get Composer Cache Directory
-              id: composer-cache
-              env:
-                  PHP_VERSION: ${{ matrix.php }}
-              run: |
-                  cd phpBB
-                  echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-                  cd ..
-
-            - name: Cache Composer dependencies
+            - name: Cache Composer vendor directory
+              id: vendor-cache
               uses: actions/cache@v6
               with:
-                  path: ${{ steps.composer-cache.outputs.dir }}
-                  key: composer-${{ matrix.php }}-${{ hashFiles('phpBB/composer.lock') }}
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
 
             - name: Setup environment for phpBB
               env:
@@ -405,17 +385,73 @@ jobs:
               run: |
                   phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Test Suite' --display-all-issues --stop-on-error
 
-    # Other database types, namely sqlite3 and mssql
+    # Tests for SQLite3
+    sqlite-tests:
+        runs-on: ubuntu-22.04
+        timeout-minutes: 20
+        strategy:
+            matrix:
+                include:
+                    - php: '8.2'
+                      db: "sqlite3"
+                      FUNCTIONAL: 1
+
+        name: PHP ${{ matrix.php }} - ${{ matrix.db }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pdo, sqlite3, pdo_sqlite
+                  coverage: none
+
+            - name: Cache Composer vendor directory
+              id: vendor-cache
+              uses: actions/cache@v6
+              with:
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
+
+            - name: Setup environment for phpBB
+              env:
+                  DB: ${{ matrix.db }}
+                  PHP_VERSION: ${{ matrix.php }}
+                  NOTESTS: '0'
+                  RUN_FUNCTIONAL: ${{ (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) && '1' || '0' }}
+              run: |
+                  .github/setup-phpbb.sh $DB $PHP_VERSION ${NOTESTS:-0} $RUN_FUNCTIONAL
+
+            - name: Setup database
+              env:
+                  DB: ${{ matrix.db }}
+                  MYISAM: '0'
+              run: |
+                  .github/setup-database.sh $DB $MYISAM
+
+            - name: Run functional tests
+              if: ${{ github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1 }}
+              env:
+                  DB: ${{ matrix.db }}
+              run: |
+                  phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Functional Tests' --display-all-issues --stop-on-error
+
+            - name: Run unit tests
+              env:
+                  DB: ${{ matrix.db }}
+              run: |
+                  phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Test Suite' --display-all-issues --stop-on-error
+
+    # Tests for MSSQL
     other-tests:
         runs-on: ubuntu-22.04
         timeout-minutes: 30
         strategy:
             matrix:
                 include:
-                    - php: '8.2'
-                      db: "sqlite3"
-                      db_image: ''
-                      FUNCTIONAL: 1
                     - php: '8.2'
                       db: "mssql"
                       db_image: "mcr.microsoft.com/mssql/server:2019-CU32-ubuntu-20.04"
@@ -447,17 +483,6 @@ jobs:
                     --health-retries 25
                     --health-start-period 10s
 
-            redis:
-                image: redis
-                options: >-
-                    --health-cmd "redis-cli ping"
-                    --health-interval 2s
-                    --health-timeout 5s
-                    --health-retries 15
-                ports:
-                    - 6379:6379
-
-
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
@@ -466,23 +491,15 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pdo${{ matrix.db == 'mssql' && ', sqlsrv, pdo_sqlsrv' || '' }}
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pdo, sqlsrv, pdo_sqlsrv
                   coverage: none
 
-            - name: Get Composer Cache Directory
-              id: composer-cache
-              env:
-                  PHP_VERSION: ${{ matrix.php }}
-              run: |
-                  cd phpBB
-                  echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-                  cd ..
-
-            - name: Cache Composer dependencies
+            - name: Cache Composer vendor directory
+              id: vendor-cache
               uses: actions/cache@v6
               with:
-                  path: ${{ steps.composer-cache.outputs.dir }}
-                  key: composer-${{ matrix.php }}-${{ hashFiles('phpBB/composer.lock') }}
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
 
             - name: Setup environment for phpBB
               env:
@@ -543,23 +560,18 @@ jobs:
                   ini-values: upload_tmp_dir=${{ runner.temp }}, sys_temp_dir=${{ runner.temp }}
                   coverage: none
 
-            - name: Get Composer Cache Directory
-              id: composer-cache
-              run: |
-                  cd phpBB
-                  echo "dir=$(composer config cache-files-dir)" >> $env:GITHUB_OUTPUT
-                  cd ..
-
-            - name: Cache Composer dependencies
+            - name: Cache Composer vendor directory
+              id: vendor-cache
               uses: actions/cache@v6
               with:
-                  path: ${{ steps.composer-cache.outputs.dir }}
-                  key: composer-${{ matrix.php }}-${{ hashFiles('phpBB/composer.lock') }}
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
 
             - name: Setup environment for phpBB
+              if: steps.vendor-cache.outputs.cache-hit != 'true'
               run: |
                   cd phpBB
-                  php ..\composer install --no-interaction
+                  composer install --no-interaction --no-progress --prefer-dist
                   cd ..
             - name: Setup database
               run: |

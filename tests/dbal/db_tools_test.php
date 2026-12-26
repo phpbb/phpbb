@@ -26,7 +26,10 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 	/** @var \phpbb\db\tools\tools_interface */
 	protected $tools;
 
-	protected $table_exists;
+	protected static $table_created = false;
+	protected static $table_dirty = false;
+	protected static $cleanup_tools;
+	protected static $cleanup_doctrine_db;
 	protected $table_data;
 
 	public function getDataSet()
@@ -34,21 +37,37 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 		return $this->createXMLDataSet(__DIR__.'/fixtures/config.xml');
 	}
 
-	protected function setUp(): void
+	public static function setUpBeforeClass(): void
 	{
+		self::$table_created = false;
+		self::$table_dirty = false;
 
-		parent::setUp();
+		parent::setUpBeforeClass();
+	}
 
-		$table_prefix = 'prefix_';
-		$this->db = $this->new_dbal();
-		$this->doctrine_db = $this->new_doctrine_dbal();
-		$factory = new \phpbb\db\tools\factory();
-		$this->tools = $factory->get($this->doctrine_db);
-		$this->tools->set_table_prefix($table_prefix);
+	public static function tearDownAfterClass(): void
+	{
+		if (self::$cleanup_tools !== null && self::$cleanup_tools->sql_table_exists('prefix_table_name'))
+		{
+			self::$cleanup_tools->sql_table_drop('prefix_table_name');
+		}
+		if (self::$cleanup_doctrine_db !== null)
+		{
+			self::$cleanup_doctrine_db->close();
+		}
+		self::$cleanup_tools = null;
+		self::$cleanup_doctrine_db = null;
+		self::$table_created = false;
+		self::$table_dirty = false;
 
-		$this->table_data = array(
+		parent::tearDownAfterClass();
+	}
+
+	protected static function get_table_data(): array
+	{
+		return array(
 			'COLUMNS'		=> array(
-				'c_id'				=> array('UINT', NULL, 'auto_increment'),
+				'c_id'				=> array('UINT', null, 'auto_increment'),
 				'c_int_size'			=> array('INT:4', 4),
 				'c_bint'				=> array('BINT', 4),
 				'c_uint'				=> array('UINT', 4),
@@ -86,15 +105,49 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 				'i_comp_uniq'	=> array('UNIQUE', array('c_vchar_size', 'c_usint')),
 			),
 		);
-		$this->tools->sql_create_table('prefix_table_name', $this->table_data);
-		$this->table_exists = true;
+	}
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		$this->setBackupStaticPropertiesExcludeList([
+			'phpbb_dbal_db_tools_test' => ['table_created', 'table_dirty', 'cleanup_tools', 'cleanup_doctrine_db'],
+		]);
+
+		$table_prefix = 'prefix_';
+		$this->db = $this->new_dbal();
+		$this->doctrine_db = $this->new_doctrine_dbal();
+		$factory = new \phpbb\db\tools\factory();
+		$this->tools = $factory->get($this->doctrine_db);
+		$this->tools->set_table_prefix($table_prefix);
+		self::$cleanup_tools = $this->tools;
+		self::$cleanup_doctrine_db = $this->doctrine_db;
+
+		$this->table_data = self::get_table_data();
+
+		if (!self::$table_created || self::$table_dirty)
+		{
+			if ($this->tools->sql_table_exists('prefix_table_name'))
+			{
+				$this->tools->sql_table_drop('prefix_table_name');
+			}
+			$this->tools->sql_create_table('prefix_table_name', $this->table_data);
+			self::$table_created = true;
+			self::$table_dirty = false;
+		}
 	}
 
 	protected function tearDown(): void
 	{
-		if ($this->table_exists)
+		if (self::$table_dirty)
 		{
-			$this->tools->sql_table_drop('prefix_table_name');
+			if ($this->tools->sql_table_exists('prefix_table_name'))
+			{
+				$this->tools->sql_table_drop('prefix_table_name');
+			}
+			self::$table_created = false;
+			self::$table_dirty = false;
 		}
 
 		parent::tearDown();
@@ -102,14 +155,18 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_created_and_drop_table()
 	{
-		// table is empty after creation and queryable
+		self::$table_dirty = true;
+
+		// empty any rows from shared table and verify it is queryable
+		$this->db->sql_query('DELETE FROM prefix_table_name');
 		$sql = 'SELECT * FROM prefix_table_name';
 		$result = $this->db->sql_query($sql);
 		$this->assertTrue(! $this->db->sql_fetchrow($result));
 		$this->db->sql_freeresult($result);
 
-		$this->table_exists = false;
 		$this->tools->sql_table_drop('prefix_table_name');
+		self::$table_created = false;
+		self::$table_dirty = false;
 	}
 
 	protected static function get_default_values()
@@ -234,6 +291,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_column_change_with_index()
 	{
+		self::$table_dirty = true;
 		$short_table_name = \phpbb\db\doctrine\table_helper::generate_shortname('table_name');
 
 		// Create column
@@ -267,6 +325,8 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 			$this->markTestSkipped('Sqlite platform does not support alter primary key.');
 		}
 
+		self::$table_dirty = true;
+
 		// Remove the old primary key
 		$this->assertTrue($this->tools->sql_column_remove('prefix_table_name', 'c_id'));
 		$this->assertTrue($this->tools->sql_column_add('prefix_table_name', 'c_id', array('UINT', 0)));
@@ -285,6 +345,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_column_remove()
 	{
+		self::$table_dirty = true;
 		$this->assertTrue($this->tools->sql_column_exists('prefix_table_name', 'c_int_size'));
 
 		$this->assertTrue($this->tools->sql_column_remove('prefix_table_name', 'c_int_size'));
@@ -294,6 +355,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_column_remove_similar_name()
 	{
+		self::$table_dirty = true;
 		$this->assertTrue($this->tools->sql_column_exists('prefix_table_name', 'c_vchar'));
 		$this->assertTrue($this->tools->sql_column_exists('prefix_table_name', 'c_vchar_size'));
 
@@ -305,6 +367,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_column_remove_with_index()
 	{
+		self::$table_dirty = true;
 		$short_table_name = \phpbb\db\doctrine\table_helper::generate_shortname('table_name');
 
 		// Create column
@@ -329,6 +392,7 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_column_remove_primary()
 	{
+		self::$table_dirty = true;
 		$this->assertTrue($this->tools->sql_column_exists('prefix_table_name', 'c_id'));
 
 		$this->assertTrue($this->tools->sql_column_remove('prefix_table_name', 'c_id'));
@@ -389,6 +453,8 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 		$rowset = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 		$this->assertEquals(0, count($rowset), 'Failed asserting that truncate was successful for table.');
+
+		$this->tools->sql_table_drop('truncate_test_table');
 	}
 
 	public function test_perform_schema_changes_drop_tables()
@@ -474,18 +540,21 @@ class phpbb_dbal_db_tools_test extends phpbb_database_test_case
 
 	public function test_create_index_against_index_exists()
 	{
+		self::$table_dirty = true;
 		$this->tools->sql_create_index('prefix_table_name', 'fookey', array('c_timestamp', 'c_decimal'));
 		$this->assertTrue($this->tools->sql_index_exists('prefix_table_name', \phpbb\db\doctrine\table_helper::generate_shortname('table_name') . '_fookey'));
 	}
 
 	public function test_create_unique_index_against_unique_index_exists()
 	{
+		self::$table_dirty = true;
 		$this->tools->sql_create_unique_index('prefix_table_name', 'i_uniq_ts_id', array('c_timestamp', 'c_id'));
 		$this->assertTrue($this->tools->sql_unique_index_exists('prefix_table_name', \phpbb\db\doctrine\table_helper::generate_shortname('table_name') . '_i_uniq_ts_id'));
 	}
 
 	public function test_create_int_default_null()
 	{
+		self::$table_dirty = true;
 		$this->assertFalse($this->tools->sql_column_exists('prefix_table_name', 'c_bug_13282'));
 		$this->assertTrue($this->tools->sql_column_add('prefix_table_name', 'c_bug_13282', array('TINT:2', null)));
 		$this->assertTrue($this->tools->sql_column_exists('prefix_table_name', 'c_bug_13282'));

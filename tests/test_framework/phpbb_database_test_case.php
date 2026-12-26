@@ -27,14 +27,30 @@ abstract class phpbb_database_test_case extends TestCase
 	/** @var string|null Cached core migration schema file path */
 	private static $core_schema_file;
 
+	/** @var PHPUnit\DbUnit\Operation\Operation|null */
+	private static $setup_operation;
+
+	/** @var PHPUnit\DbUnit\Database\DefaultConnection|null */
+	private static $dbunit_connection;
+
+	/** @var array<string, PHPUnit\DbUnit\DataSet\DefaultDataSet|PHPUnit\DbUnit\DataSet\XmlDataSet> */
+	private static $xml_data_sets = [];
+
+	/** @var \phpbb\db\driver\driver_interface|null */
+	private static $shared_db;
+
+	/** @var \Doctrine\DBAL\Connection|null */
+	private static $shared_doctrine_db;
+
 	private $db_connections = [];
+
+	private $shared_db_in_use = false;
+
+	private $shared_doctrine_db_in_use = false;
 
 	protected $test_case_helpers;
 
 	protected $fixture_xml_data;
-
-	/** @var array<string, PHPUnit\DbUnit\DataSet\DefaultDataSet|PHPUnit\DbUnit\DataSet\XmlDataSet> */
-	private $xml_data_sets = [];
 
 	protected static $schema_file;
 
@@ -157,12 +173,58 @@ abstract class phpbb_database_test_case extends TestCase
 
 	protected function tearDown(): void
 	{
-		parent::tearDown();
+		if ($this->getTearDownOperation() instanceof \PHPUnit\DbUnit\Operation\None)
+		{
+			\PHPUnit\Framework\TestCase::tearDown();
+			$this->databaseTester = null;
+		}
+		else
+		{
+			parent::tearDown();
+		}
 
-		$this->xml_data_sets = [];
 		$this->fixture_xml_data = null;
+		$this->shared_db_in_use = false;
+		$this->shared_doctrine_db_in_use = false;
 
-		// Close all database connections from this test
+		if (self::$shared_db !== null)
+		{
+			if (!self::$shared_db->get_db_connect_id() || self::$shared_db->transaction || self::$shared_db->transactions > 0 || self::$shared_db->sql_error_triggered)
+			{
+				if (self::$shared_db->transaction || self::$shared_db->transactions > 0)
+				{
+					@self::$shared_db->sql_transaction('rollback');
+				}
+				@self::$shared_db->sql_close();
+				self::$shared_db = null;
+			}
+			else
+			{
+				self::$shared_db->sql_return_on_error(false);
+				self::$shared_db->num_queries = [
+					'cached'	=> 0,
+					'normal'	=> 0,
+					'total'		=> 0,
+				];
+				self::$shared_db->sql_time = 0;
+				self::$shared_db->open_queries = [];
+			}
+		}
+
+		if (self::$shared_doctrine_db !== null && self::$shared_doctrine_db->isTransactionActive())
+		{
+			try
+			{
+				self::$shared_doctrine_db->rollBack();
+			}
+			catch (\Throwable $e)
+			{
+			}
+			self::$shared_doctrine_db->close();
+			self::$shared_doctrine_db = null;
+		}
+
+		// Close any extra database connections opened during this test
 		if (!empty($this->db_connections))
 		{
 			foreach ($this->db_connections as $db)
@@ -194,7 +256,17 @@ abstract class phpbb_database_test_case extends TestCase
 			'PHP_Token_Stream' => ['customTokens'],
 			'PHP_Token_Stream_CachingFactory' => ['cache'],
 
-			'phpbb_database_test_case' => ['already_connected', 'connection_manager', 'mssql_identity_columns', 'core_schema_file'],
+			'phpbb_database_test_case' => [
+				'already_connected',
+				'connection_manager',
+				'mssql_identity_columns',
+				'core_schema_file',
+				'setup_operation',
+				'dbunit_connection',
+				'xml_data_sets',
+				'shared_db',
+				'shared_doctrine_db',
+			],
 		]);
 
 		// Resynchronise tables if a fixture was loaded
@@ -224,16 +296,19 @@ abstract class phpbb_database_test_case extends TestCase
 	 */
 	public function createXMLDataSet($path)
 	{
-		if (isset($this->xml_data_sets[$path]))
+		$dbms = $this->get_database_config()['dbms'];
+		$cache_key = $dbms . ':' . $path;
+
+		if (isset(self::$xml_data_sets[$cache_key]))
 		{
-			$this->fixture_xml_data = $this->xml_data_sets[$path];
+			$this->fixture_xml_data = self::$xml_data_sets[$cache_key];
 			return $this->fixture_xml_data;
 		}
 
 		$this->fixture_xml_data = parent::createXMLDataSet($path);
 
 		// Extend XML data set on MSSQL
-		if (strpos($this->get_database_config()['dbms'], 'mssql') !== false)
+		if (strpos($dbms, 'mssql') !== false)
 		{
 			$pdo = $this->get_connection_manager(true)->get_pdo();
 
@@ -298,7 +373,7 @@ abstract class phpbb_database_test_case extends TestCase
 			$this->fixture_xml_data = $newXmlData;
 		}
 
-		$this->xml_data_sets[$path] = $this->fixture_xml_data;
+		self::$xml_data_sets[$cache_key] = $this->fixture_xml_data;
 
 		return $this->fixture_xml_data;
 	}
@@ -384,29 +459,75 @@ abstract class phpbb_database_test_case extends TestCase
 		return self::$connection_manager;
 	}
 
+	protected function getSetUpOperation()
+	{
+		if (self::$setup_operation === null)
+		{
+			self::$setup_operation = new phpbb_dbunit_clean_insert_operation();
+		}
+
+		return self::$setup_operation;
+	}
+
 	public function getConnection()
 	{
 		$manager = $this->get_connection_manager();
 
 		if (!self::$already_connected)
 		{
+			if (self::$shared_db !== null)
+			{
+				@self::$shared_db->sql_close();
+				self::$shared_db = null;
+			}
+			if (self::$shared_doctrine_db !== null)
+			{
+				self::$shared_doctrine_db->close();
+				self::$shared_doctrine_db = null;
+			}
+			self::$dbunit_connection = null;
+
 			$manager->recreate_db();
 			$manager->connect();
-			$manager->load_schema($this->new_dbal(), $this->new_doctrine_dbal());
+			$db = $this->new_dbal();
+			$doctrine = $this->new_doctrine_dbal();
+			$manager->load_schema($db, $doctrine);
+			$this->shared_db_in_use = false;
+			$this->shared_doctrine_db_in_use = false;
 			self::$already_connected = true;
 			self::$mssql_identity_columns = null;
 		}
 		else if ($manager->get_pdo() === null)
 		{
 			$manager->connect();
+			self::$dbunit_connection = null;
 		}
 
-		return $this->createDefaultDBConnection($manager->get_pdo(), 'testdb');
+		if (self::$dbunit_connection === null || self::$dbunit_connection->getConnection() !== $manager->get_pdo())
+		{
+			self::$dbunit_connection = $this->createDefaultDBConnection($manager->get_pdo());
+		}
+
+		return self::$dbunit_connection;
 	}
 
 	public function new_dbal() : \phpbb\db\driver\driver_interface
 	{
 		$config = $this->get_database_config();
+
+		if (strpos($config['dbms'], 'sqlite3') === false && !$this->shared_db_in_use)
+		{
+			if (self::$shared_db === null || !self::$shared_db->get_db_connect_id())
+			{
+				/** @var \phpbb\db\driver\driver_interface $shared_db */
+				$shared_db = new $config['dbms']();
+				$shared_db->sql_connect($config['dbhost'], $config['dbuser'], $config['dbpasswd'], $config['dbname'], $config['dbport']);
+				self::$shared_db = $shared_db;
+			}
+
+			$this->shared_db_in_use = true;
+			return self::$shared_db;
+		}
 
 		/** @var \phpbb\db\driver\driver_interface $db */
 		$db = new $config['dbms']();
@@ -420,6 +541,17 @@ abstract class phpbb_database_test_case extends TestCase
 	public function new_doctrine_dbal(): \Doctrine\DBAL\Connection
 	{
 		$config = $this->get_database_config();
+
+		if (strpos($config['dbms'], 'sqlite3') === false && !$this->shared_doctrine_db_in_use)
+		{
+			if (self::$shared_doctrine_db === null)
+			{
+				self::$shared_doctrine_db = \phpbb\db\doctrine\connection_factory::get_connection_from_params($config['dbms'], $config['dbhost'], $config['dbuser'], $config['dbpasswd'], $config['dbname'], $config['dbport']);
+			}
+
+			$this->shared_doctrine_db_in_use = true;
+			return self::$shared_doctrine_db;
+		}
 
 		$db = \phpbb\db\doctrine\connection_factory::get_connection_from_params($config['dbms'], $config['dbhost'], $config['dbuser'], $config['dbpasswd'], $config['dbname'], $config['dbport']);
 		$this->db_connections_doctrine[] = $db;

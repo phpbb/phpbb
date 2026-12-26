@@ -79,8 +79,8 @@ class phpbb_lock_flock_test extends phpbb_test_case
 		if ($pid)
 		{
 			// parent
-			// wait 0.5 s, acquire the lock, note how long it took
-			sleep(1);
+			// wait 0.1 s, acquire the lock, note how long it took
+			usleep(100000);
 
 			$lock = new \phpbb\lock\flock($path);
 			$start = microtime(true);
@@ -88,7 +88,7 @@ class phpbb_lock_flock_test extends phpbb_test_case
 			$delta = microtime(true) - $start;
 			$this->assertTrue($ok);
 			$this->assertTrue($lock->owns_lock());
-			$this->assertGreaterThan(0.5, $delta, 'First lock acquired too soon');
+			$this->assertGreaterThan(0.08, $delta, 'First lock acquired too soon');
 
 			$lock->release();
 			$this->assertFalse($lock->owns_lock());
@@ -108,12 +108,12 @@ class phpbb_lock_flock_test extends phpbb_test_case
 		else
 		{
 			// child
-			// immediately acquire the lock and sleep for 2 s
+			// immediately acquire the lock and sleep for 0.25 s
 			$lock = new \phpbb\lock\flock($path);
 			$ok = $lock->acquire();
 			$this->assertTrue($ok);
 			$this->assertTrue($lock->owns_lock());
-			sleep(2);
+			usleep(250000);
 			$lock->release();
 			$this->assertFalse($lock->owns_lock());
 

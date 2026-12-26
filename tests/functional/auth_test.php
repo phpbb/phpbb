@@ -56,7 +56,7 @@ class phpbb_functional_auth_test extends phpbb_functional_test_case
 		$this->login();
 		$this->add_lang('ucp');
 
-		$this->logout();
+		$this->logout_via_http();
 	}
 
 	public function test_acp_login()

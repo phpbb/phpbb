@@ -13,6 +13,7 @@
 use Symfony\Component\BrowserKit\CookieJar;
 use Symfony\Component\BrowserKit\HttpBrowser;
 use Symfony\Component\BrowserKit\Request;
+use Symfony\Component\HttpClient\CurlHttpClient;
 use Symfony\Component\HttpClient\NativeHttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -132,7 +133,7 @@ class phpbb_functional_test_case extends phpbb_test_case
 		parent::setUp();
 
 		$this->setBackupStaticPropertiesExcludeList([
-			'phpbb_functional_test_case' => ['config', 'already_installed', 'sessions'],
+			'phpbb_functional_test_case' => ['config', 'already_installed', 'sessions', 'http_client'],
 		]);
 
 		if (!self::$install_success)
@@ -180,29 +181,35 @@ class phpbb_functional_test_case extends phpbb_test_case
 		self::$cookieJar = new CookieJar;
 		self::$session_id = null;
 
-		// Configure SSL verification for local development with self-signed certificates
-		$http_options = [];
-		if (isset(self::$config['path_to_ssl_cert']))
+		if (self::$http_client === null)
 		{
-			if (self::$config['path_to_ssl_cert'] === false)
+			// Configure SSL verification for local development with self-signed certificates
+			$http_options = [
+				'timeout' => 60,
+				'max_duration' => 60,
+			];
+			if (isset(self::$config['path_to_ssl_cert']))
 			{
-				// Disable SSL verification
-				$http_options['verify_peer'] = false;
-				$http_options['verify_host'] = false;
+				if (self::$config['path_to_ssl_cert'] === false)
+				{
+					// Disable SSL verification
+					$http_options['verify_peer'] = false;
+					$http_options['verify_host'] = false;
+				}
+				else
+				{
+					// Use custom CA certificate
+					$http_options['verify_peer'] = true;
+					$http_options['verify_host'] = true;
+					$http_options['cafile'] = self::$config['path_to_ssl_cert'];
+				}
 			}
-			else
-			{
-				// Use custom CA certificate
-				$http_options['verify_peer'] = true;
-				$http_options['verify_host'] = true;
-				$http_options['cafile'] = self::$config['path_to_ssl_cert'];
-			}
+
+			self::$http_client = extension_loaded('curl')
+				? new CurlHttpClient($http_options)
+				: new NativeHttpClient($http_options);
 		}
 
-		self::$http_client = new NativeHttpClient(array_merge([
-			'timeout' => 60,
-			'max_duration' => 60,
-		], $http_options));
 		self::$client = new HttpBrowser(self::$http_client, null, self::$cookieJar);
 	}
 
@@ -1212,14 +1219,27 @@ class phpbb_functional_test_case extends phpbb_test_case
 		return true;
 	}
 
+	/**
+	* Log out from the board by resetting client session state while preserving
+	* remembered server-side sessions for restore_session().
+	* Use logout_via_http() when testing the HTTP logout endpoint itself.
+	*/
 	protected static function logout()
+	{
+		self::$cookieJar->clear();
+		self::$client->getHistory()->clear();
+		self::$session_id = null;
+	}
+
+	/**
+	* Log out via the board's HTTP logout link, destroying the server-side session.
+	*/
+	protected static function logout_via_http()
 	{
 		self::add_lang('ucp');
 
 		$crawler = self::request('GET', 'index.php');
 		$logout_link = $crawler->filter('a[title="' . self::lang('LOGOUT') . '"]')->attr('href');
-		self::request('GET', $logout_link);
-
 		$crawler = self::request('GET', $logout_link);
 		self::assertStringContainsString(self::lang('REGISTER'), $crawler->filter('.navbar')->text());
 		self::$session_id = null;
@@ -1765,8 +1785,10 @@ class phpbb_functional_test_case extends phpbb_test_case
 		$driver_helper = new \phpbb\passwords\driver\helper($config);
 
 		$passwords_drivers = array(
-			'passwords.driver.bcrypt_2y'	=> new \phpbb\passwords\driver\bcrypt_2y($config, $driver_helper),
-			'passwords.driver.bcrypt'		=> new \phpbb\passwords\driver\bcrypt($config, $driver_helper),
+			'passwords.driver.argon2id'		=> new \phpbb\passwords\driver\argon2id($config, $driver_helper, 64, 1, 1),
+			'passwords.driver.argon2i'		=> new \phpbb\passwords\driver\argon2i($config, $driver_helper, 64, 1, 1),
+			'passwords.driver.bcrypt_2y'	=> new \phpbb\passwords\driver\bcrypt_2y($config, $driver_helper, 4),
+			'passwords.driver.bcrypt'		=> new \phpbb\passwords\driver\bcrypt($config, $driver_helper, 4),
 			'passwords.driver.salted_md5'	=> new \phpbb\passwords\driver\salted_md5($config, $driver_helper),
 			'passwords.driver.phpass'		=> new \phpbb\passwords\driver\phpass($config, $driver_helper),
 		);
@@ -1850,43 +1872,28 @@ class phpbb_functional_test_case extends phpbb_test_case
 	}
 
 	/**
+	 * Update a board configuration value directly in the database for test setup/teardown
+	 *
+	 * @param string $config_name Configuration key
+	 * @param string|int $config_value Configuration value
+	 */
+	protected function set_config_value(string $config_name, string|int $config_value): void
+	{
+		$db = $this->get_db();
+		$sql = 'UPDATE ' . CONFIG_TABLE . "
+			SET config_value = '" . $db->sql_escape((string) $config_value) . "'
+			WHERE config_name = '" . $db->sql_escape($config_name) . "'";
+		$db->sql_query($sql);
+
+		$this->purge_data_cache(['data_global*']);
+	}
+
+	/**
 	 * Posting flood control
 	 */
 	protected function set_flood_interval($flood_interval)
 	{
-		$relogin_back = false;
-		$logged_in_username = $this->get_logged_in_user();
-		if ($logged_in_username && $logged_in_username !== 'admin')
-		{
-			$this->logout();
-			$relogin_back = true;
-		}
-
-		if (!$logged_in_username || $relogin_back)
-		{
-			$this->login();
-			$this->admin_login();
-		}
-
-		$this->add_lang('acp/common');
-		$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=post&sid=' . $this->sid);
-		$form = $crawler->selectButton('submit')->form([
-			'config[flood_interval]'	=> $flood_interval,
-		]);
-		$crawler = self::submit($form);
-		$this->assertContainsLang('CONFIG_UPDATED', $crawler->text());
-
-		// Get logged out back or get logged in in user back if needed
-		if (!$logged_in_username)
-		{
-			$this->logout();
-		}
-
-		if ($relogin_back)
-		{
-			$this->logout();
-			$this->login($logged_in_username);
-		}
+		$this->set_config_value('flood_interval', (int) $flood_interval);
 	}
 
 	/**
