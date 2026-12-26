@@ -277,6 +277,28 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame([], $this->log_entries);
 	}
 
+	public function test_one_click_for_deleted_forum_fails(): void
+	{
+		// Deleting a forum deletes its subscriptions as well
+		$this->db->sql_query('DELETE FROM phpbb_forums_watch WHERE forum_id = 1');
+		$this->db->sql_query('DELETE FROM phpbb_forums WHERE forum_id = 1');
+
+		$response = $this->handle(2, 'notification.type.forum', 'forum', 1, ['List-Unsubscribe' => 'One-Click']);
+
+		$this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+		$this->assertSame([], $this->log_entries);
+	}
+
+	public function test_one_click_for_forum_no_longer_watched(): void
+	{
+		$this->db->sql_query('DELETE FROM phpbb_forums_watch WHERE forum_id = 1');
+
+		$response = $this->handle(2, 'notification.type.forum', 'forum', 1, ['List-Unsubscribe' => 'One-Click']);
+
+		$this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+		$this->assertSame([], $this->log_entries);
+	}
+
 	public function test_one_click_stops_type_only(): void
 	{
 		$response = $this->handle(2, 'notification.type.post', '', 0, ['List-Unsubscribe' => 'One-Click']);
