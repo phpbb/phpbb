@@ -3692,9 +3692,6 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 .h-12 {
 	height: 3rem;
 }
-.h-16 {
-	height: 4rem;
-}
 .h-2 {
 	height: 0.5rem;
 }
@@ -3784,6 +3781,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .min-h-11 {
 	min-height: 2.75rem;
+}
+.min-h-16 {
+	min-height: 4rem;
 }
 .min-h-6 {
 	min-height: 1.5rem;
@@ -3982,6 +3982,9 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 }
 .grow {
 	flex-grow: 1;
+}
+.basis-32 {
+	flex-basis: 8rem;
 }
 .basis-40 {
 	flex-basis: 10rem;

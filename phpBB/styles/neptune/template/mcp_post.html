@@ -8,7 +8,9 @@
 {% macro ip_line(label, POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lookup_label, link) %}
 	<p class="text-xs text-slate-600 dark:text-slate-400">
 		<strong class="font-semibold text-slate-700 dark:text-slate-300">{{ label }}</strong>
-		{% if U_WHOIS %}
+		{% if not POST_IP %}
+			{{ lang('NA') }}
+		{% elseif U_WHOIS %}
 			{# The links sit in a line of text: underlined and semibold, as colour alone does not set them apart (WCAG 1.4.1) #}
 			<a href="{{ U_WHOIS }}" class="font-mono font-semibold underline underline-offset-2 {{ link }}">{{ POST_IPADDR ?: POST_IP }}</a>
 			{% if POST_IPADDR %}<span class="font-mono">({{ POST_IP }})</span>{% elseif U_LOOKUP_IP %}(<a href="{{ U_LOOKUP_IP }}" class="font-semibold underline underline-offset-2 {{ link }} [@media(pointer:coarse)]:after:start-0">{{ lookup_label }}</a>){% endif %}
@@ -201,7 +203,7 @@
 				<h3 class="{{ section_title }}">{{ lang('MOD_OPTIONS') }}</h3>
 
 				{% if S_CAN_CHGPOSTER %}
-					<form method="post" id="mcp_chgposter" action="{{ U_POST_ACTION }}" class="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
+					<form method="post" id="mcp_chgposter" action="{{ U_POST_ACTION }}" class="grid grid-cols-1 gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
 						<label for="chgposter_username" class="{{ field_label }}">{{ lang('CHANGE_POSTER') }}</label>
 						<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
 							{% if S_USER_SELECT %}
@@ -223,7 +225,7 @@
 				{% EVENT mcp_post_additional_options %}
 
 				{% if S_CAN_LOCK_POST or S_CAN_DELETE_POST %}
-					<form method="post" id="mcp" action="{{ U_MCP_ACTION }}" class="grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
+					<form method="post" id="mcp" action="{{ U_MCP_ACTION }}" class="grid grid-cols-1 gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
 						<label for="mcp_post_action" class="{{ field_label }}">{{ lang('MOD_OPTIONS') }}</label>
 						<div class="flex flex-wrap items-center gap-2">
 							<select name="action" id="mcp_post_action" class="c-select min-w-0 flex-1 basis-40 max-w-xs">
@@ -315,7 +317,7 @@
 					{{ ip_line(lang('THIS_POST_IP') ~ lang('COLON'), POST_IP, POST_IPADDR, U_WHOIS, U_LOOKUP_IP, lang('LOOKUP_IP'), link) }}
 
 					{#- Side by side from xl: at lg each table is too narrow and the two headers don't line up. -#}
-					<div class="grid gap-4 xl:grid-cols-2 items-start">
+					<div class="grid grid-cols-1 gap-4 xl:grid-cols-2 items-start">
 						<div class="rounded-xl border border-slate-200 dark:border-slate-800">
 							<div class="overflow-x-auto rounded-xl">
 								<table aria-label="{{ lang('OTHER_USERS') }}" class="table1 w-full text-start text-xs">
@@ -359,6 +361,8 @@
 												<td class="p-3 [@media(pointer:coarse)]:py-3.5 ps-4">
 													{% if iprow.HOSTNAME %}
 														<a href="{{ iprow.U_WHOIS }}" class="{{ link }}">{{ iprow.HOSTNAME }}</a> <span class="font-mono text-slate-500 dark:text-slate-400">({{ iprow.IP }})</span>
+													{% elseif not iprow.IP %}
+														{{ lang('NA') }}
 													{% else %}
 														<a href="{{ iprow.U_WHOIS }}" class="font-mono {{ link }}">{{ iprow.IP }}</a>{% if iprow.U_LOOKUP_IP %} (<a href="{{ iprow.U_LOOKUP_IP }}" class="font-semibold underline underline-offset-2 {{ link }} [@media(pointer:coarse)]:after:start-0">{{ lang('LOOKUP_IP') }}</a>){% endif %}
 													{% endif %}

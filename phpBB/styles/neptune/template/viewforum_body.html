@@ -124,7 +124,7 @@
 
 {% if S_DISPLAY_POST_INFO or loops.pagination or TOTAL_TOPICS or U_WATCH_FORUM_LINK and not S_IS_BOT %}
 <div class="flex items-center justify-between flex-wrap gap-4 mb-4 select-none">
-	<div class="flex items-center gap-2">
+	<div class="flex items-center flex-wrap gap-2">
 		{% if not S_IS_BOT and S_DISPLAY_POST_INFO %}
 			{% EVENT viewforum_buttons_top_before %}
 			{{ new_topic_button }}

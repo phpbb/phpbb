@@ -129,7 +129,7 @@
 			{% endif %}
 			{% if U_VIEWONLINE %}
 				{# The user list and legend need the view-online permission, as in prosilver #}
-				<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+				<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 break-words">
 					{{ LOGGED_IN_USER_LIST }}
 				</p>
 				{% if LEGEND|length > 0 %}
@@ -186,7 +186,7 @@
 				<h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-200">{{ lang('STATISTICS') }}</h2>
 			</div>
 			{% EVENT index_body_block_stats_prepend %}
-			<p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+			<p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400 break-words">
 				{{ TOTAL_POSTS }} <span aria-hidden="true">&bull;</span> {{ TOTAL_TOPICS }} <span aria-hidden="true">&bull;</span> {{ TOTAL_USERS }} <span aria-hidden="true">&bull;</span> {{ NEWEST_USER }}
 			</p>
 			{% EVENT index_body_block_stats_append %}
