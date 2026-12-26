@@ -172,10 +172,14 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		{
 			$values["config[search_type]"] = $this->search_backend;
 
-			if (strpos($this->search_backend, 'fulltext_sphinx'))
+			if (strpos($this->search_backend, 'fulltext_sphinx') !== false)
 			{
 				// Set board Sphinx id in according to respective setup-sphinx.sh $ID value
-				$values["config[fulltext_sphinx_id]"] = 'saw9zf2fdhp1goue';
+				$sphinx_id = self::$config['fulltext_sphinx_id'] ?? 'saw9zf2fdhp1goue';
+				$sql = 'UPDATE ' . CONFIG_TABLE . "
+					SET config_value = '" . $this->db->sql_escape($sphinx_id) . "'
+					WHERE config_name = 'fulltext_sphinx_id'";
+				$this->db->sql_query($sql);
 			}
 
 			try
@@ -194,7 +198,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 			}
 
 			$crawler = self::submit($form);
-			$this->purge_cache();
+			$this->purge_search_cache(true);
 
 			$form = $crawler->selectButton($this->lang('YES'))->form();
 			$values = $form->getValues();

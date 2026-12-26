@@ -161,6 +161,7 @@ jobs:
                       db: "mysql:8.4"
                       FUNCTIONAL: 1
                       LINT: 1
+                      SPHINX: 1
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -254,7 +255,7 @@ jobs:
               run: npm ci
 
             - name: Setup SPHINX
-              if: ${{ matrix.SLOWTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) }}
+              if: ${{ matrix.SPHINX == 1 }}
               run: |
                   .github/setup-sphinx.sh
 
