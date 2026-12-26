@@ -20,13 +20,15 @@ class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 
 	protected const TOPIC_ID = 1;
 
+	protected const USERNAME = 'email-unsubscribe-user';
+
 	protected const USER_NOTIFICATIONS_TABLE = 'phpbb_user_notifications';
 
 	/** @var array */
 	protected $user_row;
 
-	/** @var string */
-	protected $username;
+	/** @var int|null */
+	protected static $user_id;
 
 	protected function setUp(): void
 	{
@@ -34,28 +36,35 @@ class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 
 		$this->add_lang('ucp');
 
-		$this->username = 'unsub' . substr(md5($this->name() . mt_rand()), 0, 10);
-		$user_id = $this->create_user($this->username, $this->username . '@example.com');
-		$this->user_row = ['user_id' => (int) $user_id, 'user_email' => $this->username . '@example.com'];
+		// All tests share one user, its state is reset below
+		self::$user_id ??= (int) $this->create_user(self::USERNAME, self::USERNAME . '@example.com');
+		$user_id = self::$user_id;
+		$this->user_row = ['user_id' => $user_id, 'user_email' => self::USERNAME . '@example.com'];
 
 		$db = $this->get_db();
 		foreach (['notification.type.post', 'notification.type.quote'] as $item_type)
 		{
-			$db->sql_query('DELETE FROM ' . self::USER_NOTIFICATIONS_TABLE . ' WHERE user_id = ' . (int) $user_id . " AND item_type = '$item_type'");
+			$db->sql_query('DELETE FROM ' . self::USER_NOTIFICATIONS_TABLE . ' WHERE user_id = ' . $user_id . " AND item_type = '$item_type'");
 			$db->sql_query('INSERT INTO ' . self::USER_NOTIFICATIONS_TABLE . ' ' . $db->sql_build_array('INSERT', [
 				'item_type'	=> $item_type,
 				'item_id'	=> 0,
-				'user_id'	=> (int) $user_id,
+				'user_id'	=> $user_id,
 				'method'	=> self::EMAIL_METHOD,
 				'notify'	=> 1,
 			]));
 		}
+		$db->sql_query('DELETE FROM ' . TOPICS_WATCH_TABLE . ' WHERE user_id = ' . $user_id);
 		$db->sql_query('INSERT INTO ' . TOPICS_WATCH_TABLE . ' ' . $db->sql_build_array('INSERT', [
 			'topic_id'		=> self::TOPIC_ID,
-			'user_id'		=> (int) $user_id,
+			'user_id'		=> $user_id,
 			'notify_status'	=> NOTIFY_YES,
 		]));
-		$db->sql_query('UPDATE ' . USERS_TABLE . ' SET user_allow_massemail = 1 WHERE user_id = ' . (int) $user_id);
+		$db->sql_query('UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', [
+			'user_email'			=> $this->user_row['user_email'],
+			'user_type'				=> USER_NORMAL,
+			'user_allow_massemail'	=> 1,
+		]) . ' WHERE user_id = ' . $user_id);
+		$db->sql_query('DELETE FROM ' . LOG_TABLE . ' WHERE reportee_id = ' . $user_id);
 	}
 
 	protected function get_email_method(): \phpbb\notification\method\email
@@ -236,7 +245,7 @@ class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 		$this->assertSame(0, $this->get_notify('notification.type.post'));
 		$this->assertStringContainsString('mode=notification_options', $crawler->selectLink($this->lang('EMAIL_UNSUBSCRIBE_SETTINGS'))->attr('href'));
 
-		$this->login($this->username);
+		$this->login(self::USERNAME);
 
 		$crawler = self::request('GET', 'ucp.php?i=ucp_notifications&mode=notification_options');
 		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
