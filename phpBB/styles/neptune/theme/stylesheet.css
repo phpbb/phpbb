@@ -621,6 +621,15 @@ dialog:not([open]) {
 	input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="range"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]) {
 		font-size: max(16px, 1rem) !important;
 	}
+
+	/*
+	 * iOS Safari 15 to 18 counts a dropdown's cut-off option text as page width, so a long
+	 * folder name made the page scroll sideways. Playwright's WebKit even freezes on it.
+	 * Not for list boxes, which have to scroll.
+	 */
+	select:not([multiple]):not([size]) {
+		overflow: hidden;
+	}
 }
 
 /*
