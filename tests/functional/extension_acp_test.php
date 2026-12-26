@@ -146,6 +146,28 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 		$this->get_cache_driver()->put('_composer_' . $package_type . '_available', $available_extensions, 24*60*60);
 	}
 
+	/**
+	 * Use only the local Composer repository. The ACP just accepts HTTPS URLs,
+	 * so this needs to be set directly in the database.
+	 */
+	protected function use_local_composer_repo(): void
+	{
+		$config = [
+			'exts_composer_repositories'	=> json_encode(['file://localhost' . self::$composer_repo_dir], JSON_UNESCAPED_SLASHES),
+			'exts_composer_packagist'		=> '0',
+		];
+
+		foreach ($config as $name => $value)
+		{
+			$sql = 'UPDATE ' . CONFIG_TABLE . "
+				SET config_value = '" . $this->db->sql_escape($value) . "'
+				WHERE config_name = '" . $this->db->sql_escape($name) . "'";
+			$this->db->sql_query($sql);
+		}
+
+		$this->purge_data_cache();
+	}
+
 	public function test_list()
 	{
 		$crawler = self::request('GET', 'adm/index.php?i=acp_extensions&mode=main&sid=' . $this->sid);
@@ -331,9 +353,11 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 
 		$form = $crawler->selectButton('Submit')->form();
 		$form['minimum_stability']->select('dev');
-		$form['repositories'] = 'file://localhost' . self::$composer_repo_dir;
+		$form['repositories'] = 'https://satis.phpbb.com/';
 		$crawler = self::submit($form);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$this->use_local_composer_repo();
 
 		// Revisit extensions catalog main page after configuration change
 		$this->mock_extensions_catalog_cache();

@@ -59,6 +59,25 @@ class installer_test extends \phpbb_test_case
 		], $installer->get_repositories());
 	}
 
+	public function test_only_https_and_local_repositories_are_used(): void
+	{
+		$installer = $this->get_installer();
+		$installer->set_repositories([
+			'https://satis.phpbb.com',
+			'file://localhost/path/to/repository',
+			'file:///path/to/repository',
+			'file://example.com/path/to/repository',
+			'http://satis.phpbb.com',
+			'https://user:pass@satis.phpbb.com',
+		]);
+		$installer->set_packagist(true);
+
+		$this->assertSame(
+			['https://satis.phpbb.com', 'file://localhost/path/to/repository'],
+			array_column($installer->get_repositories(), 'url')
+		);
+	}
+
 	public function test_unavailable_repository_is_skipped_when_fallback_is_allowed(): void
 	{
 		$available_config = [

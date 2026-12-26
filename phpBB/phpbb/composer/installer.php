@@ -1147,9 +1147,12 @@ class installer
 		foreach ($this->repositories as $repository)
 		{
 			$parts = is_string($repository) ? parse_url($repository) : false;
+			$scheme = $parts['scheme'] ?? '';
+			$host = $parts['host'] ?? '';
+
+			// Local repositories can't be added in the ACP, only by changing the config directly
 			if ($parts !== false
-				&& ($parts['scheme'] ?? '') === 'https'
-				&& !empty($parts['host'])
+				&& (($scheme === 'https' && $host !== '') || ($scheme === 'file' && $host === 'localhost'))
 				&& !isset($parts['user'])
 				&& !isset($parts['pass'])
 				&& preg_match('#^' . get_preg_expression('url') . '$#iu', $repository))
