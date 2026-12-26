@@ -1212,14 +1212,27 @@ class phpbb_functional_test_case extends phpbb_test_case
 		return true;
 	}
 
+	/**
+	* Log out from the board by resetting client session state while preserving
+	* remembered server-side sessions for restore_session().
+	* Use logout_via_http() when testing the HTTP logout endpoint itself.
+	*/
 	protected static function logout()
+	{
+		self::$cookieJar->clear();
+		self::$client->getHistory()->clear();
+		self::$session_id = null;
+	}
+
+	/**
+	* Log out via the board's HTTP logout link, destroying the server-side session.
+	*/
+	protected static function logout_via_http()
 	{
 		self::add_lang('ucp');
 
 		$crawler = self::request('GET', 'index.php');
 		$logout_link = $crawler->filter('a[title="' . self::lang('LOGOUT') . '"]')->attr('href');
-		self::request('GET', $logout_link);
-
 		$crawler = self::request('GET', $logout_link);
 		self::assertStringContainsString(self::lang('REGISTER'), $crawler->filter('.navbar')->text());
 		self::$session_id = null;
