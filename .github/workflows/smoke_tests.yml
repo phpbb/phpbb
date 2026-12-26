@@ -92,20 +92,12 @@ jobs:
                   extensions: dom, curl, libxml, mbstring, zip, pcntl, intl, gd, exif, iconv, pdo, mysqli, pdo_mysql, pgsql, pdo_pgsql, sqlite3, pdo_sqlite
                   coverage: none
 
-            - name: Get Composer Cache Directory
-              id: composer-cache
-              env:
-                  PHP_VERSION: ${{ matrix.php }}
-              run: |
-                  cd phpBB
-                  echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-                  cd ..
-
-            - name: Cache Composer dependencies
+            - name: Cache Composer vendor directory
+              id: vendor-cache
               uses: actions/cache@v6
               with:
-                  path: ${{ steps.composer-cache.outputs.dir }}
-                  key: composer-${{ matrix.php }}-${{ hashFiles('phpBB/composer.lock') }}
+                  path: phpBB/vendor
+                  key: vendor-${{ runner.os }}-${{ hashFiles('phpBB/composer.lock') }}
 
             - name: Setup environment for phpBB
               env:
