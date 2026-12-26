@@ -206,6 +206,10 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 				$this->delete_topic($topic_multiple_results_count1['topic_id']);
 				$this->delete_topic($topic_multiple_results_count2['topic_id']);
 				$this->delete_topic($topic_list_topics['topic_id']);
+				if (strpos($this->search_backend, 'fulltext_sphinx') !== false && getenv('PHPBB_TEST_SPHINX') === '1')
+				{
+					$this->fail('Sphinx search backend could not be enabled: ' . trim($crawler->filter('.errorbox')->text()));
+				}
 				$this->markTestSkipped("Search backend is not supported/running");
 			}
 

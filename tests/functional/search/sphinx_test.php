@@ -43,6 +43,11 @@ class phpbb_functional_search_sphinx_test extends phpbb_functional_search_base
 
 		if (!self::$sphinx_ready)
 		{
+			if (getenv('PHPBB_TEST_SPHINX') === '1')
+			{
+				$this->fail('Sphinx search is not installed or configured for phpBB tests');
+			}
+
 			$this->markTestSkipped('Sphinx search is not installed or configured for phpBB tests');
 		}
 
