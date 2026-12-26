@@ -354,6 +354,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->handle(4, 'notification.type.post', '', 0, ['unsubscribe' => 'Unsubscribe', 'scope' => 'item']);
 
 		$this->assertArrayNotHasKey('S_EMAIL_UNSUBSCRIBE_DONE', $this->template_vars);
+		$this->assertFalse($this->template_vars['S_EMAIL_UNSUBSCRIBE_GONE']);
 	}
 
 	public function test_unsubscribe_topic(): void
@@ -365,6 +366,33 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame(0, $this->get_watch_status('phpbb_topics_watch', 'topic_id', 3));
 		$this->assertSame(1, $this->get_watch_status('phpbb_forums_watch', 'forum_id', 2));
 		$this->assertSame(1, $this->get_notify(2, 'notification.type.post'));
+	}
+
+	public function test_repeated_unsubscribe_from_item_logs_once(): void
+	{
+		$post = ['unsubscribe' => 'Unsubscribe', 'scope' => 'item'];
+
+		$this->handle(2, post: $post);
+		$this->template_vars = [];
+		$this->handle(2, post: $post);
+
+		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_DONE']);
+		$this->assertFalse($this->get_watch_status('phpbb_topics_watch', 'topic_id', 2));
+		$this->assertCount(1, $this->log_entries);
+	}
+
+	public function test_unsubscribe_from_merged_topic_shows_error(): void
+	{
+		// Merging moves the subscription to the target topic and deletes the old topic
+		$this->db->sql_query('UPDATE phpbb_topics_watch SET topic_id = 20 WHERE topic_id = 1');
+		$this->db->sql_query('DELETE FROM phpbb_topics WHERE topic_id = 1');
+
+		$this->handle(2, post: ['unsubscribe' => 'Unsubscribe', 'scope' => 'item']);
+
+		$this->assertArrayNotHasKey('S_EMAIL_UNSUBSCRIBE_DONE', $this->template_vars);
+		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_GONE']);
+		$this->assertSame('', $this->template_vars['EMAIL_UNSUBSCRIBE_ITEM']);
+		$this->assertSame([], $this->log_entries);
 	}
 
 	public function test_unsubscribe_forum(): void

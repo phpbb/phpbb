@@ -194,6 +194,7 @@ $lang = array_merge($lang, array(
 	'EMAIL_UNSUBSCRIBE'			=> 'Unsubscribe from emails',
 	'EMAIL_UNSUBSCRIBE_DONE'	=> 'Your email preferences have been updated.',
 	'EMAIL_UNSUBSCRIBE_EXPLAIN'	=> 'Choose which emails you no longer want to receive. You do not need to log in.',
+	'EMAIL_UNSUBSCRIBE_ITEM_GONE'		=> 'This topic or forum is no longer available. Choose another option.',
 	'EMAIL_UNSUBSCRIBE_LINK_EXPIRED'	=> 'This unsubscribe link has expired. Log in to manage your notification settings.',
 	'EMAIL_UNSUBSCRIBE_LINK_INVALID'	=> 'This unsubscribe link is not valid. The topic or forum may no longer exist, or your email address may have changed since.',
 	'EMAIL_UNSUBSCRIBE_SCOPE_ALL'		=> 'All notification emails and mass emails. Essential emails, messages from other members and phpBB update notices are still sent.',

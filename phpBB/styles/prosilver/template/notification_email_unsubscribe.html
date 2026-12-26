@@ -11,6 +11,9 @@
 			<p><a href="{{ U_NOTIFICATION_SETTINGS }}">{{ lang('EMAIL_UNSUBSCRIBE_SETTINGS') }}</a></p>
 		{% else %}
 			<form action="{{ U_EMAIL_UNSUBSCRIBE }}" method="post" id="email_unsubscribe">
+				{% if S_EMAIL_UNSUBSCRIBE_GONE %}
+					<p class="error">{{ lang('EMAIL_UNSUBSCRIBE_ITEM_GONE') }}</p>
+				{% endif %}
 				<p>{{ lang('EMAIL_UNSUBSCRIBE_EXPLAIN') }}</p>
 				{% if EMAIL_UNSUBSCRIBE_ITEM %}
 					<p><label><input type="radio" name="scope" value="item" required="required" /> {{ EMAIL_UNSUBSCRIBE_ITEM }}</label></p>

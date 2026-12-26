@@ -170,6 +170,7 @@ class email_unsubscribe
 			return $this->handle_one_click($params, $type_option, $item_title);
 		}
 
+		$item_gone = false;
 		if ($this->request->is_set_post('unsubscribe'))
 		{
 			$scope = $this->request->variable('scope', '', false, request_interface::POST);
@@ -180,6 +181,8 @@ class email_unsubscribe
 
 				return $this->render_page();
 			}
+
+			$item_gone = $scope === 'item' && $this->has_watch_item($params);
 		}
 
 		$type_label = $type_option !== null ? $this->get_type_label($type_option) : '';
@@ -187,6 +190,7 @@ class email_unsubscribe
 		$this->template->assign_vars([
 			'EMAIL_UNSUBSCRIBE_ITEM'	=> $item_title !== null ? $this->get_item_label($params['watch_mode'], $item_title) : '',
 			'EMAIL_UNSUBSCRIBE_TYPE'	=> $type_option !== null ? ($type_label !== '' ? $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_TYPE', $type_label) : $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_TYPE_GENERIC')) : '',
+			'S_EMAIL_UNSUBSCRIBE_GONE'	=> $item_gone,
 			'U_EMAIL_UNSUBSCRIBE'		=> $this->helper->route('phpbb_notifications_unsubscribe', $params),
 		]);
 
@@ -210,17 +214,9 @@ class email_unsubscribe
 	{
 		if ($this->has_watch_item($params))
 		{
-			// The item is gone, the subscription of a merged topic moved to one the link can't stop
-			if ($item_title === null && !$this->item_exists($params['watch_mode'], $params['watch_id']))
+			if (!$this->stop_watching($params, $item_title))
 			{
 				return $this->message('EMAIL_UNSUBSCRIBE_LINK_INVALID', Response::HTTP_NOT_FOUND);
-			}
-
-			// Mail clients may repeat the request, an item that is no longer watched needs no change
-			if ($item_title !== null)
-			{
-				$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
-				$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id']]);
 			}
 
 			return $this->message('EMAIL_UNSUBSCRIBE_DONE');
@@ -244,16 +240,13 @@ class email_unsubscribe
 	 * @param array|null $type_option
 	 * @param string|null $item_title
 	 *
-	 * @return bool False if the scope is not available for this link
+	 * @return bool False if the scope is not available for this link or its item is gone
 	 */
 	protected function apply_scope(string $scope, array $params, array|null $type_option, string|null $item_title): bool
 	{
-		if ($scope === 'item' && $item_title !== null)
+		if ($scope === 'item' && $this->has_watch_item($params))
 		{
-			$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
-			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id']]);
-
-			return true;
+			return $this->stop_watching($params, $item_title);
 		}
 
 		if ($scope === 'type' && $type_option !== null)
@@ -275,7 +268,32 @@ class email_unsubscribe
 	}
 
 	/**
-	 * Stop watching a topic or forum
+	 * Stop watching the item the link was created for
+	 *
+	 * Requests may be repeated, an item that is no longer watched is neither
+	 * changed nor logged again.
+	 *
+	 * @param array $params
+	 * @param string|null $item_title	Title of the item, null if the user is not watching it
+	 *
+	 * @return bool False if the item is gone
+	 */
+	protected function stop_watching(array $params, string|null $item_title): bool
+	{
+		if ($item_title === null)
+		{
+			// The subscription of a merged topic moved to one the link can't stop
+			return $this->item_exists($params['watch_mode'], $params['watch_id']);
+		}
+
+		$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
+		$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id']]);
+
+		return true;
+	}
+
+	/**
+	 * Delete the subscription of a topic or forum
 	 *
 	 * @param int $user_id
 	 * @param string $mode	'topic' or 'forum'
