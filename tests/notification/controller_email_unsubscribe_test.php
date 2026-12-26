@@ -264,6 +264,19 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertFalse($this->get_notify(4, 'notification.type.post'));
 	}
 
+	public function test_one_click_for_merged_topic_fails(): void
+	{
+		// Merging moves the subscription to the target topic and deletes the old topic
+		$this->db->sql_query('UPDATE phpbb_topics_watch SET topic_id = 20 WHERE topic_id = 1');
+		$this->db->sql_query('DELETE FROM phpbb_topics WHERE topic_id = 1');
+
+		$response = $this->handle(2, post: ['List-Unsubscribe' => 'One-Click']);
+
+		$this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+		$this->assertSame(1, $this->get_notify(2, 'notification.type.post'));
+		$this->assertSame([], $this->log_entries);
+	}
+
 	public function test_one_click_stops_type_only(): void
 	{
 		$response = $this->handle(2, 'notification.type.post', '', 0, ['List-Unsubscribe' => 'One-Click']);

@@ -210,6 +210,12 @@ class email_unsubscribe
 	{
 		if ($this->has_watch_item($params))
 		{
+			// Merging moves the subscription to another topic, the link can't stop that one
+			if ($item_title === null && $params['watch_mode'] === 'topic' && !$this->topic_exists($params['watch_id']))
+			{
+				return $this->message('EMAIL_UNSUBSCRIBE_LINK_INVALID', Response::HTTP_NOT_FOUND);
+			}
+
 			// Mail clients may repeat the request, an item that is no longer watched needs no change
 			if ($item_title !== null)
 			{
@@ -418,6 +424,25 @@ class email_unsubscribe
 		$this->db->sql_freeresult($result);
 
 		return $watching;
+	}
+
+	/**
+	 * Check if a topic still exists
+	 *
+	 * @param int $topic_id
+	 *
+	 * @return bool
+	 */
+	protected function topic_exists(int $topic_id): bool
+	{
+		$sql = 'SELECT topic_id
+			FROM ' . $this->topics_table . '
+			WHERE topic_id = ' . (int) $topic_id;
+		$result = $this->db->sql_query($sql);
+		$exists = $this->db->sql_fetchfield('topic_id') !== false;
+		$this->db->sql_freeresult($result);
+
+		return $exists;
 	}
 
 	/**
