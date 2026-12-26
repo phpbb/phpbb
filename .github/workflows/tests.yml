@@ -161,6 +161,7 @@ jobs:
                       db: "mysql:8.4"
                       FUNCTIONAL: 1
                       LINT: 1
+                      SPHINX: 1
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -254,7 +255,7 @@ jobs:
               run: npm ci
 
             - name: Setup SPHINX
-              if: ${{ matrix.SLOWTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) }}
+              if: ${{ matrix.SPHINX == 1 }}
               run: |
                   .github/setup-sphinx.sh
 
@@ -265,6 +266,7 @@ jobs:
             - name: Run functional tests
               env:
                   DB: ${{steps.database-type.outputs.db}}
+                  PHPBB_TEST_SPHINX: ${{ matrix.SPHINX == 1 && '1' || '0' }}
               if: ${{ matrix.SLOWTESTS != 1 && matrix.NOTESTS != 1 && (github.event_name != 'pull_request' || matrix.FUNCTIONAL == 1) }}
               run: |
                   phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Functional Tests' --display-all-issues --stop-on-error
