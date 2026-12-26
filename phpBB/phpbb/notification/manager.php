@@ -753,21 +753,35 @@ class manager
 	}
 
 	/**
-	 * Disable all subscriptions of a user for one notification method
+	 * Disable all email subscriptions of a user
 	 *
 	 * @param int $user_id
-	 * @param string $method Notification method name
 	 *
 	 * @return void
 	 */
-	public function disable_subscriptions(int $user_id, string $method): void
+	public function disable_email_subscriptions(int $user_id): void
 	{
+		$protected = [];
+		foreach ($this->notification_types as $type_name => $data)
+		{
+			$option = $this->get_subscription_option($type_name);
+
+			/** @var type\type_interface $type */
+			$type = $option !== null ? $option['type'] : null;
+
+			if ($type !== null && !$type->allows_email_unsubscribe())
+			{
+				$protected[] = $option['id'];
+			}
+		}
+
 		$sql = 'UPDATE ' . $this->user_notifications_table . '
 			SET ' . $this->db->sql_build_array('UPDATE', ['notify' => 0]) . '
 			WHERE ' . $this->db->sql_build_array('SELECT', [
 				'user_id'	=> $user_id,
-				'method'	=> $method,
-			]);
+				'method'	=> 'notification.method.email',
+			]) . '
+				AND ' . $this->db->sql_in_set('item_type', $protected, true, true);
 		$this->db->sql_query($sql);
 	}
 

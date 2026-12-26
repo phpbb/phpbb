@@ -18,6 +18,7 @@ use phpbb\notification\method\email;
 use phpbb\notification\type\approve_post;
 use phpbb\notification\type\post;
 use phpbb\notification\type\update_maintenance;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
 class phpbb_notification_controller_email_unsubscribe_test extends phpbb_database_test_case
@@ -67,7 +68,12 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		);
 
 		$this->manager = new class(
-			[],
+			// Service collections are array objects as well
+			new \ArrayObject([
+				'notification.type.post'				=> false,
+				'notification.type.approve_post'		=> false,
+				'notification.type.update_maintenance'	=> false,
+			]),
 			[],
 			$this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class),
 			$this->createMock(\phpbb\user_loader::class),
@@ -343,9 +349,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		];
 	}
 
-	/**
-	 * @dataProvider type_log_data
-	 */
+	#[DataProvider('type_log_data')]
 	public function test_unsubscribe_type_logs_type_name(array $lang_strings, string $expected): void
 	{
 		$this->lang_strings = $lang_strings;
@@ -391,6 +395,15 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame(1, $this->get_massemail(3));
 	}
 
+	public function test_unsubscribe_all_keeps_types_without_unsubscribe(): void
+	{
+		$this->handle(2, post: ['unsubscribe' => 'Unsubscribe', 'scope' => 'all']);
+
+		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_DONE']);
+		$this->assertSame(0, $this->get_notify(2, 'notification.type.post'));
+		$this->assertSame(1, $this->get_notify(2, 'notification.type.update_maintenance'));
+	}
+
 	public static function type_without_unsubscribe_data(): array
 	{
 		return [
@@ -400,9 +413,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		];
 	}
 
-	/**
-	 * @dataProvider type_without_unsubscribe_data
-	 */
+	#[DataProvider('type_without_unsubscribe_data')]
 	public function test_signed_link_for_type_without_unsubscribe_changes_nothing(array $post): void
 	{
 		$response = $this->handle(2, 'notification.type.update_maintenance', '', 0, $post);
@@ -424,7 +435,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 
 	public function test_manager_ignores_other_methods_and_users(): void
 	{
-		$this->manager->disable_subscriptions(2, self::EMAIL);
+		$this->manager->disable_email_subscriptions(2);
 
 		$this->assertSame(0, $this->get_notify(2, 'notification.type.post'));
 		$this->assertSame(0, $this->get_notify(2, 'moderation_queue'));
@@ -438,7 +449,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertTrue($this->manager->is_subscribed(2, 'notification.type.post', 'notification.method.board'));
 		$this->assertFalse($this->manager->is_subscribed(4, 'notification.type.post', self::EMAIL));
 
-		$this->manager->disable_subscriptions(2, self::EMAIL);
+		$this->manager->disable_email_subscriptions(2);
 
 		$this->assertFalse($this->manager->is_subscribed(2, 'notification.type.post', self::EMAIL));
 	}

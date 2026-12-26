@@ -320,7 +320,7 @@ class email_unsubscribe
 	 */
 	protected function unsubscribe_all(int $user_id): void
 	{
-		$this->manager->disable_subscriptions($user_id, $this->email_method->get_type());
+		$this->manager->disable_email_subscriptions($user_id);
 
 		$sql = 'UPDATE ' . $this->users_table . '
 			SET ' . $this->db->sql_build_array('UPDATE', ['user_allow_massemail' => 0]) . '

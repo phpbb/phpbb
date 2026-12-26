@@ -96,6 +96,14 @@
 			<value>notification.method.email</value>
 			<value>1</value>
 		</row>
+		<row>
+			<value>6</value>
+			<value>notification.type.update_maintenance</value>
+			<value>0</value>
+			<value>2</value>
+			<value>notification.method.email</value>
+			<value>1</value>
+		</row>
 	</table>
 	<table name="phpbb_users">
 		<column>user_id</column>
