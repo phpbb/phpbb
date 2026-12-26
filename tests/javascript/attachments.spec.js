@@ -245,6 +245,14 @@ test.describe('attachments, limits', () => {
 		await expectAlert(page, 'Error', 'No more than 4 attachments.');
 	});
 
+	test('a waiting file is not sent once another tab has used up the number of files', async({ page }) => {
+		const { requests } = await start(page, [uploaded(entry(14, 'a.txt'), entry(13, 'other.txt'), TWO, ONE)]);
+		await add(page, text('a.txt'), text('b.txt'));
+		await expect(rowOf(page, 'b.txt').locator('[data-attach-error]')).toHaveText('No more than 4 attachments.');
+		await expect(rowOf(page, 'a.txt')).toHaveAttribute('data-attach-id', '14');
+		expect(requests).toHaveLength(1);
+	});
+
 	test('the button opens the file picker', async({ page }) => {
 		await start(page);
 		const chooser = page.waitForEvent('filechooser');

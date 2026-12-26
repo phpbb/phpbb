@@ -49,6 +49,8 @@ const picture = async(page, width, height, type = 'image/png', name = 'me.photo.
 	}, [width, height, type]);
 	return { name, mimeType: type, buffer: Buffer.from(url.split(',')[1], 'base64') };
 };
+/** The same as a WebP, 100 by 50: not every browser can write one */
+const WEBP = 'UklGRioAAABXRUJQVlA4TB4AAAAvY0AMAA8Q87//8x8OyKRtAvOvuR52RfQ/qmrA+QA=';
 const choose = async(page, ...args) => {
 	await input(page).setInputFiles(await picture(page, ...args));
 	await expect(dialog(page)).toBeVisible();
@@ -124,6 +126,18 @@ test.describe('avatars', () => {
 		await save(page).click();
 		await expect(alertBox(page)).toBeVisible();
 		expect(await examine(page, 'fetch')).toMatchObject({ name: 'me.png', type: 'image/png' });
+	});
+
+	test('a WebP stays one on a board that takes them', async({ page }) => {
+		await start(page, [saved], markup => markup.replaceAll('.jpeg,.png"', '.jpeg,.png,.webp"'));
+		await input(page).setInputFiles({ name: 'me.webp', mimeType: 'image/webp', buffer: Buffer.from(WEBP, 'base64') });
+		await expect(page.locator('.cropper-crop-box')).toBeVisible();
+		await save(page).click();
+		await expect(alertBox(page)).toBeVisible();
+		expect(await examine(page, 'fetch', LEFT_RIGHT)).toMatchObject({ name: 'me.webp', type: 'image/webp', colours: 'rb' });
+		// The script sets the name and type itself, but phpBB looks at the content
+		const content = await page.evaluate(() => window.sent.at(-1).find(([key]) => key === 'avatar_upload_file')[1].slice(8, 12).text());
+		expect(content).toBe('WEBP');
 	});
 
 	test('a group\'s goes with the group form', async({ page }) => {

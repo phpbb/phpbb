@@ -15,6 +15,9 @@ const openPanel = async(page, ...answers) => {
 test.describe('notifications', () => {
 	test('the dot marks one read in place', async({ page }) => {
 		const { requests, visits } = await openPanel(page, json({ success: true }));
+		const title = index => row(page, index).locator('.notification-title');
+		const colour = index => title(index).evaluate(element => getComputedStyle(element).color);
+		const unread = await colour(0);
 
 		await activate(row(page, 0).locator('.mark_read'));
 		await expect(row(page, 0)).not.toHaveAttribute('data-notification-unread');
@@ -22,6 +25,10 @@ test.describe('notifications', () => {
 		const link = row(page, 0).locator('a');
 		await expect(link).toHaveAttribute('href', '/viewtopic.php?p=1');
 		await expect(link).toBeFocused();
+		// The title gets the colour of a read one
+		await expect(title(0)).not.toHaveAttribute('data-ink-read');
+		expect(await colour(0)).not.toBe(unread);
+		expect(await colour(1)).toBe(unread);
 		await expect(row(page, 1)).toHaveAttribute('data-notification-unread');
 		await expect(badge(page)).toHaveText('2');
 		await expect(page).toHaveTitle('(2) Welcome to phpBB');

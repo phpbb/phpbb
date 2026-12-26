@@ -581,6 +581,31 @@ test.describe('emoji picker on a phone', () => {
 		await swipe(page, ['pointerdown', 0, 0], ['pointermove', 50, 100]);
 		expect(await picker(page).evaluate(element => element.style.transform)).toBe('translateY(50px)');
 	});
+
+	test('slides back after a short swipe', async({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await ready(page);
+		const top = async() => Math.round((await picker(page).boundingBox()).y);
+		await expect.poll(async() => Math.abs(await top() + (await picker(page).boundingBox()).height - 780)).toBeLessThan(2);
+		const before = await top();
+		await swipe(page, ['pointerdown', 0, 0], ['pointermove', 40, 1000]);
+		await expect.poll(top).toBe(before + 40);
+		await swipe(page, ['pointerup', 40, 1010]);
+		await expect.poll(top).toBe(before);
+		// Ready for the next swipe, without the slide's own transition
+		await expect(picker(page)).toHaveJSProperty('style.transition', '');
+	});
+
+	test('becomes a sheet when the window gets narrow, and goes back to the button', async({ page }) => {
+		await page.setViewportSize({ width: 1000, height: 780 });
+		await ready(page);
+		const inline = () => picker(page).evaluate(({ style }) => [style.top !== '', style.left !== '']);
+		expect(await inline()).toEqual([true, true]);
+		await page.setViewportSize({ width: 390, height: 780 });
+		await expect.poll(inline).toEqual([false, false]);
+		await page.setViewportSize({ width: 1000, height: 780 });
+		await expect.poll(inline).toEqual([true, true]);
+	});
 });
 
 test('the fixture has every category of the shipped file', () => {

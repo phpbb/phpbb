@@ -128,5 +128,9 @@ test.describe('group colours', () => {
 		await page.evaluate(() => document.getElementById('p2').insertAdjacentHTML('beforeend',
 			'<p><a class="username-coloured" id="late" style="color: #000000">Late</a></p>'));
 		await expect.poll(async() => contrast(await colour(page, 'late'))).toBeGreaterThanOrEqual(4.5);
+		// The name itself, not something around it
+		await page.evaluate(() => document.getElementById('p2').insertAdjacentHTML('beforeend',
+			'<a class="username-coloured" id="itself" style="color: #000000">Itself</a>'));
+		await expect.poll(async() => contrast(await colour(page, 'itself'))).toBeGreaterThanOrEqual(4.5);
 	});
 });
