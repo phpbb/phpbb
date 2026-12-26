@@ -11,9 +11,9 @@
  *
  */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 {
 	protected const EMAIL_METHOD = 'notification.method.email';
@@ -292,6 +292,7 @@ class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 			self::$client->request('POST', self::$root_url . $link, ['List-Unsubscribe' => 'One-Click']);
 			$this->assertSame(1, $this->get_notify('notification.type.post'));
 			$this->assertTrue($this->is_watching());
+			$this->assert_response_status_code(503);
 		}
 		finally
 		{

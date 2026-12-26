@@ -402,9 +402,12 @@ class user extends \phpbb\session
 
 		}
 
+		// Mail clients only see the status code of one-click unsubscribe requests (RFC 8058)
+		$is_one_click = $request->variable('List-Unsubscribe', '', false, \phpbb\request\request_interface::POST) === 'One-Click';
+
 		if ($config['board_disable'] && !defined('IN_INSTALL') && !defined('IN_LOGIN') && !defined('SKIP_CHECK_DISABLED') && !$access_disabled_board)
 		{
-			if ($this->data['is_bot'])
+			if ($this->data['is_bot'] || $is_one_click)
 			{
 				send_status_line(503, 'Service Unavailable');
 			}
@@ -423,7 +426,7 @@ class user extends \phpbb\session
 
 				if (!$auth->acl_gets('a_', 'm_') && !$auth->acl_getf_global('m_'))
 				{
-					if ($this->data['is_bot'])
+					if ($this->data['is_bot'] || $is_one_click)
 					{
 						send_status_line(503, 'Service Unavailable');
 					}
