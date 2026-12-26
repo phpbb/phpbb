@@ -599,6 +599,11 @@ class email extends base
 	public function set_list_unsubscribe(string $url): void
 	{
 		$this->additional_headers['List-Unsubscribe'] = '<' . $url . '>';
-		$this->additional_headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+
+		// RFC 8058 only allows one-click requests for HTTPS URLs
+		if (stripos($url, 'https://') === 0)
+		{
+			$this->additional_headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+		}
 	}
 }

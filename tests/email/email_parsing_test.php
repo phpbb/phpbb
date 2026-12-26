@@ -217,6 +217,17 @@ class phpbb_email_parsing_test extends phpbb_test_case
 		$this->assertSame('List-Unsubscribe=One-Click', $headers['List-Unsubscribe-Post']);
 	}
 
+	public function test_list_unsubscribe_without_one_click_for_http(): void
+	{
+		$this->email->template('topic_notify', 'en');
+		$this->email->set_list_unsubscribe('http://example.com/unsubscribe?u=2');
+		$this->email->prepare_message();
+
+		$headers = $this->get_additional_headers();
+		$this->assertSame('<http://example.com/unsubscribe?u=2>', $headers['List-Unsubscribe']);
+		$this->assertArrayNotHasKey('List-Unsubscribe-Post', $headers);
+	}
+
 	public function test_list_unsubscribe_from_template_line_without_code(): void
 	{
 		$this->email->template('legacy_unsubscribe', 'en', __DIR__ . '/fixtures');
