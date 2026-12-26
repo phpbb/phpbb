@@ -239,6 +239,18 @@ class phpbb_email_parsing_test extends phpbb_test_case
 		$this->assertStringNotContainsString('List-Unsubscribe', $this->get_message());
 	}
 
+	public function test_list_unsubscribe_set_by_code_wins_over_template_line(): void
+	{
+		$this->email->template('legacy_unsubscribe', 'en', __DIR__ . '/fixtures');
+		$this->email->set_list_unsubscribe('https://example.com/unsubscribe?u=2');
+		$this->email->prepare_message();
+
+		$headers = $this->get_additional_headers();
+		$this->assertSame('<https://example.com/unsubscribe?u=2>', $headers['List-Unsubscribe']);
+		$this->assertSame('List-Unsubscribe=One-Click', $headers['List-Unsubscribe-Post']);
+		$this->assertStringNotContainsString('List-Unsubscribe', $this->get_message());
+	}
+
 	public static function unsubscribe_template_data(): array
 	{
 		return [
