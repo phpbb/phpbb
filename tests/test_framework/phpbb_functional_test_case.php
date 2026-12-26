@@ -13,6 +13,7 @@
 use Symfony\Component\BrowserKit\CookieJar;
 use Symfony\Component\BrowserKit\HttpBrowser;
 use Symfony\Component\BrowserKit\Request;
+use Symfony\Component\HttpClient\CurlHttpClient;
 use Symfony\Component\HttpClient\NativeHttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -132,7 +133,7 @@ class phpbb_functional_test_case extends phpbb_test_case
 		parent::setUp();
 
 		$this->setBackupStaticPropertiesExcludeList([
-			'phpbb_functional_test_case' => ['config', 'already_installed', 'sessions'],
+			'phpbb_functional_test_case' => ['config', 'already_installed', 'sessions', 'http_client'],
 		]);
 
 		if (!self::$install_success)
@@ -180,29 +181,35 @@ class phpbb_functional_test_case extends phpbb_test_case
 		self::$cookieJar = new CookieJar;
 		self::$session_id = null;
 
-		// Configure SSL verification for local development with self-signed certificates
-		$http_options = [];
-		if (isset(self::$config['path_to_ssl_cert']))
+		if (self::$http_client === null)
 		{
-			if (self::$config['path_to_ssl_cert'] === false)
+			// Configure SSL verification for local development with self-signed certificates
+			$http_options = [
+				'timeout' => 60,
+				'max_duration' => 60,
+			];
+			if (isset(self::$config['path_to_ssl_cert']))
 			{
-				// Disable SSL verification
-				$http_options['verify_peer'] = false;
-				$http_options['verify_host'] = false;
+				if (self::$config['path_to_ssl_cert'] === false)
+				{
+					// Disable SSL verification
+					$http_options['verify_peer'] = false;
+					$http_options['verify_host'] = false;
+				}
+				else
+				{
+					// Use custom CA certificate
+					$http_options['verify_peer'] = true;
+					$http_options['verify_host'] = true;
+					$http_options['cafile'] = self::$config['path_to_ssl_cert'];
+				}
 			}
-			else
-			{
-				// Use custom CA certificate
-				$http_options['verify_peer'] = true;
-				$http_options['verify_host'] = true;
-				$http_options['cafile'] = self::$config['path_to_ssl_cert'];
-			}
+
+			self::$http_client = extension_loaded('curl')
+				? new CurlHttpClient($http_options)
+				: new NativeHttpClient($http_options);
 		}
 
-		self::$http_client = new NativeHttpClient(array_merge([
-			'timeout' => 60,
-			'max_duration' => 60,
-		], $http_options));
 		self::$client = new HttpBrowser(self::$http_client, null, self::$cookieJar);
 	}
 
