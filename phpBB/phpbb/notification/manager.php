@@ -709,6 +709,7 @@ class manager
 	{
 		try
 		{
+			/** @var type\base $type */
 			$type = $this->get_item_type_class($type_name);
 		}
 		catch (\Exception)
@@ -721,7 +722,7 @@ class manager
 			'id'	=> $type->get_type(),
 			'lang'	=> 'NOTIFICATION_TYPE_' . strtoupper($type->get_type()),
 			'group'	=> 'NOTIFICATION_GROUP_MISCELLANEOUS',
-		], $type::$notification_option ?: []);
+		], ($type::$notification_option ?? false) ?: []);
 	}
 
 	/**
