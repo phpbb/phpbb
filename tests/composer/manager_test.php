@@ -35,11 +35,13 @@ class manager_test extends \phpbb_test_case
 			'older catalog version' => ['1.1.0.0', ['version' => '1.0.0'], false],
 			'normalized catalog version' => ['1.0.0.0', ['version' => 'invalid', 'normalized_version' => '1.1.0.0'], true],
 			'invalid catalog version' => ['1.0.0.0', ['version' => 'invalid'], false],
+			'installed dev branch' => ['dev-master', ['version' => 'dev-master'], true],
+			'installed numeric dev branch' => ['1.0.9999999.9999999-dev', ['version' => '1.0.0'], true],
 		];
 	}
 
 	/**
-	 * Tests whether only newer compatible catalog versions are offered.
+	 * Tests whether only newer compatible catalog versions and dev versions are offered.
 	 *
 	 * @param string $installed_version Installed normalized version
 	 * @param array  $catalog_version   Catalog package definition
@@ -77,18 +79,22 @@ class manager_test extends \phpbb_test_case
 	}
 
 	/**
-	 * Tests that update discovery does not fetch a missing catalog.
+	 * Tests that updates are offered for all packages without fetching a missing catalog.
 	 *
 	 * @return void
 	 */
-	public function test_get_available_updates_does_not_fetch_missing_catalog(): void
+	public function test_get_available_updates_offers_all_packages_without_catalog(): void
 	{
 		$installer = $this->getMockBuilder(installer::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['get_installed_package_versions'])
+			->onlyMethods(['get_installed_package_versions', 'get_available_packages'])
 			->getMock();
+		$installer->expects($this->once())
+			->method('get_installed_package_versions')
+			->with('phpbb-extension')
+			->willReturn(['vendor/extension' => '1.0.0.0']);
 		$installer->expects($this->never())
-			->method('get_installed_package_versions');
+			->method('get_available_packages');
 
 		$cache = $this->createMock(driver_interface::class);
 		$cache->expects($this->once())
@@ -98,6 +104,6 @@ class manager_test extends \phpbb_test_case
 
 		$manager = new manager($installer, $cache, 'phpbb-extension', 'EXTENSION');
 
-		$this->assertSame([], $manager->get_available_updates());
+		$this->assertSame(['vendor/extension' => []], $manager->get_available_updates());
 	}
 }

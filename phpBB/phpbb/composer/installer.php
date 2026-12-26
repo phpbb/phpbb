@@ -539,6 +539,13 @@ class installer
 	 */
 	public function check_requirements()
 	{
+		// The lock file may have been created by another user, e.g. when using the CLI
+		$lock_file = $this->root_path . 'store/composer-operation.lock';
+		if (file_exists($lock_file) && !$this->filesystem->is_writable($lock_file))
+		{
+			return false;
+		}
+
 		return $this->filesystem->is_writable([
 			$this->root_path . $this->composer_filename,
 			$this->root_path . $this->packages_vendor_dir,

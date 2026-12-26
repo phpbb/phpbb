@@ -498,16 +498,20 @@ class acp_extensions
 				trigger_error($language->lang('EXTENSIONS_INVALID_PACKAGE') . $this->get_composer_back_links($origin), E_USER_WARNING);
 			}
 
-			if (!confirm_box(true))
+			if (confirm_box(true))
+			{
+				$this->validate_composer_action($action, $extension, $composer_manager, $extensions_manager, $language, $origin);
+			}
+			else
 			{
 				confirm_box(false, $language->lang('EXTENSIONS_' . strtoupper($action) . '_CONFIRM', $extension), build_hidden_fields([
 					'action' => $action,
 					'extension' => $extension,
 					'origin' => $origin,
 				]));
-			}
 
-			$this->validate_composer_action($action, $extension, $composer_manager, $extensions_manager, $language, $origin);
+				redirect($this->get_composer_return_url($origin));
+			}
 		}
 
 		if (!$composer_manager->check_requirements())

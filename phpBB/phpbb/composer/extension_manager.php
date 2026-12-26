@@ -303,12 +303,30 @@ class extension_manager extends manager
 		try
 		{
 			$this->install((array) $package, $io);
-			$this->filesystem->remove($backup_path);
 		}
-		catch (runtime_exception $e)
+		catch (\Exception $e)
 		{
-			$this->filesystem->rename($backup_path, $ext_path);
+			// Composer may have left partial files behind, so overwrite them
+			$this->filesystem->rename($backup_path, $ext_path, true);
+
+			if ($enabled)
+			{
+				try
+				{
+					$this->extension_manager->enable($package);
+				}
+				catch (\Exception $ignored)
+				{
+					// Preserve the original install failure for the caller.
+				}
+			}
+
 			throw new runtime_exception($this->exception_prefix, 'CANNOT_MANAGE_INSTALL_ERROR', [$package], $e);
+		}
+
+		try
+		{
+			$this->filesystem->remove($backup_path);
 		}
 		catch (filesystem_exception $e)
 		{

@@ -454,7 +454,7 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 		$this->assertStringContainsString('VigLink', $crawler->filter('strong[title="phpbb/viglink"]')->text());
 	}
 
-	public function test_extensions_catalog_hides_update_for_current_extension()
+	public function test_extensions_catalog_offers_update_for_dev_version()
 	{
 		// Enable 'VigLink' extension installed earlier
 		$crawler = self::request('GET', 'adm/index.php?i=acp_extensions&mode=main&sid=' . $this->sid);
@@ -469,7 +469,7 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 		$crawler = self::submit($form);
 		$this->assertContainsLang('EXTENSION_ENABLE_SUCCESS', $crawler->filter('.successbox')->text());
 
-		// The installed version is the current catalog version, so no update is offered
+		// New commits of an installed dev version can't be detected, so an update is always offered
 		$this->mock_extensions_catalog_cache();
 		$crawler = self::request('GET', 'adm/index.php?i=acp_extensions&mode=main&sid=' . $this->sid);
 		$viglink_row = $crawler->filter('tr')->reduce(
@@ -479,7 +479,7 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 			}
 		);
 
-		$this->assertCount(0, $viglink_row->selectLink($this->lang('EXTENSION_UPDATE')));
+		$this->assertCount(1, $viglink_row->selectLink($this->lang('EXTENSION_UPDATE')));
 		$this->assertCount(1, $viglink_row->selectLink($this->lang('EXTENSION_REMOVE')));
 	}
 

@@ -277,14 +277,21 @@ class manager implements manager_interface
 	public function get_available_updates()
 	{
 		$available_packages = $this->available_packages ?? $this->cache->get('_composer_' . $this->package_type . '_available');
+		$installed_versions = $this->installer->get_installed_package_versions($this->package_type);
+
+		// Without a cached catalog it's unknown whether there are updates, so offer them for all packages
 		if (!is_array($available_packages) || !$available_packages)
 		{
-			return [];
+			return array_fill_keys(array_keys($installed_versions), []);
 		}
 
-		$installed_versions = $this->installer->get_installed_package_versions($this->package_type);
 		$version_parser = new VersionParser();
-		$updates = [];
+
+		// New commits of dev versions can't be detected by comparing versions, so always offer updates for them
+		$dev_versions = array_filter($installed_versions, function ($version) {
+			return is_string($version) && VersionParser::parseStability($version) === 'dev';
+		});
+		$updates = array_fill_keys(array_keys($dev_versions), []);
 
 		foreach ($available_packages as $package)
 		{
