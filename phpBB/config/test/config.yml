@@ -5,6 +5,10 @@ core:
     require_dev_dependencies: true
     allow_install_dir: true
 
+    debug:
+        exceptions: true
+        show_errors: true
+
     extensions:
         enable_catalog: true
 
