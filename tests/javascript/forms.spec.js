@@ -93,19 +93,24 @@ test.describe('data-confirm', () => {
 
 	test('uses the browser\'s confirm without its template', async({ page }) => {
 		const { visits } = await board(page, PAGE);
-		await page.evaluate(() => document.getElementById('phpbb_confirm').remove());
-		const questions = [];
-		page.on('dialog', async(dialog) => {
-			questions.push(dialog.message());
-			await (questions.length === 1 ? dialog.dismiss() : dialog.accept());
-		});
+		// Not a real dialog: WebKit can hang when its page closes after one
+		const answer = accept => page.evaluate((value) => {
+			document.getElementById('phpbb_confirm')?.remove();
+			window.questions = [];
+			window.confirm = (text) => {
+				window.questions.push(text);
+				return value;
+			};
+		}, accept);
 
+		await answer(false);
 		await activate(page.locator('#del-all'));
-		await expect.poll(() => questions.length).toBe(1);
+		expect(await page.evaluate(() => window.questions)).toEqual(['Are you sure you wish to carry out this operation?']);
 		expect(visits).toEqual([]);
+		await answer(true);
 		await page.locator('#del-all').press('Enter');
 		await expect(page).toHaveTitle('Plain page');
-		expect(questions[1]).toBe('Are you sure you wish to carry out this operation?');
+		expect(visits).toEqual(['/mcp.php?i=notes']);
 	});
 });
 

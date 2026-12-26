@@ -108,17 +108,15 @@ test.describe('alert', () => {
 
 	test('falls back to the browser\'s alert without its template', async({ page }) => {
 		await start(page);
-		const message = page.waitForEvent('dialog').then(async(dialog) => {
-			const text = dialog.message();
-			await dialog.dismiss();
-			return text;
-		});
-
-		await page.evaluate(() => {
+		// Not a real dialog: WebKit can hang when its page closes right after one
+		const messages = await page.evaluate(() => {
+			const said = [];
+			window.alert = text => said.push(text);
 			document.getElementById('phpbb_alert').remove();
 			window.phpbb.alert('Title', 'Some <strong>bold</strong> text');
+			return said;
 		});
-		expect(await message).toBe('Title\n\nSome bold text');
+		expect(messages).toEqual(['Title\n\nSome bold text']);
 	});
 
 	test('closeDarkenWrapper() without an alert does nothing', async({ page }) => {
