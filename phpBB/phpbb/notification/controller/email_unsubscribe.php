@@ -219,12 +219,7 @@ class email_unsubscribe
 			return $this->message('EMAIL_UNSUBSCRIBE_LINK_INVALID', Response::HTTP_NOT_FOUND);
 		}
 
-		// Mail clients may repeat the request, a type that is already turned off needs no change
-		if ($this->manager->is_subscribed($params['user_id'], $type_option['id'], $this->email_method->get_type()))
-		{
-			$this->unsubscribe_type($params['user_id'], $type_option['id']);
-			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', [$this->get_type_label($type_option) ?: $type_option['id']]);
-		}
+		$this->unsubscribe_type($params['user_id'], $type_option);
 
 		return $this->message('EMAIL_UNSUBSCRIBE_DONE');
 	}
@@ -251,8 +246,7 @@ class email_unsubscribe
 
 		if ($scope === 'type' && $type_option !== null)
 		{
-			$this->unsubscribe_type($params['user_id'], $type_option['id']);
-			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', [$this->get_type_label($type_option) ?: $type_option['id']]);
+			$this->unsubscribe_type($params['user_id'], $type_option);
 
 			return true;
 		}
@@ -292,14 +286,25 @@ class email_unsubscribe
 	/**
 	 * Turn off emails for one notification preference
 	 *
+	 * Requests may be repeated, a preference that is already turned off is neither
+	 * changed nor logged again.
+	 *
 	 * @param int $user_id
-	 * @param string $option_id	Preference ID as returned by manager::get_subscription_option()
+	 * @param array $type_option	Preference as returned by manager::get_subscription_option()
 	 *
 	 * @return void
 	 */
-	protected function unsubscribe_type(int $user_id, string $option_id): void
+	protected function unsubscribe_type(int $user_id, array $type_option): void
 	{
-		$this->manager->delete_subscription($option_id, 0, $this->email_method->get_type(), $user_id);
+		$method = $this->email_method->get_type();
+
+		if (!$this->manager->is_subscribed($user_id, $type_option['id'], $method))
+		{
+			return;
+		}
+
+		$this->manager->delete_subscription($type_option['id'], 0, $method, $user_id);
+		$this->log_action($user_id, 'LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', [$this->get_type_label($type_option) ?: $type_option['id']]);
 	}
 
 	/**

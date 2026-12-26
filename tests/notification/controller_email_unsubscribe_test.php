@@ -363,6 +363,16 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 
 		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_DONE']);
 		$this->assertSame(0, $this->get_notify(2, 'notification.type.post'));
+		$this->assertSame([], $this->log_entries);
+	}
+
+	public function test_unsubscribe_type_without_stored_preference_changes_nothing(): void
+	{
+		$this->handle(4, post: ['unsubscribe' => 'Unsubscribe', 'scope' => 'type']);
+
+		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_DONE']);
+		$this->assertFalse($this->get_notify(4, 'notification.type.post'));
+		$this->assertSame([], $this->log_entries);
 	}
 
 	public function test_unsubscribe_all(): void
