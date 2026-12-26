@@ -1156,7 +1156,7 @@ class session
 	*/
 	function check_ban($user_id = false, $user_ips = false, $user_email = false, $return = false)
 	{
-		global $phpbb_container, $phpbb_dispatcher;
+		global $phpbb_container, $phpbb_dispatcher, $request;
 
 		if (defined('IN_CHECK_BAN') || defined('SKIP_CHECK_BAN'))
 		{
@@ -1237,6 +1237,12 @@ class session
 
 			// To circumvent session_begin returning a valid value and the check_ban() not called on second page view, we kill the session again
 			$this->session_kill(false);
+
+			// Mail clients only see the status code of one-click unsubscribe requests (RFC 8058)
+			if ($request->variable('List-Unsubscribe', '', false, \phpbb\request\request_interface::POST) === 'One-Click')
+			{
+				send_status_line(403, 'Forbidden');
+			}
 
 			trigger_error($message);
 		}
