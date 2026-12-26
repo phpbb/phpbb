@@ -430,7 +430,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 	}
 
 	#[DataProvider('item_log_data')]
-	public function test_unsubscribe_item_logs_id_and_readable_title(string $type, string $mode, array $readers, array $post, string $operation): void
+	public function test_unsubscribe_item_logs_id(string $type, string $mode, array $readers, array $post, string $operation): void
 	{
 		$this->readers = $readers;
 
