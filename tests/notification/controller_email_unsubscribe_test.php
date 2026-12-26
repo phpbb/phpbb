@@ -398,24 +398,24 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$page = ['unsubscribe' => 'Unsubscribe', 'scope' => 'item'];
 
 		return [
-			'readable topic, one-click'		=> ['notification.type.post', 'topic', [2], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', 'Topic title'],
-			'readable topic, page'			=> ['notification.type.post', 'topic', [2], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', 'Topic title'],
-			'unreadable topic, one-click'	=> ['notification.type.post', 'topic', [], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', ''],
-			'unreadable topic, page'		=> ['notification.type.post', 'topic', [], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC', ''],
-			'readable forum, one-click'		=> ['notification.type.forum', 'forum', [2], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_FORUM', 'Forum title'],
-			'unreadable forum, page'		=> ['notification.type.forum', 'forum', [], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_FORUM', ''],
+			'readable topic, one-click'		=> ['notification.type.post', 'topic', [2], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC'],
+			'readable topic, page'			=> ['notification.type.post', 'topic', [2], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC'],
+			'unreadable topic, one-click'	=> ['notification.type.post', 'topic', [], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC'],
+			'unreadable topic, page'		=> ['notification.type.post', 'topic', [], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_TOPIC'],
+			'readable forum, one-click'		=> ['notification.type.forum', 'forum', [2], $one_click, 'LOG_USER_EMAIL_UNSUBSCRIBE_FORUM'],
+			'unreadable forum, page'		=> ['notification.type.forum', 'forum', [], $page, 'LOG_USER_EMAIL_UNSUBSCRIBE_FORUM'],
 		];
 	}
 
 	#[DataProvider('item_log_data')]
-	public function test_unsubscribe_item_logs_id_and_readable_title(string $type, string $mode, array $readers, array $post, string $operation, string $title): void
+	public function test_unsubscribe_item_logs_id_and_readable_title(string $type, string $mode, array $readers, array $post, string $operation): void
 	{
 		$this->readers = $readers;
 
 		$this->handle(2, $type, $mode, 1, $post);
 
 		$this->assertFalse($this->get_watch_status('phpbb_' . $mode . 's_watch', $mode . '_id', 2));
-		$this->assertSame([[$operation, ['reportee_id' => 2, 1, $title]]], $this->log_entries);
+		$this->assertSame([[$operation, ['reportee_id' => 2, 1]]], $this->log_entries);
 	}
 
 	public static function type_log_data(): array

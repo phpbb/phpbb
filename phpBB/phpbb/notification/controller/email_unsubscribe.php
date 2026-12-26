@@ -220,7 +220,7 @@ class email_unsubscribe
 			if ($item_title !== null)
 			{
 				$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
-				$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id'], $item_title]);
+				$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id']]);
 			}
 
 			return $this->message('EMAIL_UNSUBSCRIBE_DONE');
@@ -251,7 +251,7 @@ class email_unsubscribe
 		if ($scope === 'item' && $item_title !== null)
 		{
 			$this->unsubscribe_item($params['user_id'], $params['watch_mode'], $params['watch_id']);
-			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id'], $item_title]);
+			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_' . strtoupper($params['watch_mode']), [$params['watch_id']]);
 
 			return true;
 		}
