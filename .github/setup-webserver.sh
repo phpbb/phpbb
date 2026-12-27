@@ -57,10 +57,11 @@ echo "
 	listen = $APP_SOCK
 	listen.mode = 0666
 	pm = static
-	pm.max_children = 2
-	pm.max_requests = 100
+	pm.max_children = 4
+	pm.max_requests = 0
 
 	php_admin_value[memory_limit] = 128M
+	php_admin_value[realpath_cache_size] = 4096K
 " > $PHP_FPM_CONF
 
 sudo $PHP_FPM_BIN \
@@ -70,8 +71,10 @@ sudo $PHP_FPM_BIN \
 sudo sed -i "s/user www-data;/user $USER;/g" $NGINX_CONF
 sudo cp "$DIR/../phpBB/docs/nginx.sample.conf" "$NGINX_SITE_CONF"
 sudo sed -i \
+	-e "s/server_name example\.com;/server_name localhost 127.0.0.1;/g" \
 	-e "s/example\.com/localhost/g" \
 	-e "s|root /path/to/phpbb;|root $PHPBB_ROOT_PATH;|g" \
+	-e "s|access_log .*;|access_log off;|g" \
 	$NGINX_SITE_CONF
 
 # Generate FastCGI configuration for Nginx
@@ -83,5 +86,5 @@ upstream php {
 
 sudo mv "$NGINX_PHP_CONF" /etc/nginx/conf.d/php.conf
 
-sudo nginx -T
+sudo nginx -t
 sudo service nginx start

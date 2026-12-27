@@ -543,20 +543,6 @@ class attachment
 		$hostname = $url['host'];
 		unset($url);
 
-		$allowed = !$this->config['secure_allow_deny'];
-		$iplist = [];
-
-		if (($ip_ary = @gethostbynamel($hostname)) !== false)
-		{
-			foreach ($ip_ary as $ip)
-			{
-				if ($ip)
-				{
-					$iplist[] = $ip;
-				}
-			}
-		}
-
 		// Check for own server...
 		$server_name = $this->user->host;
 
@@ -571,6 +557,9 @@ class attachment
 			return true;
 		}
 
+		$allowed = !$this->config['secure_allow_deny'];
+		$iplist = null;
+
 		// Get IP's and Hostnames
 		$sql = 'SELECT site_ip, site_hostname, ip_exclude
 			FROM ' . SITELIST_TABLE;
@@ -583,6 +572,21 @@ class attachment
 
 			if ($site_ip)
 			{
+				if ($iplist === null)
+				{
+					$iplist = [];
+					if (($ip_ary = @gethostbynamel($hostname)) !== false)
+					{
+						foreach ($ip_ary as $ip)
+						{
+							if ($ip)
+							{
+								$iplist[] = $ip;
+							}
+						}
+					}
+				}
+
 				foreach ($iplist as $ip)
 				{
 					if (preg_match('#^' . str_replace('\*', '.*?', preg_quote($site_ip, '#')) . '$#i', $ip))

@@ -60,6 +60,14 @@ then
 	.github/setup-webserver.sh
 fi
 
-cd phpBB
-php ../composer install --dev --no-interaction
-cd ..
+if [ ! -f phpBB/vendor/autoload.php ]
+then
+	cd phpBB
+	if command -v composer > /dev/null 2>&1
+	then
+		composer install --no-interaction --no-progress --prefer-dist
+	else
+		php ../composer install --no-interaction --no-progress --prefer-dist
+	fi
+	cd ..
+fi

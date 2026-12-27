@@ -27,8 +27,6 @@ class phpbb_functional_feed_test extends phpbb_functional_test_case
 		$this->setBackupStaticPropertiesExcludeList([
 			'phpbb_functional_feed_test' => ['init_values'],
 		]);
-
-		$this->purge_data_cache();
 	}
 
 	public function test_setup_config_before_state()
@@ -203,6 +201,8 @@ class phpbb_functional_feed_test extends phpbb_functional_test_case
 
 		$crawler = self::submit($form);
 		self::assertContainsLang('CONFIG_UPDATED', $crawler->filter('.successbox')->text());
+
+		$this->purge_data_cache(['data_feed_*', 'sql_*']);
 	}
 
 	public function test_feeds_empty()

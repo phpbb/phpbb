@@ -20,34 +20,13 @@ class phpbb_functional_browse_disabled_test extends phpbb_functional_test_case
 	{
 		parent::setUp();
 
-		$this->login();
-		$this->admin_login();
-
-		// Disable board
-		$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=settings&sid=' . $this->sid);
-		$form = $crawler->selectButton('Submit')->form();
-		$form->setValues(['config[board_disable]' => 1]);
-
-		$crawler = self::submit($form);
-		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
-
-		$this->logout();
+		$this->set_config_value('board_disable', 1);
 	}
 
 	protected function tearDown(): void
 	{
-		$this->login();
-		$this->admin_login();
-
-		// Disable board
-		$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=settings&sid=' . $this->sid);
-		$form = $crawler->selectButton('Submit')->form();
-		$form->setValues(['config[board_disable]' => 0]);
-
-		$crawler = self::submit($form);
-		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
-
-		$this->logout();
+		$this->set_config_value('board_disable', 0);
+		$this->set_config_value('board_disable_access', 0);
 
 		parent::tearDown();
 	}
@@ -81,21 +60,10 @@ class phpbb_functional_browse_disabled_test extends phpbb_functional_test_case
 		$this->add_user_group('GLOBAL_MODERATORS', ['moderator-disabled-index']);
 
 		// Board should be fully visible for options 1 & 2
+		$this->login('moderator-disabled-index');
 		for ($i = 0; $i <= 2; $i++)
 		{
-			$this->login();
-			$this->admin_login();
-
-			$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=settings&sid=' . $this->sid);
-			$form = $crawler->selectButton('Submit')->form();
-			$form->setValues(['config[board_disable_access]' => $i]);
-
-			$crawler = self::submit($form);
-			$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
-
-			$this->logout();
-
-			$this->login('moderator-disabled-index');
+			$this->set_config_value('board_disable_access', $i);
 
 			$crawler = self::request('GET', 'index.php');
 
@@ -109,8 +77,8 @@ class phpbb_functional_browse_disabled_test extends phpbb_functional_test_case
 				$this->assertGreaterThan(0, $crawler->filter('.topiclist')->count(), 'Board should be visible for option ' . $i);
 				$this->assertContainsLang('BOARD_DISABLED', $crawler->filter('div[class="rules"]')->text());
 			}
-			$this->logout();
 		}
+		$this->logout();
 	}
 
 	public function test_disabled_index_local_moderator()
@@ -129,21 +97,10 @@ class phpbb_functional_browse_disabled_test extends phpbb_functional_test_case
 		$this->logout();
 
 		// Board should be fully visible for option 2 only
+		$this->login('moduser-disabled-index');
 		for ($i = 0; $i <= 2; $i++)
 		{
-			$this->login();
-			$this->admin_login();
-
-			$crawler = self::request('GET', 'adm/index.php?i=acp_board&mode=settings&sid=' . $this->sid);
-			$form = $crawler->selectButton('Submit')->form();
-			$form->setValues(['config[board_disable_access]' => $i]);
-
-			$crawler = self::submit($form);
-			$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
-
-			$this->logout();
-
-			$this->login('moduser-disabled-index');
+			$this->set_config_value('board_disable_access', $i);
 
 			$crawler = self::request('GET', 'index.php');
 
@@ -157,7 +114,7 @@ class phpbb_functional_browse_disabled_test extends phpbb_functional_test_case
 				$this->assertGreaterThan(0, $crawler->filter('.topiclist')->count(), 'Board should be visible for option ' . $i);
 				$this->assertContainsLang('BOARD_DISABLED', $crawler->filter('div[class="rules"]')->text());
 			}
-			$this->logout();
 		}
+		$this->logout();
 	}
 }
