@@ -147,6 +147,7 @@ class forum extends \phpbb\notification\type\post
 	*/
 	public function get_unsubscribe_watch_item(): array|null
 	{
-		return ['mode' => 'forum', 'id' => (int) $this->get_data('forum_id')];
+		// Other types extending this one are not caused by watching the forum
+		return $this->get_type() === 'notification.type.forum' ? ['mode' => 'forum', 'id' => (int) $this->get_data('forum_id')] : null;
 	}
 }

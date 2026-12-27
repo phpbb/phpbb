@@ -707,15 +707,13 @@ class manager
 	 */
 	public function get_subscription_option(string $type_name): array|null
 	{
-		try
-		{
-			/** @var type\base $type */
-			$type = $this->get_item_type_class($type_name);
-		}
-		catch (\Exception)
+		if (!isset($this->notification_types[$type_name]))
 		{
 			return null;
 		}
+
+		/** @var type\base $type */
+		$type = $this->get_item_type_class($type_name);
 
 		return array_merge([
 			'type'	=> $type,
