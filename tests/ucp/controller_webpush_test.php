@@ -1043,9 +1043,7 @@ class test_ucp_controller_webpush_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_test_not_sent
-	 */
+	#[DataProvider('data_test_not_sent')]
 	public function test_test_not_sent(string $status)
 	{
 		$this->insert_test_subscription();

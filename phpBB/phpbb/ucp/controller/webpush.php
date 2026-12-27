@@ -116,7 +116,7 @@ class webpush
 	 */
 	public function __construct(config $config, controller_helper $controller_helper, driver_interface $db, dispatcher_interface $dispatcher, form_helper $form_helper, language $language, manager $notification_manager,
 								path_helper $path_helper, request_interface $request, user_loader $user_loader, user $user, Environment $template, string $notification_webpush_table, string $push_subscriptions_table,
-								?cache_interface $cache = null)
+								cache_interface|null $cache = null)
 	{
 		$this->config = $config;
 		$this->controller_helper = $controller_helper;

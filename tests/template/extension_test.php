@@ -532,9 +532,7 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 		$this->run_icon_test('extension_icon_test.html', $vars, $lang_vars, $expected);
 	}
 
-	/**
-	 * @dataProvider data_template_icon_extension
-	 */
+	#[DataProvider('data_template_icon_extension')]
 	public function test_template_icon_extension_lang_key($vars, $lang_vars, $expected)
 	{
 		// Title passed as raw language key (or plain string) and translated by Icon()

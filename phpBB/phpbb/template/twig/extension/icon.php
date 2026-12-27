@@ -67,7 +67,7 @@ class icon extends AbstractExtension
 	 *										{'data-ajax': 'mark_forums'} results in ' data-ajax="mark_forums"'
 	 * @return string
 	 */
-	public function icon(environment $environment, string $type, array|string $icon, ?string $title = '', bool $hidden = false, string $classes = '', array $attributes = []): string
+	public function icon(environment $environment, string $type, array|string $icon, string|null $title = '', bool $hidden = false, string $classes = '', array $attributes = []): string
 	{
 		$type = strtolower($type);
 		$icon = is_array($icon) ? $this->get_first_icon($icon) : $icon;
@@ -177,7 +177,7 @@ class icon extends AbstractExtension
 	 * @param string|null	$title			Language key or plain title
 	 * @return string						Translated title
 	 */
-	protected function translate_title(environment $environment, ?string $title): string
+	protected function translate_title(environment $environment, string|null $title): string
 	{
 		if ($title === null || $title === '')
 		{
