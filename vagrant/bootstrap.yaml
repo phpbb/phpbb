@@ -1,7 +1,7 @@
 ---
 ip: "192.168.56.56"
 memory: 2048
-cpus: 1
+cpus: 2
 hostname: phpbb
 name: phpbb
 provider: virtualbox
@@ -14,6 +14,8 @@ keys:
 folders:
     - map: ".."
       to: "/home/vagrant/phpbb"
+      # Uncomment on Linux/macOS for much faster shared folder I/O:
+      # type: "nfs"
 sites:
     - map: phpbb.app
       to: "/home/vagrant/phpbb/phpBB"
