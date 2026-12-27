@@ -100,7 +100,7 @@
 {{ Icon('font', topic_icon, '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD_TOPIC ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400')) }}
 													<span class="sr-only">{{ topicrow.TOPIC_FOLDER_IMG_ALT }}</span>
 												</a>
-												{% if lang(topicrow.TOPIC_AUTHOR) == S_USERNAME %}
+												{% if topicrow.TOPIC_AUTHOR == S_USERNAME %}
 													<span class="row-item-link-mine sr-only">{{ lang('AUTHOR') }}</span>
 												{% endif%}
 												{% if topicrow.TOPIC_ICON_IMG and S_TOPIC_ICONS %}

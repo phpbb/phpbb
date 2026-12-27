@@ -34,7 +34,7 @@
 											{% else %}
 												<a href="{{ topicrow.U_VIEW_TOPIC }}" class="font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400 truncate">{{ topicrow.TOPIC_TITLE }}</a>
 											{% endif %}
-											{% if lang(topicrow.TOPIC_AUTHOR) == S_USERNAME %}<span class="sr-only">{{ lang('AUTHOR') }}</span>{% endif %}
+											{% if topicrow.TOPIC_AUTHOR == S_USERNAME %}<span class="sr-only">{{ lang('AUTHOR') }}</span>{% endif %}
 										</div>
 										{% if topicrow.pagination %}
 											<div class="flex items-center gap-1 mt-2 text-xs">
