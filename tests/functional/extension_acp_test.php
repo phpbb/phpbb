@@ -322,6 +322,7 @@ class phpbb_functional_extension_acp_test extends phpbb_functional_test_case
 		$this->assertContainsLang('SETTINGS', $crawler->filter('fieldset[class="quick quick-left"] > span > a')->eq(1)->text());
 
 		$form = $crawler->selectButton('Submit')->form();
+		$form['enable_packagist']->select('0');
 		$form['minimum_stability']->select('dev');
 		$form['repositories'] = 'file://localhost' . self::$composer_repo_dir;
 		$crawler = self::submit($form);
