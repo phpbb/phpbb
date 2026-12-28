@@ -455,16 +455,18 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 	public static function item_label_data(): array
 	{
 		return [
-			'readable topic'	=> ['notification.type.post', 'topic', [2], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC: Topic title'],
-			'unreadable topic'	=> ['notification.type.post', 'topic', [3], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
-			'deleted topic'		=> ['notification.type.post', 'topic', [2], ITEM_DELETED, 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
-			'readable forum'	=> ['notification.type.forum', 'forum', [2], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM: Forum title'],
-			'unreadable forum'	=> ['notification.type.forum', 'forum', [3], ITEM_APPROVED, 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM_GENERIC'],
+			'readable topic'	=> ['notification.type.post', 'topic', [2], ITEM_APPROVED, '', 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC: Topic title'],
+			'unreadable topic'	=> ['notification.type.post', 'topic', [3], ITEM_APPROVED, '', 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
+			'deleted topic'		=> ['notification.type.post', 'topic', [2], ITEM_DELETED, '', 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
+			'password topic'	=> ['notification.type.post', 'topic', [2], ITEM_APPROVED, 'password', 'EMAIL_UNSUBSCRIBE_SCOPE_TOPIC_GENERIC'],
+			'readable forum'	=> ['notification.type.forum', 'forum', [2], ITEM_APPROVED, '', 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM: Forum title'],
+			'unreadable forum'	=> ['notification.type.forum', 'forum', [3], ITEM_APPROVED, '', 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM_GENERIC'],
+			'password forum'	=> ['notification.type.forum', 'forum', [2], ITEM_APPROVED, 'password', 'EMAIL_UNSUBSCRIBE_SCOPE_FORUM: Forum title'],
 		];
 	}
 
 	#[DataProvider('item_label_data')]
-	public function test_item_title_needs_read_permission(string $type, string $mode, array $readers, int $visibility, string $expected): void
+	public function test_item_title_needs_read_permission(string $type, string $mode, array $readers, int $visibility, string $forum_password, string $expected): void
 	{
 		global $cache, $user;
 
@@ -475,6 +477,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 
 		$this->readers = $readers;
 		$this->db->sql_query('UPDATE phpbb_topics SET topic_visibility = ' . $visibility . ' WHERE topic_id = 1');
+		$this->db->sql_query("UPDATE phpbb_forums SET forum_password = '" . $this->db->sql_escape($forum_password) . "' WHERE forum_id = 1");
 
 		$this->handle(2, $type, $mode);
 

@@ -20,7 +20,6 @@ use phpbb\language\language;
 use phpbb\log\log_interface;
 use phpbb\notification\manager;
 use phpbb\notification\method\email;
-use phpbb\request\request;
 use phpbb\request\request_interface;
 use phpbb\template\template;
 use phpbb\user;
@@ -57,7 +56,7 @@ class email_unsubscribe
 	/** @var manager */
 	protected $manager;
 
-	/** @var request */
+	/** @var request_interface */
 	protected $request;
 
 	/** @var template */
@@ -91,7 +90,7 @@ class email_unsubscribe
 	 * @param language $language
 	 * @param log_interface $log
 	 * @param manager $manager
-	 * @param request $request
+	 * @param request_interface $request
 	 * @param template $template
 	 * @param user $user
 	 * @param string $forums_table
@@ -101,7 +100,7 @@ class email_unsubscribe
 	 * @param string $users_table
 	 */
 	public function __construct(auth $auth, driver_interface $db, email $email_method, helper $helper, language $language, log_interface $log,
-								manager $manager, request $request, template $template, user $user, string $forums_table,
+								manager $manager, request_interface $request, template $template, user $user, string $forums_table,
 								string $forums_watch_table, string $topics_table, string $topics_watch_table, string $users_table)
 	{
 		$this->auth = $auth;
@@ -385,9 +384,11 @@ class email_unsubscribe
 
 		if ($mode === 'topic')
 		{
-			$sql = 'SELECT topic_title AS title, forum_id, topic_visibility
-				FROM ' . $this->topics_table . '
-				WHERE topic_id = ' . $item_id;
+			$sql = 'SELECT t.topic_title AS title, t.forum_id, t.topic_visibility, f.forum_password
+				FROM ' . $this->topics_table . ' t
+				LEFT JOIN ' . $this->forums_table . ' f
+					ON (f.forum_id = t.forum_id)
+				WHERE t.topic_id = ' . $item_id;
 		}
 		else
 		{
@@ -406,7 +407,8 @@ class email_unsubscribe
 		}
 
 		$forum_id = (int) $row['forum_id'];
-		$is_visible = $mode === 'forum' || (int) $row['topic_visibility'] === ITEM_APPROVED;
+		// Forum passwords protect topics, the names of these forums are visible on the index
+		$is_visible = $mode === 'forum' || ((int) $row['topic_visibility'] === ITEM_APPROVED && empty($row['forum_password']));
 		$can_read = !empty($this->auth->acl_get_list($user_id, 'f_read', $forum_id)[$forum_id]['f_read']);
 
 		return $is_visible && $can_read ? $row['title'] : '';
