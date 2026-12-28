@@ -108,7 +108,7 @@ class helper
 	 */
 	public function get_name($group_name)
 	{
-		return $this->language->is_set('G_' . utf8_strtoupper($group_name)) ? $this->language->lang('G_' . utf8_strtoupper($group_name)) : $group_name;
+		return $this->language->is_set('G_' . mb_strtoupper($group_name, 'UTF-8')) ? $this->language->lang('G_' . mb_strtoupper($group_name, 'UTF-8')) : $group_name;
 	}
 
 	/**

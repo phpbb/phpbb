@@ -151,7 +151,7 @@ class acp_attachments
 				$result = $db->sql_query($sql);
 				while ($row = $db->sql_fetchrow($result))
 				{
-					$row['group_name'] = $this->language->is_set('EXT_GROUP_' . utf8_strtoupper($row['group_name'])) ? $this->language->lang('EXT_GROUP_' . utf8_strtoupper($row['group_name'])) : $row['group_name'];
+					$row['group_name'] = $this->language->is_set('EXT_GROUP_' . mb_strtoupper($row['group_name'], 'UTF-8')) ? $this->language->lang('EXT_GROUP_' . mb_strtoupper($row['group_name'], 'UTF-8')) : $row['group_name'];
 					$s_assigned_groups[$row['cat_id']][] = $row['group_name'];
 
 					if ($row['allow_group'])
@@ -540,7 +540,7 @@ class acp_attachments
 					{
 						$sql = 'SELECT group_id
 							FROM ' . EXTENSION_GROUPS_TABLE . "
-							WHERE LOWER(group_name) = '" . $db->sql_escape(utf8_strtolower($new_group_name)) . "'";
+							WHERE LOWER(group_name) = '" . $db->sql_escape(mb_strtolower($new_group_name, 'UTF-8')) . "'";
 						if ($group_id)
 						{
 							$sql .= ' AND group_id <> ' . $group_id;
@@ -597,7 +597,7 @@ class acp_attachments
 							$group_id = $db->sql_nextid();
 						}
 
-						$group_name = $this->language->is_set('EXT_GROUP_' . utf8_strtoupper($group_name)) ? $this->language->lang('EXT_GROUP_' . utf8_strtoupper($group_name)) : $group_name;
+						$group_name = $this->language->is_set('EXT_GROUP_' . mb_strtoupper($group_name, 'UTF-8')) ? $this->language->lang('EXT_GROUP_' . mb_strtoupper($group_name, 'UTF-8')) : $group_name;
 						$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_ATTACH_EXTGROUP_' . strtoupper($action), false, array($group_name));
 					}
 
@@ -903,7 +903,7 @@ class acp_attachments
 						'U_EDIT'		=> $this->u_action . "&amp;action=edit&amp;g={$row['group_id']}",
 						'U_DELETE'		=> $this->u_action . "&amp;action=delete&amp;g={$row['group_id']}",
 
-						'GROUP_NAME'	=> $this->language->is_set('EXT_GROUP_' . utf8_strtoupper($row['group_name'])) ? $this->language->lang('EXT_GROUP_' . utf8_strtoupper($row['group_name'])) : $row['group_name'],
+						'GROUP_NAME'	=> $this->language->is_set('EXT_GROUP_' . mb_strtoupper($row['group_name'], 'UTF-8')) ? $this->language->lang('EXT_GROUP_' . mb_strtoupper($row['group_name'], 'UTF-8')) : $row['group_name'],
 						'CATEGORY'		=> $cat_lang[$row['cat_id']],
 						)
 					);
@@ -1297,7 +1297,7 @@ class acp_attachments
 						'FILESIZE'			=> get_formatted_filesize((int) $row['filesize']),
 						'FILETIME'			=> $user->format_date((int) $row['filetime']),
 						'REAL_FILENAME'		=> utf8_basename((string) $row['real_filename']),
-						'EXT_GROUP_NAME'	=> $this->language->is_set('EXT_GROUP_' . utf8_strtoupper($extensions[$row['extension']]['group_name'])) ?  $this->language->lang('EXT_GROUP_' . utf8_strtoupper($extensions[$row['extension']]['group_name'])) : $extensions[$row['extension']]['group_name'],
+						'EXT_GROUP_NAME'	=> $this->language->is_set('EXT_GROUP_' . mb_strtoupper($extensions[$row['extension']]['group_name'], 'UTF-8')) ?  $this->language->lang('EXT_GROUP_' . mb_strtoupper($extensions[$row['extension']]['group_name'], 'UTF-8')) : $extensions[$row['extension']]['group_name'],
 						'COMMENT'			=> $comment,
 						'TOPIC_TITLE'		=> (!$row['in_message']) ? (string) $row['topic_title'] : '',
 						'ATTACH_ID'			=> (int) $row['attach_id'],
@@ -1492,7 +1492,7 @@ class acp_attachments
 		$group_name = array();
 		while ($row = $db->sql_fetchrow($result))
 		{
-			$row['group_name'] = $this->language->is_set('EXT_GROUP_' . utf8_strtoupper($row['group_name'])) ? $this->language->lang('EXT_GROUP_' . utf8_strtoupper($row['group_name'])) : $row['group_name'];
+			$row['group_name'] = $this->language->is_set('EXT_GROUP_' . mb_strtoupper($row['group_name'], 'UTF-8')) ? $this->language->lang('EXT_GROUP_' . mb_strtoupper($row['group_name'], 'UTF-8')) : $row['group_name'];
 			$group_name[] = $row;
 		}
 		$db->sql_freeresult($result);

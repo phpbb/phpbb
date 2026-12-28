@@ -837,7 +837,7 @@ class log implements \phpbb\log\log_interface
 		// backslashes being added. We also use an OR connection here for
 		// spaces and the | string. Currently, regex is not supported for
 		// searching (but may come later).
-		$keywords = preg_split('#[\s|]+#u', utf8_strtolower($keywords), 0, PREG_SPLIT_NO_EMPTY);
+		$keywords = preg_split('#[\s|]+#u', mb_strtolower($keywords, 'UTF-8'), 0, PREG_SPLIT_NO_EMPTY);
 		$sql_keywords = '';
 
 		if (!empty($keywords))

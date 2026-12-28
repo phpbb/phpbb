@@ -36,105 +36,86 @@ setlocale(LC_CTYPE, 'C');
 
 /**
 * UTF-8 aware alternative to strrpos
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_strrpos() instead
 * @ignore
 */
-function utf8_strrpos($str,	$needle, $offset = null)
+function utf8_strrpos($str, $needle, $offset = null)
 {
-	// Emulate behaviour of strrpos rather than raising warning
-	if (empty($str))
-	{
-		return false;
-	}
-
-	if (is_null($offset))
-	{
-		return mb_strrpos($str, $needle);
-	}
-	else
-	{
-		return mb_strrpos($str, $needle, $offset);
-	}
+	return mb_strrpos($str, $needle, $offset ?? 0, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to strpos
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_strpos() instead
 * @ignore
 */
 function utf8_strpos($str, $needle, $offset = null)
 {
-	if (is_null($offset))
-	{
-		return mb_strpos($str, $needle);
-	}
-	else
-	{
-		return mb_strpos($str, $needle, $offset);
-	}
+	return mb_strpos($str, $needle, $offset ?? 0, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to stripos
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_stripos() instead
 * @ignore
 */
 function utf8_stripos($str, $needle, $offset = null)
 {
-	if (is_null($offset))
-	{
-		return mb_stripos($str, $needle);
-	}
-	else
-	{
-		return mb_stripos($str, $needle, $offset);
-	}
+	return mb_stripos($str, $needle, $offset ?? 0, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to strtolower
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_strtolower() instead
 * @ignore
 */
 function utf8_strtolower($str)
 {
-	return mb_strtolower($str);
+	return mb_strtolower($str, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to strtoupper
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_strtoupper() instead
 * @ignore
 */
 function utf8_strtoupper($str)
 {
-	return mb_strtoupper($str);
+	return mb_strtoupper($str, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to substr
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_substr() instead
 * @ignore
 */
 function utf8_substr($str, $offset, $length = null)
 {
-	if (is_null($length))
-	{
-		return mb_substr($str, $offset);
-	}
-	else
-	{
-		return mb_substr($str, $offset, $length);
-	}
+	return mb_substr($str, $offset, $length, 'UTF-8');
 }
 
 /**
 * Return the length (in characters) of a UTF-8 string
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_strlen() instead
 * @ignore
 */
 function utf8_strlen($text)
 {
-	return mb_strlen($text, 'utf-8');
+	return mb_strlen($text, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to str_split
 * Convert a string to an array
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_str_split() instead
 * @author Harry Fuecks
 * @param string $str UTF-8 encoded
 * @param int $split_len number to characters to split string by
@@ -142,39 +123,28 @@ function utf8_strlen($text)
 */
 function utf8_str_split($str, $split_len = 1)
 {
-	if (!is_int($split_len) || $split_len < 1)
-	{
-		return false;
-	}
-
-	$len = utf8_strlen($str);
-	if ($len <= $split_len)
-	{
-		return array($str);
-	}
-
-	preg_match_all('/.{' . $split_len . '}|[^\x00]{1,' . $split_len . '}$/us', $str, $ar);
-	return $ar[0];
+	return mb_str_split($str, $split_len, 'UTF-8');
 }
 
 /**
 * UTF-8 aware alternative to strspn
 * Find length of initial segment matching the mask
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0)
 * @author Harry Fuecks
 */
 function utf8_strspn($str, $mask, $start = null, $length = null)
 {
 	if ($start !== null || $length !== null)
 	{
-		$str = utf8_substr($str, $start, $length);
+		$str = mb_substr($str, $start ?? 0, $length, 'UTF-8');
 	}
 
 	preg_match('/^[' . $mask . ']+/u', $str, $matches);
 
 	if (isset($matches[0]))
 	{
-		return utf8_strlen($matches[0]);
+		return mb_strlen($matches[0], 'UTF-8');
 	}
 
 	return 0;
@@ -184,27 +154,14 @@ function utf8_strspn($str, $mask, $start = null, $length = null)
 * UTF-8 aware alternative to ucfirst
 * Make a string's first character uppercase
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_ucfirst() instead
 * @author Harry Fuecks
 * @param string $str
 * @return string with first character as upper case (if applicable)
 */
 function utf8_ucfirst($str)
 {
-	switch (utf8_strlen($str))
-	{
-		case 0:
-			return '';
-		break;
-
-		case 1:
-			return utf8_strtoupper($str);
-		break;
-
-		default:
-			preg_match('/^(.{1})(.*)$/us', $str, $matches);
-			return utf8_strtoupper($matches[1]) . $matches[2];
-		break;
-	}
+	return mb_ucfirst($str, 'UTF-8');
 }
 
 /**
@@ -453,6 +410,7 @@ function utf8_encode_ucr($text)
  * Replace all UTF-8 chars that are not in ASCII with their NCR
  * using their Numeric Character Reference's Hexadecimal notation.
  *
+ * @deprecated 4.0.0-b1 (To be removed: 4.1.0)
  * @param	string	$text		UTF-8 string in NFC
  * @return	string				ASCII string using NCRs for non-ASCII chars
  */
@@ -471,64 +429,31 @@ function utf8_encode_ncr($text)
  */
 function utf8_encode_ncr_callback($m)
 {
-	return '&#' . utf8_ord($m[0]) . ';';
+	return '&#' . mb_ord($m[0], 'UTF-8') . ';';
 }
 
 /**
 * Converts a UTF-8 char to an NCR
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_ord() instead
 * @param string $chr UTF-8 char
 * @return integer UNICODE code point
 */
 function utf8_ord($chr)
 {
-	switch (strlen($chr))
-	{
-		case 1:
-			return ord($chr);
-		break;
-
-		case 2:
-			return ((ord($chr[0]) & 0x1F) << 6) | (ord($chr[1]) & 0x3F);
-		break;
-
-		case 3:
-			return ((ord($chr[0]) & 0x0F) << 12) | ((ord($chr[1]) & 0x3F) << 6) | (ord($chr[2]) & 0x3F);
-		break;
-
-		case 4:
-			return ((ord($chr[0]) & 0x07) << 18) | ((ord($chr[1]) & 0x3F) << 12) | ((ord($chr[2]) & 0x3F) << 6) | (ord($chr[3]) & 0x3F);
-		break;
-
-		default:
-			return $chr;
-	}
+	return mb_ord($chr, 'UTF-8');
 }
 
 /**
 * Converts an NCR to a UTF-8 char
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use mb_chr() instead
 * @param	int		$cp	UNICODE code point
 * @return	string		UTF-8 char
 */
 function utf8_chr($cp)
 {
-	if ($cp > 0xFFFF)
-	{
-		return chr(0xF0 | ($cp >> 18)) . chr(0x80 | (($cp >> 12) & 0x3F)) . chr(0x80 | (($cp >> 6) & 0x3F)) . chr(0x80 | ($cp & 0x3F));
-	}
-	else if ($cp > 0x7FF)
-	{
-		return chr(0xE0 | ($cp >> 12)) . chr(0x80 | (($cp >> 6) & 0x3F)) . chr(0x80 | ($cp & 0x3F));
-	}
-	else if ($cp > 0x7F)
-	{
-		return chr(0xC0 | ($cp >> 6)) . chr(0x80 | ($cp & 0x3F));
-	}
-	else
-	{
-		return chr($cp);
-	}
+	return mb_chr((int) $cp, 'UTF-8');
 }
 
 /**
@@ -559,7 +484,7 @@ function utf8_decode_ncr_callback($m)
 {
 	$cp = (strncasecmp($m[1], 'x', 1)) ? $m[1] : hexdec(substr($m[1], 1));
 
-	return utf8_chr($cp);
+	return mb_chr((int) $cp, 'UTF-8');
 }
 
 /**
@@ -1428,14 +1353,14 @@ function utf8_wordwrap($string, $width = 75, $break = "\n", $cut = false)
 			$word = $words[$i];
 
 			// If cut is true we need to cut the word if it is > width chars
-			if ($cut && utf8_strlen($word) > $width)
+			if ($cut && mb_strlen($word, 'UTF-8') > $width)
 			{
-				$words[$i] = utf8_substr($word, $width);
-				$word = utf8_substr($word, 0, $width);
+				$words[$i] = mb_substr($word, $width, null, 'UTF-8');
+				$word = mb_substr($word, 0, $width, 'UTF-8');
 				$i--;
 			}
 
-			if (utf8_strlen($new_lines[$index] . $word) > $width)
+			if (mb_strlen($new_lines[$index] . $word, 'UTF-8') > $width)
 			{
 				$new_lines[$index] = substr($new_lines[$index], 0, -1);
 				$index++;
@@ -1476,12 +1401,12 @@ function utf8_basename($filename): string
 	// You know, never trust user input...
 	if (str_contains($filename, '/'))
 	{
-		$filename = utf8_substr($filename, utf8_strrpos($filename, '/') + 1);
+		$filename = mb_substr($filename, mb_strrpos($filename, '/', 0, 'UTF-8') + 1, null, 'UTF-8');
 	}
 
 	if (str_contains($filename, '\\'))
 	{
-		$filename = utf8_substr($filename, utf8_strrpos($filename, '\\') + 1);
+		$filename = mb_substr($filename, mb_strrpos($filename, '\\', 0, 'UTF-8') + 1, null, 'UTF-8');
 	}
 
 	return $filename;

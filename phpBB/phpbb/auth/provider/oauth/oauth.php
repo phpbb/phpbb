@@ -223,7 +223,7 @@ class oauth extends base
 			 * so values are quoted in the SQL WHERE statement.
 			 */
 			$data = [
-				'provider'			=> (string) utf8_strtolower($provider),
+				'provider'			=> (string) mb_strtolower($provider, 'UTF-8'),
 				'oauth_provider_id'	=> (string) $unique_id
 			];
 
@@ -313,7 +313,7 @@ class oauth extends base
 
 				$message = $this->language->lang($message, $till_date, '<a href="' . $contact_link . '">', '</a>');
 				$message .= !empty($ban['ban_give_reason']) ? '<br /><br />' . $this->language->lang('BOARD_BAN_REASON', $ban['ban_give_reason']) : '';
-				$message .= !empty($ban['ban_triggered_by']) ? '<br /><br /><em>' . $this->language->lang('BAN_TRIGGERED_BY_' . utf8_strtoupper($ban['ban_triggered_by'])) . '</em>' : '';
+				$message .= !empty($ban['ban_triggered_by']) ? '<br /><br /><em>' . $this->language->lang('BAN_TRIGGERED_BY_' . mb_strtoupper($ban['ban_triggered_by'], 'UTF-8')) . '</em>' : '';
 
 				return [
 					'status'	=> LOGIN_BREAK,
@@ -391,7 +391,7 @@ class oauth extends base
 		{
 			$provider = $this->get_provider($service_name);
 
-			$provider = utf8_strtolower($provider);
+			$provider = mb_strtolower($provider, 'UTF-8');
 
 			$ret[] = 'auth_oauth_' . $provider . '_key';
 			$ret[] = 'auth_oauth_' . $provider . '_secret';
@@ -419,8 +419,8 @@ class oauth extends base
 			$ret['BLOCK_VARS'][$provider] = [
 				'NAME'			=> $provider,
 				'ACTUAL_NAME'	=> $this->get_provider_title($provider),
-				'KEY'			=> $new_config['auth_oauth_' . utf8_strtolower($provider) . '_key'],
-				'SECRET'		=> $new_config['auth_oauth_' . utf8_strtolower($provider) . '_secret'],
+				'KEY'			=> $new_config['auth_oauth_' . mb_strtolower($provider, 'UTF-8') . '_key'],
+				'SECRET'		=> $new_config['auth_oauth_' . mb_strtolower($provider, 'UTF-8') . '_secret'],
 			];
 		}
 
@@ -619,7 +619,7 @@ class oauth extends base
 		// Insert into table, they will be able to log in after this
 		$data = [
 			'user_id'			=> $link_data['user_id'],
-			'provider'			=> utf8_strtolower($link_data['oauth_service']),
+			'provider'			=> mb_strtolower($link_data['oauth_service'], 'UTF-8'),
 			'oauth_provider_id'	=> $unique_id,
 		];
 
@@ -679,7 +679,7 @@ class oauth extends base
 			// Insert into table, they will be able to log in after this
 			$data = [
 				'user_id'			=> $this->user->data['user_id'],
-				'provider'			=> utf8_strtolower($link_data['oauth_service']),
+				'provider'			=> mb_strtolower($link_data['oauth_service'], 'UTF-8'),
 				'oauth_provider_id'	=> $unique_id,
 			];
 
@@ -804,7 +804,7 @@ class oauth extends base
 	{
 		if (strpos($provider, 'auth.provider.oauth.service.') !== 0)
 		{
-			$provider = 'auth.provider.oauth.service.' . utf8_strtolower($provider);
+			$provider = 'auth.provider.oauth.service.' . mb_strtolower($provider, 'UTF-8');
 		}
 
 		return $provider;
@@ -851,7 +851,7 @@ class oauth extends base
 	 */
 	protected function get_provider_title($provider)
 	{
-		return $this->language->lang('AUTH_PROVIDER_OAUTH_SERVICE_' . utf8_strtoupper($provider));
+		return $this->language->lang('AUTH_PROVIDER_OAUTH_SERVICE_' . mb_strtoupper($provider, 'UTF-8'));
 	}
 
 	/**

@@ -379,13 +379,13 @@ function get_context(string $text, array $words, int $length = 400): string
 	// Replace all spaces/invisible characters with single spaces
 	$text = preg_replace("/[\p{Z}\h\v]+/u", ' ', $text);
 
-	$text_length = utf8_strlen($text);
+	$text_length = mb_strlen($text, 'UTF-8');
 
 	// Get first occurrence of each word
 	$word_indexes = [];
 	foreach ($words as $word)
 	{
-		$pos = utf8_stripos($text, $word);
+		$pos = mb_stripos($text, $word, 0, 'UTF-8');
 
 		if ($pos !== false)
 		{
@@ -404,7 +404,7 @@ function get_context(string $text, array $words, int $length = 400): string
 		$fragments = [];
 		foreach ($word_indexes as $index => $word)
 		{
-			$word_length = utf8_strlen($word);
+			$word_length = mb_strlen($word, 'UTF-8');
 			$start = max(0, min($text_length - 1 - $characters_per_word, (int) ($index + ($word_length / 2) - ($characters_per_word / 2))));
 			$end = $start + $characters_per_word;
 
@@ -434,7 +434,7 @@ function get_context(string $text, array $words, int $length = 400): string
 	$output = [];
 	foreach ($fragments as [$start, $end])
 	{
-		$fragment = utf8_substr($text, $start, $end - $start + 1);
+		$fragment = mb_substr($text, $start, $end - $start + 1, 'UTF-8');
 
 		$fragment_start = 0;
 		$fragment_end = $end - $start + 1;
@@ -442,16 +442,16 @@ function get_context(string $text, array $words, int $length = 400): string
 		// Find the first valid alphanumeric character in the fragment to don't cut words
 		if ($start > 0 && preg_match('/[^\p{L}\p{N}][\p{L}\p{N}]/u', $fragment, $matches, PREG_OFFSET_CAPTURE))
 		{
-			$fragment_start = utf8_strlen(substr($fragment, 0, (int) $matches[0][1])) + 1;
+			$fragment_start = mb_strlen(substr($fragment, 0, (int) $matches[0][1]), 'UTF-8') + 1;
 		}
 
 		// Find the last valid alphanumeric character in the fragment to don't cut words
 		if ($end < $text_length - 1 && preg_match_all('/[\p{L}\p{N}][^\p{L}\p{N}]/u', $fragment, $matches, PREG_OFFSET_CAPTURE))
 		{
-			$fragment_end = utf8_strlen(substr($fragment, 0, end($matches[0])[1]));
+			$fragment_end = mb_strlen(substr($fragment, 0, end($matches[0])[1]), 'UTF-8');
 		}
 
-		$output[] = utf8_substr($fragment, $fragment_start, $fragment_end - $fragment_start + 1);
+		$output[] = mb_substr($fragment, $fragment_start, $fragment_end - $fragment_start + 1, 'UTF-8');
 	}
 
 	return ($fragments[0][0] !== 0 ? '... ' : '') . utf8_htmlspecialchars(implode(' ... ', $output)) . ($end < $text_length - 1 ? ' ...' : '');
@@ -890,7 +890,7 @@ function make_clickable_callback($type, $whitespace, $url, $relative_url, $class
 		break;
 	}
 
-	$short_url = (utf8_strlen($url) > 55) ? utf8_substr($url, 0, 39) . ' ... ' . utf8_substr($url, -10) : $url;
+	$short_url = (mb_strlen($url, 'UTF-8') > 55) ? mb_substr($url, 0, 39, 'UTF-8') . ' ... ' . mb_substr($url, -10, null, 'UTF-8') : $url;
 
 	switch ($type)
 	{
@@ -1612,22 +1612,22 @@ function truncate_string($string, $max_length = 60, $max_store_length = 255, $al
 		$string = substr($string, 4);
 	}
 
-	$_chars = utf8_str_split(html_entity_decode($string, ENT_COMPAT));
+	$_chars = mb_str_split(html_entity_decode($string, ENT_COMPAT), 1, 'UTF-8');
 	$chars = array_map('utf8_htmlspecialchars', $_chars);
 
 	// Now check the length ;)
 	if (count($chars) > $max_length)
 	{
 		// Cut off the last elements from the array
-		$string = implode('', array_slice($chars, 0, $max_length - utf8_strlen($append)));
+		$string = implode('', array_slice($chars, 0, $max_length - mb_strlen($append, 'UTF-8')));
 		$stripped = true;
 	}
 
 	// Due to specialchars, we may not be able to store the string...
-	if (utf8_strlen($string) > $max_store_length)
+	if (mb_strlen($string, 'UTF-8') > $max_store_length)
 	{
 		// let's split again, we do not want half-baked strings where entities are split
-		$_chars = utf8_str_split(html_entity_decode($string, ENT_COMPAT));
+		$_chars = mb_str_split(html_entity_decode($string, ENT_COMPAT), 1, 'UTF-8');
 		$chars = array_map('utf8_htmlspecialchars', $_chars);
 
 		do
@@ -1635,7 +1635,7 @@ function truncate_string($string, $max_length = 60, $max_store_length = 255, $al
 			array_pop($chars);
 			$string = implode('', $chars);
 		}
-		while (!empty($chars) && utf8_strlen($string) > $max_store_length);
+		while (!empty($chars) && mb_strlen($string, 'UTF-8') > $max_store_length);
 	}
 
 	if ($strip_reply)

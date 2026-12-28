@@ -94,7 +94,7 @@ class fulltext_mysql extends base implements search_backend_interface
 		/**
 		 * Load the UTF tools
 		 */
-		if (!function_exists('utf8_strlen'))
+		if (!function_exists('utf8_htmlspecialchars'))
 		{
 			include($phpbb_root_path . 'includes/utf/utf_tools.' . $phpEx);
 		}
@@ -289,7 +289,7 @@ class fulltext_mysql extends base implements search_backend_interface
 			$clean_word = preg_replace('#^[+\-|"]#', '', $word);
 
 			// check word length
-			$clean_len = utf8_strlen(str_replace('*', '', $clean_word));
+			$clean_len = mb_strlen(str_replace('*', '', $clean_word), 'UTF-8');
 			if (($clean_len < $this->config['fulltext_mysql_min_word_len']) || ($clean_len > $this->config['fulltext_mysql_max_word_len']))
 			{
 				$this->common_words[] = $word;
@@ -1136,7 +1136,7 @@ class fulltext_mysql extends base implements search_backend_interface
 		for ($i = 0, $n = count($text); $i < $n; $i++)
 		{
 			$text[$i] = trim($text[$i]);
-			if (utf8_strlen($text[$i]) < $this->config['fulltext_mysql_min_word_len'] || utf8_strlen($text[$i]) > $this->config['fulltext_mysql_max_word_len'])
+			if (mb_strlen($text[$i], 'UTF-8') < $this->config['fulltext_mysql_min_word_len'] || mb_strlen($text[$i], 'UTF-8') > $this->config['fulltext_mysql_max_word_len'])
 			{
 				unset($text[$i]);
 			}

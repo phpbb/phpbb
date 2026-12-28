@@ -1128,11 +1128,11 @@ function validate_string($string, $optional = false, $min = 0, $max = 0)
 		return false;
 	}
 
-	if ($min && utf8_strlen(html_entity_decode($string, ENT_COMPAT)) < $min)
+	if ($min && mb_strlen(html_entity_decode($string, ENT_COMPAT), 'UTF-8') < $min)
 	{
 		return 'TOO_SHORT';
 	}
-	else if ($max && utf8_strlen(html_entity_decode($string, ENT_COMPAT)) > $max)
+	else if ($max && mb_strlen(html_entity_decode($string, ENT_COMPAT), 'UTF-8') > $max)
 	{
 		return 'TOO_LONG';
 	}
@@ -1357,7 +1357,7 @@ function validate_username($username, $allowed_username = false, $allow_all_name
 
 	$sql = 'SELECT group_name
 		FROM ' . GROUPS_TABLE . "
-		WHERE LOWER(group_name) = '" . $db->sql_escape(utf8_strtolower($username)) . "'";
+		WHERE LOWER(group_name) = '" . $db->sql_escape(mb_strtolower($username, 'UTF-8')) . "'";
 	$result = $db->sql_query($sql);
 	$row = $db->sql_fetchrow($result);
 	$db->sql_freeresult($result);
@@ -1662,9 +1662,9 @@ function group_create(&$group_id, $type, $name, $desc, $group_attributes, $allow
 	$user_attribute_ary = array('group_colour', 'group_rank', 'group_avatar', 'group_avatar_type', 'group_avatar_width', 'group_avatar_height');
 
 	// Check data. Limit group name length.
-	if (!utf8_strlen($name) || utf8_strlen($name) > 60)
+	if (!mb_strlen($name, 'UTF-8') || mb_strlen($name, 'UTF-8') > 60)
 	{
-		$error[] = (!utf8_strlen($name)) ? $user->lang['GROUP_ERR_USERNAME'] : $user->lang['GROUP_ERR_USER_LONG'];
+		$error[] = (!mb_strlen($name, 'UTF-8')) ? $user->lang['GROUP_ERR_USERNAME'] : $user->lang['GROUP_ERR_USER_LONG'];
 	}
 
 	$err = group_validate_groupname($group_id, $name);
@@ -2688,7 +2688,7 @@ function group_validate_groupname($group_id, $group_name)
 
 	$sql = 'SELECT group_name
 		FROM ' . GROUPS_TABLE . "
-		WHERE LOWER(group_name) = '" . $db->sql_escape(utf8_strtolower($group_name)) . "'";
+		WHERE LOWER(group_name) = '" . $db->sql_escape(mb_strtolower($group_name, 'UTF-8')) . "'";
 	$result = $db->sql_query($sql);
 	$row = $db->sql_fetchrow($result);
 	$db->sql_freeresult($result);

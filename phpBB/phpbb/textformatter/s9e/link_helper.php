@@ -106,9 +106,9 @@ class link_helper
 	public function truncate_text(\s9e\TextFormatter\Parser\Tag $tag)
 	{
 		$text = $tag->getAttribute('text');
-		if (utf8_strlen($text) > 55)
+		if (mb_strlen($text, 'UTF-8') > 55)
 		{
-			$text = utf8_substr($text, 0, 39) . ' ... ' . utf8_substr($text, -10);
+			$text = mb_substr($text, 0, 39, 'UTF-8') . ' ... ' . mb_substr($text, -10, null, 'UTF-8');
 			$tag->setAttribute('text', $text);
 		}
 	}

@@ -183,7 +183,7 @@ class acp_permission_roles
 						trigger_error($user->lang['NO_ROLE_NAME_SPECIFIED'] . adm_back_link($this->u_action), E_USER_WARNING);
 					}
 
-					if (utf8_strlen($role_description) > 4000)
+					if (mb_strlen($role_description, 'UTF-8') > 4000)
 					{
 						trigger_error($user->lang['ROLE_DESCRIPTION_LONG'] . adm_back_link($this->u_action), E_USER_WARNING);
 					}

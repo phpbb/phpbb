@@ -450,7 +450,7 @@ class fulltext_native extends base implements search_backend_interface
 				{
 					if (strpos($word_part, '*') !== false)
 					{
-						$len = utf8_strlen(str_replace('*', '', $word_part));
+						$len = mb_strlen(str_replace('*', '', $word_part), 'UTF-8');
 						if ($len >= $this->word_length['min'] && $len <= $this->word_length['max'])
 						{
 							$id_words[] = '\'' . $this->db->sql_escape(str_replace('*', '%', $word_part)) . '\'';
@@ -468,7 +468,7 @@ class fulltext_native extends base implements search_backend_interface
 					}
 					else
 					{
-						$len = utf8_strlen($word_part);
+						$len = mb_strlen($word_part, 'UTF-8');
 						if ($len < $this->word_length['min'] || $len > $this->word_length['max'])
 						{
 							$this->common_words[] = $word_part;
@@ -500,7 +500,7 @@ class fulltext_native extends base implements search_backend_interface
 			{
 				if ($wildcard)
 				{
-					$len = utf8_strlen(str_replace('*', '', $word));
+					$len = mb_strlen(str_replace('*', '', $word), 'UTF-8');
 					if ($len >= $this->word_length['min'] && $len <= $this->word_length['max'])
 					{
 						$this->{$mode . '_ids'}[] = '\'' . $this->db->sql_escape(str_replace('*', '%', $word)) . '\'';
@@ -519,7 +519,7 @@ class fulltext_native extends base implements search_backend_interface
 			{
 				if (!isset($common_ids[$word]))
 				{
-					$len = utf8_strlen($word);
+					$len = mb_strlen($word, 'UTF-8');
 					if ($len < $this->word_length['min'] || $len > $this->word_length['max'])
 					{
 						$this->common_words[] = $word;
@@ -1745,7 +1745,7 @@ class fulltext_native extends base implements search_backend_interface
 				continue;
 			}
 
-			$len = utf8_strlen($word);
+			$len = mb_strlen($word, 'UTF-8');
 
 			/**
 			 * Test whether the word is too short to be indexed.

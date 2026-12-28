@@ -162,13 +162,13 @@ class obtain_admin_data extends \phpbb\install\task_base implements \phpbb\insta
 			$data_valid = false;
 		}
 
-		if (utf8_strlen($username) < 3)
+		if (mb_strlen($username, 'UTF-8') < 3)
 		{
 			$this->io_handler->add_error_message('INST_ERR_USER_TOO_SHORT');
 			$data_valid = false;
 		}
 
-		if (utf8_strlen($username) > 20)
+		if (mb_strlen($username, 'UTF-8') > 20)
 		{
 			$this->io_handler->add_error_message('INST_ERR_USER_TOO_LONG');
 			$data_valid = false;
@@ -181,13 +181,13 @@ class obtain_admin_data extends \phpbb\install\task_base implements \phpbb\insta
 		}
 
 		// Test against the default password rules
-		if (utf8_strlen($pass1) < 6)
+		if (mb_strlen($pass1, 'UTF-8') < 6)
 		{
 			$this->io_handler->add_error_message('INST_ERR_PASSWORD_TOO_SHORT');
 			$data_valid = false;
 		}
 
-		if (utf8_strlen($pass1) > 30)
+		if (mb_strlen($pass1, 'UTF-8') > 30)
 		{
 			$this->io_handler->add_error_message('INST_ERR_PASSWORD_TOO_LONG');
 			$data_valid = false;
