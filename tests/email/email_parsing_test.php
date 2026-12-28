@@ -298,6 +298,32 @@ class phpbb_email_parsing_test extends phpbb_test_case
 		$this->assertStringNotContainsString('<!--', $this->get_message());
 	}
 
+	public static function watch_template_data(): array
+	{
+		return [
+			['forum_notify', 'U_STOP_WATCHING_FORUM'],
+			['newtopic_notify', 'U_STOP_WATCHING_FORUM'],
+			['topic_notify', 'U_STOP_WATCHING_TOPIC'],
+		];
+	}
+
+	#[DataProvider('watch_template_data')]
+	public function test_watch_templates_contain_stop_watching_link(string $template, string $variable): void
+	{
+		$url = 'https://example.com/unsubscribe?u=2&k=abc';
+
+		$this->email->template($template, 'en');
+		$this->email->assign_vars([$variable => $url]);
+		$this->email->prepare_message();
+
+		$this->assertStringContainsString("\n" . $url . "\n", $this->get_message());
+		$this->assertStringNotContainsString('<!--', $this->get_message());
+
+		// The header is set by the notification method, templates must not add their own
+		$this->assertStringNotContainsString('List-Unsubscribe', $this->get_message());
+		$this->assertArrayNotHasKey('List-Unsubscribe', $this->get_additional_headers());
+	}
+
 	public static function settings_link_template_data(): array
 	{
 		return [
