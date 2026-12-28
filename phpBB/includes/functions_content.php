@@ -454,7 +454,7 @@ function get_context(string $text, array $words, int $length = 400): string
 		$output[] = mb_substr($fragment, $fragment_start, $fragment_end - $fragment_start + 1, 'UTF-8');
 	}
 
-	return ($fragments[0][0] !== 0 ? '... ' : '') . utf8_htmlspecialchars(implode(' ... ', $output)) . ($end < $text_length - 1 ? ' ...' : '');
+	return ($fragments[0][0] !== 0 ? '... ' : '') . htmlspecialchars(implode(' ... ', $output), ENT_COMPAT, 'UTF-8') . ($end < $text_length - 1 ? ' ...' : '');
 }
 
 /**
@@ -549,7 +549,7 @@ function strip_bbcode(&$text, $uid = '')
 
 	if (preg_match('#^<[rt][ >]#', $text))
 	{
-		$text = utf8_htmlspecialchars($phpbb_container->get('text_formatter.utils')->clean_formatting($text));
+		$text = htmlspecialchars($phpbb_container->get('text_formatter.utils')->clean_formatting($text), ENT_COMPAT, 'UTF-8');
 	}
 	else
 	{
@@ -1613,7 +1613,9 @@ function truncate_string($string, $max_length = 60, $max_store_length = 255, $al
 	}
 
 	$_chars = mb_str_split(html_entity_decode($string, ENT_COMPAT), 1, 'UTF-8');
-	$chars = array_map('utf8_htmlspecialchars', $_chars);
+	$chars = array_map(static function ($char) {
+		return htmlspecialchars($char, ENT_COMPAT, 'UTF-8');
+	}, $_chars);
 
 	// Now check the length ;)
 	if (count($chars) > $max_length)
@@ -1628,7 +1630,9 @@ function truncate_string($string, $max_length = 60, $max_store_length = 255, $al
 	{
 		// let's split again, we do not want half-baked strings where entities are split
 		$_chars = mb_str_split(html_entity_decode($string, ENT_COMPAT), 1, 'UTF-8');
-		$chars = array_map('utf8_htmlspecialchars', $_chars);
+		$chars = array_map(static function ($char) {
+			return htmlspecialchars($char, ENT_COMPAT, 'UTF-8');
+		}, $_chars);
 
 		do
 		{

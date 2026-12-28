@@ -139,8 +139,8 @@ class acp_help_phpbb
 				}
 
 				$template->assign_block_vars('providers.values', array(
-					'KEY'	=> utf8_htmlspecialchars($key),
-					'VALUE'	=> utf8_htmlspecialchars($value),
+					'KEY'	=> htmlspecialchars($key, ENT_COMPAT, 'UTF-8'),
+					'VALUE'	=> htmlspecialchars($value, ENT_COMPAT, 'UTF-8'),
 				));
 			}
 		}

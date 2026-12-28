@@ -4295,5 +4295,5 @@ function phpbb_get_board_contact_link(\phpbb\config\config $config, $phpbb_root_
  */
 function phpbb_get_host_for_ip(string $ip): string
 {
-	return utf8_htmlspecialchars(@gethostbyaddr($ip));
+	return htmlspecialchars(@gethostbyaddr($ip), ENT_COMPAT, 'UTF-8');
 }

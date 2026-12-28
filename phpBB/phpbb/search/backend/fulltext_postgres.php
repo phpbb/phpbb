@@ -102,14 +102,6 @@ class fulltext_postgres extends base implements search_backend_interface
 		$this->language = $language;
 
 		$this->word_length = array('min' => $this->config['fulltext_postgres_min_word_len'], 'max' => $this->config['fulltext_postgres_max_word_len']);
-
-		/**
-		 * Load the UTF tools
-		 */
-		if (!function_exists('utf8_htmlspecialchars'))
-		{
-			include($phpbb_root_path . 'includes/utf/utf_tools.' . $phpEx);
-		}
 	}
 
 	/**
@@ -244,7 +236,7 @@ class fulltext_postgres extends base implements search_backend_interface
 		}
 
 		$this->tsearch_query = substr($this->tsearch_query, 1);
-		$this->search_query = utf8_htmlspecialchars($this->search_query);
+		$this->search_query = htmlspecialchars($this->search_query, ENT_COMPAT, 'UTF-8');
 
 		if ($this->search_query)
 		{

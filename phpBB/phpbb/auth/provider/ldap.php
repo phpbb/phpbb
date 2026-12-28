@@ -221,7 +221,7 @@ class ldap extends base
 					];
 				}
 
-				$ldap_username = utf8_htmlspecialchars($ldap_result[0][$uid_attribute][0]);
+				$ldap_username = htmlspecialchars($ldap_result[0][$uid_attribute][0], ENT_COMPAT, 'UTF-8');
 
 				$sql ='SELECT user_id, username, user_password, user_passchg, user_email, user_type
 					FROM ' . USERS_TABLE . "
@@ -280,7 +280,7 @@ class ldap extends base
 					$ldap_user_row = array(
 						'username'		=> $ldap_username,
 						'user_password'	=> '',
-						'user_email'	=> (!empty($this->config['ldap_email'])) ? utf8_htmlspecialchars($ldap_result[0][strtolower(html_entity_decode($this->config['ldap_email'], ENT_COMPAT))][0]) : '',
+						'user_email'	=> (!empty($this->config['ldap_email'])) ? htmlspecialchars($ldap_result[0][strtolower(html_entity_decode($this->config['ldap_email'], ENT_COMPAT))][0], ENT_COMPAT, 'UTF-8') : '',
 						'group_id'		=> (int) $row['group_id'],
 						'user_type'		=> USER_NORMAL,
 						'user_ip'		=> $this->user->ip,

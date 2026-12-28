@@ -1136,6 +1136,8 @@ function utf8_clean_string($text)
 
 /**
 * A wrapper for htmlspecialchars($value, ENT_COMPAT, 'UTF-8')
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use htmlspecialchars($value, ENT_COMPAT, 'UTF-8') instead
 */
 function utf8_htmlspecialchars($value)
 {
@@ -1154,11 +1156,11 @@ function utf8_convert_message($message)
 	// in converting ASCII messages from ISO-8859-1 to UTF-8
 	if (!preg_match('/[\x80-\xFF]/', $message))
 	{
-		return utf8_htmlspecialchars($message);
+		return htmlspecialchars($message, ENT_COMPAT, 'UTF-8');
 	}
 
 	// else we need to convert some part of the message
-	return utf8_htmlspecialchars(mb_convert_encoding($message, 'UTF-8', 'Windows-1252'));
+	return htmlspecialchars(mb_convert_encoding($message, 'UTF-8', 'Windows-1252'), ENT_COMPAT, 'UTF-8');
 }
 
 /**
