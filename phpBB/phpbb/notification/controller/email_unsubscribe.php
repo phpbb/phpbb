@@ -259,7 +259,6 @@ class email_unsubscribe
 		if ($scope === 'all')
 		{
 			$this->unsubscribe_all($params['user_id']);
-			$this->log_action($params['user_id'], 'LOG_USER_EMAIL_UNSUBSCRIBE_ALL');
 
 			return true;
 		}
@@ -334,7 +333,7 @@ class email_unsubscribe
 		}
 
 		$this->manager->delete_subscription($type_option['id'], 0, $method, $user_id);
-		$this->log_action($user_id, 'LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', [$this->get_type_label($type_option) ?: $type_option['id']]);
+		$this->log_action($user_id, 'LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', [$type_option['id']]);
 	}
 
 	/**
@@ -344,18 +343,26 @@ class email_unsubscribe
 	 * with notify = 0 stay effective for notification types that are added later.
 	 * Topic and forum subscriptions are kept for users returning to the board.
 	 *
+	 * Requests may be repeated, they are only logged if they changed anything.
+	 *
 	 * @param int $user_id
 	 *
 	 * @return void
 	 */
 	protected function unsubscribe_all(int $user_id): void
 	{
-		$this->manager->disable_email_subscriptions($user_id);
+		$changed = $this->manager->disable_email_subscriptions($user_id);
 
 		$sql = 'UPDATE ' . $this->users_table . '
 			SET ' . $this->db->sql_build_array('UPDATE', ['user_allow_massemail' => 0]) . '
-			WHERE user_id = ' . $user_id;
+			WHERE user_id = ' . $user_id . '
+				AND user_allow_massemail = 1';
 		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() > 0 || $changed)
+		{
+			$this->log_action($user_id, 'LOG_USER_EMAIL_UNSUBSCRIBE_ALL');
+		}
 	}
 
 	/**

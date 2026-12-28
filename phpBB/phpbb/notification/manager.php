@@ -755,9 +755,9 @@ class manager
 	 *
 	 * @param int $user_id
 	 *
-	 * @return void
+	 * @return bool True if any subscription was disabled, false if there was none left
 	 */
-	public function disable_email_subscriptions(int $user_id): void
+	public function disable_email_subscriptions(int $user_id): bool
 	{
 		$protected = [];
 		foreach ($this->notification_types as $type_name => $data)
@@ -778,9 +778,12 @@ class manager
 			WHERE ' . $this->db->sql_build_array('SELECT', [
 				'user_id'	=> $user_id,
 				'method'	=> 'notification.method.email',
+				'notify'	=> 1,
 			]) . '
 				AND ' . $this->db->sql_in_set('item_type', $protected, true, true);
 		$this->db->sql_query($sql);
+
+		return $this->db->sql_affectedrows() > 0;
 	}
 
 	/**

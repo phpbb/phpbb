@@ -468,22 +468,14 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame([[$operation, ['reportee_id' => 2, 1]]], $this->log_entries);
 	}
 
-	public static function type_log_data(): array
+	public function test_unsubscribe_type_logs_id(): void
 	{
-		return [
-			'readable name'		=> [['NOTIFICATION_TYPE_POST' => 'Replies to watched topics'], 'Replies to watched topics'],
-			'missing string'	=> [[], 'notification.type.post'],
-		];
-	}
-
-	#[DataProvider('type_log_data')]
-	public function test_unsubscribe_type_logs_type_name(array $lang_strings, string $expected): void
-	{
-		$this->lang_strings = $lang_strings;
+		// The log must not depend on the language of the request
+		$this->lang_strings = ['NOTIFICATION_TYPE_POST' => 'Replies to watched topics'];
 
 		$this->handle(2, post: ['unsubscribe' => 'Unsubscribe', 'scope' => 'type']);
 
-		$this->assertSame([['LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', ['reportee_id' => 2, $expected]]], $this->log_entries);
+		$this->assertSame([['LOG_USER_EMAIL_UNSUBSCRIBE_TYPE', ['reportee_id' => 2, 'notification.type.post']]], $this->log_entries);
 	}
 
 	public function test_unsubscribe_disabled_type_stays_disabled(): void
@@ -522,6 +514,33 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame(1, $this->get_massemail(3));
 	}
 
+	public static function repeated_unsubscribe_all_data(): array
+	{
+		return [
+			'notifications and mass emails'	=> [''],
+			'mass emails only'				=> ['UPDATE phpbb_user_notifications SET notify = 0 WHERE user_id = 2'],
+			'notifications only'			=> ['UPDATE phpbb_users SET user_allow_massemail = 0 WHERE user_id = 2'],
+		];
+	}
+
+	#[DataProvider('repeated_unsubscribe_all_data')]
+	public function test_repeated_unsubscribe_all_logs_once(string $setup_sql): void
+	{
+		if ($setup_sql !== '')
+		{
+			$this->db->sql_query($setup_sql);
+		}
+
+		$post = ['unsubscribe' => 'Unsubscribe', 'scope' => 'all'];
+
+		$this->handle(2, post: $post);
+		$this->template_vars = [];
+		$this->handle(2, post: $post);
+
+		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_DONE']);
+		$this->assertSame([['LOG_USER_EMAIL_UNSUBSCRIBE_ALL', ['reportee_id' => 2]]], $this->log_entries);
+	}
+
 	public function test_unsubscribe_all_keeps_types_without_unsubscribe(): void
 	{
 		$this->handle(2, post: ['unsubscribe' => 'Unsubscribe', 'scope' => 'all']);
@@ -558,11 +577,13 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 
 		$this->assertTrue($this->template_vars['S_EMAIL_UNSUBSCRIBE_DONE']);
 		$this->assertSame(0, $this->get_massemail(4));
+		$this->assertSame([], $this->log_entries);
 	}
 
 	public function test_manager_ignores_other_methods_and_users(): void
 	{
-		$this->manager->disable_email_subscriptions(2);
+		$this->assertTrue($this->manager->disable_email_subscriptions(2));
+		$this->assertFalse($this->manager->disable_email_subscriptions(2));
 
 		$this->assertSame(0, $this->get_notify(2, 'notification.type.post'));
 		$this->assertSame(0, $this->get_notify(2, 'moderation_queue'));
