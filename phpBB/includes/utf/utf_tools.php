@@ -375,6 +375,7 @@ function utf8_case_fold_nfc($text, $option = 'full')
 * previously a PECL extension, included in the core since PHP 5.3.0
 * http://php.net/manual/en/normalizer.normalize.php
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use \Normalizer::normalize() instead
 * @param	mixed	$strings	a string or an array of strings to normalize
 * @return	mixed				the normalized content, preserving array keys if array given.
 */

@@ -254,7 +254,12 @@ class acp_email
 				{
 					if (!empty($usernames))
 					{
-						$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_MASS_EMAIL', false, array(implode(', ', utf8_normalize_nfc($usernames))));
+						$usernames_list = implode(', ', $usernames);
+						if (!\Normalizer::isNormalized($usernames_list))
+						{
+							$usernames_list = (string) \Normalizer::normalize($usernames_list);
+						}
+						$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_MASS_EMAIL', false, array($usernames_list));
 					}
 					else
 					{

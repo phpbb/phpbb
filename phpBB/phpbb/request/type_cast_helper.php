@@ -45,9 +45,9 @@ class type_cast_helper implements \phpbb\request\type_cast_helper_interface
 
 			$result = htmlspecialchars($result, ENT_COMPAT, 'UTF-8');
 
-			if ($multibyte)
+			if ($multibyte && $result !== '' && !\Normalizer::isNormalized($result))
 			{
-				$result = utf8_normalize_nfc($result);
+				$result = (string) \Normalizer::normalize($result);
 			}
 
 			if (!empty($result))
