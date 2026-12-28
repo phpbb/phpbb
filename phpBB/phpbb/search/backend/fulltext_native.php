@@ -33,6 +33,37 @@ class fulltext_native extends base implements search_backend_interface
 	protected const UTF8_CJK_B_LAST = "\xF0\xAA\x9B\x96";
 
 	/**
+	 * Special character transliterations applied during search text cleanup
+	 * (German umlauts/sharp-s and Latin ligatures)
+	 *
+	 * @var array<string, string>
+	 */
+	protected const SEARCH_TRANSLITERATIONS = [
+		'ß' => 'ss',
+		'ä' => 'ae',
+		'ö' => 'oe',
+		'ü' => 'ue',
+		'æ' => 'ae',
+		'œ' => 'oe',
+		'ĳ' => 'ij',
+		'ǉ' => 'lj',
+		'ǌ' => 'nj',
+		'ǳ' => 'dz',
+		'ƕ' => 'hv',
+		'ƣ' => 'oi',
+		'ȣ' => 'ou',
+		'ᵫ' => 'ue',
+		'ﬀ' => 'ff',
+		'ﬁ' => 'fi',
+		'ﬂ' => 'fl',
+		'ﬃ' => 'ffi',
+		'ﬄ' => 'ffl',
+		'ﬅ' => 'st',
+		'ﬆ' => 'st',
+		"i\u{0307}" => 'i',
+	];
+
+	/**
 	 * Associative array holding index stats
 	 * @var array
 	 */
@@ -1789,9 +1820,6 @@ class fulltext_native extends base implements search_backend_interface
 	*/
 	protected function cleanup($text, $allowed_chars = null, $encoding = 'utf-8')
 	{
-		static $conv = array(), $conv_loaded = array();
-		$allow = array();
-
 		// Convert the text to UTF-8
 		$encoding = strtolower($encoding);
 		if ($encoding != 'utf-8')
@@ -1799,215 +1827,44 @@ class fulltext_native extends base implements search_backend_interface
 			$text = utf8_recode($text, $encoding);
 		}
 
-		$utf_len_mask = array(
-			"\xC0"	=>	2,
-			"\xD0"	=>	2,
-			"\xE0"	=>	3,
-			"\xF0"	=>	4
-		);
-
 		/**
 		* Replace HTML entities and NCRs
 		*/
-		$text = html_entity_decode(utf8_decode_ncr($text), ENT_QUOTES);
+		$text = html_entity_decode(utf8_decode_ncr($text), ENT_QUOTES, 'UTF-8');
 
 		/**
-		* Normalize to NFC
+		* Normalize to NFC, scrubbing invalid UTF-8 bytes if necessary
 		*/
-		$text = \Normalizer::normalize($text);
-
-		/**
-		* The first thing we do is:
-		*
-		* - convert ASCII-7 letters to lowercase
-		* - remove the ASCII-7 non-alpha characters
-		* - remove the bytes that should not appear in a valid UTF-8 string: 0xC0,
-		*   0xC1 and 0xF5-0xFF
-		*
-		* @todo in theory, the third one is already taken care of during normalization and those chars should have been replaced by Unicode replacement chars
-		*/
-		$sb_match	= "ISTCPAMELRDOJBNHFGVWUQKYXZ\r\n\t!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\x00\x01\x02\x03\x04\x05\x06\x07\x08\x0B\x0C\x0E\x0F\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F\xC0\xC1\xF5\xF6\xF7\xF8\xF9\xFA\xFB\xFC\xFD\xFE\xFF";
-		$sb_replace	= 'istcpamelrdojbnhfgvwuqkyxz                                                                              ';
-
-		/**
-		* This is the list of legal ASCII chars, it is automatically extended
-		* with ASCII chars from $allowed_chars
-		*/
-		$legal_ascii = ' eaisntroludcpmghbfvq10xy2j9kw354867z';
-
-		/**
-		* Prepare an array containing the extra chars to allow
-		*/
-		if (isset($allowed_chars[0]))
+		$normalized = \Normalizer::normalize($text, \Normalizer::FORM_C);
+		if ($normalized === false)
 		{
-			$pos = 0;
-			$len = strlen($allowed_chars);
-			do
-			{
-				$c = $allowed_chars[$pos];
-
-				if ($c < "\x80")
-				{
-					/**
-					* ASCII char
-					*/
-					$sb_pos = strpos($sb_match, $c);
-					if (is_int($sb_pos))
-					{
-						/**
-						* Remove the char from $sb_match and its corresponding
-						* replacement in $sb_replace
-						*/
-						$sb_match = substr($sb_match, 0, $sb_pos) . substr($sb_match, $sb_pos + 1);
-						$sb_replace = substr($sb_replace, 0, $sb_pos) . substr($sb_replace, $sb_pos + 1);
-						$legal_ascii .= $c;
-					}
-
-					++$pos;
-				}
-				else
-				{
-					/**
-					* UTF-8 char
-					*/
-					$utf_len = $utf_len_mask[$c & "\xF0"];
-					$allow[substr($allowed_chars, $pos, $utf_len)] = 1;
-					$pos += $utf_len;
-				}
-			}
-			while ($pos < $len);
+			$substitute = mb_substitute_character();
+			mb_substitute_character(0xFFFD);
+			$scrubbed = mb_scrub($text, 'UTF-8');
+			mb_substitute_character($substitute);
+			$normalized = \Normalizer::normalize($scrubbed, \Normalizer::FORM_C);
 		}
+		$text = ($normalized === false) ? '' : $normalized;
 
-		$text = strtr($text, $sb_match, $sb_replace);
-		$ret = '';
+		/**
+		* Lowercase and transliterate German umlauts/sharp-s and Latin ligatures
+		*/
+		$text = mb_strtolower($text, 'UTF-8');
+		$text = strtr($text, self::SEARCH_TRANSLITERATIONS);
 
-		$pos = 0;
-		$len = strlen($text);
+		/**
+		* Replace everything except letters, marks, numbers, and explicitly allowed characters with a space
+		*/
+		$allowed_pattern = ($allowed_chars !== null && $allowed_chars !== '') ? preg_quote($allowed_chars, '/') : '';
+		$text = preg_replace('/[^\p{L}\p{M}\p{N}' . $allowed_pattern . ']/u', ' ', $text) ?? '';
 
-		do
-		{
-			/**
-			* Do all consecutive ASCII chars at once
-			*/
-			if ($spn = strspn($text, $legal_ascii, $pos))
-			{
-				$ret .= substr($text, $pos, $spn);
-				$pos += $spn;
-			}
+		/**
+		* Separate Hangul (U+AC00..U+D7A3), CJK (U+4E00..U+9FBB) and CJK Extension B (U+20000..U+2A6D6)
+		* characters with spaces so each character is indexed individually
+		*/
+		$text = preg_replace('/([\x{AC00}-\x{D7A3}\x{4E00}-\x{9FBB}\x{20000}-\x{2A6D6}])/u', ' $1 ', $text) ?? '';
 
-			if ($pos >= $len)
-			{
-				return $ret;
-			}
-
-			/**
-			* Capture the UTF char
-			*/
-			$utf_len = $utf_len_mask[$text[$pos] & "\xF0"];
-			$utf_char = substr($text, $pos, $utf_len);
-			$pos += $utf_len;
-
-			if (($utf_char >= self::UTF8_HANGUL_FIRST && $utf_char <= self::UTF8_HANGUL_LAST)
-				|| ($utf_char >= self::UTF8_CJK_FIRST && $utf_char <= self::UTF8_CJK_LAST)
-				|| ($utf_char >= self::UTF8_CJK_B_FIRST && $utf_char <= self::UTF8_CJK_B_LAST))
-			{
-				/**
-				* All characters within these ranges are valid
-				*
-				* We separate them with a space in order to index each character
-				* individually
-				*/
-				$ret .= ' ' . $utf_char . ' ';
-				continue;
-			}
-
-			if (isset($allow[$utf_char]))
-			{
-				/**
-				* The char is explicitly allowed
-				*/
-				$ret .= $utf_char;
-				continue;
-			}
-
-			if (isset($conv[$utf_char]))
-			{
-				/**
-				* The char is mapped to something, maybe to itself actually
-				*/
-				$ret .= $conv[$utf_char];
-				continue;
-			}
-
-			/**
-			* The char isn't mapped, but did we load its conversion table?
-			*
-			* The search indexer table is split into blocks. The block number of
-			* each char is equal to its codepoint right-shifted for 11 bits. It
-			* means that out of the 11, 16 or 21 meaningful bits of a 2-, 3- or
-			* 4- byte sequence we only keep the leftmost 0, 5 or 10 bits. Thus,
-			* all UTF chars encoded in 2 bytes are in the same first block.
-			*/
-			if (isset($utf_char[2]))
-			{
-				if (isset($utf_char[3]))
-				{
-					/**
-					* 1111 0nnn 10nn nnnn 10nx xxxx 10xx xxxx
-					* 0000 0111 0011 1111 0010 0000
-					*/
-					$idx = ((ord($utf_char[0]) & 0x07) << 7) | ((ord($utf_char[1]) & 0x3F) << 1) | ((ord($utf_char[2]) & 0x20) >> 5);
-				}
-				else
-				{
-					/**
-					* 1110 nnnn 10nx xxxx 10xx xxxx
-					* 0000 0111 0010 0000
-					*/
-					$idx = ((ord($utf_char[0]) & 0x07) << 1) | ((ord($utf_char[1]) & 0x20) >> 5);
-				}
-			}
-			else
-			{
-				/**
-				* 110x xxxx 10xx xxxx
-				* 0000 0000 0000 0000
-				*/
-				$idx = 0;
-			}
-
-			/**
-			* Check if the required conv table has been loaded already
-			*/
-			if (!isset($conv_loaded[$idx]))
-			{
-				$conv_loaded[$idx] = 1;
-				$file = $this->phpbb_root_path . 'includes/utf/data/search_indexer_' . $idx . '.' . $this->php_ext;
-
-				if (file_exists($file))
-				{
-					$conv += include($file);
-				}
-			}
-
-			if (isset($conv[$utf_char]))
-			{
-				$ret .= $conv[$utf_char];
-			}
-			else
-			{
-				/**
-				* We add an entry to the conversion table so that we
-				* don't have to convert to codepoint and perform the checks
-				* that are above this block
-				*/
-				$conv[$utf_char] = ' ';
-				$ret .= ' ';
-			}
-		}
-		while (1);
-
-		return $ret;
+		return $text;
 	}
 
 	/**
