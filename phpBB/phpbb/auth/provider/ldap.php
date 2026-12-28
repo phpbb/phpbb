@@ -18,6 +18,7 @@ use phpbb\config\config;
 use phpbb\db\driver\driver_interface;
 use phpbb\language\language;
 use phpbb\user;
+use Symfony\Component\String\UnicodeString;
 
 /**
  * Database authentication provider for phpBB
@@ -234,7 +235,7 @@ class ldap extends base
 				{
 					unset($ldap_result);
 
-					if (utf8_case_fold_nfc($row['username']) !== utf8_case_fold_nfc($ldap_username))
+					if ((new UnicodeString($row['username']))->folded(false)->toString() !== (new UnicodeString($ldap_username))->folded(false)->toString())
 					{
 						return [
 							'status'	=> LOGIN_ERROR_USERNAME,

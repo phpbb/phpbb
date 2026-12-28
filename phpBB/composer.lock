@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a0b5a04b36ccae2ccf53112330ca32bc",
+    "content-hash": "0f7318effe4db68aeac8156ea72fb666",
     "packages": [
         {
             "name": "bantu/ini-get-wrapper",
@@ -11124,5 +11124,5 @@
     "platform-overrides": {
         "php": "8.2.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
