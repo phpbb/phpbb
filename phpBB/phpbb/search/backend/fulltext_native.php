@@ -1796,7 +1796,7 @@ class fulltext_native extends base implements search_backend_interface
 		$encoding = strtolower($encoding);
 		if ($encoding != 'utf-8')
 		{
-			$text = utf8_recode($text, $encoding);
+			$text = mb_convert_encoding($text, 'UTF-8', $encoding);
 		}
 
 		$utf_len_mask = array(

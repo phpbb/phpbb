@@ -446,7 +446,6 @@ if (count($package->old_packages))
 
 			$package->run_command('rm -v install/install_install.php');
 			$package->run_command('rm -v install/install_convert.php');
-			$package->run_command('rm -v includes/utf/data/recode_cjk.php');
 			$package->run_command('rm -Rv install/schemas');
 			$package->run_command('rm -Rv install/convertors');
 
