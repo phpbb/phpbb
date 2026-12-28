@@ -385,41 +385,12 @@ function utf8_normalize_nfc($strings)
 		return $strings;
 	}
 
-	if (!is_array($strings))
+	if (is_array($strings))
 	{
-		if (Normalizer::isNormalized($strings))
-		{
-			return $strings;
-		}
-		return (string) Normalizer::normalize($strings);
-	}
-	else
-	{
-		foreach ($strings as $key => $string)
-		{
-			if (is_array($string))
-			{
-				foreach ($string as $_key => $_string)
-				{
-					if (Normalizer::isNormalized($strings[$key][$_key]))
-					{
-						continue;
-					}
-					$strings[$key][$_key] = (string) Normalizer::normalize($strings[$key][$_key]);
-				}
-			}
-			else
-			{
-				if (Normalizer::isNormalized($strings[$key]))
-				{
-					continue;
-				}
-				$strings[$key] = (string) Normalizer::normalize($strings[$key]);
-			}
-		}
+		return array_map('utf8_normalize_nfc', $strings);
 	}
 
-	return $strings;
+	return Normalizer::isNormalized($strings) ? $strings : (string) Normalizer::normalize($strings);
 }
 
 /**
