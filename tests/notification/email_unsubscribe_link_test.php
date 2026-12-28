@@ -15,6 +15,7 @@ use phpbb\config\config;
 use phpbb\messenger\method\email as email_messenger;
 use phpbb\notification\method\email;
 use phpbb\notification\type\post;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 {
@@ -27,7 +28,7 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		'user_inactive_reason'	=> 0,
 	];
 
-	protected function get_method(string $secret = 'secret', int $expire_days = 365): email
+	protected function get_method(string $secret = 'secret', int $expire_days = 365, bool $mod_rewrite = false): email
 	{
 		$routes = new \Symfony\Component\Routing\RouteCollection();
 		$routes->add('phpbb_notifications_unsubscribe', new \Symfony\Component\Routing\Route('/notifications/unsubscribe'));
@@ -38,7 +39,11 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		return new email(
 			$this->createMock(\phpbb\user_loader::class),
 			$this->createMock(\phpbb\user::class),
-			new config(['email_unsubscribe_secret' => $secret, 'email_unsubscribe_expire_days' => $expire_days]),
+			new config([
+				'email_unsubscribe_secret'		=> $secret,
+				'email_unsubscribe_expire_days'	=> $expire_days,
+				'enable_mod_rewrite'			=> (int) $mod_rewrite,
+			]),
 			$this->createMock(\phpbb\db\driver\driver_interface::class),
 			'',
 			'php',
@@ -172,9 +177,9 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 	}
 
 	/**
-	 * Run the protected message hook the way messenger_base does while sending
+	 * Set the globals generate_board_url() depends on
 	 */
-	protected function get_message_vars(string $secret, array $template_vars, array|null $watch_item, email_messenger $messenger, bool $allows_unsubscribe = true): array
+	protected function setup_board_url(): void
 	{
 		global $config, $request, $symfony_request, $user;
 
@@ -189,6 +194,32 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		$user = new phpbb_mock_user();
 		$user->page['root_script_path'] = '/';
 		$symfony_request = $this->createMock(\phpbb\symfony_request::class);
+	}
+
+	public static function mod_rewrite_data(): array
+	{
+		return [
+			'disabled'	=> [false, '/index.php/notifications/unsubscribe?user_id=2&'],
+			'enabled'	=> [true, '/notifications/unsubscribe?user_id=2&'],
+		];
+	}
+
+	#[DataProvider('mod_rewrite_data')]
+	public function test_url_respects_mod_rewrite(bool $mod_rewrite, string $expected): void
+	{
+		$this->setup_board_url();
+
+		$url = $this->get_method(mod_rewrite: $mod_rewrite)->get_unsubscribe_url(self::USER_ROW, 'notification.type.post');
+
+		$this->assertStringStartsWith(generate_board_url() . $expected, $url);
+	}
+
+	/**
+	 * Run the protected message hook the way messenger_base does while sending
+	 */
+	protected function get_message_vars(string $secret, array $template_vars, array|null $watch_item, email_messenger $messenger, bool $allows_unsubscribe = true): array
+	{
+		$this->setup_board_url();
 
 		$notification = $this->createMock(post::class);
 		$notification->method('get_type')->willReturn('notification.type.post');

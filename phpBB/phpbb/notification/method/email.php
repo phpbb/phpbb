@@ -265,7 +265,9 @@ class email extends messenger_base
 			return null;
 		}
 
-		return generate_board_url() . "/index.{$this->php_ext}" . $this->get_unsubscribe_path() . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+		$front_controller = empty($this->config['enable_mod_rewrite']) ? "/index.{$this->php_ext}" : '';
+
+		return generate_board_url() . $front_controller . $this->get_unsubscribe_path() . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 	}
 
 	/**
