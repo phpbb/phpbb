@@ -238,7 +238,7 @@ function utf8_recode($string, $encoding)
  */
 function utf8_encode_ucr($text)
 {
-	return preg_replace_callback('/[\\xF0-\\xF4].../', 'utf8_encode_ncr_callback', $text);
+	return mb_encode_numericentity($text, [0x10000, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
 }
 
 /**
@@ -251,7 +251,7 @@ function utf8_encode_ucr($text)
  */
 function utf8_encode_ncr($text)
 {
-	return preg_replace_callback('#[\\xC2-\\xF4][\\x80-\\xBF]{1,3}#', 'utf8_encode_ncr_callback', $text);
+	return mb_encode_numericentity($text, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
 }
 
 /**
@@ -259,6 +259,7 @@ function utf8_encode_ncr($text)
  *
  * Takes a UTF-8 char and replaces it with its NCR. Attention, $m is an array
  *
+ * @deprecated 4.0.0-b1 (To be removed: 4.1.0)
  * @param	array	$m			0-based numerically indexed array passed by preg_replace_callback()
  * @return	string				A HTML NCR if the character is valid, or the original string otherwise
  */
@@ -303,7 +304,12 @@ function utf8_chr($cp)
 */
 function utf8_decode_ncr($text)
 {
-	return preg_replace_callback('/&#([0-9]{1,6}|x[0-9A-F]{1,5});/i', 'utf8_decode_ncr_callback', $text);
+	if (str_contains($text, '&#X'))
+	{
+		$text = preg_replace('/&#X([0-9a-fA-F]+;)/', '&#x$1', $text);
+	}
+
+	return mb_decode_numericentity($text, [0x0, 0xD7FF, 0, 0x1FFFFF, 0xE000, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
 }
 
 /**
@@ -312,6 +318,7 @@ function utf8_decode_ncr($text)
 * Takes a NCR (in decimal or hexadecimal) and returns a UTF-8 char. Attention, $m is an array.
 * It will ignore most of invalid NCRs, but not all!
 *
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0)
 * @param	array	$m			0-based numerically indexed array passed by preg_replace_callback()
 * @return	string				UTF-8 char
 */
