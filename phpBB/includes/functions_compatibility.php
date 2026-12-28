@@ -423,13 +423,5 @@ function utf8_htmlspecialchars($value)
 */
 function utf8_convert_message($message)
 {
-	// First of all check if conversion is neded at all, as there is no point
-	// in converting ASCII messages from ISO-8859-1 to UTF-8
-	if (!preg_match('/[\x80-\xFF]/', $message))
-	{
-		return htmlspecialchars($message, ENT_COMPAT, 'UTF-8');
-	}
-
-	// else we need to convert some part of the message
-	return htmlspecialchars(mb_convert_encoding($message, 'UTF-8', 'Windows-1252'), ENT_COMPAT, 'UTF-8');
+	return htmlspecialchars($message, ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8');
 }
