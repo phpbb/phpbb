@@ -64,9 +64,7 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider expiry_data
-	 */
+	#[DataProvider('expiry_data')]
 	public function test_link_expiry(int $expire_days, int $age_days, bool $expired): void
 	{
 		$method = $this->get_method('secret', $expire_days);
@@ -109,9 +107,7 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider tampered_params_data
-	 */
+	#[DataProvider('tampered_params_data')]
 	public function test_tampered_link(string $key, $value): void
 	{
 		$method = $this->get_method();
@@ -152,9 +148,7 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider unsignable_data
-	 */
+	#[DataProvider('unsignable_data')]
 	public function test_nothing_is_signed_without_secret_or_email(string $secret, array $user_row): void
 	{
 		$method = $this->get_method($secret);
@@ -294,9 +288,7 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider allows_email_unsubscribe_data
-	 */
+	#[DataProvider('allows_email_unsubscribe_data')]
 	public function test_allows_email_unsubscribe(string $class, bool $expected): void
 	{
 		$type = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
@@ -322,9 +314,7 @@ class phpbb_notification_email_unsubscribe_link_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider watch_item_data
-	 */
+	#[DataProvider('watch_item_data')]
 	public function test_watch_item_of_type(string $class, array|null $expected): void
 	{
 		$type = (new \ReflectionClass($class))->newInstanceWithoutConstructor();

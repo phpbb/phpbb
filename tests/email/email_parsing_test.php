@@ -285,9 +285,7 @@ class phpbb_email_parsing_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider unsubscribe_template_data
-	 */
+	#[DataProvider('unsubscribe_template_data')]
 	public function test_templates_contain_unsubscribe_link(string $template): void
 	{
 		$url = 'https://example.com/unsubscribe?u=2&k=abc';
@@ -309,9 +307,7 @@ class phpbb_email_parsing_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider settings_link_template_data
-	 */
+	#[DataProvider('settings_link_template_data')]
 	public function test_templates_contain_settings_link_instead_of_unsubscribe_link(string $template): void
 	{
 		$settings_url = 'https://example.com/ucp.php?i=ucp_notifications&mode=notification_options';
