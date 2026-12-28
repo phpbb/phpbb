@@ -92,7 +92,6 @@
 				${project.basedir}/phpBB/includes/diff/*.php,
 				${project.basedir}/phpBB/includes/sphinxapi.php,
 					${project.basedir}/phpBB/includes/utf/data/*,
-					${project.basedir}/phpBB/install/data/*,
 					${project.basedir}/phpBB/install/database_update.php,
 					${project.basedir}/phpBB/phpbb/*,
 					${project.basedir}/phpBB/vendor/*,
@@ -411,7 +410,6 @@
 
 		<delete file="${dir}/config.php" />
 		<delete dir="${dir}/develop" />
-		<delete dir="${dir}/install/data" />
 		<delete dir="${dir}/config/development" />
 		<delete dir="${dir}/config/test" />
 
