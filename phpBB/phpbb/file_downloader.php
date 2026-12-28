@@ -121,7 +121,7 @@ class file_downloader
 				throw new runtime_exception('FSOCK_TIMEOUT');
 			}
 
-			$this->error_string = utf8_convert_message($exception->getMessage());
+			$this->error_string = htmlspecialchars($exception->getMessage(), ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8');
 			return false;
 		}
 		catch (runtime_exception $exception)
@@ -131,7 +131,7 @@ class file_downloader
 		}
 		catch (\Throwable $exception)
 		{
-			$this->error_string = utf8_convert_message($exception->getMessage());
+			$this->error_string = htmlspecialchars($exception->getMessage(), ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8');
 			throw new runtime_exception('FSOCK_DISABLED');
 		}
 	}

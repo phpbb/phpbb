@@ -105,25 +105,6 @@ function utf8_clean_string($text)
 }
 
 /**
-* Trying to convert returned system message to utf8
-*
-* PHP assumes such messages are ISO-8859-1 so we'll do that too
-* and if it breaks messages we'll blame it on them ;-)
-*/
-function utf8_convert_message($message)
-{
-	// First of all check if conversion is neded at all, as there is no point
-	// in converting ASCII messages from ISO-8859-1 to UTF-8
-	if (!preg_match('/[\x80-\xFF]/', $message))
-	{
-		return htmlspecialchars($message, ENT_COMPAT, 'UTF-8');
-	}
-
-	// else we need to convert some part of the message
-	return htmlspecialchars(mb_convert_encoding($message, 'UTF-8', 'Windows-1252'), ENT_COMPAT, 'UTF-8');
-}
-
-/**
 * UTF8-compatible wordwrap replacement
 *
 * @param	string	$string	The input string

@@ -375,7 +375,7 @@ class database
 			$db_error = $db->sql_error();
 			$errors[] = array(
 				'title' => 'INST_ERR_DB_CONNECT',
-				'description' => ($db_error['message']) ? utf8_convert_message($db_error['message']) : 'INST_ERR_DB_NO_ERROR',
+				'description' => ($db_error['message']) ? htmlspecialchars($db_error['message'], ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8') : 'INST_ERR_DB_NO_ERROR',
 			);
 		}
 		else

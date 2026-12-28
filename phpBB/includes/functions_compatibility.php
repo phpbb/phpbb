@@ -412,3 +412,24 @@ function utf8_htmlspecialchars($value)
 {
 	return htmlspecialchars($value, ENT_COMPAT, 'UTF-8');
 }
+
+/**
+* Trying to convert returned system message to utf8
+*
+* PHP assumes such messages are ISO-8859-1 so we'll do that too
+* and if it breaks messages we'll blame it on them ;-)
+*
+* @deprecated 4.0.0-b1 (To be removed: 4.1.0) Use htmlspecialchars() instead
+*/
+function utf8_convert_message($message)
+{
+	// First of all check if conversion is neded at all, as there is no point
+	// in converting ASCII messages from ISO-8859-1 to UTF-8
+	if (!preg_match('/[\x80-\xFF]/', $message))
+	{
+		return htmlspecialchars($message, ENT_COMPAT, 'UTF-8');
+	}
+
+	// else we need to convert some part of the message
+	return htmlspecialchars(mb_convert_encoding($message, 'UTF-8', 'Windows-1252'), ENT_COMPAT, 'UTF-8');
+}
