@@ -150,6 +150,7 @@ class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 
 		$this->assertCount(2, $crawler->filter('input[name="scope"]'));
 		$this->assertCount(0, $crawler->filter('input[name="scope"][value="item"]'));
+		$this->assertStringContainsString($this->lang('EMAIL_UNSUBSCRIBE_ITEM_NOT_WATCHING'), $crawler->filter('#email_unsubscribe')->text());
 	}
 
 	public function test_submit_without_scope_changes_nothing(): void

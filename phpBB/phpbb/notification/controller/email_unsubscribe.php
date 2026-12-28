@@ -170,7 +170,6 @@ class email_unsubscribe
 			return $this->handle_one_click($params, $type_option, $item_title);
 		}
 
-		$item_gone = false;
 		if ($this->request->is_set_post('unsubscribe'))
 		{
 			$scope = $this->request->variable('scope', '', false, request_interface::POST);
@@ -181,9 +180,11 @@ class email_unsubscribe
 
 				return $this->render_page();
 			}
-
-			$item_gone = $scope === 'item' && $this->has_watch_item($params);
 		}
+
+		// Explain why the option to stop watching the item is missing
+		$item_missing = $this->has_watch_item($params) && $item_title === null;
+		$item_gone = $item_missing && !$this->item_exists($params['watch_mode'], $params['watch_id']);
 
 		$type_label = $type_option !== null ? $this->get_type_label($type_option) : '';
 
@@ -191,6 +192,7 @@ class email_unsubscribe
 			'EMAIL_UNSUBSCRIBE_ITEM'	=> $item_title !== null ? $this->get_item_label($params['watch_mode'], $item_title) : '',
 			'EMAIL_UNSUBSCRIBE_TYPE'	=> $type_option !== null ? ($type_label !== '' ? $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_TYPE', $type_label) : $this->language->lang('EMAIL_UNSUBSCRIBE_SCOPE_TYPE_GENERIC')) : '',
 			'S_EMAIL_UNSUBSCRIBE_GONE'	=> $item_gone,
+			'S_EMAIL_UNSUBSCRIBE_NOT_WATCHING'	=> $item_missing && !$item_gone,
 			'U_EMAIL_UNSUBSCRIBE'		=> $this->helper->route('phpbb_notifications_unsubscribe', $params),
 		]);
 

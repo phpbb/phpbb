@@ -395,6 +395,45 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame([], $this->log_entries);
 	}
 
+	public static function missing_item_data(): array
+	{
+		return [
+			'watched topic'			=> ['notification.type.post', 'topic', [], false, false],
+			'watched forum'			=> ['notification.type.forum', 'forum', [], false, false],
+			'topic not watched'		=> ['notification.type.post', 'topic', ['DELETE FROM phpbb_topics_watch WHERE topic_id = 1'], false, true],
+			'forum not watched'		=> ['notification.type.forum', 'forum', ['DELETE FROM phpbb_forums_watch WHERE forum_id = 1'], false, true],
+			'merged topic'			=> ['notification.type.post', 'topic', ['UPDATE phpbb_topics_watch SET topic_id = 20 WHERE topic_id = 1', 'DELETE FROM phpbb_topics WHERE topic_id = 1'], true, false],
+			'deleted forum'			=> ['notification.type.forum', 'forum', ['DELETE FROM phpbb_forums_watch WHERE forum_id = 1', 'DELETE FROM phpbb_forums WHERE forum_id = 1'], true, false],
+		];
+	}
+
+	#[DataProvider('missing_item_data')]
+	public function test_page_explains_missing_item(string $type, string $mode, array $setup_sql, bool $gone, bool $not_watching): void
+	{
+		foreach ($setup_sql as $sql)
+		{
+			$this->db->sql_query($sql);
+		}
+
+		// The generic label is enough here, titles would have to be censored
+		$this->readers = [];
+
+		$this->handle(2, $type, $mode);
+
+		$this->assertSame($gone, $this->template_vars['S_EMAIL_UNSUBSCRIBE_GONE']);
+		$this->assertSame($not_watching, $this->template_vars['S_EMAIL_UNSUBSCRIBE_NOT_WATCHING']);
+		$this->assertSame($gone || $not_watching, $this->template_vars['EMAIL_UNSUBSCRIBE_ITEM'] === '');
+		$this->assertSame([], $this->log_entries);
+	}
+
+	public function test_page_without_watch_item_shows_no_notice(): void
+	{
+		$this->handle(2, 'notification.type.post', '', 0);
+
+		$this->assertFalse($this->template_vars['S_EMAIL_UNSUBSCRIBE_GONE']);
+		$this->assertFalse($this->template_vars['S_EMAIL_UNSUBSCRIBE_NOT_WATCHING']);
+	}
+
 	public function test_unsubscribe_forum(): void
 	{
 		$this->handle(2, 'notification.type.forum', 'forum', 1, ['unsubscribe' => 'Unsubscribe', 'scope' => 'item']);
