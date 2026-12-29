@@ -987,6 +987,20 @@ EOT
 		$this->assertEquals($expect, str_replace(array("\n", "\r", "\t"), '', $this->display('test')), 'Deleting by index out of bounds, ignored');
 	}
 
+	public function test_delete_only_row()
+	{
+		$this->template->set_filenames(['test' => 'loop_nested.html']);
+
+		$this->template->assign_block_vars('outer', []);
+		$this->assertEquals('outer - 0', str_replace(["\n", "\r", "\t"], '', $this->display('test')), 'Ensuring template is built correctly before modification');
+
+		$this->assertTrue($this->template->alter_block_array('outer', [], true, 'delete'));
+		$this->assertEquals('', str_replace(["\n", "\r", "\t"], '', $this->display('test')), 'Deleting the only row of a top-level block');
+
+		$this->template->assign_block_vars('outer', []);
+		$this->assertEquals('outer - 0', str_replace(["\n", "\r", "\t"], '', $this->display('test')), 'Assigning to the block again after deleting its only row');
+	}
+
 	public function test_indexed_assign_block_vars()
 	{
 		$this->template->set_filenames(array('test' => 'loop_nested.html'));
