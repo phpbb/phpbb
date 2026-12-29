@@ -808,7 +808,50 @@ class ban_manager_test extends \phpbb_session_test_case
 		return new \phpbb\ban\manager($collection, new \phpbb\cache\driver\dummy(), $this->db, $language, $phpbb_log, $user, 'phpbb_bans', 'phpbb_users');
 	}
 
-	public function test_ban_user_log_entries()
+	public static function data_ban_log_entries(): array
+	{
+		return [
+			'user' => [
+				'user',
+				['normal_user'],
+				'normal_user',
+				[3],
+			],
+			'user that does not exist is not logged' => [
+				'user',
+				['normal_user', 'does_not_exist'],
+				'normal_user',
+				[3],
+			],
+			'founder is not logged' => [
+				'user',
+				['founder', 'normal_user'],
+				'normal_user',
+				[3],
+			],
+			'user wildcard is logged as usernames' => [
+				'user',
+				['*_user'],
+				'another_user, ipv6_user, mixed_case_user, normal_user',
+				[3, 4, 5, 6],
+			],
+			'invalid IPs are not logged' => [
+				'ip',
+				['192.168.1.*', '10.9.9.1-10.9.9.5', '10.0.0.1', '192.168.2.0/24'],
+				'10.0.0.1, 192.168.2.0/24',
+				[],
+			],
+			'invalid email is not logged' => [
+				'email',
+				['not_an_email', 'bar@example.org'],
+				'bar@example.org',
+				[5],
+			],
+		];
+	}
+
+	#[DataProvider('data_ban_log_entries')]
+	public function test_ban_log_entries($mode, $items, $expected_items, $expected_user_ids)
 	{
 		$log_entries = [];
 		$ban_manager = $this->get_ban_manager_with_log_mock($log_entries);
@@ -817,13 +860,24 @@ class ban_manager_test extends \phpbb_session_test_case
 		$start_time->setTimestamp(1000);
 		$end_time = new \DateTime();
 		$end_time->setTimestamp(0);
-		$ban_manager->ban('user', ['normal_user'], $start_time, $end_time, 'internal', 'display');
+		$ban_manager->ban($mode, $items, $start_time, $end_time, 'internal', 'display');
 
-		$this->assertEquals([
-			['admin', 'LOG_BAN_USER', ['internal', 'normal_user']],
-			['mod', 'LOG_BAN_USER', ['forum_id' => 0, 'topic_id' => 0, 'internal', 'normal_user']],
-			['user', 'LOG_BAN_USER', ['reportee_id' => 3, 'internal', 'normal_user']],
-		], $log_entries);
+		// The order of the user notes depends on the database
+		usort($log_entries, function ($a, $b) {
+			return ($a[2]['reportee_id'] ?? 0) <=> ($b[2]['reportee_id'] ?? 0);
+		});
+
+		$log_operation = 'LOG_BAN_' . strtoupper($mode);
+		$expected = [
+			['admin', $log_operation, ['internal', $expected_items]],
+			['mod', $log_operation, ['forum_id' => 0, 'topic_id' => 0, 'internal', $expected_items]],
+		];
+		foreach ($expected_user_ids as $user_id)
+		{
+			$expected[] = ['user', $log_operation, ['reportee_id' => $user_id, 'internal', $expected_items]];
+		}
+
+		$this->assertEquals($expected, $log_entries);
 	}
 
 	public static function data_unban_log_entries(): array

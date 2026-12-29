@@ -149,7 +149,19 @@ class manager
 		];
 
 		// Add to admin log, moderator log and user notes
-		$ban_list_log = implode(', ', $items);
+		$ban_items_log = $ban_items;
+		if ($mode === 'user' && !empty($this->users_table))
+		{
+			// Show the usernames instead of the user IDs for user bans in the logs
+			$sql = 'SELECT username
+				FROM ' . $this->users_table . '
+				WHERE ' . $this->db->sql_in_set('user_id', array_map('intval', $ban_items)) . '
+				ORDER BY username_clean';
+			$result = $this->db->sql_query($sql);
+			$ban_items_log = array_column($this->db->sql_fetchrowset($result), 'username');
+			$this->db->sql_freeresult($result);
+		}
+		$ban_list_log = implode(', ', $ban_items_log);
 
 		$log_operation = 'LOG_BAN_' . strtoupper($mode);
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$reason, $ban_list_log]);
@@ -345,7 +357,7 @@ class manager
 	}
 
 	/**
-	 * Returns all bans for a given ban type. False, if none were found
+	 * Returns all bans for a given ban type
 	 *
 	 * @param string	$mode	The ban type for which the entries should be retrieved
 	 *
