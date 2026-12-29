@@ -94,7 +94,8 @@ class manager
 	 */
 	public function ban(string $mode, array $items, \DateTimeInterface $start, \DateTimeInterface $end, string $reason, string $display_reason = ''): bool
 	{
-		if ($start > $end && $end->getTimestamp() !== 0)
+		// Timestamps are stored as signed 32-bit integers on some databases
+		if (($start > $end && $end->getTimestamp() !== 0) || $end->getTimestamp() > 0x7FFFFFFF)
 		{
 			throw new invalid_length_exception('LENGTH_BAN_INVALID');
 		}
