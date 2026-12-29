@@ -912,6 +912,54 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals('10.11.12.13', $this->ban_manager->check(['user_ip' => '10.11.12.13'])['item']);
 	}
 
+	public static function data_ban_duplicate_items(): array
+	{
+		return [
+			['ip', ['10.11.12.13', '10.11.12.13'], ['10.11.12.13']],
+			['ip', ['10.11.12.13', " 10.11.12.13\t", '10.11.12.0/24'], ['10.11.12.0/24', '10.11.12.13']],
+			['email', ['first@example.com', 'first@example.com '], ['first@example.com']],
+			['email', ['First@Example.com', 'second@example.com', 'first@example.COM'], ['first@example.com', 'second@example.com']],
+			['email', ['*@Example.com', '*@example.com'], ['*@example.com']],
+		];
+	}
+
+	#[DataProvider('data_ban_duplicate_items')]
+	public function test_ban_duplicate_items($mode, $items, $expected)
+	{
+		$this->db->sql_query('DELETE FROM phpbb_bans');
+
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+
+		$this->assertTrue($this->ban_manager->ban($mode, $items, $start_time, $end_time, '', 'because'));
+		$this->assertEqualsCanonicalizing($expected, array_column($this->ban_manager->get_bans($mode), 'ban_item'));
+	}
+
+	public function test_ban_email_again_in_different_case()
+	{
+		$this->db->sql_query('DELETE FROM phpbb_bans');
+
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+
+		$this->assertTrue($this->ban_manager->ban('email', ['First@Example.com'], $start_time, $end_time, '', 'first'));
+		$this->assertTrue($this->ban_manager->ban('email', ['first@example.com'], $start_time, $end_time, '', 'second'));
+
+		// The existing ban should have been replaced
+		$bans = $this->ban_manager->get_bans('email');
+		$this->assertCount(1, $bans);
+		$this->assertEquals('first@example.com', $bans[0]['ban_item']);
+		$this->assertEquals('second', $bans[0]['ban_reason_display']);
+
+		// Removing it should completely unban the email
+		$this->ban_manager->unban('email', [$bans[0]['ban_id']]);
+		$this->assertFalse($this->ban_manager->check(['user_email' => 'first@example.com']));
+	}
+
 	public static function data_ban_ip_cidr(): array
 	{
 		return [

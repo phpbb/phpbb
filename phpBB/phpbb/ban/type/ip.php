@@ -130,6 +130,6 @@ class ip extends base
 			throw new no_valid_ips_exception('NO_VALID_IPS_DEFINED');
 		}
 
-		return $ban_items;
+		return array_unique($ban_items);
 	}
 }

@@ -112,7 +112,7 @@ interface type_interface
 	 *
 	 * @param array $items
 	 *
-	 * @return array
+	 * @return array Deduplicated ban items, prepared for storage
 	 */
 	public function prepare_for_storage(array $items): array;
 

@@ -136,6 +136,20 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEqualsCanonicalizing(['foo@example.org', '*@spam.com'], array_keys($bans['email']));
 	}
 
+	public function test_convert_email_bans_to_lowercase()
+	{
+		$this->db->sql_query("UPDATE phpbb_banlist
+			SET ban_email = 'Foo@Example.ORG'
+			WHERE ban_email = 'foo@example.org'");
+		$this->db->sql_query("UPDATE phpbb_banlist
+			SET ban_email = '*@Spam.com'
+			WHERE ban_email = '*@spam.com'");
+
+		$bans = $this->convert_bans();
+
+		$this->assertEqualsCanonicalizing(['foo@example.org', '*@spam.com'], array_keys($bans['email']));
+	}
+
 	public function test_convert_ip_bans()
 	{
 		$bans = $this->convert_bans();

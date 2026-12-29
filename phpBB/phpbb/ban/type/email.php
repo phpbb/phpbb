@@ -53,7 +53,7 @@ class email extends base
 			{
 				continue;
 			}
-			$ban_items[] = $item;
+			$ban_items[] = utf8_strtolower($item);
 		}
 
 		if (empty($ban_items))
@@ -61,6 +61,6 @@ class email extends base
 			throw new no_valid_emails_exception('NO_EMAILS_DEFINED');
 		}
 
-		return $ban_items;
+		return array_unique($ban_items);
 	}
 }

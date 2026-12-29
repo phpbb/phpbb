@@ -111,7 +111,7 @@ class ban_table_p1 extends container_aware_migration
 			else if ($row['ban_email'] !== '')
 			{
 				$mode = 'email';
-				$item = $row['ban_email'];
+				$item = utf8_strtolower($row['ban_email']);
 			}
 			else if ($row['ban_userid'] !== 0)
 			{
@@ -181,7 +181,7 @@ class ban_table_p1 extends container_aware_migration
 			}
 			else if ($row['ban_email'] !== '')
 			{
-				$exclusions['email'][] = strtolower($row['ban_email']);
+				$exclusions['email'][] = utf8_strtolower($row['ban_email']);
 			}
 			else if ((int) $row['ban_userid'] !== 0)
 			{
