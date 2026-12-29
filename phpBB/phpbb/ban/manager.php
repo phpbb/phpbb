@@ -578,7 +578,7 @@ class manager
 	 *
 	 * @return null|type_interface
 	 */
-	protected function find_type(string $mode): ?type_interface
+	protected function find_type(string $mode): type_interface|null
 	{
 		/** @var type_interface $type */
 		foreach ($this->types as $type)

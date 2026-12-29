@@ -61,7 +61,6 @@ class ban_table_p1 extends container_aware_migration
 		return [
 			['custom', [[$this, 'old_to_new']]],
 			['custom', [[$this, 'log_removed_exclusions']]],
-			['custom', [[$this, 'log_unconverted_ip_bans']]],
 		];
 	}
 
@@ -84,7 +83,6 @@ class ban_table_p1 extends container_aware_migration
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 
 		$bans = [];
-		$current_time = time();
 		$exclusions = $this->get_exclusions();
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -95,23 +93,17 @@ class ban_table_p1 extends container_aware_migration
 				continue;
 			}
 
-			// Skip bans that have already expired
-			if ($row['ban_end'] > 0 && $row['ban_end'] < $current_time)
-			{
-				continue;
-			}
-
 			$row['ban_userid'] = (int) $row['ban_userid'];
 			$item = $mode = '';
 			if ($row['ban_ip'] !== '')
 			{
 				$mode = 'ip';
-				$item = $this->convert_ip_wildcard($row['ban_ip']);
+				$item = $row['ban_ip'];
 			}
 			else if ($row['ban_email'] !== '')
 			{
 				$mode = 'email';
-				$item = utf8_strtolower($row['ban_email']);
+				$item = $row['ban_email'];
 			}
 			else if ($row['ban_userid'] !== 0)
 			{
@@ -119,14 +111,13 @@ class ban_table_p1 extends container_aware_migration
 				$item = $row['ban_userid'];
 			}
 
-			// Skip empty items and IP bans with wildcards that can't be converted to CIDR notation
-			if ($mode === '' || $item === '' || ($mode === 'ip' && str_contains($item, '*')))
+			if ($mode === '' || $item === '')
 			{
 				continue;
 			}
 
 			// Ban exclusions are no longer supported, skip bans that were overridden by an exclusion
-			if (in_array($mode === 'email' ? strtolower($item) : (string) $item, $exclusions[$mode], true))
+			if (in_array($mode === 'email' ? utf8_strtolower($item) : (string) $item, $exclusions[$mode], true))
 			{
 				continue;
 			}
@@ -177,7 +168,7 @@ class ban_table_p1 extends container_aware_migration
 		{
 			if ($row['ban_ip'] !== '')
 			{
-				$exclusions['ip'][] = $this->convert_ip_wildcard($row['ban_ip']);
+				$exclusions['ip'][] = $row['ban_ip'];
 			}
 			else if ($row['ban_email'] !== '')
 			{
@@ -243,128 +234,6 @@ class ban_table_p1 extends container_aware_migration
 		$this->container->get('log')->add('admin', ANONYMOUS, '', 'LOG_BAN_EXCLUSIONS_REMOVED', false, [implode(', ', $exclusions)]);
 	}
 
-	/**
-	 * Add admin log entry listing the IP bans with wildcards that could not
-	 * be converted to CIDR notation and were therefore not converted
-	 */
-	public function log_unconverted_ip_bans(): void
-	{
-		$sql = 'SELECT ban_ip
-			FROM ' . $this->table_prefix . 'banlist
-			WHERE ban_exclude = 0
-				AND ban_userid = 0
-				AND (ban_end = 0 OR ban_end >= ' . time() . ')
-			ORDER BY ban_id';
-		$result = $this->db->sql_query($sql);
-
-		$unconverted_ips = [];
-		while ($row = $this->db->sql_fetchrow($result))
-		{
-			// Wildcards are checked here as not all databases can search for a literal asterisk, e.g. SQLite
-			if (str_contains($this->convert_ip_wildcard((string) $row['ban_ip']), '*'))
-			{
-				$unconverted_ips[] = $row['ban_ip'];
-			}
-		}
-		$this->db->sql_freeresult($result);
-
-		if (empty($unconverted_ips))
-		{
-			return;
-		}
-
-		$this->container->get('log')->add('admin', ANONYMOUS, '', 'LOG_BAN_IP_NOT_CONVERTED', false, [implode(', ', $unconverted_ips)]);
-	}
-
-	/**
-	 * Convert IP bans with trailing wildcards of phpBB 3.3.x to CIDR notation,
-	 * e.g. 192.168.1.* to 192.168.1.0/24 or 2001:db8:* to 2001:db8::/32.
-	 * Bans that can't be converted are returned unchanged.
-	 *
-	 * @param string $ip IP ban as stored in phpBB 3.3.x
-	 * @return string IP ban in CIDR notation if it contained wildcards
-	 */
-	protected function convert_ip_wildcard(string $ip): string
-	{
-		if (!str_contains($ip, '*'))
-		{
-			return $ip;
-		}
-
-		$is_ipv6 = str_contains($ip, ':');
-		if ($is_ipv6 && str_contains($ip, '::'))
-		{
-			// Wildcards in combination with shortened IPv6 addresses are ambiguous
-			return $ip;
-		}
-
-		$parts = explode($is_ipv6 ? ':' : '.', $ip);
-		$max_parts = $is_ipv6 ? 8 : 4;
-		$wildcard_position = array_search('*', $parts, true);
-
-		if (count($parts) > $max_parts || $wildcard_position === false || $wildcard_position === 0 || $parts[0] === '')
-		{
-			return $ip;
-		}
-
-		$fixed_parts = array_slice($parts, 0, $wildcard_position);
-		$wildcard_parts = array_slice($parts, $wildcard_position);
-
-		// Only trailing wildcards replacing complete parts of the IP can be converted
-		if (count(array_unique($wildcard_parts)) !== 1)
-		{
-			return $ip;
-		}
-
-		$address = $is_ipv6 ? implode(':', $fixed_parts) . '::' : implode('.', array_pad($fixed_parts, 4, '0'));
-		if (!filter_var($address, FILTER_VALIDATE_IP))
-		{
-			return $ip;
-		}
-
-		return $address . '/' . (count($fixed_parts) * ($is_ipv6 ? 16 : 8));
-	}
-
-	/**
-	 * Convert IP ranges in CIDR notation to IP bans with trailing wildcards
-	 * of phpBB 3.3.x, e.g. 192.168.1.0/24 to 192.168.1.*.
-	 * Ranges that can't be represented by wildcards are returned unchanged.
-	 * Ranges such as 10.0.0.0/28 won't be enforced after a revert.
-	 *
-	 * @param string $ip IP or IP range in CIDR notation
-	 * @return string IP ban as stored in phpBB 3.3.x
-	 */
-	protected function convert_ip_range(string $ip): string
-	{
-		if (!str_contains($ip, '/'))
-		{
-			return $ip;
-		}
-
-		[$address, $prefix_length] = explode('/', $ip, 2);
-		$prefix_length = (int) $prefix_length;
-
-		$is_ipv6 = str_contains($address, ':');
-		$part_length = $is_ipv6 ? 16 : 8;
-		$max_prefix_length = $is_ipv6 ? 128 : 32;
-
-		if ($prefix_length === $max_prefix_length)
-		{
-			return $address;
-		}
-
-		$packed_address = filter_var($address, FILTER_VALIDATE_IP) ? inet_pton($address) : false;
-		if ($packed_address === false || $prefix_length <= 0 || $prefix_length > $max_prefix_length || $prefix_length % $part_length !== 0)
-		{
-			return $ip;
-		}
-
-		$parts = $is_ipv6 ? array_map('dechex', unpack('n*', $packed_address)) : unpack('C*', $packed_address);
-		$fixed_parts = array_slice($parts, 0, intdiv($prefix_length, $part_length));
-
-		return implode($is_ipv6 ? ':' : '.', $fixed_parts) . ($is_ipv6 ? ':*' : '.*');
-	}
-
 	public function new_to_old($start)
 	{
 		$start = (int) $start;
@@ -383,11 +252,6 @@ class ban_table_p1 extends container_aware_migration
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$processed_rows++;
-
-			if ($row['ban_mode'] === 'ip')
-			{
-				$row['ban_item'] = $this->convert_ip_range($row['ban_item']);
-			}
 
 			// Skip bans that can't be stored in the old banlist table, e.g. bans of other modes or long IPv6 ranges
 			if (!isset($max_item_length[$row['ban_mode']]) || utf8_strlen($row['ban_item']) > $max_item_length[$row['ban_mode']])

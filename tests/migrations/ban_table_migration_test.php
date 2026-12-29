@@ -135,34 +135,20 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->assertEqualsCanonicalizing(['foo@example.org', '*@spam.com'], array_keys($bans['email']));
 	}
 
-	public function test_convert_email_bans_to_lowercase()
-	{
-		$this->db->sql_query("UPDATE phpbb_banlist
-			SET ban_email = 'Foo@Example.ORG'
-			WHERE ban_email = 'foo@example.org'");
-		$this->db->sql_query("UPDATE phpbb_banlist
-			SET ban_email = '*@Spam.com'
-			WHERE ban_email = '*@spam.com'");
-
-		$bans = $this->convert_bans();
-
-		$this->assertEqualsCanonicalizing(['foo@example.org', '*@spam.com'], array_keys($bans['email']));
-	}
-
 	public function test_convert_ip_bans()
 	{
 		$bans = $this->convert_bans();
 
-		// Wildcard IPs of 3.3.x have to be converted to CIDR notation
+		// IPs are copied unchanged, wildcards are converted by ban_table_p3
 		$this->assertEqualsCanonicalizing([
 			'127.0.0.1',
-			'192.168.1.0/24',
-			'10.20.0.0/16',
-			'172.0.0.0/8',
+			'192.168.1.*',
+			'10.20.*',
+			'172.*.*.*',
 			'2001:db8::1',
-			'2001:db8::/32',
-			// 192.*.1.1 is not converted as wildcards inside the IP can't be converted to CIDR notation
-			// 10.99.99.99 is not converted as the ban has already expired
+			'2001:db8:*',
+			'192.*.1.1',
+			'10.99.99.99',
 		], array_keys($bans['ip']));
 
 		$this->assertEquals('ip ban display', $bans['ip']['127.0.0.1']['ban_reason_display']);
@@ -261,76 +247,6 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->db->sql_freeresult($result);
 	}
 
-	public function test_log_unconverted_ip_bans()
-	{
-		$this->migration->log_unconverted_ip_bans();
-
-		$sql = 'SELECT log_type, log_operation, log_data
-			FROM phpbb_log';
-		$result = $this->db->sql_query($sql);
-		$rows = $this->db->sql_fetchrowset($result);
-		$this->db->sql_freeresult($result);
-
-		$this->assertCount(1, $rows);
-		$this->assertEquals(LOG_ADMIN, $rows[0]['log_type']);
-		$this->assertEquals('LOG_BAN_IP_NOT_CONVERTED', $rows[0]['log_operation']);
-		$this->assertEquals(['192.*.1.1'], unserialize($rows[0]['log_data']));
-	}
-
-	public static function data_convert_ip_wildcard(): array
-	{
-		return [
-			['192.168.1.1', '192.168.1.1'],
-			['192.168.1.*', '192.168.1.0/24'],
-			['10.20.*.*', '10.20.0.0/16'],
-			['10.*', '10.0.0.0/8'],
-			['2001:db8:*', '2001:db8::/32'],
-			['2001:0DB8:*', '2001:0DB8::/32'],
-			['2001:db8:1:2:3:4:5:*', '2001:db8:1:2:3:4:5::/112'],
-			// Can't be converted
-			['*', '*'],
-			['192.*.1.1', '192.*.1.1'],
-			['192.168.1*', '192.168.1*'],
-			['192.168.001.*', '192.168.001.*'],
-			['256.1.*', '256.1.*'],
-			['1.2..*', '1.2..*'],
-			['.*', '.*'],
-			['1.2.3.4.*', '1.2.3.4.*'],
-			['1.2.3.4:*', '1.2.3.4:*'],
-			['1.2.3.*:80', '1.2.3.*:80'],
-			['2001:db8*', '2001:db8*'],
-			['2001:db8::*', '2001:db8::*'],
-			['12345:*', '12345:*'],
-			['gggg:*', 'gggg:*'],
-			[':*', ':*'],
-			[':2001:*', ':2001:*'],
-			['2001:1.2.3.4:*', '2001:1.2.3.4:*'],
-			['1:2:3:4:5:6:7:8:*', '1:2:3:4:5:6:7:8:*'],
-			["10\n.*", "10\n.*"],
-		];
-	}
-
-	#[DataProvider('data_convert_ip_wildcard')]
-	public function test_convert_ip_wildcard($ip, $expected)
-	{
-		$method = new \ReflectionMethod($this->migration, 'convert_ip_wildcard');
-
-		$this->assertSame($expected, $method->invoke($this->migration, $ip));
-	}
-
-	public function test_log_no_unconverted_ip_bans()
-	{
-		$this->db->sql_query("DELETE FROM phpbb_banlist WHERE ban_ip = '192.*.1.1'");
-
-		$this->migration->log_unconverted_ip_bans();
-
-		$sql = 'SELECT log_id
-			FROM phpbb_log';
-		$result = $this->db->sql_query($sql);
-		$this->assertFalse($this->db->sql_fetchrow($result));
-		$this->db->sql_freeresult($result);
-	}
-
 	public function test_log_no_removed_exclusions()
 	{
 		$this->db->sql_query('DELETE FROM phpbb_banlist WHERE ban_exclude = 1');
@@ -349,14 +265,9 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->db->sql_query('DELETE FROM phpbb_banlist');
 
 		$bans = [
-			['ip', '10.0.0.0/8', 0],
-			['ip', '192.168.1.0/24', 0],
-			['ip', '172.16.5.4/16', 0],
-			['ip', '127.0.0.1/32', 0],
+			['ip', '192.168.1.*', 0],
 			['ip', '127.0.0.2', 0],
 			['ip', '10.0.0.0/28', 0], // can't be represented by wildcards
-			['ip', '2001:db8::/32', 0],
-			['ip', '2001:db8::1/128', 0],
 			['ip', 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:fff0/124', 0], // too long for old banlist table
 			['email', 'foo@example.org', 0],
 			['user', '3', 3],
@@ -393,14 +304,9 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->db->sql_freeresult($result);
 
 		$this->assertEquals([
-			['ban_userid' => 0, 'ban_ip' => '10.*', 'ban_email' => ''],
 			['ban_userid' => 0, 'ban_ip' => '192.168.1.*', 'ban_email' => ''],
-			['ban_userid' => 0, 'ban_ip' => '172.16.*', 'ban_email' => ''],
-			['ban_userid' => 0, 'ban_ip' => '127.0.0.1', 'ban_email' => ''],
 			['ban_userid' => 0, 'ban_ip' => '127.0.0.2', 'ban_email' => ''],
 			['ban_userid' => 0, 'ban_ip' => '10.0.0.0/28', 'ban_email' => ''],
-			['ban_userid' => 0, 'ban_ip' => '2001:db8:*', 'ban_email' => ''],
-			['ban_userid' => 0, 'ban_ip' => '2001:db8::1', 'ban_email' => ''],
 			['ban_userid' => 0, 'ban_ip' => '', 'ban_email' => 'foo@example.org'],
 			['ban_userid' => 3, 'ban_ip' => '', 'ban_email' => ''],
 		], $rows);
@@ -436,35 +342,5 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 
 		$this->assertEquals(1234, $num_bans);
 		$this->assertCount(1234, $converted_bans['ip']);
-	}
-
-	public static function data_converted_ip_bans_match(): array
-	{
-		return [
-			['127.0.0.1', true],
-			['192.168.1.77', true],
-			['192.168.2.1', false],
-			['10.20.30.40', true],
-			['10.21.0.1', false],
-			['172.31.255.1', true],
-			['2001:db8::1', true],
-			['2001:db8:1::5', true],
-			['2001:db9::1', false],
-			['192.0.1.1', false],
-			['8.8.8.8', false],
-		];
-	}
-
-	#[DataProvider('data_converted_ip_bans_match')]
-	public function test_converted_ip_bans_match($ip, $expected_banned)
-	{
-		$bans = $this->convert_bans();
-
-		$ip_type = new \phpbb\ban\type\ip($this->db, 'phpbb_bans', 'phpbb_users', 'phpbb_sessions', 'phpbb_sessions_keys');
-		$ban_rows = array_map(function ($row) {
-			return ['item' => $row['ban_item'], 'end' => $row['ban_end'], 'reason' => $row['ban_reason_display']];
-		}, array_values($bans['ip']));
-
-		$this->assertSame($expected_banned, $ip_type->check($ban_rows, ['user_ip' => $ip]) !== false);
 	}
 }
