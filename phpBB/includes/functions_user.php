@@ -937,7 +937,7 @@ function user_active_flip($mode, $user_id_ary, $reason = INACTIVE_MANUAL)
 */
 function user_ban($mode, $ban, $ban_len, $ban_len_other, $ban_reason, $ban_give_reason = '')
 {
-	global $phpbb_container, $user;
+	global $phpbb_container;
 
 	/** @var \phpbb\ban\manager $ban_manager */
 	$ban_manager = $phpbb_container->get('ban.manager');
@@ -946,40 +946,9 @@ function user_ban($mode, $ban, $ban_len, $ban_len_other, $ban_reason, $ban_give_
 	$items = is_array($ban) ? $ban : explode("\n", $ban);
 	$items = array_unique(array_filter(array_map('trim', $items), 'strlen'));
 
-	$current_time = time();
-	// Set $ban_end to the unix time when the ban should end. 0 is a permanent ban.
-	if ($ban_len)
-	{
-		if ($ban_len != -1 || !$ban_len_other)
-		{
-			$ban_end = max($current_time, $current_time + ($ban_len) * 60);
-		}
-		else
-		{
-			$ban_other = explode('-', $ban_len_other);
-			if (count($ban_other) == 3 && ((int) $ban_other[0] < 9999) &&
-				(strlen($ban_other[0]) == 4) && (strlen($ban_other[1]) == 2) && (strlen($ban_other[2]) == 2))
-			{
-				$ban_end = max($current_time, $user->create_datetime()
-						->setDate((int) $ban_other[0], (int) $ban_other[1], (int) $ban_other[2])
-						->setTime(0, 0, 0)
-						->getTimestamp() + $user->timezone->getOffset(new DateTime('UTC')));
-			}
-			else
-			{
-				trigger_error('LENGTH_BAN_INVALID', E_USER_WARNING);
-			}
-		}
-	}
-	else
-	{
-		$ban_end = 0;
-	}
-
 	$start = new \DateTime();
-	$start->setTimestamp($current_time);
-	$end = new \DateTime();
-	$end->setTimestamp($ban_end);
+	$start->setTimestamp(time());
+	$end = $ban_manager->get_ban_end($start, (int) $ban_len, (string) $ban_len_other);
 
 	return $ban_manager->ban($mode, $items, $start, $end, $ban_reason, $ban_give_reason);
 }

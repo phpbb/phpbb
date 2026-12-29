@@ -357,6 +357,20 @@ class ban_manager_test extends \phpbb_session_test_case
 				'1970-01-02-15:30', // wrong format
 				invalid_length_exception::class,
 			],
+			[
+				0,
+				20,
+				-1,
+				'2030-02-31', // day does not exist
+				invalid_length_exception::class,
+			],
+			[
+				0,
+				20,
+				-1,
+				'2030-13-01', // month does not exist
+				invalid_length_exception::class,
+			],
 		];
 	}
 
@@ -727,6 +741,72 @@ class ban_manager_test extends \phpbb_session_test_case
 
 		$this->assertEquals('first@example.com', $this->ban_manager->check(['user_email' => 'first@example.com'])['item']);
 		$this->assertEquals('second@example.com', $this->ban_manager->check(['user_email' => 'second@example.com'])['item']);
+	}
+
+	protected function user_ban_until(string $end_date): int
+	{
+		global $phpbb_container, $phpbb_root_path, $phpEx;
+
+		if (!function_exists('user_ban'))
+		{
+			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
+		}
+
+		$phpbb_container = $this->phpbb_container;
+
+		$this->assertTrue(user_ban('ip', '10.11.12.13', -1, $end_date, 'reason'));
+
+		$sql = "SELECT ban_end
+			FROM phpbb_bans
+			WHERE ban_item = '10.11.12.13'";
+		$result = $this->db->sql_query($sql);
+		$ban_end = (int) $this->db->sql_fetchfield('ban_end');
+		$this->db->sql_freeresult($result);
+
+		return $ban_end;
+	}
+
+	public function test_user_ban_end_date()
+	{
+		$end_date = date('Y-m-d', strtotime('+30 days'));
+
+		$this->assertEquals($end_date, date('Y-m-d', $this->user_ban_until($end_date)));
+	}
+
+	public static function data_user_ban_ends_immediately(): array
+	{
+		return [
+			[date('Y-m-d')],
+			['2020-01-01'],
+			[''],
+		];
+	}
+
+	#[DataProvider('data_user_ban_ends_immediately')]
+	public function test_user_ban_ends_immediately($end_date)
+	{
+		$current_time = time();
+		$ban_end = $this->user_ban_until($end_date);
+
+		$this->assertGreaterThanOrEqual($current_time, $ban_end);
+		$this->assertLessThanOrEqual(time(), $ban_end);
+	}
+
+	public static function data_user_ban_invalid_end_date(): array
+	{
+		return [
+			['2030-02-31'],
+			['2030-13-01'],
+			['2030-6-1'],
+			['invalid'],
+		];
+	}
+
+	#[DataProvider('data_user_ban_invalid_end_date')]
+	public function test_user_ban_invalid_end_date($end_date)
+	{
+		$this->expectException(invalid_length_exception::class);
+		$this->user_ban_until($end_date);
 	}
 
 	protected function get_ban_manager_with_log_mock(array &$log_entries): \phpbb\ban\manager
