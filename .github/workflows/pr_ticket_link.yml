@@ -1,0 +1,68 @@
+name: Fill ticket link in pull request
+
+# This runs with write access for pull requests from forks. Never check out or
+# execute code from the pull request in this workflow.
+on:
+    pull_request_target:
+        types: [ opened, synchronize, reopened ]
+
+permissions:
+    pull-requests: write
+
+jobs:
+    fill-ticket-link:
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Replace placeholder ticket link
+                uses: actions/github-script@v9
+                with:
+                    script: |
+                        const trackerUrl = 'https://tracker.phpbb.com/browse/';
+                        const placeholder = /https:\/\/tracker\.phpbb\.com\/browse\/PHPBB-12345(?!\d)/;
+                        const pullRequest = {
+                            owner: context.repo.owner,
+                            repo: context.repo.repo,
+                            pull_number: context.payload.pull_request.number,
+                        };
+
+                        // Get the current description, the one in the event might be outdated
+                        const { data: { body } } = await github.rest.pulls.get(pullRequest);
+                        if (!body || !placeholder.test(body)) {
+                            core.info('No placeholder ticket link in description, nothing to do.');
+                            return;
+                        }
+
+                        const commits = await github.paginate(github.rest.pulls.listCommits, {
+                            ...pullRequest,
+                            per_page: 100,
+                        });
+                        const messages = commits
+                            .filter(({ parents }) => parents.length < 2)
+                            .map(({ commit }) => commit.message);
+
+                        // Prefer footers, e.g. PHPBB-12345
+                        let tickets = messages.flatMap(message => message
+                            .split(/\r?\n/)
+                            .slice(1)
+                            .map(line => line.trim())
+                            .filter(line => /^(PHPBB3?|SECURITY)-\d+$/.test(line)));
+
+                        // Fall back to subject prefix, e.g. [ticket/12345] or [ticket/security/123]
+                        if (!tickets.length) {
+                            tickets = messages.flatMap(message => {
+                                const match = message.match(/^\[ticket\/(security[\/-])?(\d+)\]/);
+                                return match ? [`${match[1] ? 'SECURITY' : 'PHPBB'}-${match[2]}`] : [];
+                            });
+                        }
+
+                        if (!tickets.length) {
+                            core.info('No ticket ID found in commit messages.');
+                            return;
+                        }
+
+                        const links = [...new Set(tickets)].map(ticket => trackerUrl + ticket).join('\n');
+                        await github.rest.pulls.update({
+                            ...pullRequest,
+                            body: body.replace(placeholder, links),
+                        });
+                        core.info(`Updated ticket link:\n${links}`);
