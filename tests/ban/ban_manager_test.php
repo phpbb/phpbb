@@ -344,9 +344,11 @@ class ban_manager_test extends \phpbb_session_test_case
 				1,
 			],
 			[
-				20,
+				0,
 				20,
 				-1,
+				'', // missing end date
+				invalid_length_exception::class,
 			],
 			[
 				2 * 86400, // Ban end should be before this time
@@ -793,23 +795,29 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals($end_date, date('Y-m-d', $this->ban_until($end_date)));
 	}
 
-	public static function data_ban_ends_immediately(): array
+	public static function data_ban_end_passed(): array
 	{
 		return [
-			[date('Y-m-d')],
-			['2020-01-01'],
-			[''],
+			'date in the past'			=> [-1, '2030-01-14'],
+			'start of the current day'	=> [-1, '2030-01-15'],
+			'negative length'			=> [-5, ''],
 		];
 	}
 
-	#[DataProvider('data_ban_ends_immediately')]
-	public function test_ban_ends_immediately($end_date)
+	#[DataProvider('data_ban_end_passed')]
+	public function test_ban_end_passed($length, $end_date)
 	{
-		$current_time = time();
-		$ban_end = $this->ban_until($end_date);
+		$this->expectException(invalid_length_exception::class);
+		$this->expectExceptionMessage('BAN_END_PASSED');
 
-		$this->assertGreaterThanOrEqual($current_time, $ban_end);
-		$this->assertLessThanOrEqual(time(), $ban_end);
+		$this->ban_manager->get_ban_end(new \DateTime('2030-01-15 15:30:45 UTC'), $length, $end_date);
+	}
+
+	public function test_ban_end_next_day()
+	{
+		$ban_end = $this->ban_manager->get_ban_end(new \DateTime('2030-01-15 15:30:45 UTC'), -1, '2030-01-16');
+
+		$this->assertSame('2030-01-16 00:00:00', gmdate('Y-m-d H:i:s', $ban_end->getTimestamp()));
 	}
 
 	protected function get_ban_manager_with_log_mock(array &$log_entries): \phpbb\ban\manager

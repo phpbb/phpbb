@@ -511,6 +511,7 @@ class manager
 	 * @param int $length Ban length in minutes
 	 * @param string $end_date Ban end date as YYYY-MM-DD string
 	 * @return \DateTimeInterface Ban end as DateTimeInterface instance
+	 * @throws invalid_length_exception If the end date is invalid or the ban end has already passed
 	 */
 	public function get_ban_end(\DateTimeInterface $ban_start, int $length, string $end_date): \DateTimeInterface
 	{
@@ -519,9 +520,9 @@ class manager
 
 		if ($length)
 		{
-			if ($length != -1 || !$end_date)
+			if ($length != -1)
 			{
-				$end_time = max($current_time, $current_time + ($length) * 60);
+				$end_time = $current_time + $length * 60;
 			}
 			else
 			{
@@ -531,12 +532,17 @@ class manager
 					$end_date_time = $this->user->create_datetime()
 						->setDate((int) $match[1], (int) $match[2], (int) $match[3])
 						->setTime(0, 0, 0);
-					$end_time = max($current_time, $end_date_time->getTimestamp());
+					$end_time = $end_date_time->getTimestamp();
 				}
 				else
 				{
 					throw new invalid_length_exception('LENGTH_BAN_INVALID');
 				}
+			}
+
+			if ($end_time <= $current_time)
+			{
+				throw new invalid_length_exception('BAN_END_PASSED');
 			}
 		}
 

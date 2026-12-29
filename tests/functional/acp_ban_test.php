@@ -30,6 +30,8 @@ class phpbb_functional_acp_ban_test extends phpbb_functional_test_case
 	{
 		return [
 			['10.11.12.13', '-1', 'invalid', 'LENGTH_BAN_INVALID'],
+			['10.11.12.13', '-1', '', 'LENGTH_BAN_INVALID'],
+			['10.11.12.13', '-1', '2020-01-01', 'BAN_END_PASSED'],
 			['invalid', '0', '', 'NO_VALID_IPS_DEFINED'],
 		];
 	}
