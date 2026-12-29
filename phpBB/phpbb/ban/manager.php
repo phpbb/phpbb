@@ -140,6 +140,10 @@ class manager
 
 		$this->db->sql_multi_insert($this->bans_table, $insert_array);
 
+		// Enforce the bans right away, logging out and adding log entries might take a while for many users
+		$this->cache->destroy(self::CACHE_KEY_INFO);
+		$this->cache->destroy(self::CACHE_KEY_USERS);
+
 		$ban_data = [
 			'items'				=> $ban_items,
 			'start'				=> $start,
@@ -150,15 +154,21 @@ class manager
 
 		// Add to admin log, moderator log and user notes
 		$ban_items_log = $ban_items;
+		$usernames = [];
 		if ($mode === 'user' && !empty($this->users_table))
 		{
 			// Show the usernames instead of the user IDs for user bans in the logs
-			$sql = 'SELECT username
+			$sql = 'SELECT user_id, username
 				FROM ' . $this->users_table . '
 				WHERE ' . $this->db->sql_in_set('user_id', array_map('intval', $ban_items)) . '
 				ORDER BY username_clean';
 			$result = $this->db->sql_query($sql);
-			$ban_items_log = array_column($this->db->sql_fetchrowset($result), 'username');
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$usernames[$row['user_id']] = $row['username'];
+			}
+			$ban_items_log = $usernames;
 			$this->db->sql_freeresult($result);
 		}
 		$ban_list_log = implode(', ', $ban_items_log);
@@ -174,18 +184,16 @@ class manager
 
 		if ($banlist_ary = $ban_mode->after_ban($ban_data))
 		{
+			// Only add the user's own name to the user notes, the other logs contain the full list
 			foreach ($banlist_ary as $user_id)
 			{
 				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
 					'reportee_id' => (int) $user_id,
 					$reason,
-					$ban_list_log
+					$usernames[$user_id] ?? $ban_list_log
 				]);
 			}
 		}
-
-		$this->cache->destroy(self::CACHE_KEY_INFO);
-		$this->cache->destroy(self::CACHE_KEY_USERS);
 
 		return true;
 	}
@@ -233,13 +241,18 @@ class manager
 			$sql = $this->db->sql_build_query('SELECT', $sql_array);
 			$result = $this->db->sql_query($sql);
 
-			$unbanned_items = $unbanned_items_log = [];
+			$unbanned_items = $unbanned_items_log = $usernames = [];
 			while ($row = $this->db->sql_fetchrow($result))
 			{
 				$unbanned_items[] = $row['ban_item'];
 
 				// Show the username instead of the user ID for user bans in the logs
 				$unbanned_items_log[] = !empty($row['username']) ? $row['username'] : $row['ban_item'];
+
+				if (!empty($row['username']))
+				{
+					$usernames[$row['ban_userid']] = $row['username'];
+				}
 			}
 			$this->db->sql_freeresult($result);
 
@@ -259,6 +272,9 @@ class manager
 					AND ban_mode = '" . $this->db->sql_escape($mode) . "'";
 			$this->db->sql_query($sql);
 
+			$this->cache->destroy(self::CACHE_KEY_INFO);
+			$this->cache->destroy(self::CACHE_KEY_USERS);
+
 			$unban_data = [
 				'items' => $unbanned_items,
 			];
@@ -273,17 +289,15 @@ class manager
 				$unban_list_log
 			]);
 
+			// Only add the user's own name to the user notes, the other logs contain the full list
 			foreach ($unbanned_users as $user_id)
 			{
 				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
 					'reportee_id' => (int) $user_id,
-					$unban_list_log
+					$usernames[$user_id] ?? $unban_list_log
 				]);
 			}
 		}
-
-		$this->cache->destroy(self::CACHE_KEY_INFO);
-		$this->cache->destroy(self::CACHE_KEY_USERS);
 	}
 
 	/**
