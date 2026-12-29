@@ -28,18 +28,7 @@ class mcp_ban
 	function main($id, $mode)
 	{
 		global $db, $user, $auth, $template, $request, $phpbb_dispatcher;
-		global $phpbb_root_path, $phpEx, $language;
-
-		if (!function_exists('user_ban'))
-		{
-			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-		}
-
-		// Include the admin banning interface...
-		if (!class_exists('acp_ban'))
-		{
-			include($phpbb_root_path . 'includes/acp/acp_ban.' . $phpEx);
-		}
+		global $phpbb_container, $phpbb_root_path, $phpEx, $language;
 
 		$bansubmit		= $request->is_set_post('bansubmit');
 		$unbansubmit	= $request->is_set_post('unbansubmit');
@@ -109,7 +98,18 @@ class mcp_ban
 					}
 					try
 					{
-						user_ban($mode, $ban, $ban_length, $ban_length_other, $ban_reason, $ban_give_reason);
+						/** @var \phpbb\ban\manager $ban_manager */
+						$ban_manager = $phpbb_container->get('ban.manager');
+
+						// Multiple items can be passed separated by new lines, e.g. from the MCP ban form
+						$items = is_array($ban) ? $ban : explode("\n", $ban);
+						$items = array_unique(array_filter(array_map('trim', $items), 'strlen'));
+
+						$start = new \DateTime();
+						$start->setTimestamp(time());
+						$end = $ban_manager->get_ban_end($start, (int) $ban_length, (string) $ban_length_other);
+
+						$ban_manager->ban($mode, $items, $start, $end, $ban_reason, $ban_give_reason);
 					}
 					catch (\phpbb\exception\exception_interface $exception)
 					{
@@ -174,7 +174,9 @@ class mcp_ban
 			{
 				if (confirm_box(true))
 				{
-					user_unban($mode, $ban);
+					/** @var \phpbb\ban\manager $ban_manager */
+					$ban_manager = $phpbb_container->get('ban.manager');
+					$ban_manager->unban($mode, $ban);
 
 					trigger_error($user->lang['BAN_UPDATE_SUCCESSFUL'] . '<br /><br /><a href="' . $this->u_action . '">&laquo; ' . $user->lang['BACK_TO_PREV'] . '</a>');
 				}

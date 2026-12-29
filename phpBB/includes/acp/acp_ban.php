@@ -38,11 +38,6 @@ class acp_ban
 		/** @var manager $ban_manager */
 		$ban_manager = $phpbb_container->get('ban.manager');
 
-		if (!function_exists('user_ban'))
-		{
-			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-		}
-
 		$bansubmit	= $request->is_set_post('bansubmit');
 		$unbansubmit = $request->is_set_post('unbansubmit');
 

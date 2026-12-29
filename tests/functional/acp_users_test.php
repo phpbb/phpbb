@@ -59,6 +59,42 @@ class phpbb_functional_acp_users_test extends phpbb_functional_test_case
 		$this->assertStringContainsString($this->lang('BACK_TO_PREV'), $crawler->filter('.errorbox')->text());
 	}
 
+	public function test_quick_bans()
+	{
+		$user_id = $this->create_user('quick-ban-user', 'quick-ban@example.net');
+
+		$sql = 'UPDATE ' . USERS_TABLE . "
+			SET user_ip = '192.0.2.10'
+			WHERE user_id = " . (int) $user_id;
+		$this->get_db()->sql_query($sql);
+
+		$expected_bans = [
+			'ip'	=> '192.0.2.10',
+			'email'	=> 'quick-ban@example.net',
+			'user'	=> (string) $user_id,
+		];
+
+		foreach ($expected_bans as $mode => $ban_item)
+		{
+			$crawler = self::request('GET', "adm/index.php?i=users&mode=overview&u=$user_id&sid={$this->sid}");
+			$form = $crawler->filter('#user_quick_tools')->selectButton($this->lang('SUBMIT'))->form(['action' => 'ban' . $mode]);
+			$crawler = self::submit($form);
+			$this->assertStringContainsString($this->lang('BAN_SUCCESSFUL'), $crawler->filter('.successbox')->text());
+
+			$sql = 'SELECT ban_end
+				FROM ' . BANS_TABLE . "
+				WHERE ban_mode = '" . $this->get_db()->sql_escape($mode) . "'
+					AND ban_item = '" . $this->get_db()->sql_escape($ban_item) . "'";
+			$result = $this->get_db()->sql_query($sql);
+			$rows = $this->get_db()->sql_fetchrowset($result);
+			$this->get_db()->sql_freeresult($result);
+
+			// Bans of the quick tools are permanent
+			$this->assertCount(1, $rows);
+			$this->assertEquals(0, (int) $rows[0]['ban_end']);
+		}
+	}
+
 	protected function make_founder($user_id)
 	{
 		$crawler = self::request('GET', "adm/index.php?i=users&mode=overview&u=$user_id&sid={$this->sid}");

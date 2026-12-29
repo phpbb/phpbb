@@ -342,7 +342,16 @@ class acp_users
 							// Log not used at the moment, we simply utilize the ban function.
 							try
 							{
-								$result = user_ban(substr($action, 3), $ban, 0, '', $ban_reason, $ban_give_reason);
+								/** @var \phpbb\ban\manager $ban_manager */
+								$ban_manager = $phpbb_container->get('ban.manager');
+
+								$items = array_unique(array_filter($ban));
+
+								$start = new \DateTime();
+								$start->setTimestamp(time());
+								$end = $ban_manager->get_ban_end($start, 0, '');
+
+								$result = $ban_manager->ban(substr($action, 3), $items, $start, $end, $ban_reason, $ban_give_reason);
 							}
 							catch (\phpbb\exception\exception_interface $exception)
 							{
