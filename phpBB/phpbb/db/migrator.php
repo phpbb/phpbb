@@ -177,7 +177,7 @@ class migrator
 			{
 				$this->migration_state[$migration['migration_name']] = $migration;
 
-				$this->migration_state[$migration['migration_name']]['migration_depends_on'] = !empty($migration['migration_depends_on']) ? unserialize($migration['migration_depends_on']) : '';
+				$this->migration_state[$migration['migration_name']]['migration_depends_on'] = !empty($migration['migration_depends_on']) ? unserialize($migration['migration_depends_on']) : [];
 				$this->migration_state[$migration['migration_name']]['migration_data_state'] = !empty($migration['migration_data_state']) ? unserialize($migration['migration_data_state']) : '';
 			}
 		}
