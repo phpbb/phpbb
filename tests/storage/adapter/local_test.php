@@ -94,6 +94,7 @@ class phpbb_storage_adapter_local_test extends phpbb_local_test_case
 	public function test_read_path_traversal(): void
 	{
 		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_INVALID_PATH');
 		$this->adapter->read('../outside.txt');
 	}
 
@@ -101,6 +102,7 @@ class phpbb_storage_adapter_local_test extends phpbb_local_test_case
 	{
 		$stream = fopen($this->path . 'file.txt', 'wb');
 		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_INVALID_PATH');
 		try
 		{
 			$this->adapter->write('../../outside.txt', $stream);
@@ -115,6 +117,7 @@ class phpbb_storage_adapter_local_test extends phpbb_local_test_case
 	public function test_delete_path_traversal(): void
 	{
 		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_INVALID_PATH');
 		$this->adapter->delete('../outside.txt');
 	}
 
@@ -141,6 +144,7 @@ class phpbb_storage_adapter_local_test extends phpbb_local_test_case
 	public function test_invalid_paths(string $invalid_path): void
 	{
 		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_INVALID_PATH');
 		$this->adapter->read($invalid_path);
 	}
 }
