@@ -329,6 +329,7 @@ class ban_table_p1 extends container_aware_migration
 	 * Convert IP ranges in CIDR notation to IP bans with trailing wildcards
 	 * of phpBB 3.3.x, e.g. 192.168.1.0/24 to 192.168.1.*.
 	 * Ranges that can't be represented by wildcards are returned unchanged.
+	 * Ranges such as 10.0.0.0/28 won't be enforced after a revert.
 	 *
 	 * @param string $ip IP or IP range in CIDR notation
 	 * @return string IP ban as stored in phpBB 3.3.x
