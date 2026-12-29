@@ -66,6 +66,12 @@ class local implements adapter_interface
 	public function configure(array $options): void
 	{
 		$raw_path = $options['path'] ?? '';
+
+		if (trim((string) $raw_path, "/\\ \t\n\r\0\x0B") === '')
+		{
+			throw new storage_exception('STORAGE_PATH_NOT_SET');
+		}
+
 		$real_path = filesystem_helper::realpath($this->phpbb_root_path . $raw_path);
 
 		if ($real_path === false || !is_dir($real_path))
