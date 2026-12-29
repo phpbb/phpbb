@@ -1170,13 +1170,9 @@ class session
 			'user_ip'		=> $user_ips,
 			'user_email'	=> $user_email,
 		]);
-		if (empty($ban_row))
-		{
-			return false;
-		}
 
-		$banned = true;
-		$ban_triggered_by = $ban_row['mode'];
+		$banned = !empty($ban_row);
+		$ban_triggered_by = $banned ? $ban_row['mode'] : 'user';
 
 		/**
 		* Event to set custom ban type
@@ -1188,13 +1184,17 @@ class session
 		* @var	string		ban_triggered_by	Method that caused ban, can be your custom method
 		* @since 3.1.3-RC1
 		*/
-		$ban_row = isset($ban_row) ? $ban_row : false;
 		$vars = array('return', 'banned', 'ban_row', 'ban_triggered_by');
 		extract($phpbb_dispatcher->trigger_event('core.session_set_custom_ban', compact($vars)));
 
 		if ($banned && !$return)
 		{
 			global $config, $phpbb_root_path, $phpEx;
+
+			if (!$ban_row)
+			{
+				$ban_row = ['end' => 0, 'reason' => ''];
+			}
 
 			// Initiate environment ... since it won't be set at this stage
 			$this->setup();
