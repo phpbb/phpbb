@@ -1,7 +1,4 @@
 <?php
-
-use PHPUnit\Framework\Attributes\DataProvider;
-
 /**
 *
 * This file is part of the phpBB Forum Software package.
@@ -13,6 +10,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 * the docs/CREDITS.txt file.
 *
 */
+
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 {

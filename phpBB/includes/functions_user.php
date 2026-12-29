@@ -923,53 +923,6 @@ function user_active_flip($mode, $user_id_ary, $reason = INACTIVE_MANUAL)
 }
 
 /**
-* Add a ban or ban exclusion to the banlist. Bans either a user, an IP or an email address
-*
-* @deprecated 4.0.0-a1 (To be removed: 4.1.0)
-*
-* @param string $mode Type of ban. One of the following: user, ip, email
-* @param mixed $ban Banned entity. Either string or array with usernames, ips or email addresses
-* @param int $ban_len Ban length in minutes
-* @param string $ban_len_other Ban length as a date (YYYY-MM-DD)
-* @param string $ban_reason String describing the reason for this ban
-* @param string $ban_give_reason
-* @return boolean
-*/
-function user_ban($mode, $ban, $ban_len, $ban_len_other, $ban_reason, $ban_give_reason = '')
-{
-	global $phpbb_container;
-
-	/** @var \phpbb\ban\manager $ban_manager */
-	$ban_manager = $phpbb_container->get('ban.manager');
-
-	// Multiple items can be passed separated by new lines, e.g. from the MCP ban form
-	$items = is_array($ban) ? $ban : explode("\n", $ban);
-	$items = array_unique(array_filter(array_map('trim', $items), 'strlen'));
-
-	$start = new \DateTime();
-	$start->setTimestamp(time());
-	$end = $ban_manager->get_ban_end($start, (int) $ban_len, (string) $ban_len_other);
-
-	return $ban_manager->ban($mode, $items, $start, $end, $ban_reason, $ban_give_reason);
-}
-
-/**
-* Unban User
-*
-* @deprecated 4.0.0-a1 (To be removed: 4.1.0)
-*/
-function user_unban($mode, $ban)
-{
-	global $phpbb_container;
-
-	$items = is_array($ban) ? $ban : [$ban];
-
-	/** @var \phpbb\ban\manager $ban_manager */
-	$ban_manager = $phpbb_container->get('ban.manager');
-	$ban_manager->unban($mode, $items);
-}
-
-/**
 * Internet Protocol Address Whois
 * RFC3912: WHOIS Protocol Specification
 *

@@ -371,6 +371,20 @@ class ban_manager_test extends \phpbb_session_test_case
 				'2030-13-01', // month does not exist
 				invalid_length_exception::class,
 			],
+			[
+				0,
+				20,
+				-1,
+				'2030-6-1', // missing leading zeros
+				invalid_length_exception::class,
+			],
+			[
+				0,
+				20,
+				-1,
+				'invalid',
+				invalid_length_exception::class,
+			],
 		];
 	}
 
@@ -726,35 +740,13 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	public function test_user_ban_multiple_lines()
+	protected function ban_until(string $end_date): int
 	{
-		global $phpbb_container, $phpbb_root_path, $phpEx;
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(time());
+		$end_time = $this->ban_manager->get_ban_end($start_time, -1, $end_date);
 
-		if (!function_exists('user_ban'))
-		{
-			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-		}
-
-		$phpbb_container = $this->phpbb_container;
-
-		$this->assertTrue(user_ban('email', "first@example.com\nsecond@example.com\n\n first@example.com ", 0, '', 'reason'));
-
-		$this->assertEquals('first@example.com', $this->ban_manager->check(['user_email' => 'first@example.com'])['item']);
-		$this->assertEquals('second@example.com', $this->ban_manager->check(['user_email' => 'second@example.com'])['item']);
-	}
-
-	protected function user_ban_until(string $end_date): int
-	{
-		global $phpbb_container, $phpbb_root_path, $phpEx;
-
-		if (!function_exists('user_ban'))
-		{
-			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-		}
-
-		$phpbb_container = $this->phpbb_container;
-
-		$this->assertTrue(user_ban('ip', '10.11.12.13', -1, $end_date, 'reason'));
+		$this->assertTrue($this->ban_manager->ban('ip', ['10.11.12.13'], $start_time, $end_time, 'reason'));
 
 		$sql = "SELECT ban_end
 			FROM phpbb_bans
@@ -766,14 +758,14 @@ class ban_manager_test extends \phpbb_session_test_case
 		return $ban_end;
 	}
 
-	public function test_user_ban_end_date()
+	public function test_ban_end_date()
 	{
 		$end_date = date('Y-m-d', strtotime('+30 days'));
 
-		$this->assertEquals($end_date, date('Y-m-d', $this->user_ban_until($end_date)));
+		$this->assertEquals($end_date, date('Y-m-d', $this->ban_until($end_date)));
 	}
 
-	public static function data_user_ban_ends_immediately(): array
+	public static function data_ban_ends_immediately(): array
 	{
 		return [
 			[date('Y-m-d')],
@@ -782,31 +774,14 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	#[DataProvider('data_user_ban_ends_immediately')]
-	public function test_user_ban_ends_immediately($end_date)
+	#[DataProvider('data_ban_ends_immediately')]
+	public function test_ban_ends_immediately($end_date)
 	{
 		$current_time = time();
-		$ban_end = $this->user_ban_until($end_date);
+		$ban_end = $this->ban_until($end_date);
 
 		$this->assertGreaterThanOrEqual($current_time, $ban_end);
 		$this->assertLessThanOrEqual(time(), $ban_end);
-	}
-
-	public static function data_user_ban_invalid_end_date(): array
-	{
-		return [
-			['2030-02-31'],
-			['2030-13-01'],
-			['2030-6-1'],
-			['invalid'],
-		];
-	}
-
-	#[DataProvider('data_user_ban_invalid_end_date')]
-	public function test_user_ban_invalid_end_date($end_date)
-	{
-		$this->expectException(invalid_length_exception::class);
-		$this->user_ban_until($end_date);
 	}
 
 	protected function get_ban_manager_with_log_mock(array &$log_entries): \phpbb\ban\manager
