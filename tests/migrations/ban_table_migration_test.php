@@ -1,4 +1,7 @@
 <?php
+
+use PHPUnit\Framework\Attributes\DataProvider;
+
 /**
 *
 * This file is part of the phpBB Forum Software package.
@@ -249,9 +252,7 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_convert_ip_wildcard
-	 */
+	#[DataProvider('data_convert_ip_wildcard')]
 	public function test_convert_ip_wildcard($ip, $expected)
 	{
 		$method = new \ReflectionMethod($this->migration, 'convert_ip_wildcard');
@@ -396,9 +397,7 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_converted_ip_bans_match
-	 */
+	#[DataProvider('data_converted_ip_bans_match')]
 	public function test_converted_ip_bans_match($ip, $expected_banned)
 	{
 		$bans = $this->convert_bans();

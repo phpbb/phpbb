@@ -11,9 +11,10 @@
  *
  */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_acp_ban_test extends phpbb_functional_test_case
 {
 	protected function setUp(): void
@@ -33,9 +34,7 @@ class phpbb_functional_acp_ban_test extends phpbb_functional_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_ban_error
-	 */
+	#[DataProvider('data_ban_error')]
 	public function test_ban_error($ban, $ban_length, $ban_length_other, $expected)
 	{
 		$crawler = self::request('GET', "adm/index.php?i=acp_ban&mode=ip&sid={$this->sid}");

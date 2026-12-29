@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/base.php';
 
 class phpbb_notification_report_post_test extends phpbb_tests_notification_base
@@ -32,9 +34,7 @@ class phpbb_notification_report_post_test extends phpbb_tests_notification_base
 		);
 	}
 
-	/**
-	* @dataProvider report_id_data
-	*/
+	#[DataProvider('report_id_data')]
 	public function test_persisted_report_urls($report_id, $legacy, $expected_report_id)
 	{
 		global $phpbb_root_path, $phpEx, $_SID, $phpbb_dispatcher;
