@@ -156,7 +156,7 @@ class ban_table_p1 extends container_aware_migration
 	}
 
 	/**
-	 * Get ban exclusions of phpBB 3.3.x that have not expired yet
+	 * Get ban exclusions of phpBB 3.3.x that are permanent
 	 *
 	 * @return array Excluded items grouped by ban mode
 	 */
@@ -171,7 +171,7 @@ class ban_table_p1 extends container_aware_migration
 		$sql = 'SELECT ban_userid, ban_ip, ban_email
 			FROM ' . $this->table_prefix . 'banlist
 			WHERE ban_exclude = 1
-				AND (ban_end = 0 OR ban_end >= ' . time() . ')';
+				AND ban_end = 0';
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{

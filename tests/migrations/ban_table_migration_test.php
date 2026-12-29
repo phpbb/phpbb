@@ -203,6 +203,51 @@ class phpbb_migrations_ban_table_migration_test extends phpbb_database_test_case
 		$this->db->sql_freeresult($result);
 	}
 
+	public function test_convert_bans_with_active_exclusion()
+	{
+		$this->db->sql_query('UPDATE phpbb_banlist
+			SET ban_end = ' . (time() + 100) . '
+			WHERE ban_exclude = 1');
+
+		$bans = $this->convert_bans();
+
+		// Active exclusions did have effect in 3.3.x but won't be used to remove ban
+		$this->assertArrayHasKey('3', $bans['user']);
+		$this->assertArrayHasKey('boss@example.org', $bans['email']);
+		$this->assertArrayHasKey('127.0.0.2', $bans['ip']);
+
+		$this->migration->log_removed_exclusions();
+
+		// Exclusions will have been removed
+		$sql = 'SELECT log_id
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$this->assertNotFalse($this->db->sql_fetchrow($result));
+		$this->db->sql_freeresult($result);
+	}
+
+	public function test_convert_bans_with_permanent_exclusion()
+	{
+		$this->db->sql_query('UPDATE phpbb_banlist
+			SET ban_end = 0
+			WHERE ban_exclude = 1');
+
+		$bans = $this->convert_bans();
+
+		// Permanent exclusions will result in bans being removed
+		$this->assertArrayNotHasKey('3', $bans['user']);
+		$this->assertArrayNotHasKey('boss@example.org', $bans['email']);
+		$this->assertArrayNotHasKey('127.0.0.2', $bans['ip']);
+
+		$this->migration->log_removed_exclusions();
+
+		$sql = 'SELECT log_id
+			FROM phpbb_log';
+		$result = $this->db->sql_query($sql);
+		$this->assertNotFalse($this->db->sql_fetchrow($result));
+		$this->db->sql_freeresult($result);
+	}
+
 	public function test_log_unconverted_ip_bans()
 	{
 		$this->migration->log_unconverted_ip_bans();
