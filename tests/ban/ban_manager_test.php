@@ -408,9 +408,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_get_banned_users_email_case
-	 */
+	#[DataProvider('data_get_banned_users_email_case')]
 	public function test_get_banned_users_email_case($ban_item, $expected)
 	{
 		$this->db->sql_query("UPDATE phpbb_bans
@@ -804,9 +802,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_unban_log_entries
-	 */
+	#[DataProvider('data_unban_log_entries')]
 	public function test_unban_log_entries($mode, $ban_ids, $expected)
 	{
 		$log_entries = [];
@@ -927,9 +923,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_ban_ip_cidr
-	 */
+	#[DataProvider('data_ban_ip_cidr')]
 	public function test_ban_ip_cidr($range, $ip, $expected_banned)
 	{
 		$start_time = new \DateTime();
@@ -953,9 +947,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_ban_ip_invalid
-	 */
+	#[DataProvider('data_ban_ip_invalid')]
 	public function test_ban_ip_invalid($item)
 	{
 		$start_time = new \DateTime();
@@ -1064,9 +1056,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider data_unban_no_matching_bans
-	 */
+	#[DataProvider('data_unban_no_matching_bans')]
 	public function test_unban_no_matching_bans($mode, $items)
 	{
 		$log_entries = [];
