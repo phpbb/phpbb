@@ -1199,6 +1199,9 @@ class session
 			// Initiate environment ... since it won't be set at this stage
 			$this->setup();
 
+			// Users banned while logging in or while logged in need to see the ban message instead of another login box
+			$was_guest = $this->data['user_id'] == ANONYMOUS;
+
 			// Logout the user, banned users are unable to use the normal 'logout' link
 			if ($this->data['user_id'] != ANONYMOUS)
 			{
@@ -1206,7 +1209,7 @@ class session
 			}
 
 			// We show a login box here to allow founders accessing the board if banned by IP
-			if (defined('IN_LOGIN') && $this->data['user_id'] == ANONYMOUS)
+			if ($was_guest && defined('IN_LOGIN') && $this->data['user_id'] == ANONYMOUS)
 			{
 				$this->setup('ucp');
 				$this->data['is_registered'] = $this->data['is_bot'] = false;
