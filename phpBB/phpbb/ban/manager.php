@@ -99,9 +99,8 @@ class manager
 			throw new invalid_length_exception('LENGTH_BAN_INVALID');
 		}
 
-		/** @var type_interface $ban_mode */
 		$ban_mode = $this->find_type($mode);
-		if ($ban_mode === false)
+		if ($ban_mode === null)
 		{
 			throw new type_not_found_exception();
 		}
@@ -187,9 +186,8 @@ class manager
 	 */
 	public function unban(string $mode, array $items)
 	{
-		/** @var type_interface $ban_mode */
 		$ban_mode = $this->find_type($mode);
-		if ($ban_mode === false)
+		if ($ban_mode === null)
 		{
 			throw new type_not_found_exception();
 		}
@@ -296,9 +294,8 @@ class manager
 
 		foreach ($ban_info as $mode => $ban_rows)
 		{
-			/** @var type_interface $ban_mode */
 			$ban_mode = $this->find_type($mode);
-			if ($ban_mode === false)
+			if ($ban_mode === null)
 			{
 				continue;
 			}
@@ -352,13 +349,12 @@ class manager
 	 *
 	 * @param string	$mode	The ban type for which the entries should be retrieved
 	 *
-	 * @return array|bool
+	 * @return array
 	 */
-	public function get_bans(string $mode)
+	public function get_bans(string $mode): array
 	{
-		/** @var type_interface $ban_type */
 		$ban_type = $this->find_type($mode);
-		if ($ban_type === false)
+		if ($ban_type === null)
 		{
 			throw new type_not_found_exception();
 		}
@@ -561,9 +557,9 @@ class manager
 	 *
 	 * @param string $mode	The mode string
 	 *
-	 * @return bool|type\type_interface
+	 * @return null|type_interface
 	 */
-	protected function find_type(string $mode)
+	protected function find_type(string $mode): ?type_interface
 	{
 		/** @var type_interface $type */
 		foreach ($this->types as $type)
@@ -574,7 +570,7 @@ class manager
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 	/**
