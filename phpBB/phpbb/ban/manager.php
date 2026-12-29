@@ -527,10 +527,11 @@ class manager
 			{
 				if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $end_date, $match) && checkdate((int) $match[2], (int) $match[3], (int) $match[1]))
 				{
-					$end_time = max(
-						$current_time,
-						\DateTime::createFromFormat('Y-m-d', $end_date, $this->user->timezone)->getTimestamp()
-					);
+					// The ban ends at the start of the given day in the timezone of the current user
+					$end_date_time = $this->user->create_datetime()
+						->setDate((int) $match[1], (int) $match[2], (int) $match[3])
+						->setTime(0, 0, 0);
+					$end_time = max($current_time, $end_date_time->getTimestamp());
 				}
 				else
 				{

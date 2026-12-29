@@ -18,6 +18,9 @@ class ban_manager_test extends \phpbb_session_test_case
 
 	protected $phpbb_container;
 
+	/** @var \phpbb\user */
+	protected $user;
+
 
 	protected function getDataSet()
 	{
@@ -54,6 +57,7 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->ban_manager = new \phpbb\ban\manager($collection, new \phpbb\cache\driver\dummy(), $this->db, $language, $phpbb_log, $user, 'phpbb_bans', 'phpbb_users');
 		$phpbb_container->set('ban.manager', $this->ban_manager);
 		$this->phpbb_container = $phpbb_container;
+		$this->user = $user;
 	}
 
 	public static function data_check_ban(): array
@@ -413,6 +417,30 @@ class ban_manager_test extends \phpbb_session_test_case
 			$this->assertLessThan($expected_end, $ban_end);
 			$this->assertGreaterThan($start_time, $ban_end);
 		}
+	}
+
+	public static function data_get_ban_end_date_timezone(): array
+	{
+		return [
+			'UTC'					=> ['UTC', '2030-01-15', '2030-01-15 00:00:00'],
+			'ahead of UTC'			=> ['Asia/Tokyo', '2030-01-15', '2030-01-14 15:00:00'],
+			'behind UTC'			=> ['America/Phoenix', '2030-01-15', '2030-01-15 07:00:00'],
+			'fractional offset'		=> ['Asia/Kolkata', '2030-01-15', '2030-01-14 18:30:00'],
+			'standard time'			=> ['Europe/Berlin', '2030-01-15', '2030-01-14 23:00:00'],
+			'daylight saving time'	=> ['Europe/Berlin', '2030-07-15', '2030-07-14 22:00:00'],
+		];
+	}
+
+	#[DataProvider('data_get_ban_end_date_timezone')]
+	public function test_get_ban_end_date_timezone($timezone, $end_date, $expected_utc)
+	{
+		$this->user->timezone = new \DateTimeZone($timezone);
+
+		$start_time = new \DateTime('2030-01-10 15:30:45 UTC');
+		$ban_end = $this->ban_manager->get_ban_end($start_time, -1, $end_date);
+
+		// Bans end at midnight in the timezone of the user and not at the current time of day
+		$this->assertSame($expected_utc, gmdate('Y-m-d H:i:s', $ban_end->getTimestamp()));
 	}
 
 	public function test_get_banned_users()
