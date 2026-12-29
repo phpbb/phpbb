@@ -156,24 +156,26 @@ class acp_database
 							// Copy to storage using streams
 							$temp_dir = $this->temp->get_dir();
 
-							$fp = fopen($temp_dir . '/' . $file, 'rb');
-
-							if ($fp === false)
-							{
-								throw new \phpbb\exception\runtime_exception('CANNOT_OPEN_FILE');
-							}
-
+							$fp = @fopen($temp_dir . '/' . $file, 'rb');
 							try
 							{
+								if ($fp === false)
+								{
+									throw new \phpbb\exception\runtime_exception('CANNOT_OPEN_FILE');
+								}
+
 								$storage->write($file, $fp);
 							}
 							finally
 							{
-								fclose($fp);
-							}
+								if (is_resource($fp))
+								{
+									fclose($fp);
+								}
 
-							// Remove file from tmp
-							@unlink($temp_dir . '/' . $file);
+								// Remove file from tmp
+								@unlink($temp_dir . '/' . $file);
+							}
 
 							// Save to database
 							$sql = "INSERT INTO " . $table_prefix . "backups (filename)
