@@ -7,7 +7,7 @@
 	<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
 		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('WARN_USER') }}</h2>
 
-		{% include 'mcp_user_header.html' %}
+		{% include 'mcp_user_header.html' with {'summary_page': 'warn_user'} %}
 
 		{% EVENT mcp_warn_user_add_warning_field_before %}
 

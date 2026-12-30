@@ -316,11 +316,13 @@
 							</span>
 							<span class="inline-flex min-w-0 items-center gap-1.5">
 								{{ Icon('font', 'comments', '', true, 'w-3.5 h-3.5 shrink-0') }}<span class="sr-only">{{ lang('TOPIC') ~ lang('COLON') }}</span>
+								{% EVENT search_results_topic_title_prepend %}
 								{% if searchresults.U_VIEW_TOPIC %}
 									<a href="{{ searchresults.U_VIEW_TOPIC }}" class="c-hit min-w-0 {{ meta_link }}"><span class="block truncate">{{ searchresults.TOPIC_TITLE }}</span></a>
 								{% else %}
 									<span class="truncate">{{ searchresults.TOPIC_TITLE }}</span>
 								{% endif %}
+								{% EVENT search_results_topic_title_append %}
 							</span>
 							{% EVENT search_results_topic_title_after %}
 							<span class="tabular-nums">{{ lang('REPLIES') ~ lang('COLON') }} <strong class="font-semibold text-slate-700 dark:text-slate-200">{{ searchresults.TOPIC_REPLIES }}</strong></span>

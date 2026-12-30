@@ -25,6 +25,13 @@
 	</div>
 
 	<dl class="details grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(3,auto)] gap-3 lg:flex-shrink-0">
+		{% if summary_page == 'notes_user' %}
+			{% EVENT mcp_notes_user_rank_after %}
+		{% elseif summary_page == 'warn_post' %}
+			{% EVENT mcp_warn_post_rank_after %}
+		{% elseif summary_page == 'warn_user' %}
+			{% EVENT mcp_warn_user_rank_after %}
+		{% endif %}
 		<div class="col-span-2 sm:col-span-1 rounded-lg bg-slate-50 dark:bg-slate-800/40 px-3 py-2">
 			<dt class="{{ stat_label }}">{{ lang('JOINED') }}</dt>
 			<dd class="{{ stat_value }} sm:whitespace-nowrap">{{ JOINED }}</dd>

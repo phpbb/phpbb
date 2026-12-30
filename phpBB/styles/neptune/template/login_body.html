@@ -71,6 +71,7 @@
 
 					{{ S_LOGIN_REDIRECT }}
 					{{ S_FORM_TOKEN_LOGIN }}
+					{% EVENT login_body_buttons_before %}
 
 					<div class="flex flex-wrap items-center justify-end gap-2 pt-4">
 						{{ S_HIDDEN_FIELDS }}<input type="submit" name="login" value="{{ lang('LOGIN') }}" class="button1 button c-button-primary" />

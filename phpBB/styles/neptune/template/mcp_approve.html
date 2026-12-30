@@ -48,6 +48,11 @@
 			{% endif %}
 		</div>
 	{% endif %}
+	{% if S_AJAX_REQUEST %}
+		{% EVENT mcp_approve_ajax_reason_after %}
+	{% else %}
+		{% EVENT mcp_approve_reason_after %}
+	{% endif %}
 {% endblock %}
 
 {% block confirm_yes %}
