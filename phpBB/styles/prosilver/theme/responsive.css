@@ -52,7 +52,8 @@
 		margin-left: 20px;
 	}
 
-	p.responsive-center {
+	p.responsive-center,
+	p.rightside.responsive-center {
 		float: none;
 		text-align: center;
 		margin-bottom: 5px;
