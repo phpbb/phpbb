@@ -19,7 +19,7 @@
 				<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('AVATAR_EXPLAIN') }}</span>
 			</div>
 			<div class="sm:col-span-2 space-y-3">
-				{# theme/avatars.js swaps the image here for the cropped result after an upload #}
+				{# js/avatars.js swaps the image here for the cropped result after an upload #}
 				<div class="c-avatar-box">{% include 'avatar.html' with {'avatar_data': AVATAR} only %}</div>
 				{% if AVATAR.src %}
 					<label for="avatar_delete" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">

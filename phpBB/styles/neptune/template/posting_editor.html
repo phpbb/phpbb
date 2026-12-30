@@ -15,7 +15,7 @@
 {% endmacro %}
 {% from _self import tb_button %}
 {#
-	@mentions (theme/mentions.js on Tribute): posts only. The mention controller needs a forum,
+	@mentions (js/mentions.js on Tribute): posts only. The mention controller needs a forum,
 	so private messages, signatures and UCP drafts, which prosilver also wires up, would only get errors.
 #}
 {% set S_MENTIONS = S_ALLOW_MENTIONS and not S_PRIVMSGS and not SIG_EDIT and not S_UCP_ACTION %}
@@ -25,7 +25,7 @@
 	{% INCLUDEJS 'mentions.js' %}
 {% endif %}
 {#
-	Emoji picker (theme/emoji-picker.js): a toolbar button and a native popover. The button
+	Emoji picker (js/emoji-picker.js): a toolbar button and a native popover. The button
 	stays hidden until the script has checked that the browser supports popovers.
 #}
 {% set emoji_button %}

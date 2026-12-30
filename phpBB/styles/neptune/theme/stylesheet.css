@@ -5552,7 +5552,7 @@ a[data-sort-current="ascending"] > .c-sort-chevron {
 	box-decoration-break: clone;
 }
 
-/* Mentions: Tribute's suggestion list (theme/mentions.js) and mentions in posts. Unlayered:
+/* Mentions: Tribute's suggestion list (js/mentions.js) and mentions in posts. Unlayered:
  core and Tribute write these classes. */
 .mention-container {
 	z-index: 50;

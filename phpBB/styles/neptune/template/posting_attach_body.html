@@ -4,7 +4,7 @@
 
 	Included inside <form id="postform">, which carries S_FORM_ENCTYPE, by posting_body.html and
 	posting_pm_layout.html when S_SHOW_ATTACH_BOX and FILTERS. FILTERS is plupload's JavaScript
-	filter string; it is never printed as text, only handed to theme/attachments.js.
+	filter string; it is never printed as text, only handed to js/attachments.js.
 
 	Core contract (functions_posting.php, posting_gen_attachment_entry / message_parser):
 	- fileupload + filecomment + the add_file submit upload a file; the page comes back with it
@@ -17,7 +17,7 @@
 
 	Two modes:
 	- Without JavaScript: #attach-panel-basic, one file per submit; deleting is a plain submit.
-	- With theme/attachments.js (native, no plupload or jQuery): the basic fieldset is removed and
+	- With js/attachments.js (native, no plupload or jQuery): the basic fieldset is removed and
 	  [data-attach-multi] shown. Several files at once, drag and drop onto the message box,
 	  progress, chunking and image resizing, all through the same AJAX protocol as prosilver's
 	  plupload. New rows are cloned from <template data-attach-row-tpl>, so keep its markup in step

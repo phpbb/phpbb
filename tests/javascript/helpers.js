@@ -5,19 +5,19 @@ import { expect } from '@playwright/test';
 /** Never reached: board() answers every request to it */
 const ORIGIN = 'http://board.test';
 
-const THEME = path.join(__dirname, '..', '..', 'phpBB', 'styles', 'neptune', 'theme');
+const NEPTUNE = path.join(__dirname, '..', '..', 'phpBB', 'styles', 'neptune');
 const ASSETS = path.join(__dirname, '..', '..', 'phpBB', 'assets', 'javascript');
 const FIXTURES = path.join(__dirname, 'fixtures');
 
 /** The scripts and styles a fixture page can load from / */
 const FILES = {
-	'stylesheet.css': path.join(THEME, 'stylesheet.css'),
-	'theme.js': path.join(THEME, 'theme.js'),
-	'attachments.js': path.join(THEME, 'attachments.js'),
-	'mentions.js': path.join(THEME, 'mentions.js'),
-	'emoji-picker.js': path.join(THEME, 'emoji-picker.js'),
-	'avatars.js': path.join(THEME, 'avatars.js'),
-	'timezone.js': path.join(THEME, '..', 'template', 'timezone.js'),
+	'stylesheet.css': path.join(NEPTUNE, 'theme', 'stylesheet.css'),
+	'theme.js': path.join(NEPTUNE, 'js', 'theme.js'),
+	'attachments.js': path.join(NEPTUNE, 'js', 'attachments.js'),
+	'mentions.js': path.join(NEPTUNE, 'js', 'mentions.js'),
+	'emoji-picker.js': path.join(NEPTUNE, 'js', 'emoji-picker.js'),
+	'avatars.js': path.join(NEPTUNE, 'js', 'avatars.js'),
+	'timezone.js': path.join(NEPTUNE, 'js', 'timezone.js'),
 	'tribute.min.js': path.join(ASSETS, 'tribute.min.js'),
 	'cropper.min.js': path.join(ASSETS, 'cropper.min.js'),
 	'hermite.js': path.join(ASSETS, 'hermite.js'),

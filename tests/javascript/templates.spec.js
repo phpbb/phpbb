@@ -11,19 +11,19 @@ import { test, expect } from '@playwright/test';
  */
 const ROOT = path.join(__dirname, '..', '..', 'phpBB');
 const NEPTUNE = path.join(ROOT, 'styles', 'neptune');
-const SCRIPTS = ['theme/theme.js', 'theme/attachments.js', 'theme/mentions.js', 'theme/emoji-picker.js', 'theme/avatars.js', 'template/timezone.js'];
+const SCRIPTS = ['js/theme.js', 'js/attachments.js', 'js/mentions.js', 'js/emoji-picker.js', 'js/avatars.js', 'js/timezone.js'];
 
 /** Not in a template, as the scripts add them to the page themselves */
 const ADDED = {
-	'theme/theme.js': [
+	'js/theme.js': [
 		'data-closing', 'data-confirmed', 'data-filled', 'data-group-colour', 'data-has-checked', 'data-has-focus',
 		'data-sort-current', 'data-submitter-field', 'data-value', 'data-visible', '#c-announcer', '#loading_indicator',
 		// prosilver's, for markup that extensions bring along
 		'#message-box', 'data-subpanel',
 	],
-	'theme/attachments.js': ['data-drag-over'],
-	'theme/emoji-picker.js': ['data-ch'],
-	'template/timezone.js': ['data-suggested-tz', 'data-suggested-tz-value'],
+	'js/attachments.js': ['data-drag-over'],
+	'js/emoji-picker.js': ['data-ch'],
+	'js/timezone.js': ['data-suggested-tz', 'data-suggested-tz-value'],
 };
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');

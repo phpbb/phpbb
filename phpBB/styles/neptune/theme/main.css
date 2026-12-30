@@ -1535,7 +1535,7 @@
 	box-decoration-break: clone;
 }
 
-/* Mentions: Tribute's suggestion list (theme/mentions.js) and mentions in posts. Unlayered:
+/* Mentions: Tribute's suggestion list (js/mentions.js) and mentions in posts. Unlayered:
    core and Tribute write these classes. */
 .mention-container {
 	@apply z-50 min-w-64 max-w-[calc(100vw-2rem)] max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl;
