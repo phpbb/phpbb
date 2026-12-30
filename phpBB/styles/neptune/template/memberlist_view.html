@@ -191,7 +191,7 @@
 							<a href="{{ U_MCP_QUEUE }}" class="{{ mod_btn }}">{{ Icon('font', 'circle-question', '', true, 'w-3.5 text-amber-700 dark:text-amber-400') }}{{ L_POSTS_IN_QUEUE }}</a>
 						{% endif %}
 						{% if U_USER_ADMIN %}<a href="{{ U_USER_ADMIN }}" class="{{ mod_btn }}">{{ Icon('font', 'user-gear', '', true, 'w-3.5') }}{{ lang('USER_ADMIN') }}</a>{% endif %}
-						{% if U_USER_BAN %}<a href="{{ U_USER_BAN }}" class="{{ mod_btn }}">{{ Icon('font', 'ban', '', true, 'w-3.5') }}{{ lang('USER_BAN') }}</a>{% endif %}
+						{% if U_USER_BAN %}<a href="{{ U_USER_BAN }}" class="{{ mod_btn }}">{{ Icon('font', 'ban', '', true, 'w-3.5') }}{{ lang(S_USER_BANNED ? 'USER_BANNED' : 'USER_BAN') }}</a>{% endif %}
 						{% if U_SWITCH_PERMISSIONS %}<a href="{{ U_SWITCH_PERMISSIONS }}" class="{{ mod_btn }}">{{ Icon('font', 'user-shield', '', true, 'w-3.5') }}{{ lang('USE_PERMISSIONS') }}</a>{% endif %}
 					</div>
 				</section>

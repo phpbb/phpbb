@@ -28,7 +28,7 @@
 						</div>
 					{% endif %}
 
-					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_EXPLAIN') }}</p>
+					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_MANAGE_EXPLAIN') }}</p>
 
 					<h3 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('GROUP_DETAILS') }}</h3>
 
@@ -156,7 +156,7 @@
 						</div>
 					{% endif %}
 
-					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_EXPLAIN') }}</p>
+					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_MANAGE_EXPLAIN') }}</p>
 
 					{% if loops.leader %}
 						<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -310,7 +310,7 @@
 						</div>
 					{% endif %}
 
-					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_EXPLAIN') }}</p>
+					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUPS_MANAGE_EXPLAIN') }}</p>
 
 					{% if loops.leader %}
 						<section class="space-y-0">
@@ -339,6 +339,10 @@
 						<div class="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
 							<strong>{{ lang('NO_LEADERS') }}</strong>
 						</div>
+					{% endif %}
+
+					{% if S_LEADER_GROUPS_RESTRICTED %}
+						<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('GROUP_LEADER_RESTRICTED') }}</p>
 					{% endif %}
 
 				</div>

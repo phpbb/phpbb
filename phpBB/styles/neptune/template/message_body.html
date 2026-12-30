@@ -25,6 +25,9 @@
 						{# Core writes the links ("Return to the topic", "Return to the index") into MESSAGE_TEXT, so they are styled from here #}
 						<div class="message-text c-hit-links text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:underline [&_a]:underline-offset-2">
 							{{ MESSAGE_TEXT }}
+							{% if RETURN_LINK and RETURN_LINK_TITLE %}
+								<p>{{ lang(RETURN_LINK_TITLE, '<a href="' ~ RETURN_LINK ~ '">', '</a>') }}</p>
+							{% endif %}
 						</div>
 
 						{% if SCRIPT_NAME == "search" and not S_BOARD_DISABLED and not S_NO_SEARCH %}
