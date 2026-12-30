@@ -108,7 +108,6 @@ $lang = array_merge($lang, array(
 	'ORDER'					=> 'Order',
 	'OTHER'					=> 'Other',
 
-	'POSTS_RATE'			=> 'Posting rate',
 	'POST_IP'				=> 'Posted from IP/domain',
 
 	'REAL_NAME'				=> 'Recipient name',
