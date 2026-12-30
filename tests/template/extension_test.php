@@ -532,11 +532,12 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 		$this->run_icon_test('extension_icon_test.html', $vars, $lang_vars, $expected);
 	}
 
-	#[DataProvider('data_template_icon_extension')]
-	public function test_template_icon_extension_lang_key($vars, $lang_vars, $expected)
+	public function test_template_icon_extension_title_translated_once()
 	{
-		// Title passed as raw language key (or plain string) and translated by Icon()
-		$this->run_icon_test('extension_icon_lang_key_test.html', $vars, $lang_vars, $expected);
+		$this->run_icon_test('extension_icon_lang_key_test.html', ['type' => 'font', 'icon' => 'gavel'], [
+			'MCP_SHORT'	=> 'MCP',
+			'MCP'		=> 'Moderator Control Panel',
+		], '<i class="o-icon o-icon-font fa-fw fa-gavel fas"></i><span>MCP</span>');
 	}
 
 	public function test_template_icon_extension_null_title()
@@ -547,6 +548,26 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 		$output = str_replace(["\n", "\r", "\t"], '', $this->display('test'));
 
 		$this->assertEquals('<i class="o-icon o-icon-font fa-fw fa-phone fas"></i>', $output);
+	}
+
+	public function test_template_icon_extension_undefined_vars()
+	{
+		$this->template->set_filenames(['test' => 'extension_icon_undefined_vars_test.html']);
+
+		$output = str_replace(["\n", "\r", "\t"], '', $this->display('test'));
+
+		$this->assertEquals('[][]<i class="o-icon o-icon-font fa-fw fa-phone fas"></i>', $output);
+	}
+
+	public function test_template_icon_extension_svg_metadata()
+	{
+		$this->template->set_filenames(['test' => 'extension_icon_metadata_test.html']);
+
+		$output = $this->display('test');
+
+		$this->assertStringContainsString('<path d="M0 0h24v24H0z"', $output);
+		$this->assertStringNotContainsString('<metadata', $output);
+		$this->assertStringNotContainsString('Some origin', $output);
 	}
 
 	protected function run_icon_test(string $file, array $vars, array $lang_vars, string $expected): void

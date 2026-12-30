@@ -14,7 +14,6 @@
 namespace phpbb\template\twig\extension;
 
 use phpbb\template\twig\environment;
-use phpbb\template\twig\extension;
 use Twig\Extension\AbstractExtension;
 
 class icon extends AbstractExtension
@@ -58,20 +57,20 @@ class icon extends AbstractExtension
 	 * Generate icon HTML for use in the template, depending on the mode.
 	 *
 	 * @param environment	$environment	Twig environment object
-	 * @param string		$type			Icon type (font|png|svg)
-	 * @param array|string	$icon			Icon name (eg. "bold")
-	 * @param string|null	$title			Icon title, either a language key or a plain string
-	 * @param bool			$hidden			Hide the icon title from view
-	 * @param string		$classes		Additional classes (eg. "fa-fw")
+	 * @param string|null	$type			Icon type (font|png|svg)
+	 * @param array|string|null	$icon		Icon name (eg. "bold"), nothing is rendered if empty
+	 * @param string|null	$title			Icon title, already translated: use lang() for language keys
+	 * @param bool|null		$hidden			Hide the icon title from view
+	 * @param string|null	$classes		Additional classes (eg. "fa-fw")
 	 * @param array			$attributes		Additional attributes for the icon, where the key is the attribute.
 	 *										{'data-ajax': 'mark_forums'} results in ' data-ajax="mark_forums"'
 	 * @return string
 	 */
-	public function icon(environment $environment, string $type, array|string $icon, string|null $title = '', bool $hidden = false, string $classes = '', array $attributes = []): string
+	public function icon(environment $environment, string|null $type, array|string|null $icon, string|null $title = '', bool|null $hidden = false, string|null $classes = '', array $attributes = []): string
 	{
-		$type = strtolower($type);
+		$type = strtolower((string) $type);
 		$icon = is_array($icon) ? $this->get_first_icon($icon) : $icon;
-		$title = $this->translate_title($environment, $title);
+		$title = (string) $title;
 
 		if (empty($icon))
 		{
@@ -85,7 +84,7 @@ class icon extends AbstractExtension
 		switch ($type)
 		{
 			case 'font':
-				$classes = $this->insert_fa_class($classes);
+				$classes = $this->insert_fa_class((string) $classes);
 			break;
 
 			case 'png':
@@ -171,28 +170,6 @@ class icon extends AbstractExtension
 	}
 
 	/**
-	 * Translate the icon title if it is a language key
-	 *
-	 * @param environment	$environment	Twig environment object
-	 * @param string|null	$title			Language key or plain title
-	 * @return string						Translated title
-	 */
-	protected function translate_title(environment $environment, string|null $title): string
-	{
-		if ($title === null || $title === '')
-		{
-			return '';
-		}
-
-		if (!$environment->hasExtension(extension::class))
-		{
-			return $title;
-		}
-
-		return (string) $environment->getExtension(extension::class)->lang($title);
-	}
-
-	/**
 	 * Insert fa class into class string by checking if class string contains any fa classes
 	 *
 	 * @param string $class_string
@@ -229,7 +206,7 @@ class icon extends AbstractExtension
 	 * Prepare an SVG for usage in the template icon.
 	 *
 	 * This removes any <?xml ?> and <!DOCTYPE> elements,
-	 * aswell as the root <svg> and any <title> elements.
+	 * aswell as the root <svg> and any <title> and <metadata> elements.
 	 *
 	 * @param \Twig\TemplateWrapper	$file		The SVG file loaded from the environment
 	 * @param string				$view_box	The viewBox attribute value
@@ -262,11 +239,11 @@ class icon extends AbstractExtension
 
 		/**
 		 * Remove the root <svg> element
-		 * and all <title> elements.
+		 * and all <title> and <metadata> elements.
 		 *
 		 * @var \DOMElement $element
 		 */
-		foreach ($xpath->query('/svg | //title') as $element)
+		foreach ($xpath->query('/svg | //title | //metadata') as $element)
 		{
 			if ($element->nodeName === 'svg')
 			{
@@ -322,7 +299,7 @@ class icon extends AbstractExtension
 			// so instantly return it
 			if (!is_string($icon))
 			{
-				return $boolean;
+				return (string) $boolean;
 			}
 
 			if ($boolean)
