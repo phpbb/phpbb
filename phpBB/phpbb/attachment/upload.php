@@ -19,6 +19,7 @@ use phpbb\config\config;
 use phpbb\event\dispatcher;
 use phpbb\language\language;
 use phpbb\plupload\plupload;
+use phpbb\storage\exception\storage_exception;
 use phpbb\storage\storage;
 use phpbb\filesystem\temp;
 use phpbb\user;
@@ -243,9 +244,30 @@ class upload
 			if (create_thumbnail($source, $destination, $this->file->get('mimetype')))
 			{
 				// Move the thumbnail from temp folder to the storage
-				$fp = fopen($destination, 'rb');
+				$fp = null;
+				try
+				{
+					$fp = @fopen($destination, 'rb');
+					if ($fp === false)
+					{
+						throw new storage_exception('STORAGE_INVALID_RESOURCE');
+					}
 
-				$this->storage->write($destination_name, $fp);
+					$this->storage->write($destination_name, $fp);
+				}
+				catch (storage_exception $e)
+				{
+					$this->file_data['thumbnail'] = 0;
+				}
+				finally
+				{
+					if (is_resource($fp))
+					{
+						fclose($fp);
+					}
+
+					@unlink($destination);
+				}
 			}
 			else
 			{
@@ -346,7 +368,7 @@ class upload
 				return false;
 			}
 		}
-		catch (\phpbb\storage\exception\storage_exception $e)
+		catch (storage_exception $e)
 		{
 			// Do nothing
 		}

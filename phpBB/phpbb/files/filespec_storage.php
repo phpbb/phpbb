@@ -442,9 +442,14 @@ class filespec_storage
 			$storage->delete($this->destination_file);
 		}
 
+		$fp = null;
 		try
 		{
-			$fp = fopen($this->filename, 'rb');
+			$fp = @fopen($this->filename, 'rb');
+			if ($fp === false)
+			{
+				throw new \phpbb\storage\exception\storage_exception('STORAGE_INVALID_RESOURCE');
+			}
 
 			$storage->write($this->destination_file, $fp);
 			$this->file_moved = true;
@@ -453,6 +458,13 @@ class filespec_storage
 		{
 			$this->error[] = $this->language->lang($this->upload->error_prefix . 'GENERAL_UPLOAD_ERROR', $this->destination_file);
 			$this->file_moved = false;
+		}
+		finally
+		{
+			if (is_resource($fp))
+			{
+				fclose($fp);
+			}
 		}
 
 		// Remove temporary filename
