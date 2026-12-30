@@ -22,6 +22,7 @@ use phpbb\log\log_interface;
 use phpbb\notification\type\type_interface;
 use phpbb\user;
 use phpbb\user_loader;
+use phpbb\webpush\logger;
 
 /**
 * Web Push notification method class
@@ -218,7 +219,7 @@ class webpush extends base implements extended_method_interface
 			],
 		];
 
-		$web_push = new \Minishlink\WebPush\WebPush($auth, [], new \GuzzleHttp\Client(['timeout' => 30]));
+		$web_push = new \Minishlink\WebPush\WebPush($auth, [], new \GuzzleHttp\Client(['timeout' => 30]), logger: new logger($this->log));
 
 		$number_of_notifications = 0;
 		$remove_subscriptions = [];
