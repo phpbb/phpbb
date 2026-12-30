@@ -14,9 +14,7 @@
 namespace phpbb\webpush\subscription;
 
 use Base64Url\Base64Url;
-use Brick\Math\BigInteger;
 use Jose\Component\Core\JWK;
-use Jose\Component\Core\Util\Ecc\NistCurve;
 use Jose\Component\Signature\Algorithm\ES256;
 use Minishlink\WebPush\Utils;
 use Minishlink\WebPush\VAPID;
@@ -26,6 +24,9 @@ use Minishlink\WebPush\VAPID;
  */
 class validator
 {
+	/** @var string DER header (SubjectPublicKeyInfo, RFC 5480) of an uncompressed P-256 public key */
+	private const P256_DER_HEADER = '3059301306072a8648ce3d020106082a8648ce3d030107034200';
+
 	/**
 	 * Validate VAPID identification keys
 	 *
@@ -100,26 +101,24 @@ class validator
 		{
 			$decoded_public_key = self::decode_base64url($public_key);
 			$decoded_auth_token = self::decode_base64url($auth_token);
-
-			if (Utils::safeStrlen($decoded_public_key) !== 65
-				|| $decoded_public_key[0] !== "\x04"
-				|| Utils::safeStrlen($decoded_auth_token) !== 16)
-			{
-				return false;
-			}
-
-			[$x, $y] = Utils::unserializePublicKey($decoded_public_key);
-			NistCurve::curve256()->getPublicKeyFrom(
-				BigInteger::fromBase(bin2hex($x), 16),
-				BigInteger::fromBase(bin2hex($y), 16)
-			);
-
-			return true;
 		}
-		catch (\InvalidArgumentException|\RuntimeException $exception)
+		catch (\InvalidArgumentException $exception)
 		{
 			return false;
 		}
+
+		if (Utils::safeStrlen($decoded_public_key) !== 65
+			|| $decoded_public_key[0] !== "\x04"
+			|| Utils::safeStrlen($decoded_auth_token) !== 16)
+		{
+			return false;
+		}
+
+		// Prepend the DER header of an uncompressed P-256 public key. OpenSSL rejects points that are not on the curve.
+		$der = hex2bin(self::P256_DER_HEADER) . $decoded_public_key;
+		$pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PUBLIC KEY-----\n";
+
+		return openssl_pkey_get_public($pem) !== false;
 	}
 
 	/**
