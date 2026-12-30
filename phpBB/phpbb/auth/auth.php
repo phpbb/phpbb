@@ -678,7 +678,11 @@ class auth
 			while ($row = $db->sql_fetchrow($result))
 			{
 				$option = ($sql_opts_select) ? $row['auth_option'] : $this->acl_options['option'][$row['auth_option_id']];
-				$group_hold_ary[$row['group_id']][$row['forum_id']][$option] = $row['auth_setting'];
+
+				if (!isset($group_hold_ary[$row['group_id']][$row['forum_id']][$option]) || $group_hold_ary[$row['group_id']][$row['forum_id']][$option] != ACL_NEVER)
+				{
+					$group_hold_ary[$row['group_id']][$row['forum_id']][$option] = $row['auth_setting'];
+				}
 			}
 			$db->sql_freeresult($result);
 
