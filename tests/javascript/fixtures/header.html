@@ -22,8 +22,8 @@
 				<button id="notification-button" type="button" aria-expanded="false" aria-controls="notification-menu" title="Notifications">Bell</button>
 				<div id="notification-menu" class="hidden absolute end-0 mt-2 w-80 z-50">
 					<div class="webpush-subscribe flex">
-						<button type="button" role="switch" aria-checked="false" id="subscribe_webpush" name="subscribe_webpush" class="relative inline-flex h-5 w-9" aria-label="Subscribe to web push"></button>
-						<button type="button" role="switch" aria-checked="true" id="unsubscribe_webpush" name="unsubscribe_webpush" class="hidden relative h-5 w-9" aria-label="Subscribed"></button>
+						<button type="button" role="switch" aria-checked="false" id="subscribe_webpush_dropdown" name="subscribe_webpush" data-webpush-action="subscribe" class="relative inline-flex h-5 w-9" aria-label="Subscribe to web push"></button>
+						<button type="button" role="switch" aria-checked="true" id="unsubscribe_webpush_dropdown" name="unsubscribe_webpush" data-webpush-action="unsubscribe" class="hidden relative h-5 w-9" aria-label="Subscribed"></button>
 					</div>
 				</div>
 			</div>

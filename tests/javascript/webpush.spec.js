@@ -42,6 +42,29 @@ test.describe('web push options', () => {
 		await expect(page.locator('.c-webpush')).not.toHaveClass(/is-subscribed/);
 	});
 
+	test('the focus survives the disabled subscribe button', async({ page }) => {
+		await board(page, PAGE);
+		const disable = disabled => button(page, 'subscribe').evaluate((element, value) => {
+			element.disabled = value;
+		}, disabled);
+
+		// Turned down: back to the button
+		await press(page, 'subscribe');
+		await disable(true);
+		await expect(page.locator('.c-webpush')).toBeFocused();
+		await disable(false);
+		await expect(button(page, 'subscribe')).toBeFocused();
+
+		// Subscribed
+		await page.keyboard.press('Enter');
+		await disable(true);
+		await expect(page.locator('.c-webpush')).toBeFocused();
+		await toggle(page, { subscribe: true, unsubscribe: false });
+		await disable(false);
+		await expect(button(page, 'unsubscribe')).toBeFocused();
+		await expect(page.locator('#c-announcer')).toHaveText('Subscribed');
+	});
+
 	test('someone who has moved on keeps the focus', async({ page }) => {
 		await board(page, PAGE);
 		await press(page, 'subscribe');

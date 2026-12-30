@@ -16,8 +16,8 @@
 			<span id="webpush_label">Enable web push notifications</span>
 			<span class="c-webpush-on hidden items-center">Subscribed</span>
 			<button type="button" id="test_webpush" class="c-text-action inline-flex hidden">Send a test</button>
-			<input id="subscribe_webpush" type="submit" name="subscribe_webpush" value="Subscribe" class="button c-button-primary">
-			<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" value="Unsubscribe" class="button c-button-secondary hidden">
+			<input id="subscribe_webpush" type="submit" name="subscribe_webpush" data-webpush-action="subscribe" value="Subscribe" class="button c-button-primary">
+			<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" data-webpush-action="unsubscribe" value="Unsubscribe" class="button c-button-secondary hidden">
 			<button type="button" id="resubscribe_webpush" class="c-button-primary hidden">Subscribe again</button>
 		</fieldset>
 		<input type="checkbox" name="notification.type.post" id="other" class="c-check">

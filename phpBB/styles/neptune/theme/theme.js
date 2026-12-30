@@ -1750,25 +1750,38 @@ document.addEventListener('DOMContentLoaded', () => {
 	// Web push bar in the notifications dropdown: it only offers subscribing, so it hides once
 	// webpush.js hides the subscribe button. Unsubscribing is in the UCP.
 	const webpushBar = document.querySelector('.webpush-subscribe');
-	const subscribeButton = document.getElementById('subscribe_webpush');
+	const barSubscribeButton = document.getElementById('subscribe_webpush_dropdown');
 
-	if (webpushBar && subscribeButton) {
+	if (webpushBar && barSubscribeButton) {
+		const bell = document.querySelector('[aria-controls="notification-menu"]');
+		let pressed = false;
+		barSubscribeButton.addEventListener('click', () => {
+			pressed = true;
+		});
+
 		const syncWebpushBar = () => {
-			const subscribed = subscribeButton.classList.contains('hidden');
-			const hadFocus = webpushBar.contains(document.activeElement);
+			const subscribed = barSubscribeButton.classList.contains('hidden');
+			const active = document.activeElement;
+			const hadFocus = webpushBar.contains(active) || (pressed && (!active || active === document.body || active === bell));
 			webpushBar.classList.toggle('hidden', subscribed);
 			// Subscribing hides the bar under the keyboard user's focus: put focus back on the bell
 			// and say it worked (the unsubscribe switch's name is core's "Subscribed").
 			if (subscribed && hadFocus) {
-				document.querySelector('[aria-controls="notification-menu"]')?.focus();
-				announce(document.getElementById('unsubscribe_webpush')?.getAttribute('aria-label') || '');
+				bell?.focus();
+				announce(document.getElementById('unsubscribe_webpush_dropdown')?.getAttribute('aria-label') || '');
+			}
+			if (subscribed) {
+				pressed = false;
 			}
 		};
 
-		new MutationObserver(syncWebpushBar).observe(subscribeButton, {
+		new MutationObserver(syncWebpushBar).observe(barSubscribeButton, {
 			attributes: true,
 			attributeFilter: ['class'],
 		});
+		// webpush.js disables the switch while it subscribes. After the observer above, which needs
+		// to see where the focus was.
+		keepFocus(barSubscribeButton, [bell]);
 
 		syncWebpushBar();
 	}
@@ -1777,6 +1790,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	// buttons once the request finishes, which hides the button the keyboard user just pressed,
 	// and focus falls to <body>. Move focus to the button now shown and announce the new state.
 	const ucpWebpush = document.querySelector('.c-webpush');
+	const subscribeButton = document.getElementById('subscribe_webpush');
 	const unsubscribeButton = document.getElementById('unsubscribe_webpush');
 
 	if (ucpWebpush && subscribeButton && unsubscribeButton) {
@@ -1792,7 +1806,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				return;
 			}
 			const active = document.activeElement;
-			if (active === pressed || active === document.body || !active) {
+			if (active === pressed || active === ucpWebpush || active === document.body || !active) {
 				const shown = pressed === subscribeButton ? unsubscribeButton : subscribeButton;
 				shown.focus();
 				// After subscribing, announce the "Subscribed" chip. After unsubscribing, focus on
@@ -1820,10 +1834,11 @@ document.addEventListener('DOMContentLoaded', () => {
 			});
 		});
 
-		// The test button is disabled while it sends and during its cooldown, and the "Subscribe
-		// again" button hides itself once that worked (webpush.js). Park focus on the next useful
-		// control, or the fieldset, until the button is back.
+		// The Subscribe button is disabled while it works, the test button while it sends and during
+		// its cooldown, and the "Subscribe again" button hides itself once that worked (webpush.js).
+		// Park focus on the next useful control, or the fieldset, until the button is back.
 		const testButton = document.getElementById('test_webpush');
+		keepFocus(subscribeButton, [ucpWebpush]);
 		keepFocus(testButton, [ucpWebpush]);
 		keepFocus(document.getElementById('resubscribe_webpush'), [testButton, ucpWebpush]);
 	}

@@ -260,8 +260,35 @@ test.describe('web push in the notifications', () => {
 	test('subscribing hides the bar, says so and goes back to the bell', async({ page }) => {
 		await board(page, PAGE);
 		await button(page, 'notification-button').click();
-		await button(page, 'subscribe_webpush').focus();
-		await toggle(page, 'subscribe_webpush', true);
+		await button(page, 'subscribe_webpush_dropdown').focus();
+		await toggle(page, 'subscribe_webpush_dropdown', true);
+		await expect(page.locator('.webpush-subscribe')).toBeHidden();
+		await expect(button(page, 'notification-button')).toBeFocused();
+		await expect(page.locator('#c-announcer')).toHaveText('Subscribed');
+	});
+
+	test('the focus waits on the bell while the switch is disabled', async({ page }) => {
+		await board(page, PAGE);
+		const subscribe = button(page, 'subscribe_webpush_dropdown');
+		const disable = disabled => subscribe.evaluate((element, value) => {
+			element.disabled = value;
+		}, disabled);
+
+		// Turned down: back to the switch
+		await button(page, 'notification-button').click();
+		await subscribe.focus();
+		await page.keyboard.press('Enter');
+		await disable(true);
+		await expect(button(page, 'notification-button')).toBeFocused();
+		await disable(false);
+		await expect(subscribe).toBeFocused();
+
+		// Subscribed
+		await page.keyboard.press('Enter');
+		await disable(true);
+		await expect(button(page, 'notification-button')).toBeFocused();
+		await toggle(page, 'subscribe_webpush_dropdown', true);
+		await disable(false);
 		await expect(page.locator('.webpush-subscribe')).toBeHidden();
 		await expect(button(page, 'notification-button')).toBeFocused();
 		await expect(page.locator('#c-announcer')).toHaveText('Subscribed');
@@ -275,7 +302,7 @@ test.describe('web push in the notifications', () => {
 		await button(page, 'notification-button').click();
 		await expect(page.locator('.webpush-subscribe')).toBeHidden();
 		await expect(button(page, 'notification-button')).toHaveAttribute('aria-expanded', 'true');
-		await toggle(page, 'subscribe_webpush', false);
+		await toggle(page, 'subscribe_webpush_dropdown', false);
 		await expect(page.locator('.webpush-subscribe')).toBeVisible();
 	});
 });
