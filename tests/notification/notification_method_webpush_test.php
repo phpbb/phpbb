@@ -709,6 +709,36 @@ class notification_method_webpush_test extends phpbb_tests_notification_base
 		$this->assertEmpty($admin_logs, 'Expected no admin log entry for a permanently-removed subscription');
 	}
 
+	public function test_send_test(): void
+	{
+		$subscription = $this->create_subscription_for_user(2);
+		$row = $this->get_all_subscriptions()[0];
+
+		$this->assertSame('sent', $this->notification_method_webpush->send_test($row, json_encode(['test' => true])));
+		$this->assertCount(1, $this->get_messages_for_subscription($subscription['clientHash']));
+		$this->assertEquals(1, $this->get_subscription_count());
+	}
+
+	public function test_send_test_expired(): void
+	{
+		$subscription = $this->create_subscription_for_user(2);
+		$row = $this->get_all_subscriptions()[0];
+		$this->expire_subscription($subscription['clientHash']);
+
+		$this->assertSame('expired', $this->notification_method_webpush->send_test($row, json_encode(['test' => true])));
+		$this->assertEquals(0, $this->get_subscription_count());
+	}
+
+	public function test_send_test_invalid_vapid_keys(): void
+	{
+		$this->create_subscription_for_user(2);
+		$row = $this->get_all_subscriptions()[0];
+		$this->config['webpush_vapid_private'] = substr(self::VAPID_KEYS['privateKey'], 0, 30);
+
+		$this->assertSame('failed', $this->notification_method_webpush->send_test($row, json_encode(['test' => true])));
+		$this->assertEquals(1, $this->get_subscription_count());
+	}
+
 	public function test_get_type(): void
 	{
 		$this->assertEquals('notification.method.webpush', $this->notification_method_webpush->get_type());

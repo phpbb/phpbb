@@ -379,12 +379,6 @@ class webpush extends base implements extended_method_interface
 				],
 			]), $payload);
 		}
-		catch (\ErrorException $exception)
-		{
-			// Subscription data is invalid and can never be used
-			$this->remove_subscriptions([(int) $subscription['subscription_id']]);
-			return 'expired';
-		}
 		catch (\Exception $exception)
 		{
 			$this->log->add('critical', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, [$exception->getMessage()]);
