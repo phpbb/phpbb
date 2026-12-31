@@ -185,7 +185,7 @@ $lang = array_merge($lang, array(
 	'EXTENSIONS_INVALID_REPOSITORY'	=> '“%s” is not a valid secure Composer repository URL. Repository URLs must use HTTPS and must not contain credentials.',
 
 	'EXTENSIONS_CATALOG_NOT_AVAILABLE'	=> 'The extensions catalog is not available',
-	'EXTENSIONS_COMPOSER_NOT_WRITABLE'	=> 'In order to use the catalog, the following files and directories must be writable: ext/ vendor-ext/ store/ composer-ext.json and composer-ext.lock',
+	'EXTENSIONS_COMPOSER_NOT_WRITABLE'	=> 'In order to use the catalog, the following files and directories must be writable: ext/ vendor-ext/ store/ store/composer-operation.lock (if it exists) composer-ext.json and composer-ext.lock',
 	'COMPOSER_OPERATION_LOCK_FAILED'		=> 'The Composer operation could not obtain an exclusive lock. Check that the store directory is writable and try again.',
 	'COMPOSER_OPERATION_IN_PROGRESS'		=> 'Another Composer operation is already in progress. Wait for it to finish and try again.',
 	'COMPOSER_CANNOT_INSTALL'				=> 'Composer could not complete the requested package changes.',
