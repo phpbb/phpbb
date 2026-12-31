@@ -322,9 +322,9 @@ class acp_bots
 
 								if ($current_group && $current_group['group_name'] !== $bot_group_name)
 								{
-									$sql = 'SELECT group_id FROM ' . GROUPS_TABLE . "
-										WHERE group_name = '" . $db->sql_escape($bot_group_name) . "'
-											AND group_type = " . GROUP_SPECIAL;
+									$sql = 'SELECT group_id, group_colour FROM ' . GROUPS_TABLE . "
+											WHERE group_name = '" . $db->sql_escape($bot_group_name) . "'
+												AND group_type = " . GROUP_SPECIAL;
 									$result = $db->sql_query($sql);
 									$new_group = $db->sql_fetchrow($result);
 									$db->sql_freeresult($result);
@@ -332,14 +332,17 @@ class acp_bots
 									if ($new_group)
 									{
 										$sql = 'UPDATE ' . USER_GROUP_TABLE . ' SET ' . $db->sql_build_array('UPDATE', [
-												'group_id' => (int) $new_group['group_id']]
-											) . " WHERE user_id = " . (int) $row['user_id'] . "
-												AND group_id = " . (int) $current_group['group_id'];
+													'group_id' => (int) $new_group['group_id']
+												]) . '
+												WHERE user_id = ' . (int) $row['user_id'] . '
+													AND group_id = ' . (int) $current_group['group_id'];
 										$db->sql_query($sql);
 
 										$sql = 'UPDATE ' . USERS_TABLE . ' SET ' . $db->sql_build_array('UPDATE', [
-												'group_id' => (int) $new_group['group_id']]
-											) . ' WHERE user_id = ' . (int) $row['user_id'];
+													'group_id'		=> (int) $new_group['group_id'],
+													'user_colour'	=> (string) $new_group['group_colour'],
+												]) . '
+												WHERE user_id = ' . (int) $row['user_id'];
 										$db->sql_query($sql);
 									}
 								}
