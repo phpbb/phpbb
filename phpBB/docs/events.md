@@ -28,6 +28,12 @@ acp_bbcodes_edit_fieldsets_after
 * Since: 3.1.0-a3
 * Purpose: Add settings to BBCode add/edit form
 
+acp_bots_list_before
+===
+* Location: adm/style/acp_bots.html
+* Since: 3.3.21-RC1
+* Purpose: Add content before the list of bots, inside the list form
+
 acp_email_find_username_append
 ===
 * Location: adm/style/acp_email.html

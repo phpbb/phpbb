@@ -71,6 +71,8 @@
 
 	<form id="acp_bots" method="post" action="{U_ACTION}">
 
+	{% EVENT acp_bots_list_before %}
+
 	{% if pagination %}
 	<div class="pagination top-pagination">
 		{% include 'pagination.html' %}
