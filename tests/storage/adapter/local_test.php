@@ -69,4 +69,25 @@ class phpbb_storage_adapter_local_test extends phpbb_local_test_case
 		unlink($this->path . 'file.txt');
 		unlink($this->path . 'file2.txt');
 	}
+
+	public function test_configure_non_existent_path(): void
+	{
+		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_PATH_NOT_EXISTS');
+		$this->adapter->configure(['path' => 'non_existent_directory_12345']);
+	}
+
+	public function test_configure_empty_path(): void
+	{
+		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_PATH_NOT_SET');
+		$this->adapter->configure(['path' => '']);
+	}
+
+	public function test_configure_missing_path(): void
+	{
+		$this->expectException(\phpbb\storage\exception\storage_exception::class);
+		$this->expectExceptionMessage('STORAGE_PATH_NOT_SET');
+		$this->adapter->configure([]);
+	}
 }
