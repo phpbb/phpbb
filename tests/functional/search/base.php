@@ -690,11 +690,10 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->assertTrue($posts_indexed > 0);
 	}
 
-	protected function delete_search_index($backend = null)
+	protected function delete_search_index()
 	{
 		$this->add_lang('acp/search');
-		$search_type = $backend ?? $this->search_backend;
-		$backend_id = '#acp_search_index_' . $search_type;
+		$backend_id = '#acp_search_index_' . $this->search_backend;
 
 		$crawler = self::request('GET', 'adm/index.php?i=acp_search&mode=index&sid=' . $this->sid);
 		$backend_form = $crawler->filter($backend_id);
@@ -709,7 +708,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$form_values = $form->getValues();
 		$form_values = array_merge($form_values,
 			[
-				'search_type'	=> $search_type,
+				'search_type'	=> $this->search_backend,
 				'action'		=> 'delete',
 			]
 		);
@@ -734,7 +733,7 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 
 		// Ensure search index has been actually removed
 		$crawler = self::request('GET', 'adm/index.php?i=acp_search&mode=index&sid=' . $this->sid);
-		$posts_indexed = (int) $crawler->filter('#acp_search_index_' . $search_type . ' td')->reduce(
+		$posts_indexed = (int) $crawler->filter('#acp_search_index_' . $this->search_backend . ' td')->reduce(
 			function ($node, $i) {
 				// Find the value of total posts indexed
 				return (strpos($node->text(), $this->lang('FULLTEXT_MYSQL_TOTAL_POSTS')) !== false  || strpos($node->text(), $this->lang('TOTAL_WORDS')) !== false);
