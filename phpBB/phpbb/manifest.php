@@ -61,7 +61,7 @@ class manifest
 
 		$manifest = [
 			'name'			=> $sitename,
-			'short_name'	=> $sitename_short ?: utf8_substr($sitename, 0, 12),
+			'short_name'	=> $sitename_short ?: mb_substr($sitename, 0, 12, 'UTF-8'),
 			'display'		=> 'standalone',
 			'orientation'	=> 'portrait',
 			'start_url'		=> $start_url,

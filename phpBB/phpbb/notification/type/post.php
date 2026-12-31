@@ -440,7 +440,7 @@ class post extends \phpbb\notification\type\base
 
 		// If the data is longer then 4000 characters, it would cause a SQL error.
 		// We don't add the username to the list if this is the case.
-		if (utf8_strlen($serialized_data) >= 4000)
+		if (mb_strlen($serialized_data, 'UTF-8') >= 4000)
 		{
 			return array();
 		}

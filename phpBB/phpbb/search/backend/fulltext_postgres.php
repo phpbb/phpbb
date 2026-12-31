@@ -102,14 +102,6 @@ class fulltext_postgres extends base implements search_backend_interface
 		$this->language = $language;
 
 		$this->word_length = array('min' => $this->config['fulltext_postgres_min_word_len'], 'max' => $this->config['fulltext_postgres_max_word_len']);
-
-		/**
-		 * Load the UTF tools
-		 */
-		if (!function_exists('utf8_strlen'))
-		{
-			include($phpbb_root_path . 'includes/utf/utf_tools.' . $phpEx);
-		}
 	}
 
 	/**
@@ -192,7 +184,7 @@ class fulltext_postgres extends base implements search_backend_interface
 			$clean_word = preg_replace('#^[+\-|"]#', '', $word);
 
 			// check word length
-			$clean_len = utf8_strlen(str_replace('*', '', $clean_word));
+			$clean_len = mb_strlen(str_replace('*', '', $clean_word), 'UTF-8');
 			if (($clean_len < $this->config['fulltext_postgres_min_word_len']) || ($clean_len > $this->config['fulltext_postgres_max_word_len']))
 			{
 				$this->common_words[] = $word;
@@ -244,7 +236,7 @@ class fulltext_postgres extends base implements search_backend_interface
 		}
 
 		$this->tsearch_query = substr($this->tsearch_query, 1);
-		$this->search_query = utf8_htmlspecialchars($this->search_query);
+		$this->search_query = htmlspecialchars($this->search_query, ENT_COMPAT, 'UTF-8');
 
 		if ($this->search_query)
 		{
@@ -1071,7 +1063,7 @@ class fulltext_postgres extends base implements search_backend_interface
 		for ($i = 0, $n = count($text); $i < $n; $i++)
 		{
 			$text[$i] = trim($text[$i]);
-			if (utf8_strlen($text[$i]) < $this->config['fulltext_postgres_min_word_len'] || utf8_strlen($text[$i]) > $this->config['fulltext_postgres_max_word_len'])
+			if (mb_strlen($text[$i], 'UTF-8') < $this->config['fulltext_postgres_min_word_len'] || mb_strlen($text[$i], 'UTF-8') > $this->config['fulltext_postgres_max_word_len'])
 			{
 				unset($text[$i]);
 			}

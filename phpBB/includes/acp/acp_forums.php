@@ -959,12 +959,12 @@ class acp_forums
 			$errors[] = $user->lang('FORUM_NAME_EMOJI', $character_list);
 		}
 
-		if (utf8_strlen($forum_data_ary['forum_desc']) > 4000)
+		if (mb_strlen($forum_data_ary['forum_desc'], 'UTF-8') > 4000)
 		{
 			$errors[] = $user->lang['FORUM_DESC_TOO_LONG'];
 		}
 
-		if (utf8_strlen($forum_data_ary['forum_rules']) > 4000)
+		if (mb_strlen($forum_data_ary['forum_rules'], 'UTF-8') > 4000)
 		{
 			$errors[] = $user->lang['FORUM_RULES_TOO_LONG'];
 		}

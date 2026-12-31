@@ -664,7 +664,7 @@ class acp_icons
 
 							// Skip if url, emotion, or code exceeds column limit for smilies or are not defined
 							if ($mode == 'smilies' &&
-								(strlen($img) > 50 || utf8_strlen($emotion) > 255 || utf8_strlen($code) > 50))
+								(strlen($img) > 50 || mb_strlen($emotion, 'UTF-8') > 255 || mb_strlen($code, 'UTF-8') > 50))
 							{
 								continue;
 							}

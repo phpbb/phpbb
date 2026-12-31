@@ -1147,7 +1147,7 @@ function restore_config($schema)
 			// Most are...
 			if (is_string($config_value))
 			{
-				$config_value = truncate_string(utf8_htmlspecialchars($config_value), 255, 255, false);
+				$config_value = truncate_string(htmlspecialchars($config_value, ENT_COMPAT, 'UTF-8'), 255, 255, false);
 			}
 
 			$config->set($config_name, $config_value);

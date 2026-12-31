@@ -105,14 +105,11 @@ class md5_phpbb2 extends base
 
 		if ($password == $password_new_format)
 		{
-			if (!function_exists('utf8_to_cp1252'))
-			{
-				include($this->phpbb_root_path . 'includes/utf/data/recode_basic.' . $this->php_ext);
-			}
+			$password_cp1252 = mb_convert_encoding($password_old_format, 'Windows-1252', 'UTF-8');
 
-			if ($this->helper->string_compare(md5($password_old_format), $hash) || $this->helper->string_compare(md5(\utf8_to_cp1252($password_old_format)), $hash)
+			if ($this->helper->string_compare(md5($password_old_format), $hash) || $this->helper->string_compare(md5($password_cp1252), $hash)
 				|| $this->salted_md5->check(md5($password_old_format), $hash) === true
-				|| $this->salted_md5->check(md5(\utf8_to_cp1252($password_old_format)), $hash) === true)
+				|| $this->salted_md5->check(md5($password_cp1252), $hash) === true)
 			{
 				return true;
 			}

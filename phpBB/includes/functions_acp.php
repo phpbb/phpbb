@@ -588,7 +588,7 @@ function validate_config_vars($config_vars, &$cfg_array, &$error)
 			// no break here
 
 			case 'string':
-				$length = utf8_strlen($cfg_array[$config_name]);
+				$length = mb_strlen($cfg_array[$config_name], 'UTF-8');
 
 				// the column is a VARCHAR
 				$validator[$max] = (isset($validator[$max])) ? min(255, $validator[$max]) : 255;
@@ -811,7 +811,7 @@ function validate_range($value_ary, &$error)
 		{
 			case 'string' :
 				$max = (isset($column[1])) ? min($column[1],$type['max']) : $type['max'];
-				if (utf8_strlen($value['value']) > $max)
+				if (mb_strlen($value['value'], 'UTF-8') > $max)
 				{
 					$error[] = sprintf($user->lang['SETTING_TOO_LONG'], $user->lang[$value['lang']], $max);
 				}

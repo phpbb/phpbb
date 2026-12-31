@@ -184,7 +184,7 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 	}
 	else if ($author)
 	{
-		if ((strpos($author, '*') !== false) && (utf8_strlen(str_replace(array('*', '%'), '', $author)) < $config['min_search_author_chars']))
+		if ((strpos($author, '*') !== false) && (mb_strlen(str_replace(array('*', '%'), '', $author), 'UTF-8') < $config['min_search_author_chars']))
 		{
 			trigger_error($user->lang('TOO_FEW_AUTHOR_CHARS', (int) $config['min_search_author_chars']));
 		}
@@ -1038,7 +1038,7 @@ if ($keywords || $author || $author_id || $search_id || $submit)
 					strip_bbcode($text_only_message, $row['bbcode_uid']);
 				}
 
-				if ($return_chars === 0 || utf8_strlen($text_only_message) < ($return_chars + 3))
+				if ($return_chars === 0 || mb_strlen($text_only_message, 'UTF-8') < ($return_chars + 3))
 				{
 					$row['display_text_only'] = false;
 

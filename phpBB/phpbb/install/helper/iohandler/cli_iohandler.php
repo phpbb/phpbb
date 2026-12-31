@@ -68,10 +68,31 @@ class cli_iohandler extends iohandler_base
 
 		if ($multibyte)
 		{
-			return utf8_normalize_nfc($result);
+			return $this->normalize_nfc($result);
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Recursively normalize a string or array of strings to Unicode NFC.
+	 *
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	private function normalize_nfc($value)
+	{
+		if (empty($value))
+		{
+			return $value;
+		}
+
+		if (is_array($value))
+		{
+			return array_map([$this, 'normalize_nfc'], $value);
+		}
+
+		return \Normalizer::isNormalized($value) ? $value : (string) \Normalizer::normalize($value);
 	}
 
 	/**
