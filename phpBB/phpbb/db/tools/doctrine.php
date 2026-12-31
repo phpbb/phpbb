@@ -61,7 +61,7 @@ class doctrine implements tools_interface
 	/**
 	 * @var string
 	 */
-	private $table_prefix;
+	private $table_prefix = '';
 
 	/**
 	 * Database tools constructors.
@@ -113,7 +113,7 @@ class doctrine implements tools_interface
 	 */
 	public function set_table_prefix($table_prefix): void
 	{
-		$this->table_prefix = $table_prefix;
+		$this->table_prefix = (string) $table_prefix;
 	}
 
 	/**

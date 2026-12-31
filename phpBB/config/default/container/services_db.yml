@@ -21,6 +21,8 @@ services:
         factory: ['@dbal.tools.factory', get]
         arguments:
             - '@dbal.conn.doctrine'
+        calls:
+            - [set_table_prefix, ['%core.table_prefix%']]
 
 # ----- DB Extractor -----
     dbal.extractor.factory:

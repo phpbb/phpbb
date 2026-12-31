@@ -248,29 +248,59 @@ class fulltext_sphinx implements search_backend_interface
 	 */
 	public function split_keywords(string &$keywords, string $terms): bool
 	{
-		// Keep quotes and new lines
-		$keywords = str_replace(['&quot;', "\n"], ['"', ' '], trim($keywords));
+		$this->search_query = '';
+
+		// Keep quotes and normalize whitespace
+		$keywords = trim((string) preg_replace("#[\r\n\t]+#", ' ', $keywords));
+		$search_query = str_replace('&quot;', '"', $keywords);
 
 		if ($terms == 'all')
 		{
 			// Replaces verbal operators OR and NOT with special characters | and -, unless appearing within quotation marks
-			$match		= ['#\sor\s(?=([^"]*"[^"]*")*[^"]*$)#i', '#\snot\s(?=([^"]*"[^"]*")*[^"]*$)#i'];
-			$replace	= [' | ', ' -'];
+			$match = [
+				'#"[^"]*"(*SKIP)(*FAIL)|(?<=\s)or(?=\s)#iu',
+				'#"[^"]*"(*SKIP)(*FAIL)|(?<=\s)not\s+#iu',
+			];
+			$replace = ['|', '-'];
 
-			$keywords = preg_replace($match, $replace, $keywords);
+			$search_query = (string) preg_replace($match, $replace, $search_query);
+			$keywords = str_replace('"', '&quot;', $search_query);
+
+			// Strip invalid standalone or dangling operators outside quotation marks
+			do
+			{
+				$prev_query = $search_query;
+				$search_query = (string) preg_replace(
+					[
+						'#"[^"]*"(*SKIP)(*FAIL)|(?<=^|[\s(|])\+(?=[\s+|)]|$)#u',
+						'#"[^"]*"(*SKIP)(*FAIL)|-(?=[\s\-|)]|$)#u',
+						'#"[^"]*"(*SKIP)(*FAIL)|\|(?:\s*\|)+#u',
+						'#"[^"]*"(*SKIP)(*FAIL)|(?<=^|\()\s*\|+\s*|\s*\|+\s*(?=$|\))#u',
+						'#"[^"]*"(*SKIP)(*FAIL)|\(\s*\)#u',
+					],
+					['', '', '|', '', ''],
+					$search_query
+				);
+			}
+			while ($search_query !== $prev_query);
+
 			$this->sphinx->SetMatchMode(SPH_MATCH_EXTENDED);
 		}
 		else
 		{
-			$match = ['\\', '(',')', '|', '!', '@', '~', '/', '^', '$', '=', '&amp;', '&lt;', '&gt;'];
+			$match = ['\\', '(', ')', '|', '!', '@', '~', '/', '^', '$', '=', '&amp;', '&lt;', '&gt;'];
 
-			$keywords = str_replace($match, ' ', $keywords);
+			$search_query = str_replace($match, ' ', $search_query);
+			$keywords = str_replace('"', '&quot;', $search_query);
+			$search_query = (string) preg_replace('#(?<=^|\s)[+\-]+#u', '', $search_query);
 			$this->sphinx->SetMatchMode(SPH_MATCH_ANY);
 		}
 
-		if (strlen($keywords) > 0)
+		$search_query = trim((string) preg_replace('#"[^"]*"(*SKIP)(*FAIL)|\s{2,}#u', ' ', $search_query));
+
+		if ($search_query !== '' && preg_match('/[\p{L}\p{N}#$%&@*]/u', html_entity_decode($search_query, ENT_COMPAT, 'UTF-8')))
 		{
-			$this->search_query = str_replace('"', '&quot;', $keywords);
+			$this->search_query = str_replace('"', '&quot;', $search_query);
 			return true;
 		}
 
