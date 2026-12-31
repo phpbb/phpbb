@@ -402,7 +402,7 @@ class installer
 	{
 		try
 		{
-			$this->generate_ext_json_file($this->do_get_installed_packages(explode(',', self::PHPBB_TYPES)));
+			$this->generate_ext_json_file($this->do_get_installed_packages(explode(',', self::PHPBB_TYPES)), null, true);
 
 			$io = new NullIO();
 			$composer = $this->get_composer($this->get_composer_ext_json_filename());
