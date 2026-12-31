@@ -11,6 +11,8 @@
 *
 */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 require_once __DIR__ . '/submit_post_base.php';
 
 class phpbb_notification_submit_post_type_quote_test extends phpbb_notification_submit_post_base
@@ -118,10 +120,8 @@ class phpbb_notification_submit_post_type_quote_test extends phpbb_notification_
 		);
 	}
 
-	public function edit_with_unchanged_message_data()
+	public static function edit_with_unchanged_message_data()
 	{
-		$parser = $this->get_test_case_helpers()->set_s9e_services(new phpbb_mock_container_builder())->get('text_formatter.parser');
-
 		$message = implode(' ', [
 			'[quote="test"]test should be notified[/quote]',
 			'[quote="unauthorized"]unauthorized to read, should not receive a notification[/quote]',
@@ -131,15 +131,18 @@ class phpbb_notification_submit_post_type_quote_test extends phpbb_notification_
 		]);
 
 		return [
-			[$message, $parser->parse($message)],
+			[$message],
 		];
 	}
 
-	/**
-	* @dataProvider edit_with_unchanged_message_data
-	*/
-	public function test_edit_with_unchanged_message($message, $parsed_message)
+	#[DataProvider('edit_with_unchanged_message_data')]
+	public function test_edit_with_unchanged_message($message)
 	{
+		global $phpbb_container;
+
+		$parser = $this->get_test_case_helpers()->set_s9e_services($phpbb_container)->get('text_formatter.parser');
+		$parsed_message = $parser->parse($message);
+
 		$sql = 'UPDATE ' . POSTS_TABLE . "
 			SET post_text = '" . $this->db->sql_escape($parsed_message) . "'
 			WHERE post_id = 1";
