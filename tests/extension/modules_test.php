@@ -190,26 +190,49 @@ class phpbb_extension_modules_test extends phpbb_test_case
 	#[DataProvider('module_auth_test_data')]
 	public function test_modules_auth($module_auth, $expected)
 	{
-		global $phpbb_extension_manager, $phpbb_dispatcher;
+		global $phpbb_container, $phpbb_extension_manager, $phpbb_dispatcher;
 
-		$phpbb_extension_manager = $this->extension_manager = new phpbb_mock_extension_manager(
-			__DIR__ . '/',
-			array(
-				'vendor2/foo' => array(
-					'ext_name' => 'vendor2/foo',
-					'ext_active' => '1',
-					'ext_path' => 'ext/vendor2/foo/',
-				),
-				'vendor3/bar' => array(
-					'ext_name' => 'vendor3/bar',
-					'ext_active' => '0',
-					'ext_path' => 'ext/vendor3/bar/',
-				),
-			)
-		);
+		$previous_container = $phpbb_container ?? null;
+		$previous_ext_manager = $phpbb_extension_manager ?? null;
+		$previous_dispatcher = $phpbb_dispatcher ?? null;
 
-		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+		try
+		{
+			$phpbb_extension_manager = $this->extension_manager = new phpbb_mock_extension_manager(
+				__DIR__ . '/',
+				array(
+					'vendor2/foo' => array(
+						'ext_name' => 'vendor2/foo',
+						'ext_active' => '1',
+						'ext_path' => 'ext/vendor2/foo/',
+					),
+					'vendor3/bar' => array(
+						'ext_name' => 'vendor3/bar',
+						'ext_active' => '0',
+						'ext_path' => 'ext/vendor3/bar/',
+					),
+				)
+			);
 
-		$this->assertEquals($expected, p_master::module_auth($module_auth, 0));
+			$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+
+			$phpbb_container = new phpbb_mock_container_builder();
+			$phpbb_container->set('module.auth', new \phpbb\module\auth(
+				$this->createMock(\phpbb\auth\auth::class),
+				new \phpbb\config\config([]),
+				$phpbb_container,
+				$this->createMock(\phpbb\request\request_interface::class),
+				$phpbb_extension_manager,
+				$phpbb_dispatcher
+			));
+
+			$this->assertEquals($expected, p_master::module_auth($module_auth, 0));
+		}
+		finally
+		{
+			$phpbb_container = $previous_container;
+			$phpbb_extension_manager = $previous_ext_manager;
+			$phpbb_dispatcher = $previous_dispatcher;
+		}
 	}
 }
