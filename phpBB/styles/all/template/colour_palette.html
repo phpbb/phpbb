@@ -1,0 +1,19 @@
+{# Keep the colours in sync with the colourPaletteColors array in
+   phpBB/assets/javascript/core.js. #}
+{% set colour_palette_colours = [
+	'ef4444', 'f97316', 'f59e0b', '84cc16', '22c55e', '14b8a6', '06b6d4', '3b82f6', '8b5cf6', 'ec4899',
+	'dc2626', 'ea580c', 'd97706', '65a30d', '16a34a', '0d9488', '0891b2', '2563eb', '7c3aed', 'db2777',
+	'b91c1c', 'c2410c', 'b45309', '4d7c0f', '15803d', '0f766e', '0e7490', '1d4ed8', '6d28d9', 'be185d',
+	'991b1b', '9a3412', '92400e', '3f6212', '166534', '115e59', '155e75', '1e40af', '5b21b6', '9d174d',
+	'ffffff', 'd1d5db', '6b7280', '374151', '111827'
+] %}
+{% set colour_palette_custom_id = colour_palette_custom_id|default('colour_palette_custom') %}
+<div class="colour-palette-grid" role="group" aria-label="{{ colour_palette_label|default(lang('FONT_COLOR')) }}">
+	{% for colour in colour_palette_colours %}
+		<button type="button" class="colour-palette-swatch" title="#{{ colour }}" aria-label="#{{ colour }}" data-color="{{ colour }}" style="background-color: #{{ colour }}"></button>
+	{% endfor %}
+</div>
+<p class="colour-palette-custom">
+	<label for="{{ colour_palette_custom_id }}">{{ colour_palette_custom_label|default(lang('COLOUR_CUSTOM') ~ lang('COLON')) }}</label>
+	<input type="color" id="{{ colour_palette_custom_id }}" value="#{{ colour_palette_current|default('6b7280') }}" />
+</p>
