@@ -2218,6 +2218,13 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		return false;
 	}
 
+	// A submitted confirm token was not accepted. Only a genuine but expired token may lead to a new confirm box,
+	// anything else is cancelled.
+	if ($submitted_token !== '' && !$token_expired)
+	{
+		return false;
+	}
+
 	$creation_time = time();
 	$confirm_key = gen_rand_string(32);
 	$confirm_token = $create_confirm_hmac($creation_time, $confirm_key);
@@ -2241,6 +2248,11 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 		$confirm_text = $language->is_set($title . '_CONFIRM') ? $language->lang($title . '_CONFIRM') : $title;
 	}
 
+	if ($submitted_token !== '')
+	{
+		$confirm_text = $language->lang('CONFIRM_EXPIRED', $confirm_text);
+	}
+
 	if (defined('IN_ADMIN') && isset($user->data['session_admin']) && $user->data['session_admin'])
 	{
 		adm_page_header($confirm_title);
@@ -2253,18 +2265,6 @@ function confirm_box($check, $title = '', $hidden = '', $html_body = 'confirm_bo
 	$template->set_filenames(array(
 		'body' => $html_body)
 	);
-
-	// A submitted confirm token was not accepted. Only a genuine but expired token may lead to a new confirm box,
-	// anything else is cancelled.
-	if ($submitted_token !== '')
-	{
-		if (!$token_expired)
-		{
-			return false;
-		}
-
-		$confirm_text = $language->lang('CONFIRM_EXPIRED', $confirm_text);
-	}
 
 	// re-add sid / transform & to &amp; for user->page (user->page is always using &)
 	$use_page = ($u_action) ? $u_action : str_replace('&', '&amp;', $user->page['page']);
