@@ -24,11 +24,8 @@ class acp_inactive
 	var $u_action;
 	var $tpl_name;
 	var $page_title;
-	var $p_master;
-
-	function __construct($p_master)
+	public function __construct()
 	{
-		$this->p_master = $p_master;
 	}
 
 	function main($id, $mode)

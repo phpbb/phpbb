@@ -74,7 +74,7 @@ class acp_search
 	/** @var string */
 	protected $php_ex;
 
-	public function __construct($p_master)
+	public function __construct()
 	{
 		global $config, $db, $phpbb_container, $language, $phpbb_log, $request, $template, $user, $phpbb_admin_path, $phpEx;
 

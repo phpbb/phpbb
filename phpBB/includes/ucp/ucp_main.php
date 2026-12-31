@@ -25,14 +25,13 @@ if (!defined('IN_PHPBB'))
 */
 class ucp_main
 {
-	var $p_master;
 	var $u_action;
 	var $page_title;
 	var $tpl_name;
+	var $pm_drafts = false;
 
-	function __construct($p_master)
+	public function __construct()
 	{
-		$this->p_master = $p_master;
 	}
 
 	function main($id, $mode)
@@ -568,7 +567,7 @@ class ucp_main
 
 			case 'drafts':
 
-				$pm_drafts = ($this->p_master->p_name == 'pm') ? true : false;
+				$pm_drafts = (bool) $this->pm_drafts;
 				$template->assign_var('S_SHOW_DRAFTS', true);
 
 				$user->add_lang('posting');
