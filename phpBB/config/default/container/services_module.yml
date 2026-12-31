@@ -26,3 +26,25 @@ services:
             - '%tables.modules%'
             - '%core.root_path%'
             - '%core.php_ext%'
+
+    module.repository:
+        class: phpbb\module\repository
+        arguments:
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '%tables.modules%'
+
+    module.resolver:
+        class: phpbb\module\resolver
+        arguments:
+            - '@auth'
+            - '@request'
+            - '@user'
+
+    module.tree_builder:
+        class: phpbb\module\tree_builder
+        arguments:
+            - '@module.auth'
+            - '@module.language_loader'
+            - '@language'
+            - '@event_dispatcher'
