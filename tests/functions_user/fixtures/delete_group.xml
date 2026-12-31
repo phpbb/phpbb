@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dataset>
+	<table name="phpbb_groups">
+		<column>group_id</column>
+		<column>group_name</column>
+		<column>group_type</column>
+		<column>group_desc</column>
+		<row>
+			<value>2</value>
+			<value>REGISTERED</value>
+			<value>3</value>
+			<value></value>
+		</row>
+		<row>
+			<value>5</value>
+			<value>Inactive</value>
+			<value>0</value>
+			<value></value>
+		</row>
+	</table>
+	<table name="phpbb_users">
+		<column>user_id</column>
+		<column>username</column>
+		<column>username_clean</column>
+		<column>group_id</column>
+		<column>user_permissions</column>
+		<column>user_sig</column>
+	</table>
+	<table name="phpbb_user_group">
+		<column>group_id</column>
+		<column>user_id</column>
+		<column>user_pending</column>
+	</table>
+	<table name="phpbb_log">
+		<column>log_id</column>
+	</table>
+</dataset>
