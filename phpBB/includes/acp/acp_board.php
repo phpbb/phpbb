@@ -871,7 +871,7 @@ class acp_board
 				$this->new_config[$config_key] = '';
 			}
 
-			$content = phpbb_build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars);
+			$content = phpbb_build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars, $this);
 
 			if (empty($content))
 			{
