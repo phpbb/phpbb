@@ -32,6 +32,7 @@ class p_master
 	var $p_parent;
 
 	var $module_cache;
+	var $module_parents = array();
 	var $p_left;
 	var $p_right;
 
@@ -84,244 +85,30 @@ class p_master
 	* $this->module_y_ary is created with indentation information for
 	* displaying the module list appropriately. Only modules for which
 	* the user has access rights are included in these lists.
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.repository and module.tree_builder services instead
 	*/
 	function list_modules($p_class)
 	{
-		global $db, $user, $cache;
-		global $phpbb_dispatcher;
+		global $phpbb_container;
 
-		// Sanitise for future path use, it's escaped as appropriate for queries
-		$this->p_class = str_replace(array('.', '/', '\\'), '', basename($p_class));
+		$repository = $phpbb_container->get('module.repository');
+		$this->p_class = $repository->sanitize_class((string) $p_class);
+		$this->module_cache = $repository->get_modules($this->p_class);
+		$this->module_parents = $this->module_cache['parents'] + $this->module_parents;
 
-		// Get cached modules
-		if (($this->module_cache = $cache->get('_modules_' . $this->p_class)) === false)
+		$rows = $phpbb_container->get('module.tree_builder')->build(
+			$this->p_class,
+			$this->module_cache,
+			(int) $this->acl_forum_id
+		);
+
+		foreach ($rows as $module_row)
 		{
-			// Get modules
-			$sql = 'SELECT *
-				FROM ' . MODULES_TABLE . "
-				WHERE module_class = '" . $db->sql_escape($this->p_class) . "'
-				ORDER BY left_id ASC";
-			$result = $db->sql_query($sql);
-
-			$rows = array();
-			while ($row = $db->sql_fetchrow($result))
-			{
-				$rows[$row['module_id']] = $row;
-			}
-			$db->sql_freeresult($result);
-
-			$this->module_cache = array();
-			foreach ($rows as $module_id => $row)
-			{
-				$this->module_cache['modules'][] = $row;
-				$this->module_cache['parents'][$row['module_id']] = $this->get_parents($row['parent_id'], $row['left_id'], $row['right_id'], $rows);
-			}
-			unset($rows);
-
-			$cache->put('_modules_' . $this->p_class, $this->module_cache);
-		}
-
-		if (empty($this->module_cache))
-		{
-			$this->module_cache = array('modules' => array(), 'parents' => array());
-		}
-
-		// We "could" build a true tree with this function - maybe mod authors want to use this...
-		// Functions for traversing and manipulating the tree are not available though
-		// We might re-structure the module system to use true trees in 4.0
-		// $tree = $this->build_tree($this->module_cache['modules'], $this->module_cache['parents']);
-
-		// Clean up module cache array to only let survive modules the user can access
-		$right_id = false;
-
-		$hide_categories = array();
-		foreach ($this->module_cache['modules'] as $key => $row)
-		{
-			// When the module has no mode (category) we check whether it has visible children
-			// before listing it as well.
-			if (!$row['module_mode'])
-			{
-				$hide_categories[(int) $row['module_id']] = $key;
-			}
-
-			// Not allowed to view module?
-			if (!$this->module_auth_self($row['module_auth']))
-			{
-				unset($this->module_cache['modules'][$key]);
-				continue;
-			}
-
-			// Category with no members, ignore
-			if (!$row['module_basename'] && ($row['left_id'] + 1 == $row['right_id']))
-			{
-				unset($this->module_cache['modules'][$key]);
-				continue;
-			}
-
-			// Skip branch
-			if ($right_id !== false)
-			{
-				if ($row['left_id'] < $right_id)
-				{
-					unset($this->module_cache['modules'][$key]);
-					continue;
-				}
-
-				$right_id = false;
-			}
-
-			// Not enabled?
-			if (!$row['module_enabled'])
-			{
-				// If category is disabled then disable every child too
-				unset($this->module_cache['modules'][$key]);
-				$right_id = $row['right_id'];
-				continue;
-			}
-
-			if ($row['module_mode'])
-			{
-				// The parent category has a visible child
-				// So remove it and all its parents from the hide array
-				unset($hide_categories[(int) $row['parent_id']]);
-				foreach ($this->module_cache['parents'][$row['module_id']] as $module_id => $row_id)
-				{
-					unset($hide_categories[$module_id]);
-				}
-			}
-		}
-
-		foreach ($hide_categories as $module_id => $row_id)
-		{
-			unset($this->module_cache['modules'][$row_id]);
-		}
-
-		// Re-index (this is needed, else we are not able to array_slice later)
-		$this->module_cache['modules'] = array_merge($this->module_cache['modules']);
-
-		// Include MOD _info files for populating language entries within the menus
-		$this->add_mod_info($this->p_class);
-
-		// Now build the module array, but exclude completely empty categories...
-		$right_id = false;
-		$names = array();
-
-		foreach ($this->module_cache['modules'] as $key => $row)
-		{
-			// Skip branch
-			if ($right_id !== false)
-			{
-				if ($row['left_id'] < $right_id)
-				{
-					continue;
-				}
-
-				$right_id = false;
-			}
-
-			// Category with no members on their way down (we have to check every level)
-			if (!$row['module_basename'])
-			{
-				$empty_category = true;
-
-				// We go through the branch and look for an activated module
-				foreach (array_slice($this->module_cache['modules'], $key + 1) as $temp_row)
-				{
-					if ($temp_row['left_id'] > $row['left_id'] && $temp_row['left_id'] < $row['right_id'])
-					{
-						// Module there
-						if ($temp_row['module_basename'] && $temp_row['module_enabled'])
-						{
-							$empty_category = false;
-							break;
-						}
-						continue;
-					}
-					break;
-				}
-
-				// Skip the branch
-				if ($empty_category)
-				{
-					$right_id = $row['right_id'];
-					continue;
-				}
-			}
-
-			$depth = count($this->module_cache['parents'][$row['module_id']]);
-
-			// We need to prefix the functions to not create a naming conflict
-
-			// Function for building 'url_extra'
-			$short_name = $this->get_short_name($row['module_basename']);
-
-			$url_func = 'phpbb_module_' . $short_name . '_url';
-			if (!function_exists($url_func))
-			{
-				$url_func = '_module_' . $short_name . '_url';
-			}
-
-			// Function for building the language name
-			$lang_func = 'phpbb_module_' . $short_name . '_lang';
-			if (!function_exists($lang_func))
-			{
-				$lang_func = '_module_' . $short_name . '_lang';
-			}
-
-			// Custom function for calling parameters on module init (for example assigning template variables)
-			$custom_func = 'phpbb_module_' . $short_name;
-			if (!function_exists($custom_func))
-			{
-				$custom_func = '_module_' . $short_name;
-			}
-
-			$names[$row['module_basename'] . '_' . $row['module_mode']][] = true;
-
-			$module_row = array(
-				'depth'		=> $depth,
-
-				'id'		=> (int) $row['module_id'],
-				'parent'	=> (int) $row['parent_id'],
-				'cat'		=> ($row['right_id'] > $row['left_id'] + 1) ? true : false,
-
-				'is_duplicate'	=> ($row['module_basename'] && count($names[$row['module_basename'] . '_' . $row['module_mode']]) > 1) ? true : false,
-
-				'name'		=> (string) $row['module_basename'],
-				'mode'		=> (string) $row['module_mode'],
-				'display'	=> (int) $row['module_display'],
-
-				'url_extra'	=> (function_exists($url_func)) ? $url_func($row['module_mode'], $row) : '',
-
-				'lang'		=> ($row['module_basename'] && function_exists($lang_func)) ? $lang_func($row['module_mode'], $row['module_langname']) : ((!empty($user->lang[$row['module_langname']])) ? $user->lang[$row['module_langname']] : $row['module_langname']),
-				'langname'	=> $row['module_langname'],
-
-				'left'		=> $row['left_id'],
-				'right'		=> $row['right_id'],
-			);
-
-			if (function_exists($custom_func))
-			{
-				$custom_func($row['module_mode'], $module_row);
-			}
-
-			/**
-			* This event allows to modify parameters for building modules list
-			*
-			* @event core.modify_module_row
-			* @var	string		url_func		Function for building 'url_extra'
-			* @var	string		lang_func		Function for building the language name
-			* @var	string		custom_func		Custom function for calling parameters on module init
-			* @var	array		row				Array holding the basic module data
-			* @var	array		module_row		Array holding the module display parameters
-			* @since 3.1.0-b3
-			*/
-			$vars = array('url_func', 'lang_func', 'custom_func', 'row', 'module_row');
-			extract($phpbb_dispatcher->trigger_event('core.modify_module_row', compact($vars)));
-
 			$this->module_ary[] = $module_row;
 		}
 
-		unset($this->module_cache['modules'], $names);
+		unset($this->module_cache['modules']);
 	}
 
 	/**
@@ -332,45 +119,19 @@ class p_master
 	* @param mixed $module_mode The module mode to check. If provided the mode will be checked in addition for presence.
 	*
 	* @return bool Returns true if module is loaded and accessible, else returns false
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.resolver service instead
 	*/
 	function loaded($module_basename, $module_mode = false)
 	{
-		if (!$this->is_full_class($module_basename))
-		{
-			$module_basename = $this->p_class . '_' . $module_basename;
-		}
+		global $phpbb_container;
 
-		if (empty($this->loaded_cache))
-		{
-			$this->loaded_cache = array();
-
-			foreach ($this->module_ary as $row)
-			{
-				if (!$row['name'])
-				{
-					continue;
-				}
-
-				if (!isset($this->loaded_cache[$row['name']]))
-				{
-					$this->loaded_cache[$row['name']] = array();
-				}
-
-				if (!$row['mode'])
-				{
-					continue;
-				}
-
-				$this->loaded_cache[$row['name']][$row['mode']] = true;
-			}
-		}
-
-		if ($module_mode === false)
-		{
-			return (isset($this->loaded_cache[$module_basename])) ? true : false;
-		}
-
-		return (!empty($this->loaded_cache[$module_basename][$module_mode])) ? true : false;
+		return $phpbb_container->get('module.resolver')->is_loaded(
+			(string) $this->p_class,
+			$this->module_ary,
+			(string) $module_basename,
+			$module_mode
+		);
 	}
 
 	/**
@@ -403,79 +164,42 @@ class p_master
 
 	/**
 	* Set active module
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.resolver service instead
 	*/
 	function set_active($id = false, $mode = false)
 	{
-		global $auth, $request, $user;
+		global $phpbb_container;
 
-		$icat = false;
 		$this->active_module = false;
+		$parents = !empty($this->module_parents)
+			? $this->module_parents
+			: ($this->module_cache['parents'] ?? array());
 
-		if ($request->variable('icat', ''))
+		$resolved = $phpbb_container->get('module.resolver')->resolve_active(
+			(string) $this->p_class,
+			$this->module_ary,
+			$parents,
+			$id,
+			$mode
+		);
+
+		if ($resolved === null)
 		{
-			$icat = $id;
-			$id = $request->variable('icat', '');
+			return;
 		}
 
-		// Restore the backslashes in class names
-		if (strpos($id, '-') !== false)
-		{
-			$id = str_replace('-', '\\', $id);
-		}
+		$item_ary = $resolved['module'];
 
-		if ($id && !is_numeric($id) && !$this->is_full_class($id))
-		{
-			$id = $this->p_class . '_' . $id;
-		}
-
-		// Fallback to acp main page for special test permission mode
-		if ($this->p_class === 'acp' && $user->data['user_perm_from'] && $auth->acl_get('a_switchperm'))
-		{
-			$id = '';
-			$mode = '';
-			$icat = false;
-		}
-
-		$category = false;
-		foreach ($this->module_ary as $row_id => $item_ary)
-		{
-			// If this is a module and it's selected, active
-			// If this is a category and the module is the first within it, active
-			// If this is a module and no mode selected, select first mode
-			// If no category or module selected, go active for first module in first category
-			if (
-				(($item_ary['name'] === $id || $item_ary['name'] === $this->p_class . '_' . $id || $item_ary['id'] === (int) $id) && (($item_ary['mode'] == $mode && !$item_ary['cat']) || ($icat && $item_ary['cat']))) ||
-				($item_ary['parent'] === $category && !$item_ary['cat'] && !$icat && $item_ary['display']) ||
-				(($item_ary['name'] === $id || $item_ary['name'] === $this->p_class . '_' . $id || $item_ary['id'] === (int) $id) && !$mode && !$item_ary['cat']) ||
-				(!$id && !$mode && !$item_ary['cat'] && $item_ary['display'])
-				)
-			{
-				if ($item_ary['cat'])
-				{
-					$id = $icat;
-					$icat = false;
-
-					continue;
-				}
-
-				$this->p_id		= $item_ary['id'];
-				$this->p_parent	= $item_ary['parent'];
-				$this->p_name	= $item_ary['name'];
-				$this->p_mode 	= $item_ary['mode'];
-				$this->p_left	= $item_ary['left'];
-				$this->p_right	= $item_ary['right'];
-
-				$this->module_cache['parents'] = $this->module_cache['parents'][$this->p_id];
-				$this->active_module = $item_ary['id'];
-				$this->active_module_row_id = $row_id;
-
-				break;
-			}
-			else if (($item_ary['cat'] && $item_ary['id'] === (int) $id) || ($item_ary['parent'] === $category && $item_ary['cat']))
-			{
-				$category = $item_ary['id'];
-			}
-		}
+		$this->p_id						= $item_ary['id'];
+		$this->p_parent					= $item_ary['parent'];
+		$this->p_name					= $item_ary['name'];
+		$this->p_mode					= $item_ary['mode'];
+		$this->p_left					= $item_ary['left'];
+		$this->p_right					= $item_ary['right'];
+		$this->module_cache['parents']	= $resolved['parents'];
+		$this->active_module			= $item_ary['id'];
+		$this->active_module_row_id		= $resolved['row_id'];
 	}
 
 	/**
@@ -624,74 +348,58 @@ class p_master
 	/**
 	* Appending url parameter to the currently active module.
 	*
-	* This function is called for adding specific url parameters while executing the current module.
-	* It is doing the same as the _module_{name}_url() function, apart from being able to be called after
-	* having dynamically parsed specific parameters. This allows more freedom in choosing additional parameters.
-	* One example can be seen in /includes/mcp/mcp_notes.php - $this->p_master->adjust_url() call.
-	*
 	* @param string $url_extra Extra url parameters, e.g.: &amp;u=$user_id
 	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.resolver service instead
 	*/
 	function adjust_url($url_extra)
 	{
-		if (empty($this->module_ary[$this->active_module_row_id]))
+		global $phpbb_container;
+
+		if ($this->active_module_row_id === false)
 		{
 			return;
 		}
 
-		$row = &$this->module_ary[$this->active_module_row_id];
-
-		// We check for the same url_extra in $row['url_extra'] to overcome doubled additions...
-		if (strpos($row['url_extra'], $url_extra) === false)
-		{
-			$row['url_extra'] .= $url_extra;
-		}
+		$this->module_ary = $phpbb_container->get('module.resolver')->adjust_url(
+			$this->module_ary,
+			(int) $this->active_module_row_id,
+			(string) $url_extra
+		);
 	}
 
 	/**
 	* Check if a module is active
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.resolver service instead
 	*/
 	function is_active($id, $mode = false)
 	{
-		// If we find a name by this id and being enabled we have our active one...
-		foreach ($this->module_ary as $row_id => $item_ary)
-		{
-			if (($item_ary['name'] === $id || $item_ary['id'] === (int) $id) && $item_ary['display'] || $item_ary['name'] === $this->p_class . '_' . $id)
-			{
-				if ($mode === false || $mode === $item_ary['mode'])
-				{
-					return true;
-				}
-			}
-		}
+		global $phpbb_container;
 
-		return false;
+		return $phpbb_container->get('module.resolver')->is_active(
+			(string) $this->p_class,
+			$this->module_ary,
+			$id,
+			$mode
+		);
 	}
 
 	/**
 	* Get parents
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.repository service instead
 	*/
 	function get_parents($parent_id, $left_id, $right_id, &$all_parents)
 	{
-		$parents = array();
+		global $phpbb_container;
 
-		if ($parent_id > 0)
-		{
-			foreach ($all_parents as $module_id => $row)
-			{
-				if ($row['left_id'] < $left_id && $row['right_id'] > $right_id)
-				{
-					$parents[$module_id] = $row['parent_id'];
-				}
-
-				if ($row['left_id'] > $left_id)
-				{
-					break;
-				}
-			}
-		}
-
-		return $parents;
+		return $phpbb_container->get('module.repository')->get_parents(
+			(int) $parent_id,
+			(int) $left_id,
+			(int) $right_id,
+			$all_parents
+		);
 	}
 
 	/**
@@ -983,16 +691,20 @@ class p_master
 
 	/**
 	* Toggle whether this module will be displayed or not
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.resolver service instead
 	*/
 	function set_display($id, $mode = false, $display = true)
 	{
-		foreach ($this->module_ary as $row_id => $item_ary)
-		{
-			if (($item_ary['name'] === $id || $item_ary['name'] === $this->p_class . '_' . $id || $item_ary['id'] === (int) $id) && (!$mode || $item_ary['mode'] === $mode))
-			{
-				$this->module_ary[$row_id]['display'] = (int) $display;
-			}
-		}
+		global $phpbb_container;
+
+		$this->module_ary = $phpbb_container->get('module.resolver')->set_display(
+			(string) $this->p_class,
+			$this->module_ary,
+			$id,
+			$mode,
+			(bool) $display
+		);
 	}
 
 	/**
