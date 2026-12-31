@@ -2437,12 +2437,24 @@ function submit_post($mode, $subject, $username, $topic_type, &$poll_ary, &$data
 	// "guest-username" is supplied or ommit the username if it is not.
 	$username = ($username !== '' || !$user->data['is_registered']) ? $username : $user->data['username'];
 
+	// Unchanged messages are not parsed again, use the stored text for notifications
+	$notification_text = $data_ary['message'];
+	if ($mode == 'edit' && !$update_message)
+	{
+		$sql = 'SELECT post_text
+			FROM ' . POSTS_TABLE . '
+			WHERE post_id = ' . (int) $data_ary['post_id'];
+		$result = $db->sql_query($sql);
+		$notification_text = (string) $db->sql_fetchfield('post_text');
+		$db->sql_freeresult($result);
+	}
+
 	// Send Notifications
 	$notification_data = array_merge($data_ary, array(
 		'topic_title'		=> (isset($data_ary['topic_title'])) ? $data_ary['topic_title'] : $subject,
 		'post_username'		=> $username,
 		'poster_id'			=> $poster_id,
-		'post_text'			=> $data_ary['message'],
+		'post_text'			=> $notification_text,
 		'post_time'			=> $current_time,
 		'post_subject'		=> $subject,
 	));
