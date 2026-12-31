@@ -1130,7 +1130,7 @@ class acp_users
 				$user_row['user_has_posts'] = (bool) $db->sql_fetchfield('post_id');
 				$db->sql_freeresult($result);
 
-				$template->assign_vars(array(
+				$template_data = array(
 					'L_NAME_CHARS_EXPLAIN'		=> $user->lang($config['allow_name_chars'] . '_EXPLAIN', $user->lang('CHARACTERS_XY', (int) $config['min_name_chars']), $user->lang('CHARACTERS_XY', (int) $config['max_name_chars'])),
 					'L_CHANGE_PASSWORD_EXPLAIN'	=> $user->lang($config['pass_complex'] . '_EXPLAIN', $user->lang('CHARACTERS', (int) $config['min_pass_chars'])),
 					'L_POSTS_IN_QUEUE'			=> $user->lang('NUM_POSTS_IN_QUEUE', $user_row['posts_in_queue']),
@@ -1160,7 +1160,20 @@ class acp_users
 					'USER_POSTS'		=> $user_row['user_posts'],
 					'USER_HAS_POSTS'	=> $user_row['user_has_posts'],
 					'USER_INACTIVE_REASON'	=> $inactive_reason,
-				));
+				);
+
+				/**
+				 * Modify the user overview data before assigning it to the template
+				 *
+				 * @event core.acp_users_overview_modify_template_data
+				 * @var	array	user_row			Array with user data
+				 * @var	array	template_data		Array with the user overview data to be assigned to the template
+				 * @since 3.3.21-RC1
+				 */
+				$vars = array('user_row', 'template_data');
+				extract($phpbb_dispatcher->trigger_event('core.acp_users_overview_modify_template_data', compact($vars)));
+
+				$template->assign_vars($template_data);
 
 			break;
 
