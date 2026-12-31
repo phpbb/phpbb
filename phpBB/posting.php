@@ -310,7 +310,7 @@ if ($user->data['is_bot'])
 }
 
 // Is the user able to read within this forum?
-if (!$auth->acl_get('f_read', $forum_id))
+if (!phpbb_can_read_for_posting($forum_id, $topic_id, $mode, $post_data['topic_poster'] ?? null))
 {
 	if ($user->data['user_id'] != ANONYMOUS)
 	{

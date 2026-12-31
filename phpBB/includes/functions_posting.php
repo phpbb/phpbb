@@ -20,6 +20,39 @@ if (!defined('IN_PHPBB'))
 }
 
 /**
+ * Determine whether a posting request may proceed past the forum read check.
+ */
+function phpbb_can_read_for_posting(int $forum_id, int $topic_id, string $mode, ?int $topic_poster): bool
+{
+	global $auth, $phpbb_dispatcher;
+
+	$overrides_f_read_check = false;
+	$posting_context = [
+		'forum_id'		=> $forum_id,
+		'topic_id'		=> $topic_id,
+		'mode'			=> $mode,
+		'topic_poster'	=> $topic_poster,
+	];
+
+	/**
+	 * Allow an extension to override the forum read check for this posting request.
+	 *
+	 * This check runs after the forum password check in posting.php. The
+	 * action-specific permissions and the remaining posting checks still apply.
+	 *
+	 * @event core.posting_before_f_read_check
+	 * @var array	posting_context			Forum ID, topic ID, posting mode and topic
+	 *										author ID (null when there is no topic)
+	 * @var bool	overrides_f_read_check	Set true to skip this f_read check
+	 * @since 3.3.20-RC1
+	 */
+	$vars = ['posting_context', 'overrides_f_read_check'];
+	extract($phpbb_dispatcher->trigger_event('core.posting_before_f_read_check', compact($vars)));
+
+	return $overrides_f_read_check === true || $auth->acl_get('f_read', $forum_id);
+}
+
+/**
 * Fill smiley templates (or just the variables) with smilies, either in a window or inline
 */
 function generate_smilies($mode, $forum_id)
