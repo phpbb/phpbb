@@ -22,7 +22,6 @@ $phpEx = substr(strrchr(__FILE__, '.'), 1);
 require($phpbb_root_path . 'common.' . $phpEx);
 require($phpbb_root_path . 'includes/functions_acp.' . $phpEx);
 require($phpbb_root_path . 'includes/functions_admin.' . $phpEx);
-require($phpbb_root_path . 'includes/functions_module.' . $phpEx);
 
 // Start session management
 $user->session_begin();
@@ -71,27 +70,46 @@ $template->set_custom_style(
 $template->assign_var('T_ASSETS_PATH', $phpbb_path_helper->update_web_root_path($phpbb_root_path . 'assets'));
 $template->assign_var('T_TEMPLATE_PATH', $phpbb_path_helper->update_web_root_path($phpbb_root_path . 'style'));
 
-// Instantiate new module
-$module = new p_master();
+/** @var \phpbb\module\repository $module_repository */
+$module_repository = $phpbb_container->get('module.repository');
+/** @var \phpbb\module\tree_builder $module_tree_builder */
+$module_tree_builder = $phpbb_container->get('module.tree_builder');
+/** @var \phpbb\module\resolver $module_resolver */
+$module_resolver = $phpbb_container->get('module.resolver');
+/** @var \phpbb\module\runner $module_runner */
+$module_runner = $phpbb_container->get('module.runner');
+/** @var \phpbb\module\renderer $module_renderer */
+$module_renderer = $phpbb_container->get('module.renderer');
 
-// Instantiate module system and generate list of available modules
-$module->list_modules('acp');
+// Generate list of available modules and resolve active module
+$acp_cache = $module_repository->get_modules('acp');
+$acp_modules = $module_tree_builder->build('acp', $acp_cache);
+$resolved = $module_resolver->resolve_active('acp', $acp_modules, $acp_cache['parents'], $module_id, $mode);
 
-// Select the active module
-$module->set_active($module_id, $mode);
+if ($resolved === null)
+{
+	trigger_error('MODULE_NOT_ACCESS', E_USER_ERROR);
+}
 
 // Assign data to the template engine for the list of modules
 // We do this before loading the active module for correct menu display in trigger_error
-$module->assign_tpl_vars(append_sid("{$phpbb_admin_path}index.$phpEx"));
+$active_module = $resolved['module'];
+$module_renderer->assign_tpl_vars(
+	append_sid("{$phpbb_admin_path}index.$phpEx"),
+	$acp_modules,
+	(int) $active_module['id'],
+	(int) $active_module['parent'],
+	$resolved['parents']
+);
 
 // Load and execute the relevant module
-$module->load_active();
+$module_instance = $module_runner->run(
+	'acp',
+	$phpbb_root_path . 'includes/',
+	(string) $active_module['name'],
+	(string) $active_module['mode'],
+	$active_module
+);
 
 // Generate the page
-adm_page_header($module->get_page_title());
-
-$template->set_filenames(array(
-	'body' => $module->get_tpl_name(),
-));
-
-adm_page_footer();
+$module_renderer->display($module_instance, $module_renderer->get_page_title($module_instance));
