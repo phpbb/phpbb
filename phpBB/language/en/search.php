@@ -54,7 +54,7 @@ $lang = array_merge($lang, array(
 	'GLOBAL'				=> 'Global announcement',
 
 	'IGNORED_TERMS'			=> 'ignored',
-	'IGNORED_TERMS_EXPLAIN'	=> 'The following words in your search query were ignored because they are too common words: <strong>%s</strong>.',
+	'IGNORED_TERMS_EXPLAIN'	=> 'The following words in your search query were ignored because they are too common: <strong>%s</strong>.',
 
 	'JUMP_TO_POST'			=> 'Jump to post',
 
@@ -71,7 +71,7 @@ $lang = array_merge($lang, array(
 	'NO_RECENT_SEARCHES'	=> 'No searches have been carried out recently.',
 	'NO_SEARCH'				=> 'Sorry but you are not permitted to use the search system.',
 	'NO_SEARCH_RESULTS'		=> 'No suitable matches were found.',
-	'NO_SEARCH_LOAD'		=> 'Sorry but you cannot use search at this time. The server has high load. Please try again later.',
+	'NO_SEARCH_LOAD'		=> 'Sorry but you cannot use search at this time. The server is under high load. Please try again later.',
 	'NO_SEARCH_TIME'		=> array(
 		1	=> 'Sorry but you cannot use search at this time. Please try again in %d second.',
 		2	=> 'Sorry but you cannot use search at this time. Please try again in %d seconds.',
@@ -99,7 +99,7 @@ $lang = array_merge($lang, array(
 	'SEARCH_AUTHOR_EXPLAIN'		=> 'Use * as a wildcard for partial matches.',
 	'SEARCH_FIRST_POST'			=> 'First post of topics only',
 	'SEARCH_FORUMS'				=> 'Search in forums',
-	'SEARCH_FORUMS_EXPLAIN'		=> 'Select the forum or forums you wish to search in. Subforums are searched automatically if you do not disable “search subforums“ below.',
+	'SEARCH_FORUMS_EXPLAIN'		=> 'Select the forum or forums you wish to search in. Subforums are searched automatically if you do not disable “search subforums” below.',
 	'SEARCH_IN_RESULTS'			=> 'Search these results',
 	'SEARCH_KEYWORDS_EXPLAIN'	=> 'Place <strong>+</strong> in front of a word which must be found and <strong>-</strong> in front of a word which must not be found. Put a list of words separated by <strong>|</strong> into brackets if only one of the words must be found. Use * as a wildcard for partial matches.',
 	'SEARCH_MSG_ONLY'			=> 'Message text only',
@@ -119,7 +119,7 @@ $lang = array_merge($lang, array(
 	'SPHINX_SEARCH_FAILED_LOG'	=> 'Sorry, search could not be performed. More information about this failure has been logged in the error log.',
 
 	'TOO_FEW_AUTHOR_CHARS'	=> array(
-		1	=> 'You must specify at least %d character of the authors name.',
-		2	=> 'You must specify at least %d characters of the authors name.',
+		1	=> 'You must specify at least %d character of the author’s name.',
+		2	=> 'You must specify at least %d characters of the author’s name.',
 	),
 ));

@@ -45,7 +45,7 @@ $lang = array_merge($lang, array(
 	'ICON_ANNOUNCEMENT'		=> 'Announcement',
 	'ICON_STICKY'			=> 'Sticky',
 
-	'LOGIN_NOTIFY_FORUM'	=> 'You have been notified about this forum, please login to view it.',
+	'LOGIN_NOTIFY_FORUM'	=> 'You have been notified about this forum. Please log in to view it.',
 
 	'MARK_TOPICS_READ'		=> 'Mark topics read',
 
