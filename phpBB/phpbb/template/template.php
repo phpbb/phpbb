@@ -59,7 +59,11 @@ interface template
 	public function destroy();
 
 	/**
-	* Reset/empty complete block
+	* Reset/empty complete block, or delete a single row of it
+	*
+	* If the last block name has an index, e.g. 'loop[1]' or 'loop[]' for the last row,
+	* only that row is deleted. Without an index, the complete block is removed.
+	* Blocks and rows that do not exist are ignored.
 	*
 	* @param string $blockname Name of block to destroy
 	* @return \phpbb\template\template $this

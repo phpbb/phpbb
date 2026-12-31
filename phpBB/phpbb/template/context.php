@@ -389,7 +389,7 @@ class context
 
 			foreach ($block as $i => $val_ary)
 			{
-				if ($val_ary[$search_key] === $search_value)
+				if (array_key_exists($search_key, $val_ary) && $val_ary[$search_key] === $search_value)
 				{
 					return $i;
 				}
@@ -431,47 +431,26 @@ class context
 	{
 		$this->num_rows_is_set = false;
 
-		// For nested block, $blockcount > 0, for top-level block, $blockcount == 0
 		$blocks = explode('.', $blockname);
-		$blockcount = count($blocks) - 1;
+		$name = array_pop($blocks);
 
-		$block = &$this->tpldata;
-		for ($i = 0; $i < $blockcount; $i++)
+		$parent = &$this->get_parent_block($blocks);
+		if ($parent === null)
 		{
-			if (($pos = strpos($blocks[$i], '[')) !== false)
-			{
-				$name = substr($blocks[$i], 0, $pos);
-
-				if (strpos($blocks[$i], '[]') === $pos)
-				{
-					$index = count($block[$name]) - 1;
-				}
-				else
-				{
-					$index = min((int) substr($blocks[$i], $pos + 1, -1), count($block[$name]) - 1);
-				}
-			}
-			else
-			{
-				$name = $blocks[$i];
-				$index = count($block[$name]) - 1;
-			}
-			$block = &$block[$name];
-			$block = &$block[$index];
+			return false;
 		}
-		$name = $blocks[$i];
 
 		// If last block does not exist and we are inserting, and not searching for key, we create it empty; otherwise, nothing to do
-		if (!isset($block[$name]))
+		if (!isset($parent[$name]))
 		{
 			if ($mode != 'insert' || is_array($key))
 			{
 				return false;
 			}
-			$block[$name] = array();
+			$parent[$name] = array();
 		}
 
-		$block = &$block[$name]; // Now we can traverse the last block
+		$block = &$parent[$name]; // Now we can traverse the last block
 
 		// Change key to zero (change first position) if false and to last position if true
 		if ($key === false || $key === true)
@@ -489,7 +468,7 @@ class context
 			$key = null;
 			foreach ($block as $i => $val_ary)
 			{
-				if ($val_ary[$search_key] === $search_value)
+				if (array_key_exists($search_key, $val_ary) && $val_ary[$search_key] === $search_value)
 				{
 					$key = $i;
 					break;
@@ -575,7 +554,7 @@ class context
 			// We are deleting the last element in the block, so remove the block
 			if (count($block) === 1)
 			{
-				$block = null; // unset($block); does not work on references
+				unset($parent[$name]);
 				return true;
 			}
 
@@ -600,7 +579,11 @@ class context
 	}
 
 	/**
-	* Reset/empty complete block
+	* Reset/empty complete block, or delete a single row of it
+	*
+	* If the last block name has an index, e.g. 'loop[1]' or 'loop[]' for the last row,
+	* only that row is deleted. Without an index, the complete block is removed.
+	* Blocks and rows that do not exist are ignored.
 	*
 	* @param string $blockname Name of block to destroy
 	* @return true
@@ -608,27 +591,69 @@ class context
 	public function destroy_block_vars($blockname)
 	{
 		$this->num_rows_is_set = false;
-		if (strpos($blockname, '.') !== false)
+
+		$blocks = explode('.', $blockname);
+		$name = array_pop($blocks);
+
+		$parent = &$this->get_parent_block($blocks);
+		if ($parent === null)
 		{
-			// Nested block.
-			$blocks = explode('.', $blockname);
-			$blockcount = count($blocks) - 1;
-
-			$str = &$this->tpldata;
-			for ($i = 0; $i < $blockcount; $i++)
-			{
-				$str = &$str[$blocks[$i]];
-				$str = &$str[count($str) - 1];
-			}
-
-			unset($str[$blocks[$blockcount]]);
+			return true;
 		}
-		else
+
+		$pos = strpos($name, '[');
+		if ($pos === false)
 		{
-			// Top-level block.
-			unset($this->tpldata[$blockname]);
+			unset($parent[$name]);
+			return true;
+		}
+
+		// Only delete the specified row
+		$index = substr($name, $pos + 1, -1);
+		$name = substr($name, 0, $pos);
+		$index = ($index === '') ? count($parent[$name] ?? []) - 1 : (int) $index;
+
+		if (isset($parent[$name][$index]))
+		{
+			$blocks[] = $name;
+			$this->alter_block_array(implode('.', $blocks), [], $index, 'delete');
 		}
 
 		return true;
+	}
+
+	/**
+	* Get a reference to the row that contains the innermost block
+	*
+	* @param array $blocks Names of the parent blocks, optionally with index, outermost first
+	* @return array|null Reference to the row, or to the template data if there are no parent blocks.
+	*						Null if a parent block does not exist
+	*/
+	protected function &get_parent_block(array $blocks)
+	{
+		$row = &$this->tpldata;
+		foreach ($blocks as $name)
+		{
+			$index = '';
+			$pos = strpos($name, '[');
+			if ($pos !== false)
+			{
+				$index = substr($name, $pos + 1, -1);
+				$name = substr($name, 0, $pos);
+			}
+
+			// Use the last row if there is no index or if it exceeds the last row
+			$last_index = count($row[$name] ?? []) - 1;
+			$index = ($index === '') ? $last_index : min((int) $index, $last_index);
+
+			if (!isset($row[$name][$index]))
+			{
+				$missing = null;
+				return $missing;
+			}
+			$row = &$row[$name][$index];
+		}
+
+		return $row;
 	}
 }
