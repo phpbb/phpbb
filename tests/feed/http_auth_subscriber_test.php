@@ -3,6 +3,7 @@
 use phpbb\config\config;
 use phpbb\feed\event\http_auth_subscriber;
 use phpbb\request\request_interface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -91,18 +92,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 
 	public function test_non_feed_route_skipped()
 	{
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('not_a_feed_route');
+		$request = new Request([], [], ['_route' => 'not_a_feed_route']);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->onlyMethods(['getRequest', 'setResponse'])
@@ -121,22 +111,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 
 	public function test_insecure_connection_skipped()
 	{
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(false);
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall']);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
@@ -156,20 +131,6 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->config['feed_http_auth'] = 0;
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->never())
-			->method('get');
-
-		$request->expects($this->never())
-			->method('isSecure');
-
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
 			->getMock();
@@ -187,22 +148,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->user->data = array('is_registered' => true);
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(true);
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall'], [], [], ['HTTPS' => 'on']);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
@@ -222,22 +168,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->user->data = ['is_registered' => false];
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(true);
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall'], [], [], ['HTTPS' => 'on']);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
@@ -267,18 +198,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->user->data = ['is_registered' => false];
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall'], [], [], ['HTTPS' => 'on']);
 
 		$this->request->method('is_set')
 			->willReturnMap([
@@ -291,10 +211,6 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 				['PHP_AUTH_USER', '', 'valid_user'],
 				['PHP_AUTH_PW', '', 'valid_password'],
 			]);
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(true);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
@@ -318,18 +234,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->user->data = ['is_registered' => false];
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall'], [], [], ['HTTPS' => 'on']);
 
 		$this->request->method('is_set')
 			->willReturnMap([
@@ -340,10 +245,6 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 			->willReturnMap([
 				['Authorization', '', 'Basic dmFsaWRfdXNlcjp2YWxpZF9wYXNzd29yZA=='],
 			]);
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(true);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
@@ -367,18 +268,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->user->data = ['is_registered' => false];
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall'], [], [], ['HTTPS' => 'on']);
 
 		$this->request->method('is_set')
 			->willReturnMap([
@@ -391,10 +281,6 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 				['PHP_AUTH_USER', '', 'attempts_user'],
 				['PHP_AUTH_PW', '', 'valid_password'],
 			]);
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(true);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()
@@ -424,18 +310,7 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 	{
 		$this->user->data = ['is_registered' => false];
 
-		$request = $this->getMockBuilder('\Symfony\Component\HttpFoundation\Request')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes = $this->getMockBuilder('\Symfony\Component\HttpFoundation\ParameterBag')
-			->disableOriginalConstructor()
-			->getMock();
-
-		$request->attributes->expects($this->once())
-			->method('get')
-			->with('_route')
-			->willReturn('phpbb_feed_overall');
+		$request = new Request([], [], ['_route' => 'phpbb_feed_overall'], [], [], ['HTTPS' => 'on']);
 
 		$this->request->method('is_set')
 			->willReturnMap([
@@ -448,10 +323,6 @@ class phpbb_feed_http_auth_subscriber_test extends \phpbb_test_case
 				['PHP_AUTH_USER', '', 'invalid_user'],
 				['PHP_AUTH_PW', '', 'invalid_password'],
 			]);
-
-		$request->expects($this->once())
-			->method('isSecure')
-			->willReturn(true);
 
 		$event = $this->getMockBuilder('\Symfony\Component\HttpKernel\Event\RequestEvent')
 			->disableOriginalConstructor()

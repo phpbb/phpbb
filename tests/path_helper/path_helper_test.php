@@ -446,17 +446,19 @@ class phpbb_path_helper_test extends phpbb_test_case
 
 	public function test_get_web_root_path_ajax()
 	{
-		$symfony_request = $this->getMockBuilder('\phpbb\symfony_request')
-			->setConstructorArgs([new phpbb_mock_request()])
-			->onlyMethods(['getSchemeAndHttpHost', 'getBasePath', 'getPathInfo'])
-			->getMock();
-		$symfony_request->method('getSchemeAndHttpHost')
-			->willReturn('http://www.phpbb.com');
-		$symfony_request->method('getBasePath')
-			->willReturn('/community');
-		$symfony_request->expects($this->any())
-			->method('getPathInfo')
-			->willReturn('foo/bar');
+		$symfony_request = new \phpbb\symfony_request(
+			new phpbb_mock_request(
+				[],
+				[],
+				[],
+				[
+					'HTTP_HOST' => 'www.phpbb.com',
+					'SCRIPT_NAME' => '/community/app.php',
+					'SCRIPT_FILENAME' => '/community/app.php',
+					'REQUEST_URI' => '/community/foo/bar',
+				]
+			)
+		);
 
 		$request = $this->createMock('phpbb\request\request');
 		$request->method('is_ajax')
@@ -602,12 +604,16 @@ class phpbb_path_helper_test extends phpbb_test_case
 	#[DataProvider('is_router_used_data')]
 	public function test_is_router_used($script_name, $expected)
 	{
-		$symfony_request = $this->getMockBuilder('\phpbb\symfony_request')
-			->setConstructorArgs([new phpbb_mock_request()])
-			->onlyMethods(['getScriptName'])
-			->getMock();
-		$symfony_request->method('getScriptName')
-			->willReturn($script_name);
+		$symfony_request = new \phpbb\symfony_request(
+			new phpbb_mock_request(
+				[],
+				[],
+				[],
+				[
+					'SCRIPT_NAME' => $script_name,
+				]
+			)
+		);
 
 		$path_helper = new \phpbb\path_helper(
 			$symfony_request,

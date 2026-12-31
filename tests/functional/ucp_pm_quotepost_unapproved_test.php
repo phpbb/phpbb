@@ -11,9 +11,9 @@
 *
 */
 
-/**
-* @group functional
-*/
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_ucp_pm_quotepost_unapproved_test extends phpbb_functional_test_case
 {
 	public function test_moderator_quotes_unapproved_post_in_pm()
