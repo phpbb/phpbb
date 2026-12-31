@@ -1280,12 +1280,25 @@ class installer
 		$super_globals = $this->request->super_globals_disabled();
 		$this->request->enable_super_globals();
 
+		// Composer hides expected warnings by lowering error_reporting(), which
+		// phpBB's error handler ignores if debug.show_errors is enabled
+		$previous_handler = set_error_handler(function (int $errno, ...$arguments) use (&$previous_handler)
+		{
+			if (!(error_reporting() & $errno))
+			{
+				return true;
+			}
+
+			return $previous_handler ? $previous_handler($errno, ...$arguments) : false;
+		});
+
 		try
 		{
 			return $callable();
 		}
 		finally
 		{
+			restore_error_handler();
 			$this->restore_cwd();
 
 			if ($super_globals)
