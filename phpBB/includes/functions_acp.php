@@ -266,17 +266,18 @@ function phpbb_build_radio(int|string $value, string $key, array $options): arra
 /**
  * Build configuration data arrays or templates for configuration settings
  *
- * @param array			$tpl_type	Configuration setting type data
- * @param string		$key		Configuration option name
- * @param array|object	$new_ary	Updated configuration data
- * @param string		$config_key	Configuration option name
- * @param array			$vars		Configuration setting data
+ * @param array			$tpl_type			Configuration setting type data
+ * @param string		$key				Configuration option name
+ * @param array|object	$new_ary			Updated configuration data
+ * @param string		$config_key			Configuration option name
+ * @param array			$vars				Configuration setting data
+ * @param object|null	$module_instance	Optional module instance for 'method' callbacks
  *
  * @return array|string
  */
-function phpbb_build_cfg_template(array $tpl_type, string $key, array|object &$new_ary, string $config_key, array $vars): array|string
+function phpbb_build_cfg_template(array $tpl_type, string $key, array|object &$new_ary, string $config_key, array $vars, object|null $module_instance = null): array|string
 {
-	global $language, $module, $phpbb_dispatcher;
+	global $language, $phpbb_dispatcher;
 
 	$tpl = [];
 	$name = 'config[' . $config_key . ']';
@@ -399,7 +400,32 @@ function phpbb_build_cfg_template(array $tpl_type, string $key, array|object &$n
 		case 'select':
 		case 'custom':
 			$args = [];
-			$call = $vars['function'] ?? (isset($vars['method']) ? [$module->module, $vars['method']] : false);
+			$call = false;
+			if (isset($vars['function']))
+			{
+				$call = $vars['function'];
+			}
+			else if (isset($vars['method']))
+			{
+				if (is_array($vars['method']) || $vars['method'] instanceof \Closure)
+				{
+					$call = $vars['method'];
+				}
+				else if ($module_instance !== null)
+				{
+					$call = [$module_instance, $vars['method']];
+				}
+				else if (is_string($vars['method']) && $vars['method'] !== '')
+				{
+					$trace = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2);
+					$legacy_instance = $trace[1]['object'] ?? ($GLOBALS['module']->module ?? null);
+					if (is_object($legacy_instance) && is_callable([$legacy_instance, $vars['method']]))
+					{
+						@trigger_error('Calling phpbb_build_cfg_template() with a string method without passing $module_instance is deprecated since 4.0.0-b1.', E_USER_DEPRECATED);
+						$call = [$legacy_instance, $vars['method']];
+					}
+				}
+			}
 
 			if ($call)
 			{
@@ -442,7 +468,7 @@ function phpbb_build_cfg_template(array $tpl_type, string $key, array|object &$n
 						'data'			=> $tpl_type['data'] ?? [],
 						'name'			=> $name,
 						'toggleable'	=> !empty($tpl_type[2]) || !empty($tpl_type['toggleable']),
-						'options'		=> $tpl_type['options'],
+						'options'		=> $tpl_type['options'] ?? [],
 						'group_only'	=> $tpl_type['group_only'] ?? false,
 						'size'			=> $tpl_type[1] ?? $tpl_type['size'] ?? 1,
 						'multiple'		=> $tpl_type['multiple'] ?? false,
@@ -451,30 +477,32 @@ function phpbb_build_cfg_template(array $tpl_type, string $key, array|object &$n
 				else if ($tpl_type[0] == 'radio')
 				{
 					// Only assign id to the one (1st) radio button in the list
+					$buttons = (isset($tpl_type['buttons']) && is_array($tpl_type['buttons'])) ? $tpl_type['buttons'] : [];
 					$id_assigned = false;
-					foreach ($tpl_type['buttons'] as $i => $button)
+					foreach ($buttons as $i => $button)
 					{
 						if (!$id_assigned)
 						{
-							$tpl_type['buttons'][$i]['id'] = $key;
+							$buttons[$i]['id'] = $key;
 							$id_assigned = true;
 						}
 					}
 
 					$tpl = [
 						'tag'		=> 'radio',
-						'buttons'	=> $tpl_type['buttons'],
+						'buttons'	=> $buttons,
 					];
 				}
 				else
 				{
+					$btn_options = (isset($tpl_type['options']) && is_array($tpl_type['options'])) ? $tpl_type['options'] : [];
 					$tpl = [
 						'tag'		=> 'input',
-						'class'		=> $tpl_type['options']['class'],
+						'class'		=> $btn_options['class'] ?? '',
 						'id'		=> $key,
-						'type'		=> $tpl_type['options']['type'],
-						'name'		=> $tpl_type['options']['name'] ?? $name,
-						'value'		=> $tpl_type['options']['value'],
+						'type'		=> $btn_options['type'] ?? 'button',
+						'name'		=> $btn_options['name'] ?? $name,
+						'value'		=> $btn_options['value'] ?? '',
 					];
 				}
 			}
