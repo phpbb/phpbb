@@ -737,17 +737,25 @@ function define_action_option($hardcoded, $action_option, $action_lang, $folder)
 */
 function define_rule_option($hardcoded, $rule_option, $rule_lang, $check_ary)
 {
-	global $template;
-	global $module;
+	global $template, $phpbb_container;
+
+	/** @var \phpbb\module\repository $module_repository */
+	$module_repository = $phpbb_container->get('module.repository');
+	/** @var \phpbb\module\tree_builder $module_tree_builder */
+	$module_tree_builder = $phpbb_container->get('module.tree_builder');
+	/** @var \phpbb\module\resolver $module_resolver */
+	$module_resolver = $phpbb_container->get('module.resolver');
+
+	$ucp_modules = $module_tree_builder->build('ucp', $module_repository->get_modules('ucp'));
 
 	$exclude = array();
 
-	if (!$module->loaded('zebra', 'friends'))
+	if (!$module_resolver->is_loaded('ucp', $ucp_modules, 'zebra', 'friends'))
 	{
 		$exclude[RULE_IS_FRIEND] = true;
 	}
 
-	if (!$module->loaded('zebra', 'foes'))
+	if (!$module_resolver->is_loaded('ucp', $ucp_modules, 'zebra', 'foes'))
 	{
 		$exclude[RULE_IS_FOE] = true;
 	}

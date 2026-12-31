@@ -26,13 +26,11 @@ if (!defined('IN_PHPBB'))
 class mcp_logs
 {
 	var $u_action;
-	var $p_master;
 	var $page_title;
 	var $tpl_name;
 
-	function __construct($p_master)
+	public function __construct()
 	{
-		$this->p_master = $p_master;
 	}
 
 	function main($id, $mode)
@@ -41,7 +39,7 @@ class mcp_logs
 		global $config, $phpbb_container, $phpbb_log;
 
 		$user->add_lang('acp/common');
-		$this->p_master->add_mod_info('acp');
+		$phpbb_container->get('module.language_loader')->load('acp');
 
 		$action = $request->variable('action', array('' => ''));
 
