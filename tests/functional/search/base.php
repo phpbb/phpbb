@@ -19,6 +19,9 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 	/** @var string|null SQL layer needed by the search backend, null if it is not limited to one */
 	protected $required_sql_layer = null;
 
+	/** @var string|null */
+	protected $saved_fulltext_native_common_thres = null;
+
 	/**
 	* Remove cached search results and cached SQL queries
 	*
@@ -35,6 +38,43 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		}
 
 		$this->purge_data_cache($patterns);
+	}
+
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		// Other functional tests share the board and leave posts behind, so
+		// common word cleanup in fulltext_native::tidy() can remove test words
+		// from the index. Disable it for search tests and restore afterwards.
+		$db = $this->get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = 'fulltext_native_common_thres'";
+		$result = $db->sql_query($sql);
+		$this->saved_fulltext_native_common_thres = $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		$sql = 'UPDATE ' . CONFIG_TABLE . "
+			SET config_value = '0'
+			WHERE config_name = 'fulltext_native_common_thres'";
+		$db->sql_query($sql);
+		$this->purge_search_cache(true);
+	}
+
+	protected function tearDown(): void
+	{
+		if ($this->saved_fulltext_native_common_thres !== null)
+		{
+			$db = $this->get_db();
+			$sql = 'UPDATE ' . CONFIG_TABLE . "
+				SET config_value = '" . $db->sql_escape((string) $this->saved_fulltext_native_common_thres) . "'
+				WHERE config_name = 'fulltext_native_common_thres'";
+			$db->sql_query($sql);
+			$this->purge_search_cache(true);
+		}
+
+		parent::tearDown();
 	}
 
 	protected function assert_search_found($keywords, $posts_found, $words_highlighted, $sort_key = '')
@@ -161,8 +201,6 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 		$this->login();
 		$this->admin_login();
 
-		$this->create_search_index('\phpbb\search\fulltext_native');
-
 		$post = $this->create_topic(2, 'Test Topic 1 foosubject', 'This is a test topic posted by the barsearch testing framework.');
 		$topic_multiple_results_count1 = $this->create_topic(2, 'Test Topic for multiple search results', 'This is a test topic posted to test multiple results count.');
 		$this->create_post(2, $topic_multiple_results_count1['topic_id'], 'Re: Test Topic for multiple search results', 'This is a test post 2 posted to test multiple results count.');
@@ -207,9 +245,12 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 				$this->delete_topic($topic_list_topics['topic_id']);
 				$this->markTestSkipped("Search backend is not supported/running");
 			}
-
-			$this->create_search_index();
 		}
+
+		// Rebuild the index from scratch so stale entries left by other search
+		// backends or earlier functional tests cannot affect this test.
+		$this->delete_search_index();
+		$this->create_search_index();
 
 		$this->logout();
 
@@ -652,8 +693,18 @@ abstract class phpbb_functional_search_base extends phpbb_functional_test_case
 	protected function delete_search_index()
 	{
 		$this->add_lang('acp/search');
+		$backend_id = '#acp_search_index_' . $this->search_backend;
+
 		$crawler = self::request('GET', 'adm/index.php?i=acp_search&mode=index&sid=' . $this->sid);
-		$form = $crawler->selectButton($this->lang('DELETE_INDEX'))->form();
+		$backend_form = $crawler->filter($backend_id);
+
+		// The backend has no index to remove.
+		if ($backend_form->count() === 0 || $backend_form->filter('input[name="action"][value="delete"]')->count() === 0)
+		{
+			return;
+		}
+
+		$form = $backend_form->form();
 		$form_values = $form->getValues();
 		$form_values = array_merge($form_values,
 			[
