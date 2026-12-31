@@ -400,32 +400,7 @@ function phpbb_build_cfg_template(array $tpl_type, string $key, array|object &$n
 		case 'select':
 		case 'custom':
 			$args = [];
-			$call = false;
-			if (isset($vars['function']))
-			{
-				$call = $vars['function'];
-			}
-			else if (isset($vars['method']))
-			{
-				if (is_array($vars['method']) || $vars['method'] instanceof \Closure)
-				{
-					$call = $vars['method'];
-				}
-				else if ($module_instance !== null)
-				{
-					$call = [$module_instance, $vars['method']];
-				}
-				else if (is_string($vars['method']) && $vars['method'] !== '')
-				{
-					$trace = debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 2);
-					$legacy_instance = $trace[1]['object'] ?? ($GLOBALS['module']->module ?? null);
-					if (is_object($legacy_instance) && is_callable([$legacy_instance, $vars['method']]))
-					{
-						@trigger_error('Calling phpbb_build_cfg_template() with a string method without passing $module_instance is deprecated since 4.0.0-b1.', E_USER_DEPRECATED);
-						$call = [$legacy_instance, $vars['method']];
-					}
-				}
-			}
+			$call = $vars['function'] ?? (!empty($vars['method']) && $module_instance !== null ? [$module_instance, $vars['method']] : false);
 
 			if ($call)
 			{
