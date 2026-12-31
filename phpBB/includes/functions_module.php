@@ -35,8 +35,6 @@ class p_master
 
 	var $module_cache;
 	var $module_parents = array();
-	var $p_left;
-	var $p_right;
 
 	var $include_path = false;
 	var $active_module = false;
@@ -200,8 +198,6 @@ class p_master
 		$this->p_parent					= $item_ary['parent'];
 		$this->p_name					= $item_ary['name'];
 		$this->p_mode					= $item_ary['mode'];
-		$this->p_left					= $item_ary['left'];
-		$this->p_right					= $item_ary['right'];
 		$this->module_cache['parents']	= $resolved['parents'];
 		$this->active_module			= $item_ary['id'];
 		$this->active_module_row_id		= $resolved['row_id'];

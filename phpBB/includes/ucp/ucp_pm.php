@@ -44,7 +44,6 @@ class ucp_pm
 	var $u_action;
 	var $page_title;
 	var $tpl_name;
-	var $p_name;
 
 	function main($id, $mode)
 	{
@@ -135,15 +134,15 @@ class ucp_pm
 			case 'drafts':
 
 				get_folder($user->data['user_id']);
-				$this->p_name = 'pm';
 
 				if (!class_exists('ucp_main'))
 				{
 					include($phpbb_root_path . 'includes/ucp/ucp_main.' . $phpEx);
 				}
 
-				$module = new ucp_main($this);
+				$module = new ucp_main();
 				$module->u_action = $this->u_action;
+				$module->pm_drafts = true;
 				$module->main($id, $mode);
 
 				$this->tpl_name = $module->tpl_name;
