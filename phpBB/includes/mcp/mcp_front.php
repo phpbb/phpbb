@@ -25,11 +25,20 @@ if (!defined('IN_PHPBB'))
 function mcp_front_view($id, $mode, $action)
 {
 	global $phpEx, $phpbb_root_path;
-	global $template, $db, $user, $auth, $module;
+	global $template, $db, $user, $auth;
 	global $phpbb_container, $phpbb_dispatcher, $request;
 
+	/** @var \phpbb\module\repository $module_repository */
+	$module_repository = $phpbb_container->get('module.repository');
+	/** @var \phpbb\module\tree_builder $module_tree_builder */
+	$module_tree_builder = $phpbb_container->get('module.tree_builder');
+	/** @var \phpbb\module\resolver $module_resolver */
+	$module_resolver = $phpbb_container->get('module.resolver');
+
+	$mcp_modules = $module_tree_builder->build('mcp', $module_repository->get_modules('mcp'), (int) ($GLOBALS['forum_id'] ?? 0));
+
 	// Latest 5 unapproved
-	if ($module->loaded('queue'))
+	if ($module_resolver->is_loaded('mcp', $mcp_modules, 'queue'))
 	{
 		$forum_list = array_values(array_intersect(get_forum_list('f_read'), get_forum_list('m_approve')));
 		$post_list = array();
@@ -201,7 +210,7 @@ function mcp_front_view($id, $mode, $action)
 	}
 
 	// Latest 5 reported
-	if ($module->loaded('reports'))
+	if ($module_resolver->is_loaded('mcp', $mcp_modules, 'reports'))
 	{
 		$forum_list = array_values(array_intersect(get_forum_list('f_read'), get_forum_list('m_report')));
 
@@ -340,7 +349,7 @@ function mcp_front_view($id, $mode, $action)
 	}
 
 	// Latest 5 reported PMs
-	if ($module->loaded('pm_reports') && $auth->acl_get('m_pm_report'))
+	if ($module_resolver->is_loaded('mcp', $mcp_modules, 'pm_reports') && $auth->acl_get('m_pm_report'))
 	{
 		$template->assign_var('S_SHOW_PM_REPORTS', true);
 		$user->add_lang(array('ucp'));
@@ -426,7 +435,7 @@ function mcp_front_view($id, $mode, $action)
 	}
 
 	// Latest 5 logs
-	if ($module->loaded('logs'))
+	if ($module_resolver->is_loaded('mcp', $mcp_modules, 'logs'))
 	{
 		$forum_list = array_values(array_intersect(get_forum_list('f_read'), get_forum_list('m_')));
 

@@ -317,22 +317,21 @@ switch ($mode)
 		// Only check if the user is logged in
 		if ($user->data['is_registered'])
 		{
-			if (!class_exists('p_master'))
-			{
-				include($phpbb_root_path . 'includes/functions_module.' . $phpEx);
-			}
-			$module = new p_master();
+			/** @var \phpbb\module\repository $module_repository */
+			$module_repository = $phpbb_container->get('module.repository');
+			/** @var \phpbb\module\tree_builder $module_tree_builder */
+			$module_tree_builder = $phpbb_container->get('module.tree_builder');
+			/** @var \phpbb\module\resolver $module_resolver */
+			$module_resolver = $phpbb_container->get('module.resolver');
 
-			$module->list_modules('ucp');
-			$module->list_modules('mcp');
+			$ucp_modules = $module_tree_builder->build('ucp', $module_repository->get_modules('ucp'));
+			$mcp_modules = $module_tree_builder->build('mcp', $module_repository->get_modules('mcp'));
 
-			$user_notes_enabled = ($module->loaded('mcp_notes', 'user_notes')) ? true : false;
-			$warn_user_enabled = ($module->loaded('mcp_warn', 'warn_user')) ? true : false;
-			$zebra_enabled = ($module->loaded('ucp_zebra')) ? true : false;
-			$friends_enabled = ($module->loaded('ucp_zebra', 'friends')) ? true : false;
-			$foes_enabled = ($module->loaded('ucp_zebra', 'foes')) ? true : false;
-
-			unset($module);
+			$user_notes_enabled = $module_resolver->is_loaded('mcp', $mcp_modules, 'mcp_notes', 'user_notes');
+			$warn_user_enabled = $module_resolver->is_loaded('mcp', $mcp_modules, 'mcp_warn', 'warn_user');
+			$zebra_enabled = $module_resolver->is_loaded('ucp', $ucp_modules, 'ucp_zebra');
+			$friends_enabled = $module_resolver->is_loaded('ucp', $ucp_modules, 'ucp_zebra', 'friends');
+			$foes_enabled = $module_resolver->is_loaded('ucp', $ucp_modules, 'ucp_zebra', 'foes');
 		}
 
 		// Custom Profile Fields
@@ -964,18 +963,15 @@ switch ($mode)
 			$can_manage_group = false;
 			if ($user->data['is_registered'] && $group_row['group_leader'])
 			{
-				if (!class_exists('p_master'))
-				{
-					include($phpbb_root_path . 'includes/functions_module.' . $phpEx);
-				}
-				$module = new p_master;
-				$module->list_modules('ucp');
+				/** @var \phpbb\module\repository $module_repository */
+				$module_repository = $phpbb_container->get('module.repository');
+				/** @var \phpbb\module\tree_builder $module_tree_builder */
+				$module_tree_builder = $phpbb_container->get('module.tree_builder');
+				/** @var \phpbb\module\resolver $module_resolver */
+				$module_resolver = $phpbb_container->get('module.resolver');
 
-				if ($module->is_active('ucp_groups', 'manage'))
-				{
-					$can_manage_group = true;
-				}
-				unset($module);
+				$ucp_modules = $module_tree_builder->build('ucp', $module_repository->get_modules('ucp'));
+				$can_manage_group = $module_resolver->is_active('ucp', $ucp_modules, 'ucp_groups', 'manage');
 			}
 
 			$template->assign_block_vars('navlinks', array(
