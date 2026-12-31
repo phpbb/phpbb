@@ -85,6 +85,16 @@ interface manager_interface
 	public function get_available_packages();
 
 	/**
+	 * Returns managed packages with a newer compatible version in the cached catalog.
+	 *
+	 * Packages are also returned if it can't be determined whether there is an update,
+	 * i.e. if the catalog is not cached or a dev version is installed.
+	 *
+	 * @return array The package names associated to their available definition, or to an empty array if unknown.
+	 */
+	public function get_available_updates();
+
+	/**
 	 * Reset the cache
 	 */
 	public function reset_cache();
