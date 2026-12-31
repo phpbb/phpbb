@@ -450,9 +450,14 @@ class fulltext_postgres extends \phpbb\search\base
 		}
 
 		$tsearch_query = $this->tsearch_query;
+		$sql_match_expression = null;
 
 		/**
 		* Allow changing the query used to search for posts using fulltext_postgres
+		*
+		* This event runs when the requested results are not available in the cache.
+		* Use core.search_postgres_by_keyword_modify_search_key if the match expression
+		* depends on settings that are not already part of the search key.
 		*
 		* @event core.search_postgres_keywords_main_query_before
 		* @var	string	tsearch_query		The parsed keywords used for this search
@@ -469,6 +474,7 @@ class fulltext_postgres extends \phpbb\search\base
 		*									Used in conjunction with sql_sort_table
 		* @var	int		sort_days			Time, in days, of the oldest possible post to list
 		* @var	string	sql_match			Which columns to do the search on.
+		* @var	string|null	sql_match_expression	Complete SQL match condition. Null builds it using sql_match.
 		* @var	string	sql_match_where		Extra conditions to use to properly filter the matching process
 		* @var	string	sort_by_sql			The possible predefined sort types
 		* @var	string	sort_key			The sort type used from the possible sort types
@@ -476,6 +482,7 @@ class fulltext_postgres extends \phpbb\search\base
 		* @var	string	sql_sort			The result SQL when processing sort_by_sql + sort_key + sort_dir
 		* @var	int		start				How many posts to skip in the search results (used for pagination)
 		* @since 3.1.5-RC1
+		* @changed 3.3.20-RC1 Added sql_match_expression
 		*/
 		$vars = array(
 			'tsearch_query',
@@ -489,6 +496,7 @@ class fulltext_postgres extends \phpbb\search\base
 			'sql_sort_join',
 			'sort_days',
 			'sql_match',
+			'sql_match_expression',
 			'sql_match_where',
 			'sort_by_sql',
 			'sort_key',
@@ -525,13 +533,18 @@ class fulltext_postgres extends \phpbb\search\base
 		$sql_where_options .= ($sort_days) ? ' AND p.post_time >= ' . (time() - ($sort_days * 86400)) : '';
 		$sql_where_options .= $sql_match_where;
 
-		$sql_match = str_replace(',', " || ' ' ||", $sql_match);
-		$tmp_sql_match = "to_tsvector ('" . $this->db->sql_escape($this->config['fulltext_postgres_ts_name']) . "', " . $sql_match . ") @@ to_tsquery ('" . $this->db->sql_escape($this->config['fulltext_postgres_ts_name']) . "', '" . $this->db->sql_escape($this->tsearch_query) . "')";
+		if ($sql_match_expression === null)
+		{
+			$sql_match = str_replace(',', " || ' ' ||", $sql_match);
+			$ts_config = $this->db->sql_escape($this->config['fulltext_postgres_ts_name']);
+			$ts_query = $this->db->sql_escape($this->tsearch_query);
+			$sql_match_expression = "to_tsvector ('$ts_config', $sql_match) @@ to_tsquery ('$ts_config', '$ts_query')";
+		}
 
 		$this->db->sql_transaction('begin');
 
 		$sql_from = "FROM $sql_from$sql_sort_table" . POSTS_TABLE . " p";
-		$sql_where = "WHERE (" . $tmp_sql_match . ")
+		$sql_where = "WHERE ($sql_match_expression)
 			$sql_where_options";
 		$sql = "SELECT $sql_select
 			$sql_from
