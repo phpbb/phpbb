@@ -24,7 +24,7 @@ if (!defined('IN_PHPBB'))
 */
 function mcp_forum_view($id, $mode, $action, $forum_info)
 {
-	global $template, $db, $user, $auth, $cache, $module;
+	global $template, $db, $user, $auth, $cache;
 	global $phpEx, $phpbb_root_path, $config;
 	global $request, $phpbb_dispatcher, $phpbb_container;
 
@@ -133,6 +133,16 @@ function mcp_forum_view($id, $mode, $action, $forum_info)
 	$base_url = $url . "&amp;i=$id&amp;action=$action&amp;mode=$mode&amp;sd=$sort_dir&amp;sk=$sort_key&amp;st=$sort_days" . (($merge_select) ? $selected_ids : '');
 	$pagination->generate_template_pagination($base_url, 'pagination', 'start', $forum_topics, $topics_per_page, $start);
 
+	/** @var \phpbb\module\repository $module_repository */
+	$module_repository = $phpbb_container->get('module.repository');
+	/** @var \phpbb\module\tree_builder $module_tree_builder */
+	$module_tree_builder = $phpbb_container->get('module.tree_builder');
+	/** @var \phpbb\module\resolver $module_resolver */
+	$module_resolver = $phpbb_container->get('module.resolver');
+
+	$mcp_modules = $module_tree_builder->build('mcp', $module_repository->get_modules('mcp'), (int) $forum_id);
+	$logs_loaded = $module_resolver->is_loaded('mcp', $mcp_modules, 'logs');
+
 	$template->assign_vars(array(
 		'ACTION'				=> $action,
 		'FORUM_NAME'			=> $forum_info['forum_name'],
@@ -159,7 +169,7 @@ function mcp_forum_view($id, $mode, $action, $forum_info)
 		'S_CAN_MAKE_ANNOUNCE_GLOBAL'	=> $auth->acl_get('f_announce_global', $forum_id),
 
 		'U_VIEW_FORUM'			=> append_sid("{$phpbb_root_path}viewforum.$phpEx", 'f=' . $forum_id),
-		'U_VIEW_FORUM_LOGS'		=> ($auth->acl_gets('a_', 'm_', $forum_id) && $module->loaded('logs')) ? append_sid("{$phpbb_root_path}mcp.$phpEx", 'i=logs&amp;mode=forum_logs&amp;f=' . $forum_id) : '',
+		'U_VIEW_FORUM_LOGS'		=> ($auth->acl_gets('a_', 'm_', $forum_id) && $logs_loaded) ? append_sid("{$phpbb_root_path}mcp.$phpEx", 'i=logs&amp;mode=forum_logs&amp;f=' . $forum_id) : '',
 
 		'S_MCP_ACTION'			=> $url . "&amp;i=$id&amp;forum_action=$action&amp;mode=$mode&amp;start=$start" . (($merge_select) ? $selected_ids : ''),
 

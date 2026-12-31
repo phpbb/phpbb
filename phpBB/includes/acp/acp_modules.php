@@ -41,7 +41,7 @@ class acp_modules
 
 	function main($id, $mode)
 	{
-		global $db, $user, $template, $module, $request, $phpbb_log, $phpbb_container;
+		global $db, $user, $template, $request, $phpbb_log, $phpbb_container;
 
 		/** @var \phpbb\module\module_manager $module_manager */
 		$module_manager = $phpbb_container->get('module.manager');
@@ -67,9 +67,9 @@ class acp_modules
 			$user->add_lang('mcp');
 		}
 
-		if ($module->p_class != $this->module_class)
+		if ($this->module_class !== 'acp')
 		{
-			$module->add_mod_info($this->module_class);
+			$phpbb_container->get('module.language_loader')->load((string) $this->module_class);
 		}
 
 		$this->page_title = strtoupper($this->module_class);
@@ -565,7 +565,10 @@ class acp_modules
 	*/
 	function make_module_select($select_id = false, $ignore_id = false, $ignore_acl = false, $ignore_nonpost = false, $ignore_emptycat = true, $ignore_noncat = false)
 	{
-		global $db, $user;
+		global $db, $user, $phpbb_container;
+
+		/** @var \phpbb\module\auth $module_auth */
+		$module_auth = $phpbb_container->get('module.auth');
 
 		$sql = 'SELECT module_id, module_enabled, module_basename, parent_id, module_langname, left_id, right_id, module_auth
 			FROM ' . MODULES_TABLE . "
@@ -594,7 +597,7 @@ class acp_modules
 			if (!$ignore_acl && $row['module_auth'])
 			{
 				// We use zero as the forum id to check - global setting.
-				if (!p_master::module_auth($row['module_auth'], 0))
+				if (!$module_auth->is_authorized((string) $row['module_auth'], 0))
 				{
 					continue;
 				}

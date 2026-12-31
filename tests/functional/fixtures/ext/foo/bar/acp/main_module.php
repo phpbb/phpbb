@@ -125,7 +125,7 @@ class main_module
 				$l_explain = $language->lang($vars['lang_explain'] ?: $vars['lang'] . '_EXPLAIN');
 			}
 
-			$content = phpbb_build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars);
+			$content = phpbb_build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars, $this);
 
 			if (empty($content))
 			{

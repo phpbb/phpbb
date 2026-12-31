@@ -25,14 +25,13 @@ if (!defined('IN_PHPBB'))
 */
 class mcp_notes
 {
-	var $p_master;
 	var $u_action;
+	var $url_extra = '';
 	var $page_title;
 	var $tpl_name;
 
-	function __construct($p_master)
+	public function __construct()
 	{
-		$this->p_master = $p_master;
 	}
 
 	function main($id, $mode)
@@ -108,11 +107,9 @@ class mcp_notes
 		$user_id = $userrow['user_id'];
 
 		// Populate user id to the currently active module (this module)
-		// The following method is another way of adjusting module urls. It is the easy variant if we want
-		// to directly adjust the current module url based on data retrieved within the same module.
 		if (strpos($this->u_action, "&amp;u=$user_id") === false)
 		{
-			$this->p_master->adjust_url('&amp;u=' . $user_id);
+			$this->url_extra .= '&amp;u=' . $user_id;
 			$this->u_action .= "&amp;u=$user_id";
 		}
 

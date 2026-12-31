@@ -20,14 +20,22 @@ $phpEx = substr(strrchr(__FILE__, '.'), 1);
 include($phpbb_root_path . 'common.' . $phpEx);
 include($phpbb_root_path . 'includes/functions_admin.' . $phpEx);
 include($phpbb_root_path . 'includes/functions_mcp.' . $phpEx);
-require($phpbb_root_path . 'includes/functions_module.' . $phpEx);
 
 // Start session management
 $user->session_begin();
 $auth->acl($user->data);
 $user->setup('mcp');
 
-$module = new p_master();
+/** @var \phpbb\module\repository $module_repository */
+$module_repository = $phpbb_container->get('module.repository');
+/** @var \phpbb\module\tree_builder $module_tree_builder */
+$module_tree_builder = $phpbb_container->get('module.tree_builder');
+/** @var \phpbb\module\resolver $module_resolver */
+$module_resolver = $phpbb_container->get('module.resolver');
+/** @var \phpbb\module\runner $module_runner */
+$module_runner = $phpbb_container->get('module.runner');
+/** @var \phpbb\module\renderer $module_renderer */
+$module_renderer = $phpbb_container->get('module.renderer');
 
 // Setting a variable to let the style designer know where he is...
 $template->assign_var('S_IN_MCP', true);
@@ -168,28 +176,25 @@ if ($forum_id && !$auth->acl_get('f_read', $forum_id))
 * @var	string		action			The action the user tried to execute
 * @var	int			forum_id		The forum the user tried to access
 * @var	string		mode			The MCP module the user is trying to access
-* @var	p_master	module			Module system class
 * @var	bool		quickmod		True if the user is accessing using quickmod tools
 * @var	int			topic_id		The topic the user tried to access
 * @since 3.1.3-RC1
+* @changed 4.0.0-a3 Removed module variable
 */
 $vars = array(
 	'action',
 	'forum_id',
 	'mode',
-	'module',
 	'quickmod',
 	'topic_id',
 );
 extract($phpbb_dispatcher->trigger_event('core.mcp_global_f_read_auth_after', compact($vars)));
 
-if ($forum_id)
-{
-	$module->acl_forum_id = $forum_id;
-}
+// Generate list of available modules
+$mcp_cache = $module_repository->get_modules('mcp');
+$mcp_modules = $module_tree_builder->build('mcp', $mcp_cache, (int) $forum_id);
 
-// Instantiate module system and generate list of available modules
-$module->list_modules('mcp');
+$resolved = null;
 
 if ($quickmod)
 {
@@ -210,7 +215,7 @@ if ($quickmod)
 		case 'delete_post':
 		case 'delete_topic':
 		case 'restore_topic':
-			$module->load('mcp', 'main', 'quickmod');
+			$module_runner->run('mcp', $phpbb_root_path . 'includes/', $module_runner->resolve_module_name('mcp', 'main'), 'quickmod');
 			return;
 		break;
 
@@ -221,16 +226,16 @@ if ($quickmod)
 				$request->overwrite('start', 0);
 			}
 
-			$module->set_active('logs', 'topic_logs');
+			$resolved = $module_resolver->resolve_active('mcp', $mcp_modules, $mcp_cache['parents'], 'logs', 'topic_logs');
 		break;
 
 		case 'merge_topic':
-			$module->set_active('main', 'forum_view');
+			$resolved = $module_resolver->resolve_active('mcp', $mcp_modules, $mcp_cache['parents'], 'main', 'forum_view');
 		break;
 
 		case 'split':
 		case 'merge':
-			$module->set_active('main', 'topic_view');
+			$resolved = $module_resolver->resolve_active('mcp', $mcp_modules, $mcp_cache['parents'], 'main', 'topic_view');
 		break;
 
 		default:
@@ -243,17 +248,24 @@ if ($quickmod)
 			* This event allows you to add custom quickmod options
 			*
 			* @event core.modify_quickmod_options
-			* @var	object	module			Instance of module system class
-			* @var	string	action			Quickmod option
-			* @var	bool	is_valid_action	Flag indicating if the action was handled properly
+			* @var	string		action			Quickmod option
+			* @var	bool		is_valid_action	Flag indicating if the action was handled properly
+			* @var	array		mcp_modules		Array of MCP module rows
+			* @var	array|null	resolved		Resolved active module data
 			* @since 3.1.0-a4
+			* @changed 4.0.0-a3 Replaced module with mcp_modules and resolved
 			*/
-			$vars = array('module', 'action', 'is_valid_action');
+			$vars = array('action', 'is_valid_action', 'mcp_modules', 'resolved');
 			extract($phpbb_dispatcher->trigger_event('core.modify_quickmod_options', compact($vars)));
 
 			if (!$is_valid_action)
 			{
 				trigger_error($user->lang('QUICKMOD_ACTION_NOT_ALLOWED', $action), E_USER_ERROR);
+			}
+
+			if ($resolved === null)
+			{
+				return;
 			}
 		break;
 	}
@@ -261,54 +273,54 @@ if ($quickmod)
 else
 {
 	// Select the active module
-	$module->set_active($id, $mode);
+	$resolved = $module_resolver->resolve_active('mcp', $mcp_modules, $mcp_cache['parents'], $id, $mode);
 }
 
 // Hide some of the options if we don't have the relevant information to use them
 if (!$post_id)
 {
-	$module->set_display('main', 'post_details', false);
-	$module->set_display('warn', 'warn_post', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'main', 'post_details', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'warn', 'warn_post', false);
 }
 
 if ($mode == '' || $mode == 'unapproved_topics' || $mode == 'unapproved_posts' || $mode == 'deleted_topics' || $mode == 'deleted_posts')
 {
-	$module->set_display('queue', 'approve_details', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'queue', 'approve_details', false);
 }
 
 if ($mode == '' || $mode == 'reports' || $mode == 'reports_closed' || $mode == 'pm_reports' || $mode == 'pm_reports_closed' || $mode == 'pm_report_details')
 {
-	$module->set_display('reports', 'report_details', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'reports', 'report_details', false);
 }
 
 if ($mode == '' || $mode == 'reports' || $mode == 'reports_closed' || $mode == 'pm_reports' || $mode == 'pm_reports_closed' || $mode == 'report_details')
 {
-	$module->set_display('pm_reports', 'pm_report_details', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'pm_reports', 'pm_report_details', false);
 }
 
 if (!$topic_id)
 {
-	$module->set_display('main', 'topic_view', false);
-	$module->set_display('logs', 'topic_logs', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'main', 'topic_view', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'logs', 'topic_logs', false);
 }
 
 if (!$forum_id)
 {
-	$module->set_display('main', 'forum_view', false);
-	$module->set_display('logs', 'forum_logs', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'main', 'forum_view', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'logs', 'forum_logs', false);
 }
 
 if (!$user_id && $username == '')
 {
-	$module->set_display('notes', 'user_notes', false);
-	$module->set_display('warn', 'warn_user', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'notes', 'user_notes', false);
+	$mcp_modules = $module_resolver->set_display('mcp', $mcp_modules, 'warn', 'warn_user', false);
 }
 
 /**
 * This event allows you to set display option for custom MCP modules
 *
 * @event core.modify_mcp_modules_display_option
-* @var	p_master	module			Module system class
+* @var	array		mcp_modules		Array of MCP module rows
 * @var	string		mode			MCP mode
 * @var	int			user_id			User id
 * @var	int			forum_id		Forum id
@@ -317,9 +329,10 @@ if (!$user_id && $username == '')
 * @var	string		username		User name
 * @var	int			id				Parent module id
 * @since 3.1.0-b2
+* @changed 4.0.0-a3 Replaced module with mcp_modules
 */
 $vars = array(
-	'module',
+	'mcp_modules',
 	'mode',
 	'user_id',
 	'forum_id',
@@ -343,11 +356,35 @@ $template->assign_vars(array(
 	'U_MCP_POST'	=> ($forum_id && $topic_id && $post_id) ? append_sid("{$phpbb_root_path}mcp.$phpEx", "i=main&amp;mode=post_details&amp;t=$topic_id&amp;p=$post_id") : '',
 ));
 
+if ($resolved === null)
+{
+	trigger_error('MODULE_NOT_ACCESS', E_USER_ERROR);
+}
+
+$active_module = $resolved['module'];
+
 // Load and execute the relevant module
-$module->load_active();
+$module_instance = $module_runner->run(
+	'mcp',
+	$phpbb_root_path . 'includes/',
+	(string) $active_module['name'],
+	(string) $active_module['mode'],
+	$mcp_modules[$resolved['row_id']] ?? $active_module
+);
+
+if (!empty($module_instance->url_extra))
+{
+	$mcp_modules = $module_resolver->adjust_url($mcp_modules, $resolved['row_id'], (string) $module_instance->url_extra);
+}
 
 // Assign data to the template engine for the list of modules
-$module->assign_tpl_vars(append_sid("{$phpbb_root_path}mcp.$phpEx"));
+$module_renderer->assign_tpl_vars(
+	append_sid("{$phpbb_root_path}mcp.$phpEx"),
+	$mcp_modules,
+	(int) $active_module['id'],
+	(int) $active_module['parent'],
+	$resolved['parents']
+);
 
 // Generate the page, do not display/query online list
-$module->display($module->get_page_title());
+$module_renderer->display($module_instance, $module_renderer->get_page_title($module_instance));

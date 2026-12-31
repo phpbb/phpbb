@@ -29,11 +29,9 @@ class acp_users
 	var $u_action;
 	var $tpl_name;
 	var $page_title;
-	var $p_master;
 
-	function __construct($p_master)
+	public function __construct()
 	{
-		$this->p_master = $p_master;
 	}
 
 	function main($id, $mode)
@@ -147,10 +145,13 @@ class acp_users
 			ORDER BY left_id, module_mode";
 		$result = $db->sql_query($sql);
 
+		/** @var \phpbb\module\auth $module_auth */
+		$module_auth = $phpbb_container->get('module.auth');
+
 		$dropdown_modes = array();
 		while ($row = $db->sql_fetchrow($result))
 		{
-			if (!$this->p_master->module_auth_self($row['module_auth']))
+			if (!$module_auth->is_authorized((string) $row['module_auth'], 0))
 			{
 				continue;
 			}

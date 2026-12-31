@@ -19,7 +19,6 @@ $phpbb_root_path = (defined('PHPBB_ROOT_PATH')) ? PHPBB_ROOT_PATH : './';
 $phpEx = substr(strrchr(__FILE__, '.'), 1);
 require($phpbb_root_path . 'common.' . $phpEx);
 require($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-require($phpbb_root_path . 'includes/functions_module.' . $phpEx);
 
 // Basic parameter data
 $id 	= $request->variable('i', '');
@@ -44,7 +43,17 @@ $user->setup('ucp');
 // Setting a variable to let the style designer know where he is...
 $template->assign_var('S_IN_UCP', true);
 
-$module = new p_master();
+/** @var \phpbb\module\repository $module_repository */
+$module_repository = $phpbb_container->get('module.repository');
+/** @var \phpbb\module\tree_builder $module_tree_builder */
+$module_tree_builder = $phpbb_container->get('module.tree_builder');
+/** @var \phpbb\module\resolver $module_resolver */
+$module_resolver = $phpbb_container->get('module.resolver');
+/** @var \phpbb\module\runner $module_runner */
+$module_runner = $phpbb_container->get('module.runner');
+/** @var \phpbb\module\renderer $module_renderer */
+$module_renderer = $phpbb_container->get('module.renderer');
+
 $default = false;
 
 /** @var \phpbb\controller\helper $controller_helper */
@@ -54,15 +63,15 @@ $controller_helper = $phpbb_container->get('controller.helper');
 switch ($mode)
 {
 	case 'activate':
-		$module->load('ucp', 'activate');
-		$module->display($user->lang['UCP_ACTIVATE']);
+		$module_instance = $module_runner->run('ucp', $phpbb_root_path . 'includes/', $module_runner->resolve_module_name('ucp', 'activate'), null);
+		$module_renderer->display($module_instance, $user->lang['UCP_ACTIVATE']);
 
 		redirect($controller_helper->route('phpbb_index_controller'));
 	break;
 
 	case 'resend_act':
-		$module->load('ucp', 'resend');
-		$module->display($user->lang['UCP_RESEND']);
+		$module_instance = $module_runner->run('ucp', $phpbb_root_path . 'includes/', $module_runner->resolve_module_name('ucp', 'resend'), null);
+		$module_renderer->display($module_instance, $user->lang['UCP_RESEND']);
 	break;
 
 	case 'sendpassword':
@@ -75,12 +84,12 @@ switch ($mode)
 			redirect($controller_helper->route('phpbb_index_controller'));
 		}
 
-		$module->load('ucp', 'register');
-		$module->display($user->lang['REGISTER']);
+		$module_instance = $module_runner->run('ucp', $phpbb_root_path . 'includes/', $module_runner->resolve_module_name('ucp', 'register'), null);
+		$module_renderer->display($module_instance, $user->lang['REGISTER']);
 	break;
 
 	case 'confirm':
-		$module->load('ucp', 'confirm');
+		$module_runner->run('ucp', $phpbb_root_path . 'includes/', $module_runner->resolve_module_name('ucp', 'confirm'), null);
 	break;
 
 	case 'login':
@@ -263,11 +272,12 @@ if (!$user->data['is_registered'])
 	login_box('', $user->lang['LOGIN_EXPLAIN_UCP']);
 }
 
-// Instantiate module system and generate list of available modules
-$module->list_modules('ucp');
+// Generate list of available modules
+$ucp_cache = $module_repository->get_modules('ucp');
+$ucp_modules = $module_tree_builder->build('ucp', $ucp_cache);
 
 // Check if the zebra module is set
-if ($module->is_active('zebra', 'friends'))
+if ($module_resolver->is_active('ucp', $ucp_modules, 'zebra', 'friends'))
 {
 	// Output listing of friends online
 	$update_time = $config['load_online_time'] * 60;
@@ -351,19 +361,20 @@ if ($module->is_active('zebra', 'friends'))
 // Do not display subscribed topics/forums if not allowed
 if (!$config['allow_topic_notify'] && !$config['allow_forum_notify'])
 {
-	$module->set_display('main', 'subscribed', false);
+	$ucp_modules = $module_resolver->set_display('ucp', $ucp_modules, 'main', 'subscribed', false);
 }
 
 /**
 * Use this event to enable and disable additional UCP modules
 *
 * @event core.ucp_display_module_before
-* @var	p_master	module	Object holding all modules and their status
-* @var	mixed		id		Active module category (can be the int or string)
-* @var	string		mode	Active module
+* @var	array		ucp_modules	Array of UCP module rows
+* @var	mixed		id			Active module category (can be the int or string)
+* @var	string		mode		Active module
 * @since 3.1.0-a1
+* @changed 4.0.0-a3 Replaced module with ucp_modules
 */
-$vars = array('module', 'id', 'mode');
+$vars = array('ucp_modules', 'id', 'mode');
 extract($phpbb_dispatcher->trigger_event('core.ucp_display_module_before', compact($vars)));
 
 $template->assign_block_vars('navlinks', array(
@@ -372,13 +383,36 @@ $template->assign_block_vars('navlinks', array(
 ));
 
 // Select the active module
-$module->set_active($id, $mode);
+$resolved = $module_resolver->resolve_active('ucp', $ucp_modules, $ucp_cache['parents'], $id, $mode);
+if ($resolved === null)
+{
+	trigger_error('MODULE_NOT_ACCESS', E_USER_ERROR);
+}
+
+$active_module = $resolved['module'];
 
 // Load and execute the relevant module
-$module->load_active();
+$module_instance = $module_runner->run(
+	'ucp',
+	$phpbb_root_path . 'includes/',
+	(string) $active_module['name'],
+	(string) $active_module['mode'],
+	$active_module
+);
+
+if (!empty($module_instance->url_extra))
+{
+	$ucp_modules = $module_resolver->adjust_url($ucp_modules, $resolved['row_id'], (string) $module_instance->url_extra);
+}
 
 // Assign data to the template engine for the list of modules
-$module->assign_tpl_vars(append_sid("{$phpbb_root_path}ucp.$phpEx"));
+$module_renderer->assign_tpl_vars(
+	append_sid("{$phpbb_root_path}ucp.$phpEx"),
+	$ucp_modules,
+	(int) $active_module['id'],
+	(int) $active_module['parent'],
+	$resolved['parents']
+);
 
 // Generate the page, do not display/query online list
-$module->display($module->get_page_title());
+$module_renderer->display($module_instance, $module_renderer->get_page_title($module_instance));

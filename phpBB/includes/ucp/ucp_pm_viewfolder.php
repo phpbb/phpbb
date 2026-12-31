@@ -26,7 +26,7 @@ if (!defined('IN_PHPBB'))
 function view_folder($id, $mode, $folder_id, $folder)
 {
 	global $user, $template, $auth, $db, $cache, $request;
-	global $phpbb_root_path, $config, $phpEx;
+	global $phpbb_root_path, $config, $phpEx, $phpbb_container;
 
 	$submit_export = (isset($_POST['submit_export'])) ? true : false;
 
@@ -43,13 +43,15 @@ function view_folder($id, $mode, $folder_id, $folder)
 
 		$color_rows = array('message_reported', 'marked', 'replied');
 
-		$_module = new p_master();
-		$_module->list_modules('ucp');
-		$_module->set_active('zebra');
+		/** @var \phpbb\module\repository $module_repository */
+		$module_repository = $phpbb_container->get('module.repository');
+		/** @var \phpbb\module\tree_builder $module_tree_builder */
+		$module_tree_builder = $phpbb_container->get('module.tree_builder');
+		/** @var \phpbb\module\resolver $module_resolver */
+		$module_resolver = $phpbb_container->get('module.resolver');
 
-		$zebra_enabled = ($_module->active_module === false) ? false : true;
-
-		unset($_module);
+		$ucp_modules = $module_tree_builder->build('ucp', $module_repository->get_modules('ucp'));
+		$zebra_enabled = $module_resolver->is_loaded('ucp', $ucp_modules, 'zebra');
 
 		if ($zebra_enabled)
 		{
