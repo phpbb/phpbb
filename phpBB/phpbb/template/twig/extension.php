@@ -69,7 +69,7 @@ class extension extends \Twig\Extension\AbstractExtension
 	*
 	* @return \Twig\TokenParser\TokenParserInterface[] An array of \Twig\TokenParser\AbstractTokenParser instances
 	*/
-	public function getTokenParsers()
+	public function getTokenParsers(): array
 	{
 		return array(
 			new \phpbb\template\twig\tokenparser\defineparser,
@@ -85,7 +85,7 @@ class extension extends \Twig\Extension\AbstractExtension
 	*
 	* @return \Twig\TwigFilter[] An array of filters
 	*/
-	public function getFilters()
+	public function getFilters(): array
 	{
 		return array(
 			new \Twig\TwigFilter('subset', array($this, 'loop_subset'), array('needs_environment' => true)),
