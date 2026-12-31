@@ -98,6 +98,12 @@ $lang = array_merge($lang, array(
 	'LOGIN_EXPLAIN_VIEWPROFILE'	=> 'The board requires you to be registered and logged in to view profiles.',
 
 	'MANAGE_GROUP'			=> 'Manage Group',
+	// Letters offered for filtering the member list by the first character of the username.
+	// List the single, uppercase characters of your language's alphabet in their sort order.
+	'MEMBERLIST_ALPHABET'	=> [
+		'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+		'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+	],
 	'MORE_THAN'				=> 'More than',
 
 	'NO_CONTACT_FORM'		=> 'The board administrator contact form has been disabled.',
