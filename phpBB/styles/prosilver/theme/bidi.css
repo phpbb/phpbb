@@ -17,7 +17,8 @@
 	float: right;
 }
 
-.rtl div.rules ul {
+.rtl div.rules ul,
+.rtl div.rules ol {
 	margin-left: 0;
 	margin-right: 20px;
 }
