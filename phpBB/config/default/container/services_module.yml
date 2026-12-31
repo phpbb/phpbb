@@ -27,6 +27,13 @@ services:
             - '%core.root_path%'
             - '%core.php_ext%'
 
+    module.renderer:
+        class: phpbb\module\renderer
+        arguments:
+            - '@language'
+            - '@template'
+            - '@user'
+
     module.repository:
         class: phpbb\module\repository
         arguments:
@@ -40,6 +47,17 @@ services:
             - '@auth'
             - '@request'
             - '@user'
+
+    module.runner:
+        class: phpbb\module\runner
+        arguments:
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.adm_relative_path%'
+            - '%core.php_ext%'
 
     module.tree_builder:
         class: phpbb\module\tree_builder
