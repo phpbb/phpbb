@@ -1282,6 +1282,8 @@ class installer
 
 		// Composer hides expected warnings by lowering error_reporting(), which
 		// phpBB's error handler ignores if debug.show_errors is enabled
+		/** @var callable|null $previous_handler */
+		$previous_handler = null;
 		$previous_handler = set_error_handler(function (int $errno, ...$arguments) use (&$previous_handler)
 		{
 			if (!(error_reporting() & $errno))
