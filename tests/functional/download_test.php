@@ -83,11 +83,17 @@ class phpbb_functional_download_test extends phpbb_functional_test_case
 		));
 
 		// Download attachment as guest
-		$crawler = self::request('GET', "index.php/download/attachment/{$this->data['attachments'][$this->data['posts']['Re: Download Topic #1-#2']]}", array(), false);
+		$download_url = "index.php/download/attachment/{$this->data['attachments'][$this->data['posts']['Re: Download Topic #1-#2']]}";
+		self::request('GET', $download_url, array(), false);
 		self::assert_response_status_code(200);
 		$content = self::$client->getResponse()->getContent();
 		$finfo = new finfo(FILEINFO_MIME_TYPE);
 		self::assertEquals('image/jpeg', $finfo->buffer($content));
+		self::assertSame(file_get_contents(__DIR__ . '/fixtures/files/valid.jpg'), $content);
+
+		self::request('HEAD', $download_url, array(), false);
+		self::assert_response_status_code(200);
+		self::assertSame('', self::$client->getResponse()->getContent());
 	}
 
 	public function test_softdelete_post()
