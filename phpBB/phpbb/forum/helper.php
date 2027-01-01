@@ -171,4 +171,29 @@ class helper
 
 		return $forum_data;
 	}
+
+	/**
+	 * Check whether the current user session has access to a password-protected forum
+	 *
+	 * @param array $forum_data Forum data array
+	 * @return bool True if forum is not passworded or session has been granted access
+	 */
+	public function check_forum_password_access(array $forum_data): bool
+	{
+		if (empty($forum_data['forum_password']))
+		{
+			return true;
+		}
+
+		$sql = 'SELECT forum_id
+			FROM ' . FORUMS_ACCESS_TABLE . '
+			WHERE forum_id = ' . (int) $forum_data['forum_id'] . '
+				AND user_id = ' . (int) $this->user->data['user_id'] . "
+				AND session_id = '" . $this->db->sql_escape($this->user->session_id) . "'";
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return (bool) $row;
+	}
 }

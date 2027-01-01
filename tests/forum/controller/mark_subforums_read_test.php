@@ -379,7 +379,141 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 		$this->assertStringContainsString($this->language->lang('FORUMS_MARKED'), $response->getContent());
 	}
 
+	public function test_handle_unauthorized_anonymous_ajax_throws_403(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Secret Category',
+			'left_id' => 1,
+			'right_id' => 10,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(false);
+		$this->user->data['user_id'] = ANONYMOUS;
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+
+		try
+		{
+			$controller->handle(10);
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('LOGIN_VIEWFORUM', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
+	}
+
 	public function test_handle_passworded_forum_with_access(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Passworded Category',
+			'forum_password' => '$2y$10$hashedpassword',
+			'left_id' => 1,
+			'right_id' => 10,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->forum_helper->expects($this->once())
+			->method('check_forum_password_access')
+			->with($root_data)
+			->willReturn(true);
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
+		$this->forum_helper->method('get_forums_rows')->with($root_data)->willReturn([
+			['forum_id' => 20, 'forum_name' => 'Subforum 1'],
+		]);
+		$this->auth->method('acl_get')->with('f_list', 20)->willReturn(true);
+
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', false, $valid_hash],
+			['mark_time', 0, false, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+		$response = $controller->handle(10);
+
+		$this->assertTrue($this->markread_called);
+		$this->assertEquals([20], $this->markread_args['forum_id']);
+		$this->assertInstanceOf(JsonResponse::class, $response);
+	}
+
+	public function test_handle_passworded_forum_without_access_ajax_throws_403(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Passworded Category',
+			'forum_password' => '$2y$10$hashedpassword',
+			'left_id' => 1,
+			'right_id' => 10,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->forum_helper->expects($this->once())
+			->method('check_forum_password_access')
+			->with($root_data)
+			->willReturn(false);
+		$this->forum_helper->expects($this->never())->method('get_forums_rows');
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
+
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', false, $valid_hash],
+			['mark_time', 0, false, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+
+		try
+		{
+			$controller->handle(10);
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('LOGIN_FORUM', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
+	}
+
+	public function test_handle_passworded_forum_with_access_non_ajax(): void
 	{
 		global $db;
 
@@ -408,7 +542,7 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 			['hash', '', false, $valid_hash],
 			['mark_time', 0, false, 1600000000],
 		]);
-		$this->request->method('is_ajax')->willReturn(true);
+		$this->request->method('is_ajax')->willReturn(false);
 
 		$controller = new mark_subforums_read(
 			$this->auth,
@@ -425,6 +559,52 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 
 		$this->assertTrue($this->markread_called);
 		$this->assertEquals([20], $this->markread_args['forum_id']);
-		$this->assertInstanceOf(JsonResponse::class, $response);
+		$this->assertInstanceOf(Response::class, $response);
+		$this->assertNotInstanceOf(JsonResponse::class, $response);
+	}
+
+	public function test_handle_passworded_forum_invalid_hash_skips_password_check(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Passworded Category',
+			'forum_password' => '$2y$10$hashedpassword',
+			'left_id' => 1,
+			'right_id' => 10,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->forum_helper->expects($this->never())->method('check_forum_password_access');
+		$this->forum_helper->expects($this->never())->method('get_forums_rows');
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
+
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', false, 'invalid_token'],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+
+		try
+		{
+			$controller->handle(10);
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('NOT_AUTHORISED', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
 	}
 }

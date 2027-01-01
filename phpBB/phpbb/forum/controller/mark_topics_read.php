@@ -105,14 +105,12 @@ class mark_topics_read
 				throw new http_exception(403, 'SORRY_AUTH_READ');
 			}
 
-			login_box('', $this->language->lang('LOGIN_VIEWFORUM'));
-		}
+			if ($this->request->is_ajax())
+			{
+				throw new http_exception(403, 'LOGIN_VIEWFORUM');
+			}
 
-		// Forum is passworded ... check whether access has been granted to this
-		// user this session, if not show login box
-		if (!empty($forum_data['forum_password']))
-		{
-			login_forum_box($forum_data);
+			login_box("{$this->phpbb_root_path}viewforum.{$this->php_ext}?f=" . $id, $this->language->lang('LOGIN_VIEWFORUM'));
 		}
 
 		// Topics only exist in standard forums (FORUM_POST), there is nothing to mark in categories or links
@@ -125,6 +123,23 @@ class mark_topics_read
 		if (!check_link_hash($token, 'global'))
 		{
 			throw new http_exception(403, 'NOT_AUTHORISED');
+		}
+
+		// Forum is passworded ... check whether access has been granted to this
+		// user this session, if not show login box
+		if (!empty($forum_data['forum_password']))
+		{
+			if ($this->request->is_ajax())
+			{
+				if (!$this->forum_helper->check_forum_password_access($forum_data))
+				{
+					throw new http_exception(403, 'LOGIN_FORUM');
+				}
+			}
+			else
+			{
+				login_forum_box($forum_data);
+			}
 		}
 
 		markread('topics', $id, false, $this->request->variable('mark_time', 0));
