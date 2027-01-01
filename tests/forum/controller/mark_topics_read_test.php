@@ -15,6 +15,7 @@ use phpbb\config\config;
 use phpbb\exception\http_exception;
 use phpbb\forum\controller\mark_topics_read;
 use phpbb\forum\helper as forum_helper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -363,9 +364,7 @@ class phpbb_forum_controller_mark_topics_read_test extends phpbb_test_case
 		];
 	}
 
-	/**
-	 * @dataProvider non_post_forum_types_data
-	 */
+	#[DataProvider('non_post_forum_types_data')]
 	public function test_handle_non_post_forum_throws(int $forum_type): void
 	{
 		$forum_data = [
