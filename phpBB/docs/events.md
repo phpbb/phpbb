@@ -788,6 +788,20 @@ attachment_file_before
 * Since: 3.1.6-RC1
 * Purpose: Add content before the attachment.
 
+attachment_file_image_append
+===
+* Locations:
+    + styles/prosilver/template/attachment.html
+* Since: 3.3.21-RC1
+* Purpose: Add content after the inline image of an image attachment.
+
+attachment_file_image_prepend
+===
+* Locations:
+    + styles/prosilver/template/attachment.html
+* Since: 3.3.21-RC1
+* Purpose: Add content before the inline image of an image attachment.
+
 attachment_file_prepend
 ===
 * Locations:
