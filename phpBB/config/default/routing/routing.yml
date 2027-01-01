@@ -14,6 +14,7 @@ phpbb_index_controller:
 
 phpbb_forum_routing:
     resource: forum.yml
+    prefix: /forum
 
 phpbb_cron_routing:
     resource: cron.yml
