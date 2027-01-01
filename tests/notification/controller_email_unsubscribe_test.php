@@ -229,9 +229,17 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$response = $this->handle(2, post: ['List-Unsubscribe' => 'One-Click'], overrides: ['time' => time() - 400 * 86400], resign: true);
 
 		$this->assertSame(Response::HTTP_GONE, $response->getStatusCode());
-		$this->assertSame('EMAIL_UNSUBSCRIBE_LINK_EXPIRED', $response->getContent());
+		$this->assertSame('', $response->getContent());
 		$this->assertSame(1, $this->get_notify(2, 'notification.type.post'));
 		$this->assertSame(1, $this->get_watch_status('phpbb_topics_watch', 'topic_id', 2));
+	}
+
+	public function test_expired_link_shows_message(): void
+	{
+		$response = $this->handle(2, overrides: ['time' => time() - 400 * 86400], resign: true);
+
+		$this->assertSame(Response::HTTP_GONE, $response->getStatusCode());
+		$this->assertSame('EMAIL_UNSUBSCRIBE_LINK_EXPIRED', $response->getContent());
 	}
 
 	public function test_one_click_stops_watching_topic_only(): void
@@ -239,6 +247,7 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$response = $this->handle(2, post: ['List-Unsubscribe' => 'One-Click']);
 
 		$this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+		$this->assertSame('', $response->getContent());
 		$this->assertFalse($this->get_watch_status('phpbb_topics_watch', 'topic_id', 2));
 		$this->assertSame(0, $this->get_watch_status('phpbb_topics_watch', 'topic_id', 3));
 		$this->assertSame(1, $this->get_watch_status('phpbb_forums_watch', 'forum_id', 2));
@@ -595,19 +604,19 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 	public static function type_without_unsubscribe_data(): array
 	{
 		return [
-			'one-click'	=> [['List-Unsubscribe' => 'One-Click']],
-			'type'		=> [['unsubscribe' => 'Unsubscribe', 'scope' => 'type']],
-			'all'		=> [['unsubscribe' => 'Unsubscribe', 'scope' => 'all']],
+			'one-click'	=> [['List-Unsubscribe' => 'One-Click'], ''],
+			'type'		=> [['unsubscribe' => 'Unsubscribe', 'scope' => 'type'], 'EMAIL_UNSUBSCRIBE_LINK_INVALID'],
+			'all'		=> [['unsubscribe' => 'Unsubscribe', 'scope' => 'all'], 'EMAIL_UNSUBSCRIBE_LINK_INVALID'],
 		];
 	}
 
 	#[DataProvider('type_without_unsubscribe_data')]
-	public function test_signed_link_for_type_without_unsubscribe_changes_nothing(array $post): void
+	public function test_signed_link_for_type_without_unsubscribe_changes_nothing(array $post, string $content): void
 	{
 		$response = $this->handle(2, 'notification.type.update_maintenance', '', 0, $post);
 
 		$this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
-		$this->assertSame('EMAIL_UNSUBSCRIBE_LINK_INVALID', $response->getContent());
+		$this->assertSame($content, $response->getContent());
 		$this->assertSame(1, $this->get_notify(2, 'notification.type.post'));
 		$this->assertSame(1, $this->get_massemail(2));
 		$this->assertSame([], $this->log_entries);

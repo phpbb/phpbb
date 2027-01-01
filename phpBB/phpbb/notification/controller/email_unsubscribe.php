@@ -164,7 +164,7 @@ class email_unsubscribe
 			$item_title = $this->get_watched_item_title($params['user_id'], $params['watch_mode'], $params['watch_id']);
 		}
 
-		if ($this->request->variable('List-Unsubscribe', '', false, request_interface::POST) === 'One-Click')
+		if ($this->is_one_click())
 		{
 			return $this->handle_one_click($params, $type_option, $item_title);
 		}
@@ -562,7 +562,17 @@ class email_unsubscribe
 	}
 
 	/**
-	 * Create a message response
+	 * Check if the request is a one-click request sent by a mail client (RFC 8058)
+	 *
+	 * @return bool
+	 */
+	protected function is_one_click(): bool
+	{
+		return $this->request->variable('List-Unsubscribe', '', false, request_interface::POST) === 'One-Click';
+	}
+
+	/**
+	 * Create a message response, empty for one-click requests
 	 *
 	 * @param string $message
 	 * @param int $code
@@ -571,6 +581,12 @@ class email_unsubscribe
 	 */
 	protected function message(string $message, int $code = Response::HTTP_OK): Response
 	{
+		// Mail clients only see the status code of one-click requests
+		if ($this->is_one_click())
+		{
+			return $this->secure(new Response('', $code));
+		}
+
 		return $this->secure($this->helper->message($message, [], 'INFORMATION', $code));
 	}
 
