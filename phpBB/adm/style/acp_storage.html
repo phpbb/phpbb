@@ -70,18 +70,20 @@
 							</dt>
 							<dd>
 								{% set input_name = storage.get_name ~ '[' ~ name ~ ']' %}
-								{% set input_value = attribute(config, 'storage\\' ~ storage.get_name ~ '\\config\\' ~ name) %}
+								{% set config_key = 'storage\\' ~ storage.get_name ~ '\\config\\' ~ name %}
+								{% set current_value = config.offsetExists(config_key) ? attribute(config, config_key) : (options.default ?? null) %}
 								{% set form_macro = options.form_macro %}
 
 								{% if form_macro.tag == 'input' %}
-									{{ FormsInput(form_macro | merge({"name": input_name, "value": input_value})) }}
+									{{ FormsInput(form_macro | merge({"name": input_name, "value": current_value ?? ''})) }}
 								{% elseif form_macro.tag == 'textarea' %}
-									{{ FormsTextarea(form_macro | merge({"name": input_name, "content": input_value})) }}
+									{{ FormsTextarea(form_macro | merge({"name": input_name, "content": current_value ?? ''})) }}
 								{% elseif form_macro.tag == 'radio' %}
 									{% set buttons = [] %}
 
 									{% for button in form_macro.buttons %}
-										{% set new_button = button | merge({"name": input_name, "checked": button.value == input_value}) %}
+										{% set checked = current_value is not null and button.value ~ '' == current_value ~ '' %}
+										{% set new_button = button | merge({"name": input_name, "checked": checked}) %}
 										{% set buttons = buttons | merge([new_button]) %}
 									{% endfor %}
 
@@ -90,7 +92,8 @@
 									{% set select_options = [] %}
 
 									{% for option in form_macro.options %}
-										{% set new_option = option | merge({"selected": option.value == input_value}) %}
+										{% set selected = current_value is not null and option.value ~ '' == current_value ~ '' %}
+										{% set new_option = option | merge({"selected": selected}) %}
 										{% set select_options = select_options | merge([new_option]) %}
 									{% endfor %}
 

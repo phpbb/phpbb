@@ -61,10 +61,13 @@ class adapter_factory
 		$provider = $this->providers->get_by_class($provider_class);
 
 		$options = [];
-		foreach (array_keys($provider->get_options()) as $definition)
+		foreach ($provider->get_options() as $definition => $definition_value)
 		{
+			$config_key = 'storage\\' . $storage_name . '\\config\\' . $definition;
 			/** @psalm-suppress InvalidArrayOffset */
-			$options[$definition] = $this->config['storage\\' . $storage_name . '\\config\\' . $definition];
+			$options[$definition] = $this->config->offsetExists($config_key)
+				? $this->config[$config_key]
+				: (string) ($definition_value['default'] ?? '');
 		}
 
 		return $this->get_with_options($storage_name, $provider_class, $options);

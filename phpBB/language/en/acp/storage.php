@@ -73,6 +73,9 @@ $lang = array_merge($lang, [
 	'STORAGE_PROVIDER_NOT_EXISTS'				=>	'Provider selected for %s doesn’t exist.',
 	'STORAGE_PROVIDER_NOT_AVAILABLE'			=>	'Provider selected for %s is not available.',
 	'STORAGE_FORM_TYPE_EMAIL_INCORRECT_FORMAT'	=>	'Incorrect email for %s of %s.',
+	'STORAGE_FORM_TYPE_NUMBER_INVALID'			=>	'Invalid number for %s of %s.',
+	'STORAGE_FORM_TYPE_NUMBER_TOO_LOW'			=>	'Value is too low for %1$s of %2$s. The minimum acceptable value is %3$s.',
+	'STORAGE_FORM_TYPE_NUMBER_TOO_HIGH'			=>	'Value is too high for %1$s of %2$s. The maximum acceptable value is %3$s.',
 	'STORAGE_FORM_TYPE_TEXT_TOO_LONG'			=>	'Text is too long for %s of %s.',
 	'STORAGE_FORM_TYPE_SELECT_NOT_AVAILABLE'	=>	'Selected value is not available for %s of %s.',
 
