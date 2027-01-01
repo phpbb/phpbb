@@ -11,9 +11,9 @@
  *
  */
 
-/**
- * @group functional
- */
+use PHPUnit\Framework\Attributes\Group;
+
+#[Group('functional')]
 class phpbb_functional_schema_org_test extends phpbb_functional_test_case
 {
 	protected function get_json_ld($crawler): array

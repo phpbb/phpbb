@@ -11,6 +11,8 @@
  *
  */
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class phpbb_schema_org_text_converter_test extends phpbb_test_case
 {
 	protected function get_converter()
@@ -23,9 +25,7 @@ class phpbb_schema_org_text_converter_test extends phpbb_test_case
 		);
 	}
 
-	/**
-	 * @dataProvider convert_data
-	 */
+	#[DataProvider('convert_data')]
 	public function test_convert($original, $expected)
 	{
 		$converter = $this->get_converter();
