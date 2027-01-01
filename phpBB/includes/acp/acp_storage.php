@@ -407,7 +407,7 @@ class acp_storage
 				// Check if options have been modified
 				foreach (array_keys($options) as $definition)
 				{
-					if ($this->request->variable([$storage_name, $definition], '') != $this->storage_helper->get_current_definition($storage_name, $definition))
+					if ($this->request->variable([$storage_name, $definition], '', true) != $this->storage_helper->get_current_definition($storage_name, $definition))
 					{
 						$modified = true;
 						break;
@@ -554,19 +554,45 @@ class acp_storage
 		{
 
 			$definition_title = $definition_value['title'];
-			$value = $this->request->variable([$storage_name, $definition_key], '');
+			$value = $this->request->variable([$storage_name, $definition_key], '', true);
 
 			switch ($definition_value['form_macro']['tag'])
 			{
 				case 'input':
 				case 'textarea':
-					if (($definition_value['form_macro']['type'] ?? '') === 'email' && !filter_var($value, FILTER_VALIDATE_EMAIL))
+					$input_type = ($definition_value['form_macro']['tag'] === 'input')
+						? ($definition_value['form_macro']['type'] ?? 'text')
+						: '';
+
+					if ($input_type === 'email' && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL))
 					{
 						$messages[] = $this->lang->lang('STORAGE_FORM_TYPE_EMAIL_INCORRECT_FORMAT', $definition_title, $storage_title);
 					}
+					else if ($input_type === 'number' && $value !== '')
+					{
+						if (!is_numeric($value))
+						{
+							$messages[] = $this->lang->lang('STORAGE_FORM_TYPE_NUMBER_INVALID', $definition_title, $storage_title);
+						}
+						else
+						{
+							$numeric_value = (float) $value;
 
-					$maxlength = $definition_value['form_macro']['maxlength'] ?? $definition_value['form_macro']['max'] ?? 255;
-					if (strlen($value) > $maxlength)
+							if (isset($definition_value['form_macro']['min']) && $numeric_value < (float) $definition_value['form_macro']['min'])
+							{
+								$messages[] = $this->lang->lang('STORAGE_FORM_TYPE_NUMBER_TOO_LOW', $definition_title, $storage_title, $definition_value['form_macro']['min']);
+							}
+							else if (isset($definition_value['form_macro']['max']) && $numeric_value > (float) $definition_value['form_macro']['max'])
+							{
+								$messages[] = $this->lang->lang('STORAGE_FORM_TYPE_NUMBER_TOO_HIGH', $definition_title, $storage_title, $definition_value['form_macro']['max']);
+							}
+						}
+					}
+
+					$maxlength = isset($definition_value['form_macro']['maxlength'])
+						? min((int) $definition_value['form_macro']['maxlength'], 255)
+						: 255;
+					if (utf8_strlen($value) > $maxlength)
 					{
 						$messages[] = $this->lang->lang('STORAGE_FORM_TYPE_TEXT_TOO_LONG', $definition_title, $storage_title);
 					}
