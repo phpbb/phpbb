@@ -780,6 +780,26 @@ extract($phpbb_dispatcher->trigger_event('core.viewtopic_assign_template_vars_be
 
 $pagination->generate_template_pagination($base_url, 'pagination', 'start', $total_posts, $config['posts_per_page'], $start);
 
+$u_rel_prev = $u_rel_next = '';
+if (empty($view) && $topic_data['topic_visibility'] == ITEM_APPROVED)
+{
+	$rel_base_url = generate_board_url() . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id", false, '');
+	$rel_total_pages = max(1, (int) ceil($total_posts / $config['posts_per_page']));
+	$rel_on_page = $pagination->get_on_page($config['posts_per_page'], $start);
+
+	if ($rel_on_page > 1)
+	{
+		$rel_prev_start = ($rel_on_page - 2) * $config['posts_per_page'];
+		$u_rel_prev = $rel_base_url . ($rel_prev_start > 0 ? "&start=$rel_prev_start" : '');
+	}
+
+	if ($rel_on_page < $rel_total_pages)
+	{
+		$rel_next_start = $rel_on_page * $config['posts_per_page'];
+		$u_rel_next = $rel_base_url . "&start=$rel_next_start";
+	}
+}
+
 // Send vars to template
 $template->assign_vars(array(
 	'FORUM_ID' 		=> $forum_id,
@@ -836,6 +856,8 @@ $template->assign_vars(array(
 	'U_FORUM'				=> $server_path,
 	'U_VIEW_TOPIC' 			=> append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id" . (($start == 0) ? '' : "&amp;start=$start") . (strlen($u_sort_param) ? "&amp;$u_sort_param" : '')),
 	'U_CANONICAL'			=> generate_board_url() . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id" . (($start) ? "&amp;start=$start" : ''), true, ''),
+	'U_REL_PREV'			=> $u_rel_prev,
+	'U_REL_NEXT'			=> $u_rel_next,
 	'U_VIEW_FORUM' 			=> append_sid("{$phpbb_root_path}viewforum.$phpEx", 'f=' . $forum_id),
 	'U_VIEW_OLDER_TOPIC'	=> append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id&amp;view=previous"),
 	'U_VIEW_NEWER_TOPIC'	=> append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id&amp;view=next"),
@@ -1218,6 +1240,129 @@ if (!empty($topic_data['poll_start']))
 
 /** @var \phpbb\avatar\helper $avatar_helper */
 $avatar_helper = $phpbb_container->get('avatar.helper');
+
+$schema_org_builder = $schema_org_encoder = $schema_org_text_converter = null;
+$schema_org_comments = [];
+$schema_org_op = $schema_org_author_data = null;
+$schema_org_op_hidden = false;
+
+if (!empty($config['load_schema_org']) && $view != 'print' && $view != 'show' && $topic_data['topic_visibility'] == ITEM_APPROVED)
+{
+	$schema_org_builder = $phpbb_container->get('schema_org.topic_builder');
+	$schema_org_encoder = $phpbb_container->get('schema_org.json_ld_encoder');
+	$schema_org_text_converter = $phpbb_container->get('schema_org.text_converter');
+	$schema_org_board_url = generate_board_url();
+
+	$schema_org_author_data = function (int $author_id, string $username, string $post_username, array $cache_entry) use ($auth, $user, $phpEx, $schema_org_board_url): array
+	{
+		$name = ($author_id == ANONYMOUS) ? (($post_username !== '') ? $post_username : $user->lang('GUEST')) : $username;
+		$name = trim(html_entity_decode(strip_tags($name), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+		$profile_url = null;
+
+		if ($author_id != ANONYMOUS && $auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel'))
+		{
+			$user_type = (int) ($cache_entry['user_type'] ?? USER_NORMAL);
+			$inactive_reason = (int) ($cache_entry['user_inactive_reason'] ?? 0);
+
+			if ($user_type == USER_NORMAL || $user_type == USER_FOUNDER || ($user_type == USER_INACTIVE && $inactive_reason == INACTIVE_PROFILE))
+			{
+				$profile_url = $schema_org_board_url . '/' . append_sid("memberlist.$phpEx", "mode=viewprofile&u=$author_id", false, '');
+			}
+		}
+
+		return [
+			'name'	=> $name,
+			'url'	=> $profile_url,
+		];
+	};
+
+	$schema_org_attachment_data = function (array $post_attachments) use (&$extensions, $cache, $forum_id, $phpbb_container, $schema_org_board_url): array
+	{
+		$media = [
+			'images'	=> [],
+			'videos'	=> [],
+		];
+
+		if (empty($post_attachments))
+		{
+			return $media;
+		}
+
+		if (empty($extensions) || !is_array($extensions))
+		{
+			$extensions = $cache->obtain_attach_extensions($forum_id);
+		}
+
+		$controller_helper = $phpbb_container->get('controller.helper');
+		$board_path = rtrim((string) parse_url($schema_org_board_url, PHP_URL_PATH), '/');
+
+		foreach ($post_attachments as $attachment)
+		{
+			if (!empty($attachment['is_orphan']))
+			{
+				continue;
+			}
+
+			$extension = strtolower(trim((string) ($attachment['extension'] ?? '')));
+
+			if ($extension === '' || !isset($extensions[$extension]) || !extension_allowed($forum_id, $extension, $extensions))
+			{
+				continue;
+			}
+
+			$display_cat = (int) $extensions[$extension]['display_cat'];
+
+			if ($display_cat != ATTACHMENT_CATEGORY_IMAGE && $display_cat != ATTACHMENT_CATEGORY_VIDEO)
+			{
+				continue;
+			}
+
+			$route_url = $controller_helper->route(
+				'phpbb_storage_attachment',
+				[
+					'id'		=> (int) $attachment['attach_id'],
+					'filename'	=> (string) $attachment['real_filename'],
+				],
+				false,
+				'',
+				\Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_PATH
+			);
+			$route_parts = parse_url($route_url);
+			$route_path = (string) ($route_parts['path'] ?? $route_url);
+
+			if ($board_path !== '' && str_starts_with($route_path, $board_path . '/'))
+			{
+				$route_path = substr($route_path, strlen($board_path));
+			}
+
+			$url = rtrim($schema_org_board_url, '/') . '/' . ltrim($route_path, '/');
+			if (!empty($route_parts['query']))
+			{
+				$url .= '?' . $route_parts['query'];
+			}
+
+			if ($display_cat == ATTACHMENT_CATEGORY_IMAGE)
+			{
+				$media['images'][] = [
+					'url'		=> $url,
+					'mime_type'	=> (string) ($attachment['mimetype'] ?? ''),
+				];
+			}
+			else
+			{
+				$media['videos'][] = [
+					'url'			=> $url,
+					'name'			=> trim(html_entity_decode(strip_tags((string) ($attachment['real_filename'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+					'mime_type'		=> (string) ($attachment['mimetype'] ?? ''),
+					'upload_date'	=> (int) ($attachment['filetime'] ?? 0),
+				];
+			}
+		}
+
+		return $media;
+	};
+}
 
 // If the user is trying to reach the second half of the topic, fetch it starting from the end
 $store_reverse = false;
@@ -1801,6 +1946,8 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 	$parse_flags = ($row['bbcode_bitfield'] ? OPTION_FLAG_BBCODE : 0) | OPTION_FLAG_SMILIES;
 	$message = generate_text_for_display($row['post_text'], $row['bbcode_uid'], $row['bbcode_bitfield'], $parse_flags, true);
 
+	$schema_org_post_attachments = ($schema_org_builder !== null && !empty($attachments[$row['post_id']])) ? $attachments[$row['post_id']] : [];
+
 	if (!empty($attachments[$row['post_id']]))
 	{
 		parse_attachments($forum_id, $message, $attachments[$row['post_id']], $update_count);
@@ -1814,6 +1961,59 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 	{
 		$message = preg_replace('#(?!<.*)(?<!\w)(' . $highlight_match . ')(?!\w|[^<>]*(?:</s(?:cript|tyle))?>)#is', '<span class="posthilit">\1</span>', $message);
 		$row['post_subject'] = preg_replace('#(?!<.*)(?<!\w)(' . $highlight_match . ')(?!\w|[^<>]*(?:</s(?:cript|tyle))?>)#is', '<span class="posthilit">\1</span>', $row['post_subject']);
+	}
+
+	if ($schema_org_builder !== null)
+	{
+		$is_first_post = ($topic_data['topic_first_post_id'] == $row['post_id']);
+		$is_visible_post = ($row['post_visibility'] == ITEM_APPROVED && empty($row['foe']) && empty($row['hide_post']));
+
+		if ($is_first_post)
+		{
+			if (!$is_visible_post)
+			{
+				$schema_org_op_hidden = true;
+			}
+			else if ($start == 0)
+			{
+				$author = $schema_org_author_data((int) $poster_id, (string) $row['username'], (string) $row['post_username'], $user_cache[$poster_id]);
+				$text = censor_text($schema_org_text_converter->convert((string) $row['post_text']));
+				$media = $schema_org_attachment_data($schema_org_post_attachments);
+				$edit_time = (int) $row['post_edit_time'];
+
+				$schema_org_op = [
+					'author_name'		=> $author['name'],
+					'author_url'		=> $author['url'],
+					'date_published'	=> (int) $topic_data['topic_time'],
+					'date_modified'		=> ($edit_time > 0 && $edit_time > (int) $row['post_time']) ? $edit_time : null,
+					'text'				=> $text,
+					'images'			=> $media['images'],
+					'videos'			=> $media['videos'],
+				];
+			}
+		}
+		else if ($is_visible_post && !$schema_org_op_hidden)
+		{
+			$text = censor_text($schema_org_text_converter->convert((string) $row['post_text']));
+			$media = $schema_org_attachment_data($schema_org_post_attachments);
+
+			if (trim($text) !== '' || !empty($media['images']) || !empty($media['videos']))
+			{
+				$author = $schema_org_author_data((int) $poster_id, (string) $row['username'], (string) $row['post_username'], $user_cache[$poster_id]);
+				$edit_time = (int) $row['post_edit_time'];
+
+				$schema_org_comments[] = [
+					'url'				=> $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", "p={$row['post_id']}#p{$row['post_id']}", false, ''),
+					'author_name'		=> $author['name'],
+					'author_url'		=> $author['url'],
+					'date_published'	=> (int) $row['post_time'],
+					'date_modified'		=> ($edit_time > 0 && $edit_time > (int) $row['post_time']) ? $edit_time : null,
+					'text'				=> $text,
+					'images'			=> $media['images'],
+					'videos'			=> $media['videos'],
+				];
+			}
+		}
 	}
 
 	// Editing information
@@ -2485,6 +2685,48 @@ $page_title = $topic_data['topic_title'] . ($start ? ' - ' . sprintf($user->lang
 */
 $vars = array('page_title', 'topic_data', 'forum_id', 'start', 'post_list');
 extract($phpbb_dispatcher->trigger_event('core.viewtopic_modify_page_title', compact($vars)));
+
+if ($schema_org_builder !== null && !$schema_org_op_hidden)
+{
+	$schema_topic = null;
+
+	if ($start == 0 && $schema_org_op !== null)
+	{
+		$schema_topic = $schema_org_op;
+	}
+	else if ($start > 0)
+	{
+		$author = $schema_org_author_data((int) $topic_data['topic_poster'], (string) $topic_data['topic_first_poster_name'], '', ['user_type' => USER_NORMAL]);
+
+		$schema_topic = [
+			'author_name'		=> $author['name'],
+			'author_url'		=> $author['url'],
+			'date_published'	=> (int) $topic_data['topic_time'],
+			'date_modified'		=> null,
+			'text'				=> null,
+		];
+	}
+
+	if ($schema_topic !== null)
+	{
+		$schema_topic['url'] = $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id", false, '');
+		$schema_topic['page_url'] = $schema_org_board_url . '/' . append_sid("viewtopic.$phpEx", "t=$topic_id" . ($start ? "&start=$start" : ''), false, '');
+		$schema_topic['headline'] = trim(html_entity_decode(strip_tags((string) $topic_data['topic_title']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+		$schema_topic['is_first_page'] = ($start == 0);
+		$schema_topic['comment_count'] = max(0, (int) $topic_data['topic_posts_approved'] - 1);
+
+		try
+		{
+			$template->assign_vars([
+				'SCHEMA_ORG_JSON' => $schema_org_encoder->encode($schema_org_builder->build($schema_topic, $schema_org_comments)),
+			]);
+		}
+		catch (\JsonException $e)
+		{
+			// Do not output invalid JSON-LD
+		}
+	}
+}
 
 // Output the page
 page_header($page_title, true, $forum_id);

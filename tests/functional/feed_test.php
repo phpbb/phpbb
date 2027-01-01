@@ -63,18 +63,6 @@ class phpbb_functional_feed_test extends phpbb_functional_test_case
 		$form->setValues(['config[display_unapproved_posts]' => 0]);
 		$crawler = self::submit($form);
 		self::assertContainsLang('CONFIG_UPDATED', $crawler->filter('.successbox')->text());
-
-		// Special config (Guest can't see attachments)
-		$this->add_lang('acp/permissions');
-
-		$crawler = self::request('GET', "adm/index.php?i=acp_permissions&sid={$this->sid}&icat=16&mode=setting_group_global&group_id[0]=1");
-		self::assertStringContainsString($this->lang('ACL_SET'), $crawler->filter('h1')->eq(1)->text());
-
-		$form = $crawler->selectButton($this->lang('APPLY_PERMISSIONS'))->form();
-		$form['setting[1][0][u_download]']->select(-1);
-
-		$crawler = self::submit($form);
-		self::assertContainsLang('AUTH_UPDATED', $crawler->filter('.successbox')->text());
 	}
 
 	public function test_dump_board_state()
@@ -1118,101 +1106,115 @@ class phpbb_functional_feed_test extends phpbb_functional_test_case
 
 	public function test_feeds_attachment_guest()
 	{
-		$this->load_ids(array(
-			'forums' => array(
-				'Feeds #1',
-			),
-			'topics' => array(
-				'Feeds #1 - Topic #3',
-			),
-			'posts' => array(
-				'Feeds #1 - Topic #3',
-			),
-			'attachments' => true,
-		));
+		$this->login();
+		$this->admin_login();
+		$guest_download_setting = $this->set_guest_download_permission(ACL_NEVER);
+		$this->logout();
 
-		$this->assert_feeds(array(
-			'f' => array(
-				array(
-					'nb_entries' => 2,
-					'id' => $this->data['forums']['Feeds #1'],
-					'attachments' => array(
-						1 => array( // First entry
-							array( // First attachment to fetch
-								'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
-								'displayed' => false,
+		try
+		{
+			$this->load_ids(array(
+				'forums' => array(
+					'Feeds #1',
+				),
+				'topics' => array(
+					'Feeds #1 - Topic #3',
+				),
+				'posts' => array(
+					'Feeds #1 - Topic #3',
+				),
+				'attachments' => true,
+			));
+
+			$this->assert_feeds(array(
+				'f' => array(
+					array(
+						'nb_entries' => 2,
+						'id' => $this->data['forums']['Feeds #1'],
+						'attachments' => array(
+							1 => array( // First entry
+								array( // First attachment to fetch
+									'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
+									'displayed' => false,
+								),
 							),
 						),
 					),
 				),
-			),
-			't' => array(
-				array(
-					'nb_entries' => 1,
-					'id' => $this->data['topics']['Feeds #1 - Topic #3'],
-					'attachments' => array(
-						1 => array( // First entry
-							array( // First attachment to fetch
-								'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
-								'displayed' => false,
+				't' => array(
+					array(
+						'nb_entries' => 1,
+						'id' => $this->data['topics']['Feeds #1 - Topic #3'],
+						'attachments' => array(
+							1 => array( // First entry
+								array( // First attachment to fetch
+									'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
+									'displayed' => false,
+								),
 							),
 						),
 					),
 				),
-			),
-			'overall' => array(
-				array(
-					'nb_entries' => 7,
-					'attachments' => array(
-						1 => array( // First entry
-							array( // First attachment to fetch
-								'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
-								'displayed' => false,
+				'overall' => array(
+					array(
+						'nb_entries' => 7,
+						'attachments' => array(
+							1 => array( // First entry
+								array( // First attachment to fetch
+									'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
+									'displayed' => false,
+								),
 							),
 						),
 					),
 				),
-			),
-			'topics' => array(
-				array(
-					'nb_entries' => 6,
-					'attachments' => array(
-						1 => array( // First entry
-							array( // First attachment to fetch
-								'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
-								'displayed' => false,
+				'topics' => array(
+					array(
+						'nb_entries' => 6,
+						'attachments' => array(
+							1 => array( // First entry
+								array( // First attachment to fetch
+									'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
+									'displayed' => false,
+								),
 							),
 						),
 					),
 				),
-			),
-			'topics_new' => array(
-				array(
-					'nb_entries' => 6,
-					'attachments' => array(
-						1 => array( // First entry
-							array( // First attachment to fetch
-								'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
-								'displayed' => false,
+				'topics_new' => array(
+					array(
+						'nb_entries' => 6,
+						'attachments' => array(
+							1 => array( // First entry
+								array( // First attachment to fetch
+									'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
+									'displayed' => false,
+								),
 							),
 						),
 					),
 				),
-			),
-			'topics_active' => array(
-				array(
-					'nb_entries' => 6,
-					'attachments' => array(
-						1 => array( // First entry
-							array( // First attachment to fetch
-								'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
-								'displayed' => false,
+				'topics_active' => array(
+					array(
+						'nb_entries' => 6,
+						'attachments' => array(
+							1 => array( // First entry
+								array( // First attachment to fetch
+									'id' => $this->data['attachments'][$this->data['posts']['Feeds #1 - Topic #3']][0],
+									'displayed' => false,
+								),
 							),
 						),
 					),
 				),
-			),
-		));
+			));
+		}
+		finally
+		{
+			$this->login();
+			$this->admin_login();
+			$this->set_guest_download_permission($guest_download_setting);
+		}
 	}
 
 	public function test_create_missing_attachment_post()
@@ -1314,6 +1316,24 @@ class phpbb_functional_feed_test extends phpbb_functional_test_case
 				),
 			),
 		), 'admin');
+	}
+
+	protected function set_guest_download_permission(int $setting): int
+	{
+		$this->add_lang('acp/permissions');
+
+		$crawler = self::request('GET', "adm/index.php?i=acp_permissions&sid={$this->sid}&icat=16&mode=setting_group_global&group_id[0]=1");
+		self::assertStringContainsString($this->lang('ACL_SET'), $crawler->filter('h1')->eq(1)->text());
+
+		$form = $crawler->selectButton($this->lang('APPLY_PERMISSIONS'))->form();
+		$values = $form->getValues();
+		$previous_setting = (int) $values['setting[1][0][u_download]'];
+		$form['setting[1][0][u_download]']->select($setting);
+
+		$crawler = self::submit($form);
+		self::assertContainsLang('AUTH_UPDATED', $crawler->filter('.successbox')->text());
+
+		return $previous_setting;
 	}
 
 	protected function assert_feeds($data, $username = false)

@@ -375,7 +375,8 @@ switch ($mode)
 		);
 		extract($phpbb_dispatcher->trigger_event('core.memberlist_view_profile', compact($vars)));
 
-		$template->assign_vars(phpbb_show_profile($member, $user_notes_enabled, $warn_user_enabled));
+		$profile_template_data = phpbb_show_profile($member, $user_notes_enabled, $warn_user_enabled);
+		$template->assign_vars($profile_template_data);
 
 		// If the user has m_approve permission or a_user permission, then list then display unapproved posts
 		if ($auth->acl_getf_global('m_approve') || $auth->acl_get('a_user'))
@@ -472,6 +473,53 @@ switch ($mode)
 
 		// Assign vars to memberlist_view.html
 		$template->assign_vars($template_ary);
+
+		if (!empty($config['load_schema_org']))
+		{
+			$schema_org_board_url = generate_board_url();
+			$schema_org_profile_url = $schema_org_board_url . '/' . append_sid("memberlist.$phpEx", "mode=viewprofile&u=$user_id", false, '');
+			$schema_org_image = trim((string) ($profile_template_data['AVATAR_SOURCE'] ?? ''));
+
+			if ($schema_org_image !== '')
+			{
+				if (str_starts_with($schema_org_image, '//'))
+				{
+					$scheme = parse_url($schema_org_board_url, PHP_URL_SCHEME) ?: 'https';
+					$schema_org_image = $scheme . ':' . $schema_org_image;
+				}
+				else if (str_starts_with($schema_org_image, '/'))
+				{
+					$origin = preg_replace('#^(https?://[^/]+).*$#i', '$1', $schema_org_board_url);
+					$schema_org_image = $origin . $schema_org_image;
+				}
+				else if (!preg_match('#^https?://#i', $schema_org_image))
+				{
+					$schema_org_image = rtrim($schema_org_board_url, '/') . '/' . preg_replace('#^\./#', '', $schema_org_image);
+				}
+			}
+
+			$schema_profile = [
+				'name'			=> trim(html_entity_decode(strip_tags((string) $member['username']), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+				'url'			=> $schema_org_profile_url,
+				'identifier'	=> (string) $user_id,
+				'image'			=> $schema_org_image,
+				'date_created'	=> !empty($member['user_regdate']) ? (int) $member['user_regdate'] : null,
+				'post_count'	=> !empty($member['user_posts']) ? (int) $member['user_posts'] : 0,
+			];
+
+			try
+			{
+				$template->assign_vars([
+					'SCHEMA_ORG_JSON' => $phpbb_container->get('schema_org.json_ld_encoder')->encode(
+						$phpbb_container->get('schema_org.profile_builder')->build($schema_profile)
+					),
+				]);
+			}
+			catch (\JsonException $e)
+			{
+				// Do not output invalid JSON-LD
+			}
+		}
 
 		if (!empty($profile_fields['row']))
 		{
