@@ -83,20 +83,6 @@ class controller
 		}
 
 		$response = new StreamedResponse();
-		$fp = $this->storage->read($file);
-		$output = fopen('php://output', 'w+b');
-
-		$response->setCallback(function () use ($fp, $output) {
-			stream_copy_to_stream($fp, $output);
-			fclose($fp);
-			fclose($output);
-			flush();
-
-			// Terminate script to avoid the execution of terminate events
-			// This avoids possible errors with db connection closed
-			exit;
-		});
-
 		static::prepare($response, $file);
 
 		if (headers_sent())
@@ -104,11 +90,43 @@ class controller
 			throw new http_exception(500, 'Headers already sent');
 		}
 
+		if ($response->isNotModified($this->symfony_request) || $this->symfony_request->isMethod('HEAD'))
+		{
+			$response->setContent(null);
+
+			return $response;
+		}
+
+		$fp = $this->storage->read($file);
+
 		// Close db connection and unload cache
 		$this->cache->unload();
 		$this->db->sql_close();
 
-		$response->isNotModified($this->symfony_request);
+		$response->setCallback(function () use ($fp) {
+			$output = fopen('php://output', 'wb');
+
+			try
+			{
+				stream_copy_to_stream($fp, $output);
+				flush();
+			}
+			finally
+			{
+				if (is_resource($fp))
+				{
+					fclose($fp);
+				}
+				if (is_resource($output))
+				{
+					fclose($output);
+				}
+			}
+
+			// Terminate script to avoid the execution of terminate events
+			// This avoids possible errors with db connection closed
+			exit;
+		});
 
 		@set_time_limit(0);
 
