@@ -1,12 +1,9 @@
 imports:
     - { resource: ../../../phpBB/config/default/container/services_notification.yml }
+    - { resource: ../../../phpBB/config/default/container/tables.yml }
 
 parameters:
-    tables.forums: phpbb_forums
-    tables.forums_watch: phpbb_forums_watch
-    tables.topics: phpbb_topics
-    tables.topics_watch: phpbb_topics_watch
-    tables.users: phpbb_users
+    core.table_prefix: phpbb_
 
 services:
     notification_manager:
