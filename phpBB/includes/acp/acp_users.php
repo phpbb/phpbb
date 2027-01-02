@@ -345,7 +345,7 @@ class acp_users
 								/** @var \phpbb\ban\manager $ban_manager */
 								$ban_manager = $phpbb_container->get('ban.manager');
 
-								$items = array_unique(array_filter($ban));
+								$items = array_unique(array_filter($ban, 'strlen'));
 
 								$start = new \DateTime();
 								$start->setTimestamp(time());
