@@ -152,13 +152,17 @@ class manager
 		// Add to admin log, moderator log and user notes
 		$ban_list_log = implode(', ', $items);
 
+		// The ban end is stored as timestamp (0 if permanent) and formatted when viewing the logs
+		$ban_end_log = $end->getTimestamp();
+
 		$log_operation = 'LOG_BAN_' . strtoupper($mode);
-		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$reason, $ban_list_log]);
+		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$reason, $ban_list_log, $ban_end_log]);
 		$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
 			'forum_id' => 0,
 			'topic_id' => 0,
 			$reason,
-			$ban_list_log
+			$ban_list_log,
+			$ban_end_log,
 		]);
 
 		if ($banlist_ary = $ban_mode->after_ban($ban_data))
@@ -168,7 +172,8 @@ class manager
 				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
 					'reportee_id' => $user_id,
 					$reason,
-					$ban_list_log
+					$ban_list_log,
+					$ban_end_log,
 				]);
 			}
 		}

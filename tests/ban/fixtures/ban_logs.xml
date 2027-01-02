@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<dataset>
+	<table name="phpbb_users">
+		<column>user_id</column>
+		<column>username</column>
+		<column>username_clean</column>
+		<column>user_permissions</column>
+		<column>user_sig</column>
+		<column>user_email</column>
+		<column>user_type</column>
+		<row>
+			<value>2</value>
+			<value>founder</value>
+			<value>founder</value>
+			<value></value>
+			<value></value>
+			<value>admin@foo.bar</value>
+			<value>3</value>
+		</row>
+		<row>
+			<value>3</value>
+			<value>normal_user</value>
+			<value>normal_user</value>
+			<value></value>
+			<value></value>
+			<value>normal_user@foo.bar</value>
+			<value>0</value>
+		</row>
+	</table>
+	<table name="phpbb_bans">
+		<column>ban_id</column>
+	</table>
+	<table name="phpbb_log">
+		<column>log_id</column>
+	</table>
+	<table name="phpbb_sessions">
+		<column>session_id</column>
+	</table>
+	<table name="phpbb_sessions_keys">
+		<column>key_id</column>
+	</table>
+</dataset>

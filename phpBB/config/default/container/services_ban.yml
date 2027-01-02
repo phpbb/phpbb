@@ -12,6 +12,14 @@ services:
             - '%tables.bans%'
             - '%tables.users%'
 
+    ban.log_subscriber:
+        class: \phpbb\ban\event\log_subscriber
+        arguments:
+            - '@language'
+            - '@user'
+        tags:
+            - { name: kernel.event_subscriber }
+
 # ----- Ban types -----
     ban.type_collection:
         class: \phpbb\di\service_collection
