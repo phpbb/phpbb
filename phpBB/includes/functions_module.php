@@ -32,8 +32,6 @@ class p_master
 	var $p_parent;
 
 	var $module_cache;
-	var $p_left;
-	var $p_right;
 
 	var $include_path = false;
 	var $active_module = false;
@@ -542,8 +540,6 @@ class p_master
 				$this->p_parent	= $item_ary['parent'];
 				$this->p_name	= $item_ary['name'];
 				$this->p_mode 	= $item_ary['mode'];
-				$this->p_left	= $item_ary['left'];
-				$this->p_right	= $item_ary['right'];
 
 				$this->module_cache['parents'] = $this->module_cache['parents'][$this->p_id];
 				$this->active_module = $item_ary['id'];
@@ -698,6 +694,11 @@ class p_master
 		{
 			$short_name = preg_replace("#^{$this->p_class}_#", '', $this->p_name);
 			$this->module->main($short_name, $this->p_mode);
+
+			if (!empty($this->module->url_extra))
+			{
+				$this->adjust_url($this->module->url_extra);
+			}
 		}
 	}
 

@@ -25,14 +25,12 @@ if (!defined('IN_PHPBB'))
 */
 class mcp_queue
 {
-	var $p_master;
 	var $u_action;
 	var $page_title;
 	var $tpl_name;
 
-	public function __construct($p_master)
+	public function __construct()
 	{
-		$this->p_master = $p_master;
 	}
 
 	public function main($id, $mode)
