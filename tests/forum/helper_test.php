@@ -79,7 +79,43 @@ class phpbb_forum_helper_test extends phpbb_test_case
 
 		$this->assertSame([['forum_id' => 2]], $rows);
 		$this->assertSame('f.*, ft.mark_time', $captured_sql_ary['SELECT']);
+		$this->assertSame('f.left_id > 1 AND f.left_id < 10', $captured_sql_ary['WHERE']);
 		$this->assertCount(1, $captured_sql_ary['LEFT_JOIN']);
+	}
+
+	public function test_get_forums_rows_null_root_queries_all_forums(): void
+	{
+		$captured_sql_ary = null;
+		$this->db->expects($this->once())
+			->method('sql_build_query')
+			->with('SELECT', $this->callback(function ($sql_ary) use (&$captured_sql_ary) {
+				$captured_sql_ary = $sql_ary;
+				return true;
+			}))
+			->willReturn('SELECT ...');
+		$this->db->method('sql_query')->willReturn(true);
+		$this->db->method('sql_fetchrowset')->willReturn([['forum_id' => 1]]);
+
+		$helper = new helper($this->config, $this->db, $this->dispatcher, $this->user);
+		$rows = $helper->get_forums_rows(null);
+
+		$this->assertSame([['forum_id' => 1]], $rows);
+		$this->assertSame('', $captured_sql_ary['WHERE']);
+	}
+
+	public function test_get_forums_rows_corrupted_bounds_returns_empty_without_query(): void
+	{
+		$this->db->expects($this->never())->method('sql_build_query');
+		$this->db->expects($this->never())->method('sql_query');
+
+		$helper = new helper($this->config, $this->db, $this->dispatcher, $this->user);
+		$rows = $helper->get_forums_rows([
+			'forum_id' => 17,
+			'left_id' => 0,
+			'right_id' => 34,
+		]);
+
+		$this->assertSame([], $rows);
 	}
 
 	public function test_get_forums_rows_with_include_forum_access(): void

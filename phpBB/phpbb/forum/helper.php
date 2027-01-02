@@ -57,13 +57,17 @@ class helper
 	 */
 	public function get_forums_rows(array|null $root_data, bool $include_forum_access = false): array|false
 	{
-		if (empty($root_data['left_id']) || empty($root_data['right_id']))
+		if ($root_data === null || empty($root_data['forum_id']))
 		{
 			$sql_where = '';
 		}
+		else if (empty($root_data['left_id']) || empty($root_data['right_id']))
+		{
+			return [];
+		}
 		else
 		{
-			$sql_where = 'left_id > ' . (int) $root_data['left_id'] . ' AND left_id < ' . (int) $root_data['right_id'];
+			$sql_where = 'f.left_id > ' . (int) $root_data['left_id'] . ' AND f.left_id < ' . (int) $root_data['right_id'];
 		}
 
 		// Display list of active topics for this category?
