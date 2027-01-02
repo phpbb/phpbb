@@ -342,4 +342,95 @@ class phpbb_search_native_test extends phpbb_search_test_case
 
 		$this->assertTrue($this->search->split_keywords($keywords, $terms));
 	}
+
+	public static function data_cleanup(): array
+	{
+		return [
+			'ascii lowercasing and punctuation removal' => [
+				'Hello, World! 123 (foo-bar)',
+				null,
+				'utf-8',
+				'hello  world  123  foo bar ',
+			],
+			'allowed search operator tokens' => [
+				'+foo -bar |(baz*)',
+				'+-|()* ',
+				'utf-8',
+				'+foo -bar |(baz*)',
+			],
+			'allowed hyphen and regex metacharacters' => [
+				'foo-bar ^]\\/baz',
+				'-^]\\/',
+				'utf-8',
+				'foo-bar ^]\\/baz',
+			],
+			'allowed non-ascii character' => [
+				'price 10€ & £5',
+				'€',
+				'utf-8',
+				'price 10€    5',
+			],
+			'german umlauts and sharp s' => [
+				'Über größere Äpfel auf der Straße ẞ',
+				null,
+				'utf-8',
+				'ueber groessere aepfel auf der strasse ss',
+			],
+			'latin ligatures and turkish dotted i' => [
+				'Æther œuvre Ĳssel ﬁle ﬂow ﬀ ﬃ ﬄ ﬅ ﬆ İstanbul',
+				null,
+				'utf-8',
+				'aether oeuvre ijssel file flow ff ffi ffl st st istanbul',
+			],
+			'nfd combining marks normalized to nfc' => [
+				"u\u{0308}ber cafe\u{0301}",
+				null,
+				'utf-8',
+				'ueber café',
+			],
+			'non-latin scripts' => [
+				'Привет МИР Ελλάδα',
+				null,
+				'utf-8',
+				'привет мир ελλάδα',
+			],
+			'cjk and hangul separated individually' => [
+				'漢字 한글 𠀀',
+				null,
+				'utf-8',
+				' 漢  字   한  글   𠀀 ',
+			],
+			'html entities and numeric character references' => [
+				'&auml; &#228; &#xE4; &amp; &quot;test&quot;',
+				null,
+				'utf-8',
+				'ae ae ae    test ',
+			],
+			'symbols and emojis stripped' => [
+				'phpBB™ 😀 test',
+				null,
+				'utf-8',
+				'phpbb    test',
+			],
+			'invalid utf-8 scrubbed to spaces even if question mark allowed' => [
+				"hello\xC0\xC1world\xFF",
+				'?',
+				'utf-8',
+				'hello  world ',
+			],
+			'non-utf8 encoding recoded' => [
+				"\xDCber",
+				null,
+				'iso-8859-1',
+				'ueber',
+			],
+		];
+	}
+
+	#[DataProvider('data_cleanup')]
+	public function test_cleanup(string $input, ?string $allowed_chars, string $encoding, string $expected): void
+	{
+		$cleanup = new \ReflectionMethod($this->search, 'cleanup');
+		$this->assertSame($expected, $cleanup->invoke($this->search, $input, $allowed_chars, $encoding));
+	}
 }
