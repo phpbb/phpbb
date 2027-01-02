@@ -100,9 +100,15 @@ class user extends base
 			{
 				$sql_usernames[] = $cleaned_username;
 			}
-			else
+			else if (trim($cleaned_username, '*') !== '')
 			{
-				$sql_or_like[] = ['username_clean', 'LIKE', str_replace('*', $this->db->get_any_char(), $cleaned_username)];
+				// Do not ban bots by accident, they can still be banned by their exact name
+				$sql_or_like[] = ['AND',
+					[
+						['username_clean', 'LIKE', str_replace('*', $this->db->get_any_char(), $cleaned_username)],
+						['user_type', '<>', USER_IGNORE],
+					],
+				];
 			}
 		}
 

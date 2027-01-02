@@ -69,6 +69,16 @@
 			<value>123.124.125.127</value>
 			<value>0</value>
 		</row>
+		<row>
+			<value>7</value>
+			<value>normal_bot</value>
+			<value>normal_bot</value>
+			<value></value>
+			<value></value>
+			<value></value>
+			<value></value>
+			<value>2</value>
+		</row>
     </table>
     <table name="phpbb_sessions">
 		<column>session_id</column>

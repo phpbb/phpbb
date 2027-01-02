@@ -1168,6 +1168,54 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals($expected, $ban_return);
 	}
 
+	public static function data_ban_user_wildcard(): array
+	{
+		return [
+			'wildcard ignores bots'				=> [['normal_*'], [3]],
+			'bot by exact name'					=> [['normal_bot'], [7]],
+			'bot by exact name and wildcard'	=> [['normal_bot', 'normal_*'], [3, 7]],
+			'only wildcard is skipped'			=> [['*', 'normal_user'], [3]],
+		];
+	}
+
+	#[DataProvider('data_ban_user_wildcard')]
+	public function test_ban_user_wildcard($items, $expected_user_ids)
+	{
+		$this->db->sql_query('DELETE FROM phpbb_bans');
+
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+		$this->assertTrue($this->ban_manager->ban('user', $items, $start_time, $end_time, ''));
+
+		$this->assertSame($expected_user_ids, $this->get_user_ids('phpbb_bans', 'ban_userid'));
+	}
+
+	public static function data_ban_user_wildcard_no_users(): array
+	{
+		return [
+			'only wildcard'			=> ['*'],
+			'multiple wildcards'	=> ['***'],
+			'only matches bot'		=> ['normal_b*'],
+			'only matches guest'	=> ['anonym*'],
+			'only matches founder'	=> ['found*'],
+		];
+	}
+
+	#[DataProvider('data_ban_user_wildcard_no_users')]
+	public function test_ban_user_wildcard_no_users($item)
+	{
+		$this->expectException(no_valid_users_exception::class);
+		$this->expectExceptionMessage('NO_USER_SPECIFIED');
+
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+		$this->ban_manager->ban('user', [$item], $start_time, $end_time, '');
+	}
+
 	public function test_ban_ip_with_whitespace()
 	{
 		$start_time = new \DateTime();
