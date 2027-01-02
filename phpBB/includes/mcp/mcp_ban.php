@@ -56,7 +56,7 @@ class mcp_ban
 		if ($bansubmit)
 		{
 			// Grab the list of entries
-			$ban				= $request->variable('ban', '', $mode === 'user');
+			$ban				= $request->variable('ban', '', true);
 			$ban_length			= $request->variable('banlength', 0);
 			$ban_length_other	= $request->variable('banlengthother', '');
 			$ban_reason			= $request->variable('banreason', '', true);
