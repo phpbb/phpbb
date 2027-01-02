@@ -25,7 +25,9 @@ class ban_table_p3 extends container_aware_migration
 
 	public static function depends_on(): array
 	{
-		return ['\phpbb\db\migration\data\v400\ban_table_p2'];
+		return [
+			'\phpbb\db\migration\data\v400\ban_table_mode_index'
+		];
 	}
 
 	public function update_data(): array
