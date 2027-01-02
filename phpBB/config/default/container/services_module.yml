@@ -1,4 +1,22 @@
 services:
+    module.auth:
+        class: phpbb\module\auth
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@service_container'
+            - '@request'
+            - '@ext.manager'
+            - '@event_dispatcher'
+
+    module.language_loader:
+        class: phpbb\module\language_loader
+        arguments:
+            - '@config'
+            - '@language'
+            - '@ext.manager'
+            - '%core.php_ext%'
+
     module.manager:
         class: phpbb\module\module_manager
         arguments:

@@ -378,6 +378,8 @@ class p_master
 	*
 	* This is a non-static version that uses $this->acl_forum_id
 	* for the forum id.
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.auth service instead
 	*/
 	function module_auth_self($module_auth)
 	{
@@ -389,96 +391,14 @@ class p_master
 	*
 	* This is a static version, it must be given $forum_id.
 	* See also module_auth_self.
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.auth service instead
 	*/
 	static function module_auth($module_auth, $forum_id)
 	{
-		global $auth, $config, $phpbb_container;
-		global $request, $phpbb_extension_manager, $phpbb_dispatcher;
+		global $phpbb_container;
 
-		$module_auth = trim($module_auth);
-
-		// Generally allowed to access module if module_auth is empty
-		if (!$module_auth)
-		{
-			return true;
-		}
-
-		// With the code below we make sure only those elements get eval'd we really want to be checked
-		preg_match_all('/(?:
-			"[^"\\\\]*(?:\\\\.[^"\\\\]*)*"         |
-			\'[^\'\\\\]*(?:\\\\.[^\'\\\\]*)*\'     |
-			[(),]                                  |
-			[^\s(),]+)/x', $module_auth, $match);
-
-		// Valid tokens for auth and their replacements
-		$valid_tokens = array(
-			'acl_([a-z0-9_]+)(,\$id)?'		=> '(int) $auth->acl_get(\'\\1\'\\2)',
-			'\$id'							=> '(int) $forum_id',
-			'aclf_([a-z0-9_]+)'				=> '(int) $auth->acl_getf_global(\'\\1\')',
-			'cfg_([a-z0-9_]+)'				=> '(int) $config[\'\\1\']',
-			'diparam_([a-z0-9_\.]+)'		=> '(int) ($phpbb_container->hasParameter(\'\\1\') && $phpbb_container->getParameter(\'\\1\'))',
-			'request_([a-zA-Z0-9_]+)'		=> '$request->variable(\'\\1\', false)',
-			'ext_([a-zA-Z0-9_/]+)'			=> 'array_key_exists(\'\\1\', $phpbb_extension_manager->all_enabled())',
-			'authmethod_([a-z0-9_\\\\]+)'		=> '($config[\'auth_method\'] === \'\\1\')',
-		);
-
-		/**
-		* Alter tokens for module authorisation check
-		*
-		* @event core.module_auth
-		* @var	array	valid_tokens		Valid tokens and their auth check
-		*									replacements
-		* @var	string	module_auth			The module_auth of the current
-		* 									module
-		* @var	int		forum_id			The current forum_id
-		* @since 3.1.0-a3
-		*/
-		$vars = array('valid_tokens', 'module_auth', 'forum_id');
-		extract($phpbb_dispatcher->trigger_event('core.module_auth', compact($vars)));
-
-		$tokens = $match[0];
-		for ($i = 0, $size = count($tokens); $i < $size; $i++)
-		{
-			$token = &$tokens[$i];
-
-			switch ($token)
-			{
-				case ')':
-				case '(':
-				case '&&':
-				case '||':
-				case ',':
-				break;
-
-				default:
-					if (!preg_match('#(?:' . implode(')|(?:', array_keys($valid_tokens)) . ')#', $token))
-					{
-						$token = '';
-					}
-				break;
-			}
-		}
-
-		$module_auth = implode(' ', $tokens);
-
-		// Make sure $id separation is working fine
-		$module_auth = str_replace(' , ', ',', $module_auth);
-
-		$module_auth = preg_replace(
-			// Array keys with # prepended/appended
-			array_map(function($value) {
-				return '#' . $value . '#';
-			}, array_keys($valid_tokens)),
-			array_values($valid_tokens),
-			$module_auth
-		);
-
-		$is_auth = false;
-		// phpcs:disable Squiz.PHP.Eval
-		eval('$is_auth = (int) (' .	$module_auth . ');');
-		// phpcs:enable Squiz.PHP.Eval
-
-		return $is_auth;
+		return $phpbb_container->get('module.auth')->is_authorized((string) $module_auth, (int) $forum_id);
 	}
 
 	/**
@@ -1077,52 +997,14 @@ class p_master
 
 	/**
 	* Add custom MOD info language file
+	*
+	* @deprecated 4.1.0-a1 (To be removed: 5.0.0) Use module.language_loader service instead
 	*/
 	function add_mod_info($module_class)
 	{
-		global $config, $user, $phpEx, $phpbb_extension_manager;
+		global $phpbb_container;
 
-		$finder = $phpbb_extension_manager->get_finder();
-
-		// We grab the language files from the default, English and user's language.
-		// So we can fall back to the other files like we do when using add_lang()
-		$default_lang_files = $english_lang_files = $user_lang_files = array();
-
-		// Search for board default language if it's not the user language
-		if ($config['default_lang'] != $user->lang_name)
-		{
-			$default_lang_files = $finder
-				->prefix('info_' . strtolower($module_class) . '_')
-				->suffix(".$phpEx")
-				->extension_directory('/language/' . basename($config['default_lang']))
-				->core_path('language/' . basename($config['default_lang']) . '/mods/')
-				->find();
-		}
-
-		// Search for english, if its not the default or user language
-		if ($config['default_lang'] != 'en' && $user->lang_name != 'en')
-		{
-			$english_lang_files = $finder
-				->prefix('info_' . strtolower($module_class) . '_')
-				->suffix(".$phpEx")
-				->extension_directory('/language/en')
-				->core_path('language/en/mods/')
-				->find();
-		}
-
-		// Find files in the user's language
-		$user_lang_files = $finder
-			->prefix('info_' . strtolower($module_class) . '_')
-			->suffix(".$phpEx")
-			->extension_directory('/language/' . $user->lang_name)
-			->core_path('language/' . $user->lang_name . '/mods/')
-			->find();
-
-		$lang_files = array_merge($english_lang_files, $default_lang_files, $user_lang_files);
-		foreach ($lang_files as $lang_file => $ext_name)
-		{
-			$user->add_lang_ext($ext_name, $lang_file);
-		}
+		$phpbb_container->get('module.language_loader')->load((string) $module_class);
 	}
 
 	/**
