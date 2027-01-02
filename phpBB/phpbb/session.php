@@ -1265,13 +1265,13 @@ class session
 		{
 			if (!$config['forwarded_for_check'])
 			{
-				$this->check_ban($this->data['user_id'], $this->ip);
+				$this->check_ban($this->data['user_id'], $this->ip, $this->data['user_email']);
 			}
 			else
 			{
 				$ips = explode(' ', $this->forwarded_for);
 				$ips[] = $this->ip;
-				$this->check_ban($this->data['user_id'], $ips);
+				$this->check_ban($this->data['user_id'], $ips, $this->data['user_email']);
 			}
 		}
 	}

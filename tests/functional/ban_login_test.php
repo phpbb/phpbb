@@ -19,6 +19,8 @@ class phpbb_functional_ban_login_test extends phpbb_functional_test_case
 {
 	private const USERNAME = 'ban-login-user';
 
+	private const USER_EMAIL = 'ban-login-user@example.com';
+
 	/** @var int */
 	protected $user_id;
 
@@ -41,7 +43,7 @@ class phpbb_functional_ban_login_test extends phpbb_functional_test_case
 
 		if (!$this->user_id)
 		{
-			$this->user_id = (int) $this->create_user(self::USERNAME);
+			$this->user_id = (int) $this->create_user(self::USERNAME, self::USER_EMAIL);
 		}
 	}
 
@@ -75,6 +77,26 @@ class phpbb_functional_ban_login_test extends phpbb_functional_test_case
 		// Logging in again results in the ban message
 		$crawler = $this->submit_login($crawler, self::USERNAME, self::USERNAME . self::USERNAME);
 		$this->assertStringContainsString($this->lang('BAN_TRIGGERED_BY_USER'), $crawler->filter('#message')->text());
+		$this->assertCount(0, $crawler->filter('form#login'));
+	}
+
+	public function test_banned_email()
+	{
+		self::login(self::USERNAME);
+		$this->ban('email', self::USER_EMAIL);
+
+		// The user should be told about the ban instead of being asked to log in again
+		$crawler = self::request('GET', 'ucp.php?mode=login');
+		$this->assertStringContainsString($this->lang('BAN_TRIGGERED_BY_EMAIL'), $crawler->filter('#message')->text());
+		$this->assertCount(0, $crawler->filter('form#login'));
+
+		// The session is gone, so guests get the login box again
+		$crawler = self::request('GET', 'ucp.php?mode=login');
+		$this->assertCount(1, $crawler->filter('form#login'));
+
+		// Logging in again results in the ban message
+		$crawler = $this->submit_login($crawler, self::USERNAME, self::USERNAME . self::USERNAME);
+		$this->assertStringContainsString($this->lang('BAN_TRIGGERED_BY_EMAIL'), $crawler->filter('#message')->text());
 		$this->assertCount(0, $crawler->filter('form#login'));
 	}
 
