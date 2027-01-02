@@ -365,6 +365,9 @@ class user extends \phpbb\session
 			return;
 		}
 
+		// Mail clients only see the status code of one-click unsubscribe requests (RFC 8058)
+		$is_one_click = $request->variable('List-Unsubscribe', '', false, \phpbb\request\request_interface::POST) === 'One-Click';
+
 		// Disable board if the install/ directory is still present
 		// For the brave development army we do not care about this, else we need to comment out this every time we develop locally
 		if (!$phpbb_container->getParameter('allow_install_dir') && !defined('ADMIN_START') && !defined('IN_INSTALL') && !defined('IN_LOGIN') && file_exists($phpbb_root_path . 'install') && !is_file($phpbb_root_path . 'install'))
@@ -378,6 +381,12 @@ class user extends \phpbb\session
 			{
 				$message = (!empty($config['board_disable_msg'])) ? $config['board_disable_msg'] : 'BOARD_DISABLE';
 			}
+
+			if ($this->data['is_bot'] || $is_one_click)
+			{
+				send_status_line(503, 'Service Unavailable');
+			}
+
 			trigger_error($message);
 		}
 
@@ -404,7 +413,7 @@ class user extends \phpbb\session
 
 		if ($config['board_disable'] && !defined('IN_INSTALL') && !defined('IN_LOGIN') && !defined('SKIP_CHECK_DISABLED') && !$access_disabled_board)
 		{
-			if ($this->data['is_bot'])
+			if ($this->data['is_bot'] || $is_one_click)
 			{
 				send_status_line(503, 'Service Unavailable');
 			}
@@ -423,7 +432,7 @@ class user extends \phpbb\session
 
 				if (!$auth->acl_gets('a_', 'm_') && !$auth->acl_getf_global('m_'))
 				{
-					if ($this->data['is_bot'])
+					if ($this->data['is_bot'] || $is_one_click)
 					{
 						send_status_line(503, 'Service Unavailable');
 					}

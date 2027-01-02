@@ -141,4 +141,13 @@ class forum extends \phpbb\notification\type\post
 			'U_STOP_WATCHING_FORUM'		=> generate_board_url() . "/viewforum.{$this->php_ext}?uid={$this->user_id}&f={$this->get_data('forum_id')}&unwatch=forum",
 		];
 	}
+
+	/**
+	* {@inheritDoc}
+	*/
+	public function get_unsubscribe_watch_item(): array|null
+	{
+		// Other types extending this one are not caused by watching the forum
+		return $this->get_type() === 'notification.type.forum' ? ['mode' => 'forum', 'id' => (int) $this->get_data('forum_id')] : null;
+	}
 }

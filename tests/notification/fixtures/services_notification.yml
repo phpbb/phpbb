@@ -1,5 +1,9 @@
 imports:
     - { resource: ../../../phpBB/config/default/container/services_notification.yml }
+    - { resource: ../../../phpBB/config/default/container/tables.yml }
+
+parameters:
+    core.table_prefix: phpbb_
 
 services:
     notification_manager:
@@ -42,6 +46,9 @@ services:
         synthetic: true
 
     request:
+        synthetic: true
+
+    template:
         synthetic: true
 
     text_formatter.s9e.factory:

@@ -394,7 +394,8 @@ abstract class base implements messenger_interface
 		if (preg_match('#^(List-Unsubscribe):(.*?)$#m', $this->msg, $match))
 		{
 			$drop_header .= '[\r\n]*?' . preg_quote($match[0], '#');
-			$this->additional_headers[$match[1]] = trim($match[2]);
+			// A URL set by code supports one-click requests, the one of a template may not
+			$this->additional_headers[$match[1]] ??= trim($match[2]);
 		}
 
 		if ($drop_header)
@@ -491,6 +492,13 @@ abstract class base implements messenger_interface
 	 * {@inheritdoc}
 	 */
 	public function header(string $header_name, mixed $header_value): void
+	{
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function set_list_unsubscribe(string $url): void
 	{
 	}
 }
