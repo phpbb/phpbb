@@ -43,6 +43,9 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 	/** @var int[] Users with permission to read the forum */
 	protected $readers = [2, 3, 4];
 
+	/** @var \phpbb\user User sending the request */
+	protected $user;
+
 	/** @var array Log entries added by the controller */
 	protected $log_entries = [];
 
@@ -57,6 +60,10 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 
 		$this->db = $this->new_dbal();
 		$this->template_vars = [];
+
+		$this->user = $this->createMock(\phpbb\user::class);
+		$this->user->data = ['is_registered' => false];
+		$this->user->page = ['page' => 'index.php/notifications/unsubscribe?user_id=2&hash=abc'];
 
 		$this->email_method = new email(
 			$this->createMock(\phpbb\user_loader::class),
@@ -164,12 +171,13 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 			$this->manager,
 			new phpbb_mock_request(array_merge($params, $overrides), $post),
 			$template,
-			$this->createMock(\phpbb\user::class),
+			$this->user,
 			'phpbb_forums',
 			'phpbb_forums_watch',
 			'phpbb_topics',
 			'phpbb_topics_watch',
-			'phpbb_users'
+			'phpbb_users',
+			'php'
 		);
 
 		return $controller->handle();
@@ -222,6 +230,52 @@ class phpbb_notification_controller_email_unsubscribe_test extends phpbb_databas
 		$this->assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
 		$this->assertSame('noindex', $response->headers->get('X-Robots-Tag'));
 		$this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+	}
+
+	public function test_signed_link_is_removed_from_current_page(): void
+	{
+		$this->handle(2, 'notification.type.post', '', 0);
+
+		$this->assertSame('index.php/notifications/unsubscribe', $this->user->page['page']);
+	}
+
+	public function test_registered_user_without_signature_is_redirected_to_settings(): void
+	{
+		global $config, $user;
+
+		$config = new config([
+			'force_server_vars'	=> true,
+			'server_protocol'	=> 'https://',
+			'server_name'		=> 'example.com',
+			'server_port'		=> 443,
+			'script_path'		=> '/phpBB',
+			'cookie_secure'		=> true,
+		]);
+		$user = $this->user;
+		$this->user->data['is_registered'] = true;
+
+		$response = $this->handle(2, overrides: ['hash' => '']);
+
+		$this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
+		$this->assertSame('https://example.com/phpBB/ucp.php?i=ucp_notifications&mode=notification_options', $response->headers->get('Location'));
+		$this->assertSame(1, $this->get_notify(2, 'notification.type.post'));
+	}
+
+	public function test_registered_user_with_invalid_signature_is_not_redirected(): void
+	{
+		$this->user->data['is_registered'] = true;
+
+		$response = $this->handle(2, overrides: ['hash' => str_repeat('0', 64)]);
+
+		$this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+	}
+
+	public function test_guest_without_signature_gets_message(): void
+	{
+		$response = $this->handle(2, overrides: ['hash' => '']);
+
+		$this->assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+		$this->assertSame('EMAIL_UNSUBSCRIBE_LINK_INVALID', $response->getContent());
 	}
 
 	public function test_expired_link_changes_nothing(): void

@@ -278,6 +278,7 @@ services:
             - '%tables.topics%'
             - '%tables.topics_watch%'
             - '%tables.users%'
+            - '%core.php_ext%'
 
     notification.controller.mark_read:
         class: phpbb\notification\controller\mark_read

@@ -171,6 +171,35 @@ class phpbb_functional_email_unsubscribe_test extends phpbb_functional_test_case
 		$this->assertContainsLang('EMAIL_UNSUBSCRIBE_LINK_INVALID', self::$client->getResponse()->getContent());
 	}
 
+	public function test_login_link_does_not_contain_signed_link(): void
+	{
+		$crawler = self::request('GET', $this->get_link());
+		$this->assert_login_link_is_clean($crawler);
+
+		$form = $crawler->selectButton($this->lang('EMAIL_UNSUBSCRIBE_SUBMIT'))->form(['scope' => 'item']);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('EMAIL_UNSUBSCRIBE_DONE', $crawler->text());
+		$login_link = $this->assert_login_link_is_clean($crawler);
+
+		// Logging in leads to the notification settings instead of an invalid link
+		self::$client->click($login_link);
+		$form = self::$client->getCrawler()->selectButton($this->lang('LOGIN'))->form();
+		self::submit($form, ['username' => self::USERNAME, 'password' => self::USERNAME . self::USERNAME]);
+
+		$this->assertStringContainsString('mode=notification_options', self::$client->getHistory()->current()->getUri());
+	}
+
+	protected function assert_login_link_is_clean(\Symfony\Component\DomCrawler\Crawler $crawler): \Symfony\Component\DomCrawler\Link
+	{
+		$link = $crawler->filter('.navbar a[href*="mode=login"]')->first()->link();
+
+		$this->assertStringContainsString('unsubscribe', $link->getUri());
+		$this->assertStringNotContainsString('hash', $link->getUri());
+		$this->assertStringNotContainsString('user_id', $link->getUri());
+
+		return $link;
+	}
+
 	public function test_post_with_invalid_link_changes_nothing(): void
 	{
 		self::$client->request('POST', self::$root_url . $this->get_link(['hash' => str_repeat('0', 64)]), ['List-Unsubscribe' => 'One-Click']);

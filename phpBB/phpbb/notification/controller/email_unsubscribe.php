@@ -23,6 +23,7 @@ use phpbb\notification\method\email;
 use phpbb\request\request_interface;
 use phpbb\template\template;
 use phpbb\user;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -80,6 +81,9 @@ class email_unsubscribe
 	/** @var string */
 	protected $users_table;
 
+	/** @var string */
+	protected $php_ext;
+
 	/**
 	 * Constructor
 	 *
@@ -98,10 +102,11 @@ class email_unsubscribe
 	 * @param string $topics_table
 	 * @param string $topics_watch_table
 	 * @param string $users_table
+	 * @param string $php_ext
 	 */
 	public function __construct(auth $auth, driver_interface $db, email $email_method, helper $helper, language $language, log_interface $log,
 								manager $manager, request_interface $request, template $template, user $user, string $forums_table,
-								string $forums_watch_table, string $topics_table, string $topics_watch_table, string $users_table)
+								string $forums_watch_table, string $topics_table, string $topics_watch_table, string $users_table, string $php_ext)
 	{
 		$this->auth = $auth;
 		$this->db = $db;
@@ -118,6 +123,7 @@ class email_unsubscribe
 		$this->topics_table = $topics_table;
 		$this->topics_watch_table = $topics_watch_table;
 		$this->users_table = $users_table;
+		$this->php_ext = $php_ext;
 	}
 
 	/**
@@ -137,6 +143,15 @@ class email_unsubscribe
 			'time'			=> $this->request->variable('time', 0),
 			'hash'			=> $this->request->variable('hash', ''),
 		];
+
+		// Keep the signed link out of the login link and the session page
+		$this->user->page['page'] = explode('?', $this->user->page['page'], 2)[0];
+
+		// Redirect logged-in users to UCP if hash is empty
+		if ($params['hash'] === '' && $this->user->data['is_registered'])
+		{
+			return $this->secure(new RedirectResponse(generate_board_url() . "/ucp.{$this->php_ext}?i=ucp_notifications&mode=notification_options"));
+		}
 
 		$user_row = $this->get_user_row($params['user_id']);
 
