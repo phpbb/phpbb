@@ -556,8 +556,28 @@ function display_forums($root_data = '', $display_moderators = true, $return_mod
 		$last_catless = $catless;
 	}
 
+	$u_mark_forums = '';
+	if (empty($user->data['is_bot']) && ($user->data['is_registered'] || $config['load_anon_lastread']))
+	{
+		if (empty($root_data['forum_id']))
+		{
+			$u_mark_forums = $controller_helper->route('phpbb_forum_mark_all_read', [
+				'hash'		=> generate_link_hash('global'),
+				'mark_time'	=> time(),
+			]);
+		}
+		else if ($visible_forums)
+		{
+			$u_mark_forums = $controller_helper->route('phpbb_forum_mark_subforums_read', [
+				'id'		=> (int) $root_data['forum_id'],
+				'hash'		=> generate_link_hash('global'),
+				'mark_time'	=> time(),
+			]);
+		}
+	}
+
 	$template->assign_vars(array(
-		'U_MARK_FORUMS'		=> (empty($user->data['is_bot']) && ($user->data['is_registered'] || $config['load_anon_lastread'])) ? (!empty($root_data['forum_id']) ? $controller_helper->route('phpbb_forum_mark_subforums_read', ['id' => (int) $root_data['forum_id'], 'hash' => generate_link_hash('global'), 'mark_time' => time()]) : $controller_helper->route('phpbb_forum_mark_all_read', ['hash' => generate_link_hash('global'), 'mark_time' => time()])) : '',
+		'U_MARK_FORUMS'		=> $u_mark_forums,
 		'S_HAS_SUBFORUM'	=> ($visible_forums) ? true : false,
 		'L_SUBFORUM'		=> ($visible_forums == 1) ? $user->lang['SUBFORUM'] : $user->lang['SUBFORUMS'],
 		'LAST_POST_IMG'		=> $user->img('icon_topic_latest', 'VIEW_LATEST_POST'),
