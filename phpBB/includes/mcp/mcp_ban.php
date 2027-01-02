@@ -106,7 +106,6 @@ class mcp_ban
 						$items = array_unique(array_filter(array_map('trim', $items), 'strlen'));
 
 						$start = new \DateTime();
-						$start->setTimestamp(time());
 						$end = $ban_manager->get_ban_end($start, (int) $ban_length, (string) $ban_length_other);
 
 						$ban_manager->ban($mode, $items, $start, $end, $ban_reason, $ban_give_reason);

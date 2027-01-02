@@ -96,7 +96,6 @@ class acp_ban
 				}
 
 				$ban_start = new \DateTime();
-				$ban_start->setTimestamp(time());
 
 				$ban = explode("\n", $ban);
 				try

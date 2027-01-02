@@ -348,7 +348,6 @@ class acp_users
 								$items = array_unique(array_filter($ban, 'strlen'));
 
 								$start = new \DateTime();
-								$start->setTimestamp(time());
 								$end = $ban_manager->get_ban_end($start, 0, '');
 
 								$result = $ban_manager->ban(substr($action, 3), $items, $start, $end, $ban_reason, $ban_give_reason);
