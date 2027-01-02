@@ -252,7 +252,7 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
 		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
 
-		$this->forum_helper->method('get_forums_rows')->with($root_data)->willReturn([
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
 			['forum_id' => 20, 'forum_name' => 'Subforum 1'],
 			['forum_id' => 30, 'forum_name' => 'Subforum 2'],
 			['forum_id' => 40, 'forum_name' => 'Subforum Hidden'],
@@ -308,7 +308,7 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 		];
 		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
 		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
-		$this->forum_helper->method('get_forums_rows')->with($root_data)->willReturn([]);
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([]);
 
 		$valid_hash = generate_link_hash('global');
 		$this->request->method('variable')->willReturnMap([
@@ -344,7 +344,7 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 		];
 		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
 		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
-		$this->forum_helper->method('get_forums_rows')->with($root_data)->willReturn([
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
 			['forum_id' => 20, 'forum_name' => 'Subforum 1'],
 		]);
 		$this->auth->method('acl_get')->with('f_list', 20)->willReturn(true);
@@ -433,7 +433,7 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 			->with($root_data)
 			->willReturn(true);
 		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
-		$this->forum_helper->method('get_forums_rows')->with($root_data)->willReturn([
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
 			['forum_id' => 20, 'forum_name' => 'Subforum 1'],
 		]);
 		$this->auth->method('acl_get')->with('f_list', 20)->willReturn(true);
@@ -531,7 +531,7 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 		];
 		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
 		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
-		$this->forum_helper->method('get_forums_rows')->with($root_data)->willReturn([
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
 			['forum_id' => 20, 'forum_name' => 'Subforum 1'],
 		]);
 		$this->auth->method('acl_get')->with('f_list', 20)->willReturn(true);
@@ -606,5 +606,209 @@ class phpbb_forum_controller_mark_subforums_read_test extends phpbb_test_case
 		}
 
 		$this->assertFalse($this->markread_called);
+	}
+
+	public function test_handle_skips_locked_passworded_subforums_and_allows_unlocked(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Category',
+			'left_id' => 1,
+			'right_id' => 12,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
+			[
+				'forum_id' => 20,
+				'forum_name' => 'Locked Passworded Subforum',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '$2y$10$locked',
+				'user_id' => null,
+				'left_id' => 2,
+				'right_id' => 5,
+			],
+			[
+				'forum_id' => 21,
+				'forum_name' => 'Child Inside Locked Subforum',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '',
+				'user_id' => null,
+				'left_id' => 3,
+				'right_id' => 4,
+			],
+			[
+				'forum_id' => 30,
+				'forum_name' => 'Unlocked Passworded Subforum',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '$2y$10$unlocked',
+				'user_id' => 2,
+				'left_id' => 6,
+				'right_id' => 7,
+			],
+		]);
+		$this->auth->method('acl_get')->willReturnMap([
+			['f_list', 20, true],
+			['f_list', 21, true],
+			['f_list', 30, true],
+		]);
+
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', false, $valid_hash],
+			['mark_time', 0, false, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+		$response = $controller->handle(10);
+
+		$this->assertTrue($this->markread_called);
+		$this->assertSame([30], $this->markread_args['forum_id']);
+		$this->assertInstanceOf(JsonResponse::class, $response);
+	}
+
+	public function test_handle_skips_descendants_of_unlistable_subforums(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Category',
+			'left_id' => 1,
+			'right_id' => 10,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
+			[
+				'forum_id' => 20,
+				'forum_name' => 'Hidden Parent Subforum',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '',
+				'left_id' => 2,
+				'right_id' => 5,
+			],
+			[
+				'forum_id' => 21,
+				'forum_name' => 'Child Under Hidden Parent',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '',
+				'left_id' => 3,
+				'right_id' => 4,
+			],
+			[
+				'forum_id' => 30,
+				'forum_name' => 'Visible Sibling Subforum',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '',
+				'left_id' => 6,
+				'right_id' => 7,
+			],
+		]);
+		$this->auth->method('acl_get')->willReturnMap([
+			['f_list', 20, false],
+			['f_list', 21, true],
+			['f_list', 30, true],
+		]);
+
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', false, $valid_hash],
+			['mark_time', 0, false, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+		$response = $controller->handle(10);
+
+		$this->assertTrue($this->markread_called);
+		$this->assertSame([30], $this->markread_args['forum_id']);
+		$this->assertInstanceOf(JsonResponse::class, $response);
+	}
+
+	public function test_handle_skips_non_post_subforum_types_and_descends_into_subcategories(): void
+	{
+		$root_data = [
+			'forum_id' => 10,
+			'forum_name' => 'Category',
+			'left_id' => 1,
+			'right_id' => 10,
+		];
+		$this->forum_helper->method('get_forum_data')->with(10)->willReturn($root_data);
+		$this->auth->method('acl_gets')->with('f_list', 'f_list_topics', 'f_read', 10)->willReturn(true);
+		$this->forum_helper->method('get_forums_rows')->with($root_data, true)->willReturn([
+			[
+				'forum_id' => 20,
+				'forum_name' => 'Nested Subcategory',
+				'forum_type' => FORUM_CAT,
+				'forum_password' => '',
+				'left_id' => 2,
+				'right_id' => 5,
+			],
+			[
+				'forum_id' => 21,
+				'forum_name' => 'Postable Forum Inside Subcategory',
+				'forum_type' => FORUM_POST,
+				'forum_password' => '',
+				'left_id' => 3,
+				'right_id' => 4,
+			],
+			[
+				'forum_id' => 30,
+				'forum_name' => 'Link Subforum',
+				'forum_type' => FORUM_LINK,
+				'forum_password' => '',
+				'left_id' => 6,
+				'right_id' => 7,
+			],
+		]);
+		$this->auth->method('acl_get')->willReturnMap([
+			['f_list', 20, true],
+			['f_list', 21, true],
+			['f_list', 30, true],
+		]);
+
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', false, $valid_hash],
+			['mark_time', 0, false, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_subforums_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+		$response = $controller->handle(10);
+
+		$this->assertTrue($this->markread_called);
+		$this->assertSame([21], $this->markread_args['forum_id']);
+		$this->assertInstanceOf(JsonResponse::class, $response);
 	}
 }

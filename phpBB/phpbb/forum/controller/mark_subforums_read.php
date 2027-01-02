@@ -136,14 +136,31 @@ class mark_subforums_read
 			}
 		}
 
-		$rows = $this->forum_helper->get_forums_rows($root_data);
+		$rows = $this->forum_helper->get_forums_rows($root_data, true);
 
 		$forum_ids = [];
+		$right_id = null;
 		foreach ($rows as $row)
 		{
-			$forum_id = $row['forum_id'];
+			if ($right_id !== null)
+			{
+				if (isset($row['left_id']) && (int) $row['left_id'] < $right_id)
+				{
+					continue;
+				}
+				$right_id = null;
+			}
 
-			if ($this->auth->acl_get('f_list', $forum_id))
+			$forum_id = (int) $row['forum_id'];
+
+			if (!$this->auth->acl_get('f_list', $forum_id)
+				|| (!empty($row['forum_password']) && (int) ($row['user_id'] ?? 0) !== (int) $this->user->data['user_id']))
+			{
+				$right_id = isset($row['right_id']) ? (int) $row['right_id'] : null;
+				continue;
+			}
+
+			if (!isset($row['forum_type']) || (int) $row['forum_type'] === FORUM_POST)
 			{
 				$forum_ids[] = $forum_id;
 			}

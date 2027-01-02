@@ -51,10 +51,11 @@ class helper
 	/**
 	 * Get forum rows
 	 *
-	 * @param array|null $root_data Root forum data, or null to fetch rows from the top level
+	 * @param array|null $root_data            Root forum data, or null to fetch rows from the top level
+	 * @param bool       $include_forum_access Whether to join FORUMS_ACCESS_TABLE for password checks
 	 * @return array|false Array of forum rows, or false on failure
 	 */
-	public function get_forums_rows(array|null $root_data): array|false
+	public function get_forums_rows(array|null $root_data, bool $include_forum_access = false): array|false
 	{
 		if (empty($root_data['left_id']) || empty($root_data['right_id']))
 		{
@@ -82,11 +83,11 @@ class helper
 			$sql_array['SELECT'] .= ', ft.mark_time';
 		}
 
-		if ($show_active)
+		if ($show_active || $include_forum_access)
 		{
 			$sql_array['LEFT_JOIN'][] = array(
 				'FROM'	=> array(FORUMS_ACCESS_TABLE => 'fa'),
-				'ON'	=> "fa.forum_id = f.forum_id AND fa.session_id = '" . $this->db->sql_escape($this->user->session_id) . "'"
+				'ON'	=> 'fa.forum_id = f.forum_id AND fa.user_id = ' . (int) $this->user->data['user_id'] . " AND fa.session_id = '" . $this->db->sql_escape($this->user->session_id) . "'"
 			);
 
 			$sql_array['SELECT'] .= ', fa.user_id';
