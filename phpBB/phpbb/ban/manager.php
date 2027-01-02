@@ -91,11 +91,19 @@ class manager
 	 * @param string $display_reason	An optional reason which should be displayed to the banned
 	 *
 	 * @return bool
+	 * @throws invalid_length_exception If the ban end is not after the start or can't be stored
 	 */
 	public function ban(string $mode, array $items, \DateTimeInterface $start, \DateTimeInterface $end, string $reason, string $display_reason = ''): bool
 	{
+		$end_time = $end->getTimestamp();
+
+		if ($end_time !== 0 && $end_time <= $start->getTimestamp())
+		{
+			throw new invalid_length_exception('BAN_END_PASSED');
+		}
+
 		// Timestamps are stored as signed 32-bit integers on some databases
-		if (($start > $end && $end->getTimestamp() !== 0) || $end->getTimestamp() > 0x7FFFFFFF)
+		if ($end_time > 0x7FFFFFFF)
 		{
 			throw new invalid_length_exception('LENGTH_BAN_INVALID');
 		}

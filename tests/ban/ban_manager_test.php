@@ -845,6 +845,41 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertSame('2030-01-16 00:00:00', gmdate('Y-m-d H:i:s', $ban_end->getTimestamp()));
 	}
 
+	public static function data_ban_invalid_end(): array
+	{
+		return [
+			'end before start'				=> ['2030-01-15 15:30:45', '2030-01-15 15:30:44', 'BAN_END_PASSED'],
+			'end equals start'				=> ['2030-01-15 15:30:45', '2030-01-15 15:30:45', 'BAN_END_PASSED'],
+			'end in same second'			=> ['2030-01-15 15:30:45.1', '2030-01-15 15:30:45.9', 'BAN_END_PASSED'],
+			'end exceeds 32-bit timestamp'	=> ['2030-01-15 15:30:45', '2038-01-19 03:14:08', 'LENGTH_BAN_INVALID'],
+		];
+	}
+
+	#[DataProvider('data_ban_invalid_end')]
+	public function test_ban_invalid_end($start, $end, $expected_message)
+	{
+		$this->expectException(invalid_length_exception::class);
+		$this->expectExceptionMessage($expected_message);
+
+		$utc = new \DateTimeZone('UTC');
+		$this->ban_manager->ban('ip', ['10.11.12.13'], new \DateTime($start, $utc), new \DateTime($end, $utc), '');
+	}
+
+	public static function data_ban_valid_end(): array
+	{
+		return [
+			'next second'				=> ['2030-01-15 15:30:45.9', '2030-01-15 15:30:46'],
+			'maximum 32-bit timestamp'	=> ['2030-01-15 15:30:45', '2038-01-19 03:14:07'],
+		];
+	}
+
+	#[DataProvider('data_ban_valid_end')]
+	public function test_ban_valid_end($start, $end)
+	{
+		$utc = new \DateTimeZone('UTC');
+		$this->assertTrue($this->ban_manager->ban('ip', ['10.11.12.13'], new \DateTime($start, $utc), new \DateTime($end, $utc), ''));
+	}
+
 	protected function get_ban_manager_with_log_mock(array &$log_entries, ?\phpbb\cache\driver\driver_interface $cache = null): \phpbb\ban\manager
 	{
 		global $phpbb_root_path, $phpEx;
