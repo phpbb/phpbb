@@ -597,6 +597,18 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 	#[DataProvider('build_cfg_template_select_data')]
 	public function test_build_cfg_template_select($tpl_type, $key, $new, $config_key, $vars, $expected)
 	{
+		global $user, $phpbb_dispatcher, $language;
+
+		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
+		$user = new phpbb_mock_user();
+		$language = new phpbb_mock_lang();
+		$user->lang = $language;
+
+		$this->assertEquals($expected, phpbb_build_cfg_template($tpl_type, $key, $new, $config_key, $vars, $this));
+	}
+
+	public function test_build_cfg_template_method_without_instance()
+	{
 		global $module, $user, $phpbb_dispatcher, $language;
 
 		$phpbb_dispatcher = new phpbb_mock_event_dispatcher();
@@ -606,7 +618,23 @@ class phpbb_functions_acp_build_cfg_template_test extends phpbb_test_case
 		$user->module = $this;
 		$module = $user;
 
-		$this->assertEquals($expected, phpbb_build_cfg_template($tpl_type, $key, $new, $config_key, $vars));
+		$new = ['select_key' => '2'];
+		try
+		{
+			$result = phpbb_build_cfg_template(
+				['select'],
+				'select_key',
+				$new,
+				'select_key',
+				['method' => 'select_helper']
+			);
+		}
+		finally
+		{
+			unset($GLOBALS['module']);
+		}
+
+		$this->assertSame([], $result['options']);
 	}
 
 	public function select_helper()

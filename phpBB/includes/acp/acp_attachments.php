@@ -330,7 +330,7 @@ class acp_attachments
 						$l_explain = (isset($user->lang[$vars['lang'] . '_EXPLAIN'])) ? $user->lang[$vars['lang'] . '_EXPLAIN'] : '';
 					}
 
-					$content = phpbb_build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars);
+					$content = phpbb_build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars, $this);
 					if (empty($content))
 					{
 						continue;
