@@ -100,6 +100,24 @@ class phpbb_functional_ban_login_test extends phpbb_functional_test_case
 		$this->assertCount(0, $crawler->filter('form#login'));
 	}
 
+	public function test_ip_banned_while_logged_in()
+	{
+		self::login(self::USERNAME);
+		$this->ban_client_ip();
+
+		// The user is logged out and gets the login box like any other guest, as founders have to be able to log in
+		$crawler = self::request('GET', 'ucp.php?mode=login');
+		$this->assertCount(1, $crawler->filter('form#login'));
+		$this->assertCount(0, $crawler->filter('#username_logged_in'));
+
+		// Logging in again results in the ban message
+		$crawler = $this->submit_login($crawler, self::USERNAME, self::USERNAME . self::USERNAME);
+		$this->assertStringContainsString($this->lang('BAN_TRIGGERED_BY_IP'), $crawler->filter('#message')->text());
+
+		$crawler = self::request('GET', 'index.php');
+		$this->assertStringContainsString($this->lang('BAN_TRIGGERED_BY_IP'), $crawler->filter('#message')->text());
+	}
+
 	public static function data_founder_login(): array
 	{
 		return [
