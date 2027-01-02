@@ -78,7 +78,7 @@ class log_subscriber implements EventSubscriberInterface
 
 		if ($ban_end)
 		{
-			$log_data[2] = $this->user->format_date($ban_end, false, true);
+			$log_data[2] = $this->user->format_date($ban_end, '', true);
 			$row['log_data'] = serialize($log_data);
 		}
 
