@@ -105,7 +105,7 @@ class environment extends \Twig\Environment
 		return parent::getTemplateClass($name) . '_' . $set
 			. ($index === null ? '' : '___' . $index);
 	}
-	
+
 	/**
 	* Get phpBB config
 	*
