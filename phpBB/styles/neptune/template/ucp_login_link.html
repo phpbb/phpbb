@@ -1,0 +1,76 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	<div class="max-w-3xl mx-auto py-6 sm:py-10">
+		<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-6">
+
+			<div class="space-y-2">
+				<h1 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('LOGIN_LINK') }}</h1>
+				<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('LOGIN_LINK_EXPLAIN') }}</p>
+			</div>
+
+			{% if LOGIN_LINK_ERROR %}
+				<div class="error c-error-box" role="alert">
+					{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+					<span>{{ LOGIN_LINK_ERROR }}</span>
+				</div>
+			{% endif %}
+
+			<section class="content space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+				<h2 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('REGISTER') }}</h2>
+
+				<form action="{{ REGISTER_ACTION }}" method="post" id="register">
+					<fieldset class="fields1">
+						<div class="flex flex-wrap items-center justify-end gap-2">
+							{{ S_HIDDEN_FIELDS }}<input type="submit" name="register" value="{{ lang('REGISTER') }}" class="button1 button c-button-primary" />
+						</div>
+					</fieldset>
+				</form>
+			</section>
+
+			<section class="content space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+				<h2 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('LOGIN') }}</h2>
+
+				<form action="{{ LOGIN_ACTION }}" method="post" id="login">
+					<fieldset class="fields1">
+						{% if LOGIN_ERROR %}
+							<div class="error c-error-box" role="alert">
+								{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+								<span>{{ LOGIN_ERROR }}</span>
+							</div>
+						{% endif %}
+
+						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+							<div class="sm:col-span-1 sm:pt-2.5">
+								<label for="{{ USERNAME_CREDENTIAL }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+							</div>
+							<div class="sm:col-span-2 space-y-2">
+								<input type="text" name="{{ USERNAME_CREDENTIAL }}" id="{{ USERNAME_CREDENTIAL }}" size="25" value="{{ LOGIN_USERNAME }}" autocomplete="username" class="inputbox autowidth c-input w-full max-w-md" />
+							</div>
+						</div>
+
+						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+							<div class="sm:col-span-1 sm:pt-2.5">
+								<label for="{{ PASSWORD_CREDENTIAL }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
+							</div>
+							<div class="sm:col-span-2 space-y-2">
+								<input type="password" id="{{ PASSWORD_CREDENTIAL }}" name="{{ PASSWORD_CREDENTIAL }}" size="25" autocomplete="current-password" class="inputbox autowidth c-input w-full max-w-md" />
+							</div>
+						</div>
+
+						{% if CAPTCHA_TEMPLATE and S_CONFIRM_CODE %}
+							{% DEFINE CAPTCHA_TAB_INDEX = 4 %}
+							{% include CAPTCHA_TEMPLATE %}
+						{% endif %}
+
+						{{ S_LOGIN_REDIRECT }}
+
+						<div class="flex flex-wrap items-center justify-end gap-2 pt-4">
+							{{ S_HIDDEN_FIELDS }}<input type="submit" name="login" value="{{ lang('LOGIN') }}" class="button1 button c-button-primary" />
+						</div>
+					</fieldset>
+				</form>
+			</section>
+		</div>
+	</div>
+{% endblock %}

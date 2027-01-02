@@ -1,0 +1,38 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	<div class="max-w-2xl mx-auto py-6 sm:py-10">
+		<form action="{{ S_PROFILE_ACTION }}" method="post" id="resend">
+
+			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+
+				<h1 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('UCP_RESEND') }}</h1>
+
+				<fieldset>
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="username" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<input type="text" name="username" id="username" size="25" autocomplete="username" class="inputbox narrow c-input w-full max-w-md" />
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="email" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
+							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('EMAIL_REMIND') }}</span>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<input type="email" name="email" id="email" size="25" maxlength="100" autocomplete="email" class="inputbox narrow c-input w-full max-w-md" />
+						</div>
+					</div>
+
+					<div class="flex flex-wrap items-center justify-end gap-2 pt-4">
+						{{ S_HIDDEN_FIELDS }}{{ S_FORM_TOKEN }}<input type="submit" name="submit" id="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
+					</div>
+				</fieldset>
+			</div>
+		</form>
+	</div>
+{% endblock %}

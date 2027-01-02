@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: memberlist_search.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Find a member</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/memberlist.php?mode=" id="search_memberlist">
+		<label for="username">Username:</label>
+		<div class="relative">
+			<input type="text" name="username" id="username" value="" class="inputbox c-input w-full" autocomplete="off"
+			       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="user-search"
+			       data-ajax="member_search" data-min-length="3" data-url="/memberlist.php?mode=livesearch" data-results="#user-search">
+			<ul id="user-search" role="listbox" aria-label="Username" hidden class="search-results absolute start-0 end-0 top-full z-50 mt-1"></ul>
+			<template data-result-template>
+				<li role="option" aria-selected="false" class="search-result truncate px-3 py-2"></li>
+			</template>
+		</div>
+		<label for="email">Email:</label>
+		<input type="text" name="email" id="email" value="" class="inputbox c-input w-full">
+		<input type="submit" name="submit" value="Search" class="c-button-primary">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

@@ -12,14 +12,21 @@
 		"not samsung 10.1",
 		"not and_uc 12.12",
 		"not op_mini all",
-		"edge >= 18",
-		"ff >= 72",
-		"chrome >= 79",
-		"safari >= 13",
-		"ios >= 12.4"
+		"edge >= 90",
+		"ff >= 91",
+		"chrome >= 90",
+		"safari >= 15.4",
+		"ios >= 15.4"
 	],
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"test:js": "playwright test --config=tests/javascript/playwright.config.js",
+		"test:js:coverage": "node ./scripts/js-coverage.js",
+		"build:css": "node ./scripts/build-css.js",
+		"minify:css": "node ./scripts/minify-css.js",
+		"watch:css": "node ./scripts/watch-css.js",
+		"dev": "npm run build:css && npm run watch:css",
+		"build": "npm run build:css && npm run minify:css"
 	},
 	"repository": {
 		"type": "git",
@@ -40,11 +47,17 @@
 	},
 	"homepage": "https://www.phpbb.com",
 	"devDependencies": {
+		"@playwright/test": "1.49.1",
 		"@stylistic/stylelint-plugin": "^5.3.1",
+		"autoprefixer": "^10.4.23",
+		"cssnano": "^7.1.2",
 		"eslint": "^10.13.0",
 		"globals": "^17.0.0",
+		"postcss": "^8.4.31",
+		"postcss-cli": "^11.0.1",
 		"stylelint": "^17.16.0",
 		"stylelint-order": "^8.1.2",
+		"tailwindcss": "^3.4.0",
 		"web-push-testing": "^1.1.1"
 	}
 }

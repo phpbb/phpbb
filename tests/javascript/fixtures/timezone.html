@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: timezone_option.html, the FormsSelect macro.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Edit global settings</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form id="ucp" method="post" action="/ucp.php?i=ucp_prefs&amp;mode=personal">
+		<label for="timezone">My timezone:</label>
+		<div id="tz_select_date" class="flex flex-wrap items-center gap-2" style="display: none;">
+			<label for="tz_date" class="sr-only">Select current time</label>
+			<select class="autowidth tz_select c-select" id="tz_date" name="tz_date">
+				<option value="">Select current time</option>
+				<option value="UTC-07:00 - America/Hermosillo - 25 Dec 2026, 05:00" data-tz-value="UTC-07:00 - America/Hermosillo - 25 Dec 2026, 05:00">UTC-07:00 - 25 Dec 2026, 05:00</option>
+				<option value="UTC+00:00 - Africa/Abidjan - 25 Dec 2026, 12:00" data-tz-value="UTC+00:00 - Africa/Abidjan - 25 Dec 2026, 12:00">UTC+00:00 - 25 Dec 2026, 12:00</option>
+				<option value="UTC+03:00 - Africa/Nairobi - 25 Dec 2026, 15:00" selected="selected" data-tz-value="UTC+03:00 - Africa/Nairobi - 25 Dec 2026, 15:00">UTC+03:00 - 25 Dec 2026, 15:00</option>
+				<option value="UTC+05:30 - Asia/Colombo - 25 Dec 2026, 17:30" data-tz-value="UTC+05:30 - Asia/Colombo - 25 Dec 2026, 17:30">UTC+05:30 - 25 Dec 2026, 17:30</option>
+				<option value="UTC+05:45 - Asia/Kathmandu - 25 Dec 2026, 17:45" data-tz-value="UTC+05:45 - Asia/Kathmandu - 25 Dec 2026, 17:45">UTC+05:45 - 25 Dec 2026, 17:45</option>
+			</select>
+			<input type="button" id="tz_select_date_suggest" class="button2 c-button-secondary" style="display: none;" timezone-preselect="false" data-l-suggestion="Suggestion: %s" value="Suggestion: %s">
+		</div>
+		<select class="autowidth tz_select c-select" id="timezone" name="tz">
+			<option value="">Select timezone</option>
+			<optgroup data-tz-value="UTC-07:00 - America/Hermosillo - 25 Dec 2026, 05:00" label="UTC-07:00 - 25 Dec 2026, 05:00">
+				<option value="America/Hermosillo">America/Hermosillo</option>
+				<option value="America/Phoenix">America/Phoenix</option>
+			</optgroup>
+			<optgroup data-tz-value="UTC+00:00 - Africa/Abidjan - 25 Dec 2026, 12:00" label="UTC+00:00 - 25 Dec 2026, 12:00">
+				<option value="Africa/Abidjan">Africa/Abidjan</option>
+				<option value="UTC">UTC</option>
+			</optgroup>
+			<optgroup data-tz-value="UTC+03:00 - Africa/Nairobi - 25 Dec 2026, 15:00" label="UTC+03:00 - 25 Dec 2026, 15:00">
+				<option value="Africa/Nairobi">Africa/Nairobi</option>
+				<option value="Asia/Qatar" selected="selected">Asia/Qatar</option>
+			</optgroup>
+			<optgroup data-tz-value="UTC+05:30 - Asia/Colombo - 25 Dec 2026, 17:30" label="UTC+05:30 - 25 Dec 2026, 17:30">
+				<option value="Asia/Colombo">Asia/Colombo</option>
+				<option value="Asia/Kolkata">Asia/Kolkata</option>
+			</optgroup>
+			<optgroup data-tz-value="UTC+05:45 - Asia/Kathmandu - 25 Dec 2026, 17:45" label="UTC+05:45 - 25 Dec 2026, 17:45">
+				<option value="Asia/Kathmandu">Asia/Kathmandu</option>
+			</optgroup>
+		</select>
+		<input type="submit" name="submit" value="Submit">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+	<script src="/timezone.js"></script>
+</body>
+</html>

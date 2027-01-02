@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: ucp_header.html, ucp_prefs_personal.html, ucp_register.html,
+	ucp_avatar_options.html, ucp_avatar_options_gravatar.html, ucp_groups_manage.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Settings</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<details id="cp-nav" open><summary class="md:hidden">Board preferences</summary><nav><a href="/ucp.php?i=ucp_prefs">Prefs</a></nav></details>
+
+	<form id="register" method="post" action="/ucp.php?mode=register" data-lang-switch="phpbb3_x_lang" data-lang-switch-path="/" data-lang-select="lang">
+		<input type="submit" name="submit" value="Submit" class="sr-only" tabindex="-1" aria-hidden="true">
+		<select name="lang" id="lang" class="c-select"><option value="en" selected>British English</option><option value="de">Deutsch</option></select>
+		<button type="submit" data-lang-switch-go>Go</button>
+		<input type="hidden" name="change_lang" value="0">
+
+		<label for="pf_town" data-required>Town: *</label>
+		<span id="pf_town-explain" data-describes="pf_town">Where you live</span>
+		<div id="pf_town-error" data-describes="pf_town" class="error c-error-box" role="alert"><span>The field “Town” must be completed.</span></div>
+		<input type="text" name="pf_town" id="pf_town" class="inputbox">
+		<span id="pf_gone-explain" data-describes="pf_gone">No such field</span>
+		<button type="submit" name="submit" value="Submit" id="register-submit">Submit</button>
+	</form>
+
+	<form id="ucp" method="post" action="/ucp.php?i=ucp_prefs">
+		<select name="dateoptions" id="dateoptions" data-default-format="D M d, Y g:i a \\a\\t" class="c-select">
+			<option value="D M d, Y g:i a">Fri Dec 25, 2026 12:00 pm</option>
+			<option value="d M Y, H:i" selected>25 Dec 2026, 12:00</option>
+			<option value="custom">Custom…</option>
+		</select>
+		<div id="custom_date"><input type="text" name="dateformat" id="dateformat" value="d M Y, H:i" maxlength="64" aria-label="Custom date format"></div>
+
+		<select name="avatar_driver" id="avatar_driver" data-togglable-settings="true" class="c-select">
+			<option value="">No avatar</option>
+			<option value="avatar_driver_gravatar" selected="selected" data-toggle-setting="#avatar_option_avatar_driver_gravatar">Gravatar</option>
+			<option value="avatar_driver_remote" data-toggle-setting="#avatar_option_avatar_driver_remote">Link</option>
+		</select>
+		<div id="avatar_options">
+			<div id="avatar_option_avatar_driver_gravatar">
+				<input type="email" name="avatar_gravatar_email" id="avatar_gravatar_email" value="" data-reset-on-edit="#avatar_gravatar_width, #avatar_gravatar_height">
+				<input type="number" name="avatar_gravatar_width" id="avatar_gravatar_width" value="80">
+				<input type="number" name="avatar_gravatar_height" id="avatar_gravatar_height" value="90">
+			</div>
+			<div id="avatar_option_avatar_driver_remote"><input type="url" name="avatar_remote_url" id="avatar_remote_url"></div>
+		</div>
+
+		<input name="group_colour" type="text" id="group_colour" value="" size="6" maxlength="6" class="inputbox">
+		<input type="color" class="c-colour-input hidden" data-colour-for="group_colour" value="#000000" data-empty aria-label="Colour swatch" id="swatch">
+		<input type="submit" name="submit" value="Submit" id="ucp-submit">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

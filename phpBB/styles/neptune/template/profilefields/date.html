@@ -1,0 +1,18 @@
+{% for field in loops.date %}
+	{#- No FIELD_ID for dates either (type_date::get_field_ident): the three selects are grouped
+	    and the group carries the field's name; each select keeps its Day/Month/Year label. -#}
+	<div role="group" aria-label="{{ lang(field.LANG_NAME)|striptags }}" class="flex flex-wrap items-center gap-3">
+		<label for="{{ field.FIELD_IDENT }}_day" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+			<span>{{ lang('DAY') ~ lang('COLON') }}</span>
+			<select name="{{ field.FIELD_IDENT }}_day" id="{{ field.FIELD_IDENT }}_day" class="c-select">{{ field.S_DAY_OPTIONS }}</select>
+		</label>
+		<label for="{{ field.FIELD_IDENT }}_month" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+			<span>{{ lang('MONTH') ~ lang('COLON') }}</span>
+			<select name="{{ field.FIELD_IDENT }}_month" id="{{ field.FIELD_IDENT }}_month" class="c-select">{{ field.S_MONTH_OPTIONS }}</select>
+		</label>
+		<label for="{{ field.FIELD_IDENT }}_year" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+			<span>{{ lang('YEAR') ~ lang('COLON') }}</span>
+			<select name="{{ field.FIELD_IDENT }}_year" id="{{ field.FIELD_IDENT }}_year" class="c-select">{{ field.S_YEAR_OPTIONS }}</select>
+		</label>
+	</div>
+{% endfor %}

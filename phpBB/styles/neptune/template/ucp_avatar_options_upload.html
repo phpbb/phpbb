@@ -1,0 +1,95 @@
+{#
+	Upload driver: file field plus the crop dialog.
+
+	Without JavaScript the file is posted as chosen and the server checks its dimensions. With
+	JavaScript (js/avatars.js), choosing an image opens #avatar-cropper, whose Submit crops,
+	resamples and saves in one step: on the profile page as an AJAX request, on the group page by
+	handing the cropped file to the group form. Closing the dialog discards the chosen file.
+#}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
+	<div class="sm:col-span-1">
+		<label for="avatar_upload_file" class="block sm:pt-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('UPLOAD_AVATAR_FILE') ~ lang('COLON') }}</label>
+	</div>
+	<div class="sm:col-span-2">
+		<input type="hidden" name="MAX_FILE_SIZE" value="{{ AVATAR_UPLOAD_SIZE }}" />
+		<input type="file" name="avatar_upload_file" id="avatar_upload_file" accept="{{ AVATAR_ALLOWED_EXTENSIONS }}" class="inputbox c-file-input max-w-md" />
+
+		<input type="hidden" id="avatar-cropper-data" name="avatar_cropper_data" value=""
+			data-min-width="{{ AVATAR_MIN_WIDTH }}" data-max-width="{{ AVATAR_MAX_WIDTH }}"
+			data-min-height="{{ AVATAR_MIN_HEIGHT }}" data-max-height="{{ AVATAR_MAX_HEIGHT }}"
+			data-allowed-extensions="{{ AVATAR_ALLOWED_EXTENSIONS }}"
+			data-l-error-text="{{ lang('AJAX_ERROR_TEXT')|e('html_attr') }}" />
+	</div>
+</div>
+
+<dialog id="avatar-cropper" class="c-avatar-dialog c-avatar-cropper" aria-labelledby="avatar-cropper-title">
+	<div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+		<h3 id="avatar-cropper-title" class="text-base font-bold text-slate-800 dark:text-white">{{ lang('UCP_PROFILE_AVATAR') }}</h3>
+		<button type="button" class="c-tool-button bg-transparent dark:bg-transparent" data-cropper-action="cancel" title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}">
+			{{ Icon('font', 'xmark', '', true) }}
+		</button>
+	</div>
+
+	<div class="flex-auto overflow-y-auto p-4 sm:p-5 space-y-4">
+		{# Drag to move, wheel or pinch to zoom; arrow keys move when the stage has focus #}
+		<div class="c-avatar-cropper-stage mx-auto w-full max-w-md aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" tabindex="0" role="group" aria-labelledby="avatar-cropper-title" aria-describedby="avatar-cropper-keys" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
+			<span id="avatar-cropper-keys" class="sr-only">{{ lang('MOVE_LEFT') ~ lang('COMMA_SEPARATOR') ~ lang('MOVE_RIGHT') ~ lang('COMMA_SEPARATOR') ~ lang('MOVE_UP') ~ lang('COMMA_SEPARATOR') ~ lang('MOVE_DOWN') }}</span>
+			<img id="avatar-cropper-image" src="" alt="" class="block max-w-full" />
+		</div>
+
+		{#- Wraps: with a large avatar_max_width the fixed-size preview would otherwise squeeze the
+		    zoom row (two 44px buttons on touch and the slider) to nothing on a phone -#}
+		<div class="mx-auto w-full max-w-md flex flex-wrap items-center gap-4">
+			<figure class="min-w-0 max-w-full shrink-0 flex flex-col items-center gap-1.5 overflow-x-auto">
+				{# Live preview at the stored size; the inline size is the admin's avatar_max_* setting #}
+				<div class="c-avatar-cropper-preview overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700" style="width: {{ AVATAR_MAX_WIDTH }}px; height: {{ AVATAR_MAX_HEIGHT }}px;"></div>
+				<figcaption class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">{{ AVATAR_MAX_WIDTH }}&times;{{ AVATAR_MAX_HEIGHT }} {{ lang('PIXEL') }}</figcaption>
+			</figure>
+
+			{#- Not role="toolbar": that promises arrow-key movement between the buttons, and the zoom slider takes the arrow keys itself. Plain Tab order, as the other Neptune tool rows. -#}
+			<div class="min-w-[12rem] flex-1 space-y-3">
+				<div class="flex items-center gap-2">
+					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_OUT') }}" aria-label="{{ lang('ZOOM_OUT') }}" data-cropper-action="zoom,-0.1">
+						{{ Icon('font', 'magnifying-glass-minus', '', true) }}
+					</button>
+					<input type="range" id="avatar-cropper-zoom" min="0" max="100" step="1" value="0" class="c-range min-w-0 flex-1" aria-label="{{ lang('ZOOM_IN') ~ lang('COMMA_SEPARATOR') ~ lang('ZOOM_OUT') }}" />
+					<button class="c-tool-button" type="button" title="{{ lang('ZOOM_IN') }}" aria-label="{{ lang('ZOOM_IN') }}" data-cropper-action="zoom,0.1">
+						{{ Icon('font', 'magnifying-glass-plus', '', true) }}
+					</button>
+				</div>
+				<div class="flex flex-wrap items-center gap-1">
+					<button class="c-tool-button" type="button" title="{{ lang('ROTATE_LEFT') }}" aria-label="{{ lang('ROTATE_LEFT') }}" data-cropper-action="rotate,-90">
+						{{ Icon('font', 'rotate-left', '', true) }}
+					</button>
+					<button class="c-tool-button" type="button" title="{{ lang('ROTATE_RIGHT') }}" aria-label="{{ lang('ROTATE_RIGHT') }}" data-cropper-action="rotate,90">
+						{{ Icon('font', 'rotate-right', '', true) }}
+					</button>
+					<button class="c-tool-button" type="button" title="{{ lang('FLIP_HORIZONTALLY') }}" aria-label="{{ lang('FLIP_HORIZONTALLY') }}" data-cropper-action="scaleX">
+						{{ Icon('font', 'arrows-left-right', '', true) }}
+					</button>
+					<button class="c-tool-button" type="button" title="{{ lang('RESET') }}" aria-label="{{ lang('RESET') }}" data-cropper-action="reset">
+						{{ Icon('font', 'rotate', '', true) }}
+					</button>
+				</div>
+			</div>
+		</div>
+
+		{# The hidden attribute sits on a wrapper without a display utility, which would override it #}
+		<div id="avatar-cropper-error" role="alert" hidden>
+			<div class="c-error-box mx-auto w-full max-w-md">
+				{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+				<span class="avatar-cropper-error-text"></span>
+			</div>
+		</div>
+	</div>
+
+	<div class="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800">
+		<button type="button" class="c-button-secondary" data-cropper-action="cancel">{{ lang('CANCEL') }}</button>
+		<button type="button" class="c-button-primary" id="avatar-cropper-save">{{ lang('SUBMIT') }}</button>
+	</div>
+</dialog>
+
+{% INCLUDECSS T_ASSETS_PATH ~ '/css/cropper.min.css' %}
+{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/cropper.min.js' %}
+{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/hermite.js' %}
+{% INCLUDEJS 'avatars.js' %}

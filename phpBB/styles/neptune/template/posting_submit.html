@@ -1,0 +1,16 @@
+{#
+	Submit buttons: shared by posting_body.html and posting_pm_layout.html, the counterpart of
+	the submit-buttons panel in prosilver's posting_editor.html. Prosilver order (load draft,
+	save draft, preview, submit). .default-submit-action marks the button Ctrl/Cmd+Enter clicks (theme.js).
+#}
+{% if not S_SHOW_DRAFTS %}
+<div class="flex flex-wrap items-center gap-2{% if S_PRIVMSGS %} justify-end{% endif %}">
+	{{ S_HIDDEN_ADDRESS_FIELD }}
+	{{ S_HIDDEN_FIELDS }}
+	{% EVENT posting_editor_submit_buttons %}
+	{% if S_HAS_DRAFTS %}<button type="submit" accesskey="d" name="load" class="c-button-secondary">{{ lang('LOAD_DRAFT') }}</button>{% endif %}
+	{% if S_SAVE_ALLOWED %}<button type="submit" accesskey="k" name="save" class="c-button-secondary">{{ lang('SAVE_DRAFT') }}</button>{% endif %}
+	<button type="submit" name="preview"{% if not S_PRIVMSGS %} formaction="{{ S_POST_ACTION }}#preview"{% endif %} class="c-button-secondary">{{ lang('PREVIEW') }}</button>
+	<button type="submit" accesskey="s" name="post" aria-keyshortcuts="Control+Enter Meta+Enter" class="default-submit-action button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
+</div>
+{% endif %}

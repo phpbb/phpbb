@@ -12,6 +12,9 @@ function PhpbbWebpush() {
 	/** @type {string} URL to unsubscribe from push */
 	let unsubscribeUrl = '';
 
+	/** @type {string} URL to send a test notification */
+	let testUrl = '';
+
 	/** @type { {creationTime: number, formToken: string} } Form tokens */
 	this.formTokens = {
 		creationTime: 0,
@@ -36,6 +39,30 @@ function PhpbbWebpush() {
 	/** @type {NodeListOf<HTMLElement>} Unsubscribe buttons */
 	let unsubscribeButtons;
 
+	/** @type {HTMLButtonElement|null} Send test notification button (UCP only) */
+	let testButton = null;
+
+	/** @type {HTMLElement|null} Shown after a test was sent */
+	let testSent = null;
+
+	/** @type {HTMLElement|null} Shown when a test could not be sent */
+	let testFailed = null;
+
+	/** @type {HTMLButtonElement|null} Subscribe again button inside testFailed */
+	let resubscribeButton = null;
+
+	/** @type {boolean} Whether a test was sent since the page loaded */
+	let testWasSent = false;
+
+	/** @type {boolean} Whether a test request is running */
+	let testBusy = false;
+
+	/** @type {number} Time (ms) until which the next test cannot be sent */
+	let testCooldownUntil = 0;
+
+	/** @type {number} Countdown interval id */
+	let testCooldownTimer = 0;
+
 	/**
 	 * Init function for phpBB Web Push
 	 *
@@ -45,6 +72,7 @@ function PhpbbWebpush() {
 		serviceWorkerUrl = options.serviceWorkerUrl;
 		subscribeUrl = options.subscribeUrl;
 		unsubscribeUrl = options.unsubscribeUrl;
+		testUrl = options.testUrl || '';
 		this.formTokens = options.formTokens;
 		subscriptions = options.subscriptions;
 		ajaxErrorTitle = options.ajaxErrorTitle;
@@ -53,6 +81,10 @@ function PhpbbWebpush() {
 
 		subscribeButtons = document.querySelectorAll('[data-webpush-action="subscribe"]');
 		unsubscribeButtons = document.querySelectorAll('[data-webpush-action="unsubscribe"]');
+		testButton = document.querySelector('#test_webpush');
+		testSent = document.querySelector('#test_webpush_sent');
+		testFailed = document.querySelector('#test_webpush_failed');
+		resubscribeButton = document.querySelector('#resubscribe_webpush');
 
 		// Service workers are only supported in secure context
 		if (window.isSecureContext !== true) {
@@ -65,6 +97,14 @@ function PhpbbWebpush() {
 				.then(async() => {
 					subscribeButtons.forEach(button => button.addEventListener('click', subscribeButtonHandler));
 					unsubscribeButtons.forEach(button => button.addEventListener('click', unsubscribeButtonHandler));
+
+					if (testButton && testUrl) {
+						testButton.addEventListener('click', testButtonHandler);
+					}
+
+					if (resubscribeButton) {
+						resubscribeButton.addEventListener('click', resubscribeButtonHandler);
+					}
 
 					await updateButtonState();
 				})
@@ -238,6 +278,226 @@ function PhpbbWebpush() {
 	function setSubscriptionState(subscribed) {
 		subscribeButtons.forEach(button => button.classList.toggle('hidden', subscribed));
 		unsubscribeButtons.forEach(button => button.classList.toggle('hidden', !subscribed));
+
+		if (testButton) {
+			testButton.classList.toggle('hidden', !subscribed || !testUrl);
+
+			if (!subscribed) {
+				hideTestResult();
+			}
+		}
+	}
+
+	/**
+	 * Hide the result of the last test notification
+	 */
+	function hideTestResult() {
+		if (testSent) {
+			testSent.classList.add('hidden');
+		}
+
+		if (testFailed) {
+			testFailed.classList.add('hidden');
+		}
+	}
+
+	/**
+	 * Seconds left until the next test can be sent
+	 *
+	 * @returns {number}
+	 */
+	function getTestCooldown() {
+		return Math.max(0, Math.ceil((testCooldownUntil - Date.now()) / 1000));
+	}
+
+	/**
+	 * Format a countdown such as "in 12 seconds" in the board's language
+	 *
+	 * @param {number} seconds
+	 * @returns {string}
+	 */
+	function formatCountdown(seconds) {
+		try {
+			const locale = document.documentElement.lang || undefined;
+			return new Intl.RelativeTimeFormat(locale, { numeric: 'always' }).format(seconds, 'second');
+		} catch {
+			return seconds + ' s';
+		}
+	}
+
+	/**
+	 * Update label and disabled state of the test button: sending, counting down, or ready
+	 */
+	function updateTestButton() {
+		const label = testButton.querySelector('[data-test-label]') || testButton;
+		const cooldown = getTestCooldown();
+
+		testButton.disabled = testBusy || cooldown > 0;
+		testButton.setAttribute('aria-busy', testBusy ? 'true' : 'false');
+
+		if (testBusy) {
+			label.textContent = testButton.getAttribute('data-l-sending');
+		} else if (cooldown > 0) {
+			label.textContent = testButton.getAttribute('data-l-again-in').replace('%s', formatCountdown(cooldown));
+		} else {
+			label.textContent = testButton.getAttribute(testWasSent ? 'data-l-again' : 'data-l-test');
+		}
+	}
+
+	/**
+	 * Count down until the next test can be sent
+	 *
+	 * @param {number} seconds Seconds to wait, as returned by the server
+	 */
+	function startTestCooldown(seconds) {
+		testCooldownUntil = Date.now() + (seconds * 1000);
+		window.clearInterval(testCooldownTimer);
+
+		testCooldownTimer = window.setInterval(() => {
+			updateTestButton();
+
+			if (getTestCooldown() === 0) {
+				window.clearInterval(testCooldownTimer);
+			}
+		}, 1000);
+
+		updateTestButton();
+	}
+
+	/**
+	 * Show that the test notification was handed to the push service
+	 */
+	function showTestSent() {
+		testWasSent = true;
+
+		if (!testSent) {
+			return;
+		}
+
+		const message = testSent.querySelector('[data-l-sent]');
+		if (message) {
+			const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+			message.textContent = message.getAttribute('data-l-sent').replace('%s', time);
+		}
+
+		testSent.classList.remove('hidden');
+	}
+
+	/**
+	 * Show why the test notification could not be sent
+	 *
+	 * @param {string} message Message to show, falls back to the generic failure text
+	 * @param {boolean} canResubscribe Offer to subscribe again (subscription is gone)
+	 */
+	function showTestFailed(message, canResubscribe) {
+		if (!testFailed) {
+			phpbb.alert(ajaxErrorTitle, message || testButton.getAttribute('data-l-failed'));
+			return;
+		}
+
+		const messageElement = testFailed.querySelector('[data-test-message]');
+		if (messageElement) {
+			messageElement.textContent = message || testButton.getAttribute('data-l-failed');
+		}
+
+		if (resubscribeButton) {
+			resubscribeButton.classList.toggle('hidden', !canResubscribe);
+		}
+
+		testFailed.classList.remove('hidden');
+	}
+
+	/**
+	 * Handler for pushing the send test notification button
+	 *
+	 * @param {Event} event Click event
+	 * @returns {Promise<void>}
+	 */
+	async function testButtonHandler(event) {
+		event.preventDefault();
+
+		const registration = await navigator.serviceWorker.getRegistration(serviceWorkerUrl);
+		const subscription = registration ? await registration.pushManager.getSubscription() : null;
+		if (!subscription) {
+			setSubscriptionState(false);
+			return;
+		}
+
+		hideTestResult();
+		testBusy = true;
+		updateTestButton();
+
+		try {
+			const response = await fetch(testUrl, {
+				method: 'POST',
+				headers: {
+					'X-Requested-With': 'XMLHttpRequest',
+				},
+				body: getFormData({ endpoint: subscription.endpoint }),
+			});
+
+			let data = null;
+			try {
+				data = await response.json();
+			} catch {
+				// Ignore JSON parsing failures and fall back below.
+			}
+
+			if (data && data.form_tokens) {
+				updateFormTokens(data.form_tokens);
+			}
+
+			if (data && data.retry_after > 0) {
+				startTestCooldown(data.retry_after);
+			}
+
+			if (data && data.success) {
+				showTestSent();
+			} else if (data && data.status === 'wait') {
+				// Another tab or an earlier page load sent a test: the countdown says enough
+				testWasSent = true;
+			} else {
+				const expired = Boolean(data && data.status === 'expired');
+				if (expired) {
+					removeStoredSubscription(subscription.endpoint);
+				}
+
+				showTestFailed(data && data.message ? data.message : '', expired);
+			}
+		} catch (error) {
+			console.error('Web Push test error:', error);
+			showTestFailed('', false);
+		} finally {
+			testBusy = false;
+			updateTestButton();
+		}
+	}
+
+	/**
+	 * Handler for the subscribe again button shown when a test found the subscription gone
+	 *
+	 * @param {Event} event Click event
+	 * @returns {Promise<void>}
+	 */
+	async function resubscribeButtonHandler(event) {
+		event.preventDefault();
+
+		const registration = await navigator.serviceWorker.getRegistration(serviceWorkerUrl);
+		if (typeof registration === 'undefined') {
+			return;
+		}
+
+		resubscribeButton.disabled = true;
+
+		try {
+			const subscription = await registration.pushManager.getSubscription();
+			await refreshSubscription(registration, subscription);
+			hideTestResult();
+		} catch (error) {
+			phpbb.alert(ajaxErrorTitle, error.message || subscribeButtons[0].getAttribute('data-disabled-msg'));
+		} finally {
+			resubscribeButton.disabled = false;
+		}
 	}
 
 	/**

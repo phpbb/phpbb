@@ -530,6 +530,67 @@ jobs:
               run: |
                   phpBB/vendor/bin/phpunit --configuration .github/phpunit-$DB-github.xml --testsuite 'phpBB Test Suite' --display-all-issues --stop-on-error
 
+    # Browser tests for the Neptune style's JavaScript
+    javascript-tests:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - browser: chromium
+                      script: 'test:js:coverage'
+                      shard: '1/1'
+                    - browser: firefox
+                      script: 'test:js'
+                      shard: '1/2'
+                    - browser: firefox
+                      script: 'test:js'
+                      shard: '2/2'
+                    - browser: webkit
+                      script: 'test:js'
+                      shard: '1/2'
+                    - browser: webkit
+                      script: 'test:js'
+                      shard: '2/2'
+
+        name: JavaScript - ${{ matrix.browser }} ${{ matrix.shard }}
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Setup node
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+                  cache: 'npm'
+
+            - name: Setup node dependencies
+              run: npm ci
+
+            - name: Install browser
+              run: npx playwright install --with-deps ${{ matrix.browser }}
+
+            - name: Run JavaScript tests
+              run: npm run ${{ matrix.script }} -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+
+            - name: Upload coverage
+              if: ${{ !cancelled() && matrix.browser == 'chromium' }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: javascript-coverage
+                  path: build/coverage/js/lcov.info
+                  if-no-files-found: warn
+
+            - name: Upload traces of failed tests
+              if: ${{ failure() }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: javascript-traces-${{ matrix.browser }}-${{ strategy.job-index }}
+                  path: tests/tmp/playwright
+                  if-no-files-found: ignore
+
     # Test with PostgreSQL on Windows
     windows-tests:
         runs-on: windows-2025

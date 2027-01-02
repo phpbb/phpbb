@@ -1,0 +1,207 @@
+{% extends "base.html.twig" %}
+
+{# Topic view (mcp_topic.php): display options / split / merge panels as tabs, then every
+   post of the topic with a select box, and a mass-action select at the bottom.
+   The tabs only switch which panel is visible; all three panels are in the same form, as in
+   prosilver (the split/merge fields are read when the matching action is submitted).
+   Without JavaScript all panels are shown. #}
+{% block content %}
+	{% set inline_link = 'text-brand-600 dark:text-brand-400 hover:underline' %}
+	{% set field_label = 'block text-sm font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5' %}
+	{% set field_row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
+	{% set tab = 'inline-flex items-center gap-2 h-9 [@media(pointer:coarse)]:h-11 px-3 rounded-lg text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
+	{#- Selected tab: a solid brand fill (DESIGN.md Filled Selection Rule). Focus moves out to a 2px
+	    offset ring, since a brand ring flush on a brand fill disappears. -#}
+	{% set tab_on = 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus-visible:ring-offset-2 dark:bg-brand-400 dark:text-slate-900 dark:hover:bg-brand-300 dark:focus-visible:ring-offset-slate-800' %}
+	{% set tab_off = 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %}
+	{% set active_panel = S_MERGE_VIEW ? 'merge-panel' : (S_SPLIT_VIEW ? 'split-panel' : 'display-panel') %}
+
+	{% include 'mcp_header.html' %}
+
+	<form id="mcp" method="post" action="{{ S_MCP_ACTION }}" class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
+
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">
+			<a href="{{ U_VIEW_TOPIC }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"><span class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('TOPIC') ~ lang('COLON') }}</span> {{ TOPIC_TITLE }}</a>
+		</h2>
+
+		{# ---- Panels: display options / split / merge ------------------------------------------ #}
+		<section class="space-y-4" data-mcp-tabs data-active="{{ active_panel }}" data-tab-on="{{ tab_on }}" data-tab-off="{{ tab_off }}">
+			<div class="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60" role="tablist" aria-label="{{ lang('DISPLAY_OPTIONS') }}">
+				<button type="button" role="tab" id="display-panel-tab" aria-controls="display-panel" data-tab="display-panel" class="{{ tab }} {{ active_panel == 'display-panel' ? tab_on : tab_off }}">{{ Icon('font', 'sliders', '', true, 'w-3.5 h-3.5') }}{{ lang('DISPLAY_OPTIONS') }}</button>
+				{% if S_CAN_SPLIT %}
+					<button type="button" role="tab" id="split-panel-tab" aria-controls="split-panel" data-tab="split-panel" class="{{ tab }} {{ active_panel == 'split-panel' ? tab_on : tab_off }}">{{ Icon('font', 'scissors', '', true, 'w-3.5 h-3.5') }}{{ lang('SPLIT_TOPIC') }}</button>
+				{% endif %}
+				{% if S_CAN_MERGE %}
+					<button type="button" role="tab" id="merge-panel-tab" aria-controls="merge-panel" data-tab="merge-panel" class="{{ tab }} {{ active_panel == 'merge-panel' ? tab_on : tab_off }}">{{ Icon('font', 'code-merge', '', true, 'w-3.5 h-3.5') }}{{ lang('MERGE_POSTS') }}</button>
+				{% endif %}
+			</div>
+
+			<div id="display-panel" role="tabpanel" aria-labelledby="display-panel-tab" class="space-y-4">
+				<div class="{{ field_row }}">
+					<div class="sm:pt-2.5">
+						<label for="posts_per_page" class="block text-sm font-bold text-slate-700 dark:text-slate-300">{{ lang('POSTS_PER_PAGE') }}</label>
+						<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ lang('POSTS_PER_PAGE_EXPLAIN') }}</p>
+					</div>
+					<div><input type="number" min="0" max="999999" name="posts_per_page" id="posts_per_page" value="{{ POSTS_PER_PAGE }}" class="inputbox c-input w-28" /></div>
+				</div>
+				<div class="{{ field_row }}">
+					<label for="st" class="{{ field_label }}">{{ lang('DISPLAY_POSTS') }}</label>
+					<div class="flex flex-wrap items-center gap-2">
+						{{ S_SELECT_SORT_DAYS|replace({'<select ': '<select class="c-select w-auto max-w-full" '}) }}
+						<label for="sk" class="text-sm text-slate-500 dark:text-slate-400">{{ lang('SORT_BY') }}</label>
+						{{ S_SELECT_SORT_KEY|replace({'<select ': '<select class="c-select w-auto max-w-full" '}) }}
+						{{ S_SELECT_SORT_DIR|replace({'<select ': '<select class="c-select w-auto max-w-full" aria-label="' ~ lang('SORT_DIRECTION')|e('html_attr') ~ '" '}) }}
+						<button type="submit" name="sort" value="{{ lang('GO') }}" class="c-button-secondary">{{ lang('GO') }}</button>
+					</div>
+				</div>
+			</div>
+
+			{% if S_CAN_SPLIT %}
+				<div id="split-panel" role="tabpanel" aria-labelledby="split-panel-tab" class="space-y-4">
+					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('SPLIT_TOPIC_EXPLAIN') }}</p>
+
+					{% if S_SHOW_TOPIC_ICONS %}
+						<div class="{{ field_row }}">
+							<span class="{{ field_label }}">{{ lang('TOPIC_ICON') }}</span>
+							<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+								<label class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300"><input type="radio" name="icon" id="icon" value="0" class="c-choice" checked /> {{ lang('NO_TOPIC_ICON') }}</label>
+								{% for topic_icon in loops.topic_icon %}
+									<label for="icon-{{ topic_icon.ICON_ID }}" class="inline-flex items-center gap-1.5"><input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" class="c-choice" {{ topic_icon.S_ICON_CHECKED }} /><img src="{{ topic_icon.ICON_IMG }}" width="{{ topic_icon.ICON_WIDTH }}" height="{{ topic_icon.ICON_HEIGHT }}" alt="{{ topic_icon.ICON_ALT }}" /></label>
+								{% endfor %}
+							</div>
+						</div>
+					{% endif %}
+
+					{% EVENT mcp_topic_options_before %}
+					<div class="{{ field_row }}">
+						<label for="subject" class="{{ field_label }}">{{ lang('SPLIT_SUBJECT') }}</label>
+						<input type="text" name="subject" id="subject" maxlength="124" value="{{ SPLIT_SUBJECT }}" class="inputbox c-input w-full max-w-md" />
+					</div>
+					{% EVENT mcp_topic_options_after %}
+					<div class="{{ field_row }}">
+						<label for="to_forum_id" class="{{ field_label }}">{{ lang('SPLIT_FORUM') }}</label>
+						<select name="to_forum_id" id="to_forum_id" class="c-select w-full max-w-md">{{ S_FORUM_SELECT }}</select>
+					</div>
+				</div>
+			{% endif %}
+
+			{% if S_CAN_MERGE %}
+				<div id="merge-panel" role="tabpanel" aria-labelledby="merge-panel-tab" class="space-y-4">
+					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('MERGE_TOPIC_EXPLAIN') }}</p>
+					<div class="{{ field_row }}">
+						<label for="to_topic_id" class="{{ field_label }}">{{ lang('MERGE_TOPIC_ID') }}</label>
+						<div class="space-y-2">
+							<div class="flex flex-wrap items-center gap-3 [@media(pointer:coarse)]:gap-y-3.5">
+								<input type="number" min="0" max="9999999999" name="to_topic_id" id="to_topic_id" value="{{ TO_TOPIC_ID }}" data-enter-none class="inputbox c-input w-36" />
+								<a href="{{ U_SELECT_TOPIC }}" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold {{ inline_link }}">{{ Icon('font', 'list-check', '', true, 'w-3 h-3') }}{{ lang('SELECT_TOPIC') }}</a>
+							</div>
+							{% if TO_TOPIC_INFO %}<p class="text-xs text-slate-600 dark:text-slate-400 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400">{{ TO_TOPIC_INFO }}</p>{% endif %}
+						</div>
+					</div>
+				</div>
+			{% endif %}
+		</section>
+
+		{# ---- The posts ------------------------------------------------------------------------- #}
+		<section class="space-y-4">
+			<h3 id="review" class="review text-sm font-black text-slate-800 dark:text-white">
+				{{ lang('TOPIC_REVIEW') ~ lang('COLON') }} <span class="font-semibold">{% EVENT mcp_topic_topic_title_before %}{{ TOPIC_TITLE }}{% EVENT mcp_topic_topic_title_after %}</span>
+			</h3>
+
+			<div id="topicreview" class="topicreview rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+				{% for postrow in loops.postrow %}
+					{% EVENT mcp_topic_postrow_post_before %}
+					{% if postrow.S_FIRST_UNREAD %}
+						<a id="unread" class="anchor"{% if S_UNREAD_VIEW %} data-url="{{ postrow.U_MINI_POST }}"{% endif %}></a>
+					{% endif %}
+					<article class="post postbody p-4 sm:p-5 space-y-3 transition-colors has-[.c-check:checked]:bg-brand-50/60 data-[has-checked]:bg-brand-50/60 dark:has-[.c-check:checked]:bg-brand-500/[0.07] dark:data-[has-checked]:bg-brand-500/[0.07] {% if postrow.S_ROW_COUNT is odd %}bg1{% else %}bg2{% endif %}" id="pr{{ postrow.POST_ID }}">
+						<div class="flex items-start justify-between gap-3">
+							<div class="min-w-0 space-y-0.5 [@media(pointer:coarse)]:space-y-3.5">
+								{% EVENT mcp_topic_postrow_post_subject_before %}
+								<h4 class="text-sm font-bold text-slate-800 dark:text-white break-words"><a href="{{ postrow.U_POST_DETAILS }}" id="mcp-post-title-{{ postrow.POST_ID }}" class="c-hit-fine hover:text-brand-600 dark:hover:text-brand-400">{{ postrow.POST_SUBJECT }}</a></h4>
+								{% EVENT mcp_topic_postrow_post_subject_after %}
+								{% EVENT mcp_topic_postrow_post_details_before %}
+								<p class="author flex flex-wrap items-center gap-x-1.5 text-2xs text-slate-500 dark:text-slate-400">
+									<a href="{{ postrow.U_MINI_POST }}" title="{{ postrow.MINI_POST ?: lang('VIEW_POST') }}" class="c-hit [@media(pointer:fine)]:after:-inset-x-1.5 [@media(pointer:coarse)]:after:-inset-x-4 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ Icon('font', 'file', '', true, 'w-3 h-3') }}<span class="sr-only">{{ postrow.MINI_POST ?: lang('VIEW_POST') }}</span></a>
+									<span>{{ lang('POSTED') }} {{ postrow.POST_DATE }} {{ lang('POST_BY_AUTHOR') }} {% EVENT mcp_topic_post_author_full_prepend %}<strong class="font-semibold">{{ postrow.POST_AUTHOR_FULL }}</strong>{% EVENT mcp_topic_post_author_full_append %}</span>
+								</p>
+								{% EVENT mcp_topic_postrow_post_details_after %}
+							</div>
+							<div class="post-buttons flex items-center gap-2 [@media(pointer:coarse)]:gap-4 flex-shrink-0">
+								<a href="{{ postrow.U_POST_DETAILS }}" id="mcp-post-details-{{ postrow.POST_ID }}" aria-labelledby="mcp-post-details-{{ postrow.POST_ID }} mcp-post-title-{{ postrow.POST_ID }}" title="{{ lang('POST_DETAILS') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'info', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ lang('POST_DETAILS') }}</span></a>
+								<label for="post_id_list_select_{{ postrow.POST_ID }}" class="inline-flex items-center gap-2 h-7 ps-2 pe-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+									<span class="hidden sm:inline">{{ lang('SELECT') }}</span>
+									<input type="checkbox" id="post_id_list_select_{{ postrow.POST_ID }}" name="post_id_list[]" value="{{ postrow.POST_ID }}" class="c-check"{% if postrow.S_CHECKED %} checked{% endif %} aria-label="{{ lang('SELECT') ~ lang('COLON') }} {{ postrow.POST_SUBJECT }}" />
+								</label>
+							</div>
+						</div>
+
+						{% if postrow.S_POST_UNAPPROVED %}
+							<a href="{{ postrow.U_MCP_APPROVE }}" class="post-notice unapproved flex items-center gap-2 px-3 py-2 [@media(pointer:coarse)]:py-3.5 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:underline">{{ Icon('font', 'hourglass-half', '', true, 'w-3 h-3') }}{{ lang('POST_UNAPPROVED') }}</a>
+						{% endif %}
+						{% if postrow.S_POST_DELETED %}
+							<a href="{{ postrow.U_MCP_APPROVE }}" class="post-notice deleted flex items-center gap-2 px-3 py-2 [@media(pointer:coarse)]:py-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:underline">{{ Icon('font', 'trash-can', '', true, 'w-3 h-3') }}{{ lang('POST_DELETED_RESTORE') }}</a>
+						{% endif %}
+						{% if postrow.S_POST_REPORTED %}
+							<a href="{{ postrow.U_MCP_REPORT }}" class="post-notice reported flex items-center gap-2 px-3 py-2 [@media(pointer:coarse)]:py-3.5 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20 text-xs font-semibold text-red-700 dark:text-red-300 hover:underline">{{ Icon('font', 'flag', '', true, 'w-3 h-3') }}{{ lang('POST_REPORTED') }}</a>
+						{% endif %}
+
+						<div class="content text-sm leading-relaxed text-slate-700 dark:text-slate-200 space-y-4 break-words" id="message_{{ postrow.POST_ID }}">{{ postrow.MESSAGE }}</div>
+
+						{% EVENT mcp_topic_postrow_attachments_before %}
+						{% if postrow.S_HAS_ATTACHMENTS %}
+							<div class="attachbox" role="group" aria-labelledby="attachments-{{ postrow.POST_ID }}">
+								<h5 id="attachments-{{ postrow.POST_ID }}" class="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3 me-1') }}{{ lang('ATTACHMENTS') }}</h5>
+								<div class="c-attachbox grid grid-cols-2 sm:grid-cols-3 gap-3">
+									{% for attachment in postrow.attachment %}<div class="contents">{{ attachment.DISPLAY_ATTACHMENT }}</div>{% endfor %}
+								</div>
+							</div>
+						{% endif %}
+						{% EVENT mcp_topic_postrow_attachments_after %}
+					</article>
+					{% EVENT mcp_topic_postrow_post_after %}
+				{% else %}
+					<p class="p-8 text-center text-sm text-slate-500 dark:text-slate-400"><strong>{{ lang('NO_POSTS_TIME_FRAME') }}</strong></p>
+				{% endfor %}
+			</div>
+
+			<div class="action-bar bar-bottom flex flex-wrap items-center justify-between gap-3">
+				<span class="text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">{{ TOTAL_POSTS }}</span>
+				{% if TOTAL_PAGES > 1 %}
+					<div class="pagination">
+						{% include 'pagination.html' %}
+					</div>
+				{% endif %}
+			</div>
+
+			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<button type="button" data-marklist="mcp" data-marklist-name="post" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+					<span aria-hidden="true">&bull;</span>
+					<button type="button" data-marklist="mcp" data-marklist-name="post" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+				</div>
+				{#- The select shrinks, so Submit stays beside it; it drops below only at very large text -#}
+				<div class="flex min-w-0 flex-wrap sm:flex-nowrap items-center justify-end gap-2">
+					<label for="topic_action" class="sr-only">{{ lang('SELECT_ACTION') }}</label>
+					<select name="action" id="topic_action" class="c-select min-w-0 flex-1 basis-28 sm:grow-0 sm:basis-72">
+						<option value="" selected>{{ lang('SELECT_ACTION') }}</option>
+						{% if S_CAN_APPROVE %}<option value="approve">{{ lang('APPROVE_POSTS') }}</option>{% endif %}
+						{% if S_CAN_LOCK %}<option value="lock_post">{{ lang('LOCK_POST_POSTS') ~ lang('COLON') }} {{ lang('LOCK_POST_EXPLAIN') }}</option><option value="unlock_post">{{ lang('UNLOCK_POST_POSTS') }}</option>{% endif %}
+						{% if S_CAN_DELETE %}<option value="delete_post">{{ lang('DELETE_POSTS') }}</option>{% endif %}
+						{% if S_CAN_RESTORE %}<option value="restore">{{ lang('RESTORE_POSTS') }}</option>{% endif %}
+						{% if S_CAN_MERGE %}<option value="merge_posts"{% if S_MERGE_VIEW %} selected{% endif %}>{{ lang('MERGE_POSTS') }}</option>{% endif %}
+						{% if S_CAN_SPLIT %}<option value="split_all"{% if S_SPLIT_VIEW %} selected{% endif %}>{{ lang('SPLIT_POSTS') }}</option><option value="split_beyond">{{ lang('SPLIT_AFTER') }}</option>{% endif %}
+						{% if S_CAN_SYNC %}<option value="resync">{{ lang('RESYNC') }}</option>{% endif %}
+					</select>
+					<button type="submit" name="mcp_topic_submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary shrink-0">{{ lang('SUBMIT') }}</button>
+				</div>
+			</div>
+		</section>
+
+		{{ S_HIDDEN_FIELDS }}
+		{{ S_FORM_TOKEN }}
+	</form>
+
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

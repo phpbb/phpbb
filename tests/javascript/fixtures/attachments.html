@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: posting_attach_body.html, posting_layout.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Post a reply</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/posting.php?mode=reply&amp;t=7" id="postform" enctype="multipart/form-data">
+		<textarea name="message" id="message" rows="15" cols="76" aria-label="Message body" data-editor class="inputbox c-input"></textarea>
+
+		<div class="flex flex-col gap-5" data-attach-panel
+		     data-attach-url="/posting.php?mode=reply&amp;t=7"
+		     data-attach-chunk-size="1000000"
+		     data-attach-max-file-size="2000"
+		     data-attach-max-files="4"
+		     data-attach-order="desc"
+		     data-attach-filters="{title: 'Images', extensions: 'gif,png,jpg', max_file_size: 0},{title: 'Archives', extensions: 'zip,txt', max_file_size: 1000},"
+		     data-attach-resize=""
+		     data-attach-add-file="Add the file">
+			<script type="application/json" data-attach-data>[{"attach_id":"12","real_filename":"two &amp; more.txt","filesize":"2048","attach_comment":"","is_orphan":"1"},{"attach_id":"11","real_filename":"one.txt","filesize":"10","attach_comment":"","is_orphan":"1"}]</script>
+			<script type="application/json" data-attach-lang>{"ERROR":"Error","TOO_MANY":"No more than 4 attachments.","INVALID_EXT":"Error: Invalid file extension:","TOO_LARGE":"Error: File too large:","HTTP_ERROR":"HTTP Error.","GENERIC_ERROR":"Generic Error.","UPLOADED":"Uploaded %d\/%d files","FILE_COMMENT":"File comment:","COLON":":","BYTES_SHORT":"B","KIB":"KiB","MIB":"MiB","GIB":"GiB"}</script>
+
+			<fieldset id="attach-panel-basic" data-attach-basic>
+				<input type="file" name="fileupload" id="fileupload">
+				<button type="submit" name="add_file" value="Add the file">Add the file</button>
+			</fieldset>
+
+			<div id="attach-panel-multi" hidden data-attach-multi>
+				<div class="p-4" data-attach-dropzone>
+					<button type="button" id="add_files" data-attach-browse>Add files</button>
+					<input type="file" multiple class="sr-only" tabindex="-1" aria-hidden="true" data-attach-input>
+				</div>
+			</div>
+
+			<div id="file-list-container" data-attach-list-container>
+				<ul id="file-list" data-attach-list>
+					<li class="attach-row" data-attach-row data-attach-id="12">
+							<span data-attach-name><a href="/download/file.php?id=12" target="_blank" rel="noopener">two &amp; more.txt</a></span>
+							<span data-attach-size>2 KiB</span>
+							<div data-attach-comment-wrap>
+								<label for="comment_list_0" class="sr-only" data-attach-comment-label>File comment: two &amp; more.txt</label>
+								<textarea name="comment_list[0]" id="comment_list_0" rows="1" cols="30" data-attach-comment></textarea>
+								<div data-attach-hidden><input type="hidden" name="attachment_data[0][attach_id]" value="12"></div>
+							</div>
+							<button type="button" class="hidden" data-attach-inline="0" data-attach-filename="two &amp; more.txt">Place inline</button>
+							<button type="submit" name="delete_file[0]" value="Delete file" aria-label="Delete file: two &amp; more.txt" data-attach-delete>Delete file</button>
+					</li>
+					<li class="attach-row" data-attach-row data-attach-id="11">
+							<span data-attach-name><a href="/download/file.php?id=11" target="_blank" rel="noopener">one.txt</a></span>
+							<span data-attach-size>10 B</span>
+							<div data-attach-comment-wrap>
+								<label for="comment_list_1" class="sr-only" data-attach-comment-label>File comment: one.txt</label>
+								<textarea name="comment_list[1]" id="comment_list_1" rows="1" cols="30" data-attach-comment></textarea>
+								<div data-attach-hidden><input type="hidden" name="attachment_data[1][attach_id]" value="11"></div>
+							</div>
+							<button type="button" class="hidden" data-attach-inline="1" data-attach-filename="one.txt">Place inline</button>
+							<button type="submit" name="delete_file[1]" value="Delete file" aria-label="Delete file: one.txt" data-attach-delete>Delete file</button>
+					</li>
+				</ul>
+			</div>
+
+			<template data-attach-row-tpl>
+				<li class="attach-row" data-attach-row>
+					<span data-attach-name></span>
+					<span data-attach-size></span>
+					<div class="c-meter h-1.5" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-attach-progress>
+						<div class="c-meter-fill h-full w-0" data-attach-progress-bar></div>
+					</div>
+					<p hidden data-attach-error></p>
+					<div hidden data-attach-comment-wrap>
+						<label class="sr-only" data-attach-comment-label></label>
+						<textarea rows="1" cols="30" data-attach-comment></textarea>
+						<div data-attach-hidden></div>
+					</div>
+					<button type="button" class="hidden" data-attach-inline="0" data-attach-filename="">Place inline</button>
+					<button type="button" data-attach-delete>Delete file</button>
+				</li>
+			</template>
+
+			<p class="sr-only" aria-live="polite" data-attach-status></p>
+		</div>
+
+		<input type="hidden" name="creation_time" value="100">
+		<input type="hidden" name="form_token" value="TOKEN">
+		<input type="submit" name="preview" value="Preview">
+		<input type="submit" name="post" value="Submit">
+	</form>
+	<p id="outside">Elsewhere on the page</p>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+	<script src="/attachments.js"></script>
+</body>
+</html>

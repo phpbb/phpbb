@@ -1,0 +1,25 @@
+{% extends "base.html.twig" %}
+
+{#
+	Whois for a session IP (app.php/online/whois/{session_id}, administrators only), reached
+	from the IP line on viewonline_body.html. prosilver opens it in a popup window with a
+	"Close window" link; here it is an ordinary page with a way back to Who is online.
+#}
+{% block content %}
+	<div class="space-y-4">
+		<div>
+			<h1 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white tracking-tight leading-tight">{{ lang('WHOIS') }}</h1>
+			{% if U_VIEWONLINE %}
+				<p class="mt-2 [@media(pointer:coarse)]:mt-3.5 text-sm">
+					<a href="{{ U_VIEWONLINE }}" class="c-hit inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+						{{ Icon('font', 'chevron-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3.5 h-3.5') }}{{ lang('WHO_IS_ONLINE') }}
+					</a>
+				</p>
+			{% endif %}
+		</div>
+
+		<div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+			<pre class="overflow-x-auto text-xs leading-relaxed font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">{{ WHOIS }}</pre>
+		</div>
+	</div>
+{% endblock %}

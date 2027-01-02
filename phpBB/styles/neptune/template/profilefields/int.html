@@ -1,0 +1,3 @@
+{% for field in loops.int %}
+	<input type="number" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}" min="{{ field.FIELD_MINLEN }}" max="{{ field.FIELD_MAXLEN }}" size="{{ field.FIELD_LENGTH }}" value="{{ field.FIELD_VALUE }}" class="inputbox c-input w-28" />
+{% endfor %}

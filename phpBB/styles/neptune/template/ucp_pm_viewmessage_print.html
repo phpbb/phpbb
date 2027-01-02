@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+{# Printable private message. Styles: theme/print.css, shared with viewtopic_print.html. #}
+<html dir="{{ S_CONTENT_DIRECTION }}" lang="{{ S_USER_LANG }}">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+{{ META }}
+<title>{{ SITENAME }} &bull; {{ PAGE_TITLE }}</title>
+
+<link href="{{ T_THEME_PATH }}/print.css?assets_version={{ T_ASSETS_VERSION }}" rel="stylesheet">
+{% EVENT ucp_pm_viewmessage_print_head_append %}
+</head>
+<body id="phpbb" class="{{ S_CONTENT_DIRECTION }}">
+<div id="wrap" class="wrap">
+	<a id="top" class="top-anchor" accesskey="t"></a>
+
+	<div id="page-header">
+		<h1>{{ SITENAME }}</h1>
+		<p>{{ SITE_DESCRIPTION }}</p>
+
+		<h2>{{ lang('PRIVATE_MESSAGING') }}</h2>
+	</div>
+
+	<main id="page-body" class="page-body">
+		<div class="page-number">{{ PAGE_NUMBER }}</div>
+			<div class="post">
+				<h3>{{ SUBJECT }}</h3>
+				<div class="date">{{ lang('SENT_AT') ~ lang('COLON') }} <strong>{{ SENT_DATE }}</strong></div>
+				<div class="author">{{ lang('PM_FROM') ~ lang('COLON') }} <strong>{{ MESSAGE_AUTHOR }}</strong></div>
+				{% if S_TO_RECIPIENT %}
+					<div class="author">{{ lang('TO') ~ lang('COLON') }} <strong>{% for to_recipient in loops.to_recipient %}{{ to_recipient.NAME }}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}</strong></div>
+				{% endif %}
+				{% if S_BCC_RECIPIENT %}
+					<div class="author">{{ lang('BCC') ~ lang('COLON') }} <strong>{% for bcc_recipient in loops.bcc_recipient %}{{ bcc_recipient.NAME }}{% if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif %}{% endfor %}</strong></div>
+				{% endif %}
+				<hr />
+				<div class="content">{{ MESSAGE }}</div>
+			</div>
+	</main>
+
+	<div id="page-footer" class="page-footer">
+		<div class="page-number">{{ S_TIMEZONE }}<br />{{ PAGE_NUMBER }}</div>
+		<div class="copyright">
+			<p>{{ CREDIT_LINE }}
+			</p>
+			{% if TRANSLATION_INFO %}
+			<p>{{ TRANSLATION_INFO }}
+			</p>
+			{% endif %}
+		</div>
+	</div>
+</div>
+
+</body>
+</html>

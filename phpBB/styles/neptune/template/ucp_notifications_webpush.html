@@ -1,0 +1,26 @@
+{#
+	Web push options for assets/javascript/webpush.js, as JSON in a <meta> instead of an inline
+	script: theme.js ("Web push options") turns it into the global phpbbWebpushOptions that
+	webpush.js reads.
+#}
+{% set webpush_subscriptions = [] %}
+{% for sub in SUBSCRIPTIONS %}
+	{% set webpush_subscriptions = webpush_subscriptions|merge([{ endpoint: sub.endpoint, expirationTime: sub.expirationTime|int }]) %}
+{% endfor %}
+{% set webpush_options = {
+	serviceWorkerUrl: U_WEBPUSH_WORKER_URL,
+	subscribeUrl: U_WEBPUSH_SUBSCRIBE,
+	unsubscribeUrl: U_WEBPUSH_UNSUBSCRIBE,
+	testUrl: U_WEBPUSH_TEST,
+	ajaxErrorTitle: lang('AJAX_ERROR_TITLE'),
+	unsubscribeError: lang('NOTIFY_WEB_PUSH_UNSUBSCRIBE_ERROR'),
+	vapidPublicKey: VAPID_PUBLIC_KEY,
+	formTokens: {
+		creationTime: WEBPUSH_FORM_TOKENS.creation_time|int,
+		formToken: WEBPUSH_FORM_TOKENS.form_token,
+	},
+	subscriptions: webpush_subscriptions,
+} %}
+<meta name="phpbb-webpush-options" content="{{ webpush_options|json_encode|e('html_attr') }}">
+
+{% INCLUDEJS(T_ASSETS_PATH ~ '/javascript/webpush.js') %}

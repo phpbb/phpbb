@@ -1,0 +1,125 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	{% include 'ucp_header.html' %}
+
+	<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
+
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ TITLE }}</h2>
+
+		<div class="space-y-6">
+
+			{% if NOTIFICATIONS_WEBPUSH_ENABLE %}
+				{#
+					Web Push callout. webpush.js toggles the "hidden" class on the subscribe, unsubscribe and
+					test buttons and disables #subscribe_webpush (and relabels it) when the browser cannot
+					subscribe. The "Subscribed" chip follows that state through :has() in main.css.
+					The test link (#test_webpush) posts to U_WEBPUSH_TEST and shows #test_webpush_sent or
+					#test_webpush_failed; #resubscribe_webpush is only shown when the subscription is gone.
+				#}
+				<fieldset aria-labelledby="webpush_label" class="c-webpush rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/60 dark:bg-brand-500/[0.07] p-4">
+					<div class="flex flex-col sm:flex-row sm:items-center gap-4">
+						<span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm">
+							{{ Icon('font', 'bell', '', true, 'w-4 h-4') }}
+						</span>
+						<div class="min-w-0 flex-1 space-y-1">
+							<div class="flex flex-wrap items-center gap-2">
+								<span id="webpush_label" class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('NOTIFY_WEBPUSH_ENABLE') }}</span>
+								<span class="c-webpush-on hidden items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300"><span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBED') }}</span>
+							</div>
+							<p id="webpush_explain" class="text-xs text-slate-600 dark:text-slate-400 max-w-prose">{{ lang('NOTIFY_WEBPUSH_ENABLE_EXPLAIN')|replace({'<br>': ' ', '<br />': ' '}) }}</p>
+							<button type="button" id="test_webpush" class="c-text-action inline-flex hidden items-center gap-1.5 mt-1 text-xs disabled:cursor-default disabled:no-underline disabled:text-slate-500 dark:disabled:text-slate-400"
+								data-l-test="{{ lang('NOTIFY_WEB_PUSH_TEST')|e('html_attr') }}"
+								data-l-again="{{ lang('NOTIFY_WEB_PUSH_TEST_AGAIN')|e('html_attr') }}"
+								data-l-again-in="{{ lang('NOTIFY_WEB_PUSH_TEST_AGAIN_IN')|e('html_attr') }}"
+								data-l-sending="{{ lang('NOTIFY_WEB_PUSH_TEST_SENDING')|e('html_attr') }}"
+								data-l-failed="{{ lang('NOTIFY_WEB_PUSH_TEST_FAILED')|e('html_attr') }}">
+								{{ Icon('font', 'paper-plane', '', true, 'w-3 h-3') }}<span data-test-label>{{ lang('NOTIFY_WEB_PUSH_TEST') }}</span>
+							</button>
+						</div>
+						<div class="shrink-0 flex flex-wrap gap-2">
+							<input id="subscribe_webpush" type="submit" name="subscribe_webpush" data-webpush-action="subscribe" value="{{ lang('NOTIFY_WEBPUSH_SUBSCRIBE') }}" aria-describedby="webpush_explain" class="button c-button-primary c-button-wrap" data-l-err="{{ lang('INFORMATION')|e('html_attr') }}" data-l-msg="{{ lang('NOTIFY_WEB_PUSH_DENIED')|e('html_attr') }}" data-disabled-msg="{{ lang('NOTIFY_WEB_PUSH_DISABLED')|e('html_attr') }}">
+							<input id="unsubscribe_webpush" type="submit" name="unsubscribe_webpush" data-webpush-action="unsubscribe" value="{{ lang('NOTIFY_WEBPUSH_UNSUBSCRIBE') }}" class="button c-button-secondary c-button-wrap hidden">
+						</div>
+					</div>
+
+					{# Result of the last test. Always in the DOM so screen readers announce the change. #}
+					<div class="sm:ms-14 text-xs" aria-live="polite">
+						<div id="test_webpush_sent" class="hidden mt-4 rounded-lg bg-white/80 dark:bg-slate-900/60 p-3 space-y-2">
+							<p class="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">{{ Icon('font', 'circle-check', '', true, 'w-3 h-3') }}<span data-l-sent="{{ lang('NOTIFY_WEB_PUSH_TEST_SENT')|e('html_attr') }}"></span></p>
+							<p class="font-semibold text-slate-700 dark:text-slate-300">{{ lang('NOTIFY_WEB_PUSH_TEST_TIPS') }}</p>
+							<ul class="list-disc ps-5 space-y-1 text-slate-600 dark:text-slate-400">
+								<li>{{ lang('NOTIFY_WEB_PUSH_TEST_TIP_PERMISSION') }}</li>
+								<li>{{ lang('NOTIFY_WEB_PUSH_TEST_TIP_FOCUS') }}</li>
+								<li>{{ lang('NOTIFY_WEB_PUSH_TEST_TIP_BACKGROUND') }}</li>
+								<li>{{ lang('NOTIFY_WEB_PUSH_TEST_TIP_RESUBSCRIBE') }}</li>
+							</ul>
+						</div>
+						<div id="test_webpush_failed" class="hidden mt-4 rounded-lg bg-red-50 dark:bg-red-500/10 p-3">
+							<div class="flex flex-col sm:flex-row sm:items-center gap-3">
+								<p class="flex flex-1 items-start gap-1.5 text-red-800 dark:text-red-200">{{ Icon('font', 'circle-exclamation', '', true, 'w-3 h-3 mt-0.5 shrink-0') }}<span data-test-message></span></p>
+								<button type="button" id="resubscribe_webpush" class="c-button-primary c-button-wrap hidden sm:shrink-0">{{ lang('NOTIFY_WEB_PUSH_SUBSCRIBE_AGAIN') }}</button>
+							</div>
+						</div>
+					</div>
+				</fieldset>
+			{% endif %}
+
+			<div class="space-y-4">
+				<p class="cp-desc text-sm text-slate-600 dark:text-slate-400">{{ TITLE_EXPLAIN }}</p>
+
+				{#
+					One section per GROUP_NAME row, one list item per type, one chip per method.
+					The loop is flat (group rows and type rows alternate), so a section is closed
+					before every group row except the first, and once after the loop.
+				#}
+				{% set method_icons = {'notification.method.board': 'bell', 'notification.method.email': 'envelope', 'notification.method.webpush': 'desktop'} %}
+				<div class="space-y-6">
+				{% for notification_type in loops.notification_types %}
+					{% if notification_type.GROUP_NAME %}
+						{% if not loop.first %}</ul></section>{% endif %}
+						<section class="space-y-1">
+							<h3 class="px-1 pb-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">{{ notification_type.GROUP_NAME }}</h3>
+							<ul class="list-none m-0 p-0 divide-y divide-slate-100 dark:divide-slate-800">
+					{% else %}
+						<li class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-1 py-3">
+							<div class="flex-1 min-w-0">
+								<span id="{{ notification_type.TYPE }}_name" class="block text-sm text-slate-700 dark:text-slate-300">{{ notification_type.NAME }}</span>
+								{% if notification_type.EXPLAIN %}<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ notification_type.EXPLAIN }}</span>{% endif %}
+							</div>
+							<div class="flex flex-wrap gap-1.5 shrink-0" role="group" aria-labelledby="{{ notification_type.TYPE }}_name">
+								{% for notification_method in notification_type.notification_methods %}
+									{% set chip_id = notification_type.TYPE ~ '_' ~ notification_method.METHOD %}
+									<input type="checkbox" name="{{ chip_id }}" id="{{ chip_id }}" class="c-chip-input"{% if notification_method.SUBSCRIBED %} checked="checked"{% endif %}{% if not notification_method.AVAILABLE %} disabled="disabled"{% endif %} />
+									<label for="{{ chip_id }}" class="c-chip">{{ Icon('font', method_icons[notification_method.METHOD]|default('circle-check'), '', true, 'w-3 h-3') }}{{ notification_method.NAME }}</label>
+								{% endfor %}
+							</div>
+						</li>
+					{% endif %}
+					{% if loop.last %}</ul></section>{% endif %}
+				{% endfor %}
+				</div>
+			</div>
+		</div>
+
+		{% if loops.notification_types %}
+			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<button type="button" data-marklist="ucp" data-marklist-name="" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+					<span aria-hidden="true">&bull;</span>
+					<button type="button" data-marklist="ucp" data-marklist-name="" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+				</div>
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					<input type="hidden" name="form_time" value="{{ FORM_TIME }}" />
+					{{ S_HIDDEN_FIELDS }}
+					<button type="reset" class="c-button-secondary">{{ lang('RESET') }}</button>
+					<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
+					{{ S_FORM_TOKEN }}
+				</div>
+			</div>
+		{% endif %}
+
+	</form>
+
+	{% include 'ucp_footer.html' %}
+{% endblock %}

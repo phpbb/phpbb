@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html dir="{{ S_CONTENT_DIRECTION }}" lang="{{ S_USER_LANG }}" class="h-full">
+<head>
+	{% block head %}
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="{{ SITE_SHORTNAME }}">
+		<meta name="mobile-web-app-capable" content="yes">
+		{{ META }}
+		<title>{% if UNREAD_NOTIFICATIONS_COUNT %}({{ UNREAD_NOTIFICATIONS_COUNT }}) {% endif %}{% if not S_VIEWTOPIC and not S_VIEWFORUM %}{{ SITENAME }} - {% endif %}{% if S_IN_MCP %}{{ lang('MCP') }} - {% elseif S_IN_UCP %}{{ lang('UCP') }} - {% endif %}{{ PAGE_TITLE }}{% if S_VIEWTOPIC or S_VIEWFORUM %} - {{ SITENAME }}{% endif %}</title>
+
+		{% if S_ENABLE_FEEDS %}
+			{% if S_ENABLE_FEEDS_OVERALL %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ SITENAME }}" href="{{ path('phpbb_feed_index') }}">{% endif %}
+			{% if S_ENABLE_FEEDS_NEWS %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ lang('FEED_NEWS') }}" href="{{ path('phpbb_feed_news') }}">{% endif %}
+			{% if S_ENABLE_FEEDS_FORUMS %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ lang('ALL_FORUMS') }}" href="{{ path('phpbb_feed_forums') }}">{% endif %}
+			{% if S_ENABLE_FEEDS_TOPICS %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ lang('FEED_TOPICS_NEW') }}" href="{{ path('phpbb_feed_topics') }}">{% endif %}
+			{% if S_ENABLE_FEEDS_TOPICS_ACTIVE %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ lang('FEED_TOPICS_ACTIVE') }}" href="{{ path('phpbb_feed_topics_active') }}">{% endif %}
+			{% if S_ENABLE_FEEDS_FORUM and S_FORUM_ID %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ lang('FORUM') }} - {{ FORUM_NAME }}" href="{{ path('phpbb_feed_forum', { forum_id : S_FORUM_ID }) }}">{% endif %}
+			{% if S_ENABLE_FEEDS_TOPIC and S_TOPIC_ID %}<link rel="alternate" type="application/atom+xml" title="{{ lang('FEED') }} - {{ lang('TOPIC') }} - {{ TOPIC_TITLE }}" href="{{ path('phpbb_feed_topic', { topic_id : S_TOPIC_ID }) }}">{% endif %}
+			{% EVENT overall_header_feeds %}
+		{% endif %}
+
+		{% if U_CANONICAL %}
+			<link rel="canonical" href="{{ U_CANONICAL }}">
+		{% endif %}
+
+		<link id="font-awesome" href="{{ T_FONT_AWESOME_LINK }}" rel="stylesheet"{% if S_ALLOW_CDN %} data-fallback="{{ T_ASSETS_PATH ~ '/css/font-awesome.min.css' }}"{% endif %}>
+
+		{# Early dark theme detection, before the first paint. It also flags the page for the
+		   phone menu collapse in theme.js (.js-nav-pending, see main.css). #}
+		<script>
+			(function () {
+				document.documentElement.classList.add('js-nav-pending');
+				// Fallback: never leave the phone menu empty if theme.js fails to load or run
+				window.addEventListener('load', function () {
+					document.documentElement.classList.remove('js-nav-pending');
+				});
+				// Storage can be blocked (privacy settings, some embedded views) and then throws,
+				// which would stop this script and leave the page in the wrong scheme
+				let savedTheme = null;
+				try {
+					savedTheme = localStorage.getItem('neptune-theme');
+				} catch (e) {}
+				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+				if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+					document.documentElement.classList.add('dark');
+				} else {
+					document.documentElement.classList.remove('dark');
+				}
+			})();
+		</script>
+
+		<link href="{{ T_STYLESHEET_LINK }}" rel="stylesheet">
+		<link href="{{ T_STYLESHEET_LANG_LINK }}" rel="stylesheet">
+
+		{% if S_COOKIE_NOTICE %}
+			<link href="{{ T_ASSETS_PATH }}/cookieconsent/cookieconsent.min.css?assets_version={{ T_ASSETS_VERSION }}" rel="stylesheet">
+		{% endif %}
+
+		<link rel="manifest" href="{{ U_MANIFEST }}" crossorigin="use-credentials">
+
+		{#- simple_page: set by templates rendered without the site header and footer (the member
+		    search popup, a simple message, the smilies dialog page); they fire prosilver's
+		    simple_header_* / simple_footer_* events instead of the overall_* ones. -#}
+		{% if simple_page %}
+			{% EVENT simple_header_head_append %}
+		{% else %}
+			{% EVENT overall_header_head_append %}
+		{% endif %}
+
+		{{ definition.STYLESHEETS }}
+
+		{% if simple_page %}
+			{% EVENT simple_header_stylesheets_after %}
+		{% else %}
+			{% EVENT overall_header_stylesheets_after %}
+		{% endif %}
+
+		{# Sets up phpbbWebpushOptions and queues webpush.js for the footer #}
+		{% if NOTIFICATIONS_WEBPUSH_ENABLE %}
+			{% include 'ucp_notifications_webpush.html' %}
+		{% endif %}
+
+		{{ CODES }}
+	{% endblock %}
+</head>
+<body id="phpbb" class="section-{{ SCRIPT_NAME }} {{ S_CONTENT_DIRECTION }} {{ BODY_CLASS }} h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-200">
+
+{% if simple_page %}
+	{% EVENT simple_header_body_before %}
+{% else %}
+	{% EVENT overall_header_body_before %}
+{% endif %}
+
+<a id="top" class="top-anchor" accesskey="t"></a>
+
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-400">
+	{{ lang('SKIP') }}
+</a>
+
+<div class="min-h-full flex flex-col">
+	{% block header %}
+		{% include 'header.html' %}
+	{% endblock %}
+
+	{#- The overall_* page-body events stay off simple pages, as in prosilver's simple_header /
+	    simple_footer, so an extension's banner never lands inside a popup. -#}
+	{% if not simple_page %}{% EVENT overall_header_page_body_before %}{% endif %}
+
+	<main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 focus:outline-none">
+		{% if S_BOARD_DISABLED and S_USER_LOGGED_IN and (U_MCP or U_ACP) %}
+			<div id="information" class="rules mb-6 p-4 flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 text-sm text-amber-800 dark:text-amber-300">
+				{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+				<p><strong class="font-bold">{{ lang('INFORMATION') ~ lang('COLON') }}</strong> {{ lang('BOARD_DISABLED') }}</p>
+			</div>
+		{% endif %}
+
+		{% if not simple_page %}{% EVENT overall_header_content_before %}{% endif %}
+
+		{% block content %}
+		{% endblock %}
+
+		{% if not simple_page %}{% EVENT overall_footer_content_after %}{% endif %}
+	</main>
+
+	{% if not simple_page %}{% EVENT overall_footer_page_body_after %}{% endif %}
+
+	{% block footer %}
+		{% include 'footer.html' %}
+	{% endblock %}
+</div>
+</body>
+</html>

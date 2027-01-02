@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: posting_submit.html, ucp_avatar_options_gravatar.html, mcp_topic.html,
+	confirm_body.html, viewtopic_body.html (quick reply).
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Enter key</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/posting.php" id="posting">
+		<input type="text" name="subject" id="subject">
+		<input type="checkbox" name="notify" id="notify" class="c-check">
+		<textarea name="message" id="message" data-editor></textarea>
+		<button type="submit" name="preview" value="Preview">Preview</button>
+		<button type="submit" name="post" value="Submit" class="default-submit-action">Submit</button>
+	</form>
+
+	<form method="post" action="/ucp.php" id="avatar">
+		<input type="submit" name="delete" value="Delete avatar">
+		<input type="email" name="email" id="email" data-enter-click="input[name=submit], input[name=update]">
+		<input type="number" name="to_topic_id" id="to_topic_id" data-enter-none>
+		<input type="text" name="plain" id="plain">
+		<input type="checkbox" name="mark" id="mark" class="c-check">
+		<input type="submit" name="submit" value="Submit">
+	</form>
+
+	<form method="post" action="/confirm.php" id="confirm">
+		<div class="sr-only invisible" data-default-submit><input type="submit" name="confirm" value="Yes" tabindex="-1"></div>
+		<input type="checkbox" name="delete_permanent" id="delete_permanent" class="c-check">
+		<input type="submit" name="cancel" value="No">
+		<input type="submit" name="confirm" value="Yes">
+	</form>
+
+	<form method="post" action="/posting.php?mode=reply" id="qr_postform">
+		<div data-qr-group class="group/qr p-3">
+			<textarea name="message" id="qr_message" rows="7" cols="76" placeholder="Post a reply" class="inputbox c-input c-quickreply-input"></textarea>
+			<div data-keep-focus class="hidden group-focus-within/qr:flex group-has-[textarea:not(:placeholder-shown)]/qr:flex group-data-[filled]/qr:flex">
+				<input type="submit" name="post" value="Submit" id="qr_submit" class="default-submit-action">
+			</div>
+		</div>
+	</form>
+
+	<label class="has-[:checked]:border-brand-500 data-[has-checked]:border-brand-500" id="tile"><input type="checkbox" name="tile" id="tile-box" class="c-check"> Tile</label>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

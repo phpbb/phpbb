@@ -1,0 +1,150 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	{% include 'ucp_header.html' %}
+
+	<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
+
+		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
+
+		<div class="space-y-6">
+
+			<fieldset>
+				{% if ERROR %}
+					<div class="c-error-box" role="alert">
+						{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+						<span>{{ ERROR }}</span>
+					</div>
+				{% endif %}
+				{% EVENT ucp_prefs_personal_prepend %}
+
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+					<div class="sm:col-span-1 sm:pt-2.5">
+						<span id="viewemail_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('SHOW_EMAIL') ~ lang('COLON') }}</span>
+					</div>
+					<div class="sm:col-span-2 space-y-2">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="viewemail_label">
+							<label for="viewemail1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+								<input type="radio" name="viewemail" id="viewemail1" value="1"{% if S_VIEW_EMAIL %} checked="checked"{% endif %} class="c-choice" />
+								<span>{{ lang('YES') }}</span>
+							</label>
+							<label for="viewemail0" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+								<input type="radio" name="viewemail" id="viewemail0" value="0"{% if not S_VIEW_EMAIL %} checked="checked"{% endif %} class="c-choice" />
+								<span>{{ lang('NO') }}</span>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+					<div class="sm:col-span-1 sm:pt-2.5">
+						<span id="massemail_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('ADMIN_EMAIL') ~ lang('COLON') }}</span>
+					</div>
+					<div class="sm:col-span-2 space-y-2">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="massemail_label">
+							<label for="massemail1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+								<input type="radio" name="massemail" id="massemail1" value="1"{% if S_MASS_EMAIL %} checked="checked"{% endif %} class="c-choice" />
+								<span>{{ lang('YES') }}</span>
+							</label>
+							<label for="massemail0" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+								<input type="radio" name="massemail" id="massemail0" value="0"{% if not S_MASS_EMAIL %} checked="checked"{% endif %} class="c-choice" />
+								<span>{{ lang('NO') }}</span>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+					<div class="sm:col-span-1 sm:pt-2.5">
+						<span id="allowpm_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('ALLOW_PM') ~ lang('COLON') }}</span>
+						<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('ALLOW_PM_EXPLAIN') }}</span>
+					</div>
+					<div class="sm:col-span-2 space-y-2">
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="allowpm_label">
+							<label for="allowpm1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+								<input type="radio" name="allowpm" id="allowpm1" value="1"{% if S_ALLOW_PM %} checked="checked"{% endif %} class="c-choice" />
+								<span>{{ lang('YES') }}</span>
+							</label>
+							<label for="allowpm0" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+								<input type="radio" name="allowpm" id="allowpm0" value="0"{% if not S_ALLOW_PM %} checked="checked"{% endif %} class="c-choice" />
+								<span>{{ lang('NO') }}</span>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				{% if S_CAN_HIDE_ONLINE %}
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<span id="hideonline_label" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('HIDE_ONLINE') ~ lang('COLON') }}</span>
+							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('HIDE_ONLINE_EXPLAIN') }}</span>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<div class="flex flex-wrap items-center gap-x-5 gap-y-2 sm:min-h-10" role="radiogroup" aria-labelledby="hideonline_label">
+								<label for="hideonline1" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+									<input type="radio" name="hideonline" id="hideonline1" value="1"{% if S_HIDE_ONLINE %} checked="checked"{% endif %} class="c-choice" />
+									<span>{{ lang('YES') }}</span>
+								</label>
+								<label for="hideonline0" class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+									<input type="radio" name="hideonline" id="hideonline0" value="0"{% if not S_HIDE_ONLINE %} checked="checked"{% endif %} class="c-choice" />
+									<span>{{ lang('NO') }}</span>
+								</label>
+							</div>
+						</div>
+					</div>
+				{% endif %}
+
+				{% if S_MORE_LANGUAGES %}
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="{{ LANG_OPTIONS.id }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BOARD_LANGUAGE') ~ lang('COLON') }}</label>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select'})) }}
+						</div>
+					</div>
+				{% endif %}
+
+				{% if S_STYLE_OPTIONS and S_MORE_STYLES %}
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="user_style" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BOARD_STYLE') ~ lang('COLON') }}</label>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							{{ FormsSelect(S_STYLE_OPTIONS | merge({class: 'c-select'})) }}
+						</div>
+					</div>
+				{% endif %}
+
+				{% include 'timezone_option.html' %}
+
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+					<div class="sm:col-span-1 sm:pt-2.5">
+						<label for="dateoptions" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BOARD_DATE_FORMAT') ~ lang('COLON') }}</label>
+						<span id="dateformat_explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('BOARD_DATE_FORMAT_EXPLAIN') }}</span>
+					</div>
+					<div class="sm:col-span-2 space-y-2">
+						<select name="dateoptions" id="dateoptions" data-default-format="{{ A_DEFAULT_DATEFORMAT|e('html_attr') }}" class="c-select w-full max-w-md">
+							{{ S_DATEFORMAT_OPTIONS }}
+						</select>
+						{# Visible without JavaScript; theme.js ("Date format") hides it unless "Custom…" is chosen. #}
+						<div id="custom_date">
+							<input type="text" name="dateformat" id="dateformat" value="{{ DATE_FORMAT }}" maxlength="64" aria-label="{{ lang('CUSTOM_DATEFORMAT') }}" aria-describedby="dateformat_explain" class="inputbox narrow c-input w-full max-w-md" />
+						</div>
+					</div>
+				</div>
+
+				{% EVENT ucp_prefs_personal_append %}
+			</fieldset>
+
+		</div>
+
+		<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
+			{{ S_HIDDEN_FIELDS }}
+			<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
+			{{ S_FORM_TOKEN }}
+		</div>
+	</form>
+
+	{% include 'ucp_footer.html' %}
+{% endblock %}

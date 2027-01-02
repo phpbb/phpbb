@@ -1,0 +1,153 @@
+{#
+	Attachments panel of the posting form (topics, replies, edits and PM compose). Neptune's
+	counterpart of prosilver's posting_attach_body.html + plupload.html.
+
+	Included inside <form id="postform">, which carries S_FORM_ENCTYPE, by posting_body.html and
+	posting_pm_layout.html when S_SHOW_ATTACH_BOX and FILTERS. FILTERS is plupload's JavaScript
+	filter string; it is never printed as text, only handed to js/attachments.js.
+
+	Core contract (functions_posting.php, posting_gen_attachment_entry / message_parser):
+	- fileupload + filecomment + the add_file submit upload a file; the page comes back with it
+	  in attach_row.
+	- Every attach_row MUST print attach_row.S_HIDDEN (the attachment_data[n][...] fields).
+	  posting.php only reads existing attachments from the database before the first submit;
+	  after that the list lives in these fields. Without them a preview drops the files and an
+	  edit saves post_attachment = 0, unlinking every attachment from the post.
+	- comment_list[n] edits a file's comment, delete_file[n] removes it, where n is ASSOC_INDEX.
+
+	Two modes:
+	- Without JavaScript: #attach-panel-basic, one file per submit; deleting is a plain submit.
+	- With js/attachments.js (native, no plupload or jQuery): the basic fieldset is removed and
+	  [data-attach-multi] shown. Several files at once, drag and drop onto the message box,
+	  progress, chunking and image resizing, all through the same AJAX protocol as prosilver's
+	  plupload. New rows are cloned from <template data-attach-row-tpl>, so keep its markup in step
+	  with the server row below. The script finds everything through the data-attach-* hooks.
+
+	attach_row.FILENAME is already HTML-escaped by core, so it goes into attributes as it is;
+	e('html_attr') would escape it twice.
+#}
+{% INCLUDEJS 'attachments.js' %}
+<div class="flex flex-col gap-5" data-attach-panel
+	data-attach-url="{{ S_PLUPLOAD_URL|e('html_attr') }}"
+	data-attach-chunk-size="{{ CHUNK_SIZE }}"
+	data-attach-max-file-size="{{ FILESIZE }}"
+	data-attach-max-files="{{ MAX_ATTACHMENTS }}"
+	data-attach-order="{{ ATTACH_ORDER }}"
+	data-attach-filters="{{ FILTERS|e('html_attr') }}"
+	data-attach-resize="{{ S_RESIZE|e('html_attr') }}"
+	data-attach-add-file="{{ lang('ADD_FILE')|e('html_attr') }}">
+	<script type="application/json" data-attach-data>{{ S_ATTACH_DATA ?: '[]' }}</script>
+	<script type="application/json" data-attach-lang>{{ {
+		'ERROR': lang('ERROR'),
+		'TOO_MANY': lang('TOO_MANY_ATTACHMENTS', MAX_ATTACHMENTS),
+		'INVALID_EXT': lang('PLUPLOAD_ERR_FILE_INVALID_EXT'),
+		'TOO_LARGE': lang('PLUPLOAD_ERR_FILE_TOO_LARGE'),
+		'HTTP_ERROR': lang('PLUPLOAD_HTTP_ERROR'),
+		'GENERIC_ERROR': lang('PLUPLOAD_GENERIC_ERROR'),
+		'UPLOADED': lang('PLUPLOAD_UPLOADED'),
+		'FILE_COMMENT': lang('FILE_COMMENT') ~ lang('COLON'),
+		'COLON': lang('COLON'),
+		'BYTES_SHORT': lang('BYTES_SHORT'),
+		'KIB': lang('KIB'),
+		'MIB': lang('MIB'),
+		'GIB': lang('GIB'),
+	}|json_encode }}</script>
+
+	<div class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+		<p>{{ lang('ADD_ATTACHMENT_EXPLAIN') }}</p>
+		{% if MAX_ATTACHMENT_FILESIZE is not empty %}<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ MAX_ATTACHMENT_FILESIZE }}</p>{% endif %}
+	</div>
+
+	<fieldset id="attach-panel-basic" class="grid gap-4 max-w-2xl" data-attach-basic>
+		<div>
+			<label for="fileupload" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILENAME') ~ lang('COLON') }}</label>
+			<div class="flex flex-col sm:flex-row sm:items-center gap-3">
+				<input type="file" name="fileupload" id="fileupload"{% if ALLOWED_ATTACHMENTS %} accept="{{ ALLOWED_ATTACHMENTS }}"{% endif %} class="c-file-input min-w-0 flex-1" />
+				<button type="submit" name="add_file" value="{{ lang('ADD_FILE') }}" class="c-button-secondary shrink-0">{{ lang('ADD_FILE') }}</button>
+			</div>
+		</div>
+		<div>
+			<label for="filecomment" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('FILE_COMMENT') ~ lang('COLON') }}</label>
+			<textarea name="filecomment" id="filecomment" rows="2" cols="40" class="inputbox c-input h-auto py-2 w-full resize-y">{{ FILE_COMMENT }}</textarea>
+		</div>
+	</fieldset>
+
+	{# Shown by attachments.js. The file input has no name, so it never submits with the form. #}
+	<div id="attach-panel-multi" hidden data-attach-multi>
+		<div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 transition-colors data-[drag-over]:border-brand-500 data-[drag-over]:bg-brand-50 dark:data-[drag-over]:border-brand-400 dark:data-[drag-over]:bg-brand-950/40" data-attach-dropzone>
+			<button type="button" id="add_files" class="c-button-secondary shrink-0 gap-2 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed" data-attach-browse>{{ Icon('font', 'paperclip', '', true) }}{{ lang('PLUPLOAD_ADD_FILES') }}</button>
+			{# Touch screens can't drag files in, so the hint is hidden there; the button does the job. #}
+			<p class="text-sm text-slate-500 dark:text-slate-400 [@media(pointer:coarse)]:hidden">{{ lang('PLUPLOAD_DRAG_TEXTAREA') }}</p>
+			<input type="file" multiple{% if ALLOWED_ATTACHMENTS %} accept="{{ ALLOWED_ATTACHMENTS }}"{% endif %} class="sr-only" tabindex="-1" aria-hidden="true" data-attach-input />
+		</div>
+	</div>
+
+	{% EVENT posting_attach_body_file_list_before %}
+	<div id="file-list-container" class="pt-5 border-t border-slate-200 dark:border-slate-800"{% if not loops.attach_row %} hidden{% endif %} data-attach-list-container>
+		<h4 class="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">{{ lang('POSTED_ATTACHMENTS') }}</h4>
+		<ul id="file-list" class="flex flex-col gap-3" data-attach-list>
+			{% EVENT posting_attach_body_attach_row_before %}
+			{% for attach_row in loops.attach_row %}
+				{% EVENT posting_attach_body_attach_row_prepend %}
+				<li class="attach-row rounded-lg border border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3 aria-busy:opacity-70" data-attach-row data-attach-id="{{ attach_row.ATTACH_ID }}">
+					<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+						<span class="min-w-0 break-all text-sm font-bold" data-attach-name><a href="{{ attach_row.U_VIEW_ATTACHMENT }}" target="_blank" rel="noopener" class="text-brand-700 dark:text-brand-300 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ attach_row.FILENAME }}</a></span>
+						<span class="shrink-0 text-xs text-slate-500 dark:text-slate-400" data-attach-size>{{ attach_row.FILESIZE }}</span>
+					</div>
+
+					<div data-attach-comment-wrap>
+						<label for="comment_list_{{ attach_row.ASSOC_INDEX }}" class="sr-only" data-attach-comment-label>{{ lang('FILE_COMMENT') ~ lang('COLON') }} {{ attach_row.FILENAME }}</label>
+						<textarea name="comment_list[{{ attach_row.ASSOC_INDEX }}]" id="comment_list_{{ attach_row.ASSOC_INDEX }}" rows="1" cols="30" placeholder="{{ lang('FILE_COMMENT') }}" class="inputbox c-input h-auto py-2 w-full resize-y" data-attach-comment>{{ attach_row.FILE_COMMENT }}</textarea>
+						<div data-attach-hidden>{{ attach_row.S_HIDDEN }}</div>
+					</div>
+
+					<div class="flex flex-wrap items-center gap-2">
+						{% EVENT posting_attach_body_attach_row_controls_prepend %}
+						{% if S_BBCODE_ALLOWED and S_INLINE_ATTACHMENT_OPTIONS %}
+						<button type="button" class="c-button-secondary hidden" data-attach-inline="{{ attach_row.ASSOC_INDEX }}" data-attach-filename="{{ attach_row.FILENAME }}" aria-label="{{ lang('PLACE_INLINE') ~ lang('COLON') }} {{ attach_row.FILENAME }}">{{ lang('PLACE_INLINE') }}</button>
+						{% endif %}
+						<button type="submit" name="delete_file[{{ attach_row.ASSOC_INDEX }}]" value="{{ lang('DELETE_FILE') }}" class="c-button-secondary text-red-700 dark:text-red-300" aria-label="{{ lang('DELETE_FILE') ~ lang('COLON') }} {{ attach_row.FILENAME }}" data-attach-delete>{{ lang('DELETE_FILE') }}</button>
+						{% EVENT posting_attach_body_attach_row_controls_append %}
+					</div>
+				</li>
+				{% EVENT posting_attach_body_attach_row_append %}
+			{% endfor %}
+			{% EVENT posting_attach_body_attach_row_after %}
+		</ul>
+	</div>
+	{% EVENT posting_attach_body_file_list_after %}
+
+	{#
+		A row for a file added with JavaScript, before the server knows it: no attach id, no
+		comment field, a progress bar. attachments.js fills in the name and size, then on
+		success turns it into the same shape as a server row.
+	#}
+	<template data-attach-row-tpl>
+		<li class="attach-row rounded-lg border border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-3 aria-busy:opacity-70" data-attach-row>
+			<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+				<span class="min-w-0 break-all text-sm font-bold text-slate-700 dark:text-slate-200" data-attach-name></span>
+				<span class="shrink-0 text-xs text-slate-500 dark:text-slate-400" data-attach-size></span>
+			</div>
+
+			<div class="c-meter h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-attach-progress>
+				<div class="c-meter-fill h-full w-0 rounded-full bg-brand-600 dark:bg-brand-400 transition-[width] duration-150 motion-reduce:transition-none" data-attach-progress-bar></div>
+			</div>
+			<p class="text-sm text-red-700 dark:text-red-300" hidden data-attach-error></p>
+
+			<div hidden data-attach-comment-wrap>
+				<label class="sr-only" data-attach-comment-label></label>
+				<textarea rows="1" cols="30" placeholder="{{ lang('FILE_COMMENT') }}" class="inputbox c-input h-auto py-2 w-full resize-y" data-attach-comment></textarea>
+				<div data-attach-hidden></div>
+			</div>
+
+			<div class="flex flex-wrap items-center gap-2">
+				{% if S_BBCODE_ALLOWED %}
+				<button type="button" class="c-button-secondary hidden" data-attach-inline="0" data-attach-filename="">{{ lang('PLACE_INLINE') }}</button>
+				{% endif %}
+				<button type="button" class="c-button-secondary text-red-700 dark:text-red-300" data-attach-delete>{{ lang('DELETE_FILE') }}</button>
+			</div>
+		</li>
+	</template>
+
+	<p class="sr-only" aria-live="polite" data-attach-status></p>
+</div>

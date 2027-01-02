@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: mcp_ban.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Bans</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form id="mcp_ban" method="post" action="/mcp.php?i=ban&amp;mode=user">
+		<select name="banlength" id="banlength" class="c-select"><option value="0">Permanent</option><option value="30">30 minutes</option><option value="-1">Until -&gt; </option></select>
+		<span id="banlengthother" class="hidden items-center gap-2"><label for="banlengthother_input" class="sr-only">Length of ban: Until</label><input type="date" name="banlengthother" id="banlengthother_input"></span>
+
+		<select name="unban[]" id="unban" multiple size="4">
+			<option value="1" data-length="Permanent" data-reason="Spam" data-give-reason="Advertising">Eve</option>
+			<option value="2" data-length="Until tomorrow" data-reason="" data-give-reason="">Mallory</option>
+		</select>
+		<dl id="unban-details" data-l-colon=":" data-l-separator=", ">
+			<dt>Length of ban</dt><dd id="unbanlength">&ndash;</dd>
+			<dt>Reason for ban</dt><dd id="unbanreason">&ndash;</dd>
+			<dt>Reason shown to the banned</dt><dd id="unbangivereason">&ndash;</dd>
+		</dl>
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

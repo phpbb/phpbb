@@ -1,0 +1,157 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	{% include 'ucp_header.html' %}
+
+	<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
+
+		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
+
+		<div class="panel space-y-4">
+
+			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('BOOKMARKS_EXPLAIN') }}</p>
+
+			{% if S_NO_DISPLAY_BOOKMARKS %}
+				<div class="c-error-box" role="alert">
+					{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+					<span>{{ lang('BOOKMARKS_DISABLED') }}</span>
+				</div>
+			{% else %}
+
+				{% if loops.topicrow %}
+					<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+						<table class="topiclist cplist w-full text-start text-xs">
+							<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+								<tr>
+									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('BOOKMARKS') }}</th>
+									<th scope="col" class="lastpost p-3.5 hidden md:table-cell text-start">{{ lang('LAST_POST') }}</th>
+									<th scope="col" class="mark p-3.5 pe-4 text-end whitespace-nowrap">{{ lang('MARK') }}</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+								{% for topicrow in loops.topicrow %}
+									{#- Reported rows sit on a red tint, where slate-500 is only 4.50:1; their muted text steps to slate-600 (7.2:1) -#}
+									{% set muted = topicrow.S_TOPIC_REPORTED ? 'text-slate-600 dark:text-slate-400' : 'text-slate-500 dark:text-slate-400' %}
+									<tr class="row transition-colors {% if topicrow.S_TOPIC_REPORTED %}reported bg-red-50/60 dark:bg-red-950/20{% elseif topicrow.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
+										{% if topicrow.S_DELETED_TOPIC %}
+											<td class="p-3.5 ps-4">
+												<strong class="font-bold text-slate-800 dark:text-white">{{ lang('DELETED_TOPIC') }}</strong>
+											</td>
+											<td class="lastpost p-3.5 hidden md:table-cell {{ muted }}">&nbsp;</td>
+											<td class="mark p-3.5 pe-4 text-end align-middle">
+												<input type="checkbox" name="t[{{ topicrow.TOPIC_ID }}]" id="t{{ topicrow.TOPIC_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ lang('DELETED_TOPIC') }}" />
+											</td>
+										{% else %}
+											<td class="p-3.5 ps-4">
+												<div class="flex items-start gap-2.5">
+													<a class="c-hit [@media(pointer:coarse)]:after:-inset-x-3 row-item-link{% if topicrow.S_UNREAD_TOPIC %} unread{% else %} read{% endif %} flex-shrink-0 mt-0.5" href="{{ topicrow.U_NEWEST_POST }}" title="{{ topicrow.TOPIC_FOLDER_IMG_ALT }}" tabindex="-1">
+														{#- Topic type / state icon, as in the forum view (viewforum_body.html); brand when unread -#}
+{% set topic_icon = topicrow.S_POST_GLOBAL or topicrow.S_POST_ANNOUNCE ? 'bullhorn' : (topicrow.S_POST_STICKY ? 'thumbtack' : (topicrow.S_TOPIC_MOVED ? 'arrow-' ~ S_CONTENT_FLOW_END : (topicrow.S_TOPIC_LOCKED ? 'lock' : (('_hot' in topicrow.TOPIC_IMG_STYLE) ? 'fire' : 'comment-dots')))) %}
+{{ Icon('font', topic_icon, '', true, 'w-5 h-5 ' ~ (topicrow.S_UNREAD_TOPIC ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400')) }}
+														<span class="sr-only">{{ topicrow.TOPIC_FOLDER_IMG_ALT }}</span>
+													</a>
+													{% if topicrow.TOPIC_AUTHOR == S_USERNAME %}
+														<span class="row-item-link-mine sr-only">{{ lang('AUTHOR') }}</span>
+													{% endif%}
+													{% if topicrow.TOPIC_ICON_IMG and S_TOPIC_ICONS %}
+														<img class="row-item-sub w-4 h-4 flex-shrink-0 mt-1" src="{{ T_ICONS_PATH }}{{ topicrow.TOPIC_ICON_IMG }}" alt="" loading="lazy">
+													{% endif %}
+													<div class="list-inner min-w-0">
+														{% if topicrow.S_UNREAD_TOPIC %}
+															<a href="{{ topicrow.U_NEWEST_POST }}" class="topictitle unread font-bold text-sm text-brand-600 dark:text-brand-400 hover:underline">{{ topicrow.TOPIC_TITLE }}</a>
+														{% else %}
+															<a href="{{ topicrow.U_VIEW_TOPIC }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ topicrow.TOPIC_TITLE }}</a>
+														{% endif %}
+														{% if topicrow.S_TOPIC_UNAPPROVED or topicrow.S_POSTS_UNAPPROVED %}
+															<a href="{{ topicrow.U_MCP_QUEUE }}" title="{{ lang('TOPIC_UNAPPROVED') }}" class="relative ms-1 inline-flex size-6 items-center justify-center rounded-sm align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-amber-700 dark:text-amber-400">
+																{{ Icon('font', 'circle-question', lang('TOPIC_UNAPPROVED'), true, 'w-4 h-4') }}
+															</a>
+														{% endif %}
+														{% if topicrow.S_TOPIC_REPORTED %}
+															<a href="{{ topicrow.U_MCP_REPORT }}" title="{{ lang('TOPIC_REPORTED') }}" class="relative ms-1 inline-flex size-6 items-center justify-center rounded-sm align-middle focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 text-red-600 dark:text-red-400">
+																{{ Icon('font', 'triangle-exclamation', lang('TOPIC_REPORTED'), true, 'w-4 h-4') }}
+															</a>
+														{% endif %}
+														{% EVENT ucp_main_bookmarks_topic_title_after %}
+														{% if topicrow.pagination %}
+															<div class="pagination flex items-center gap-1 mt-2 text-xs">
+																{% for pagination in topicrow.pagination %}
+																	{% if pagination.S_IS_PREV %}
+																	{% elseif pagination.S_IS_CURRENT %}
+																		<span aria-current="page" class="active px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center rounded bg-brand-600 text-white">{{ pagination.PAGE_NUMBER }}</span>
+																	{% elseif pagination.S_IS_ELLIPSIS %}
+																		<span class="ellipsis {{ muted }}">{{ lang('ELLIPSIS') }}</span>
+																	{% elseif pagination.S_IS_NEXT %}
+																	{% else %}
+																		<a class="button px-1.5 py-0.5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center rounded text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800" href="{{ pagination.PAGE_URL }}">{{ pagination.PAGE_NUMBER }}</a>
+																	{% endif %}
+																{% endfor %}
+															</div>
+														{% endif %}
+														<div class="responsive-hide mt-1 text-2xs {{ muted }}">
+															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
+															{{ lang('POST_BY_AUTHOR') }} {{ topicrow.TOPIC_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ topicrow.FIRST_POST_TIME }}
+														</div>
+														<div class="md:hidden mt-1 text-2xs {{ muted }}">
+															{% if topicrow.ATTACH_ICON_IMG %}{{ Icon('font', 'paperclip', '', true) }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span> {% endif %}
+															{{ lang('LAST_POST') }} {{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span>
+															<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ topicrow.LAST_POST_TIME }}</a>
+														</div>
+													</div>
+												</div>
+											</td>
+											<td class="lastpost p-3.5 hidden md:table-cell align-top text-2xs {{ muted }} whitespace-nowrap">
+												<dfn class="sr-only">{{ lang('LAST_POST') }} </dfn>{{ lang('POST_BY_AUTHOR') }} {{ topicrow.LAST_POST_AUTHOR_FULL }}
+												<a href="{{ topicrow.U_LAST_POST }}" title="{{ lang('GOTO_LAST_POST') }}" class="c-hit [@media(pointer:coarse)]:after:-inset-x-4 [@media(pointer:coarse)]:ms-3.5 text-brand-600 dark:text-brand-400 hover:underline">
+													{{ Icon('font', 'arrow-up-right-from-square', lang('VIEW_LATEST_POST'), true, 'w-3 h-3 inline-block') }}
+												</a>
+												<br />{{ topicrow.LAST_POST_TIME }}
+											</td>
+											<td class="mark p-3.5 pe-4 text-end align-middle">
+												<input type="checkbox" name="t[{{ topicrow.TOPIC_ID }}]" id="t{{ topicrow.TOPIC_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ topicrow.TOPIC_TITLE }}" />
+											</td>
+										{% endif %}
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+
+					<div class="action-bar bar-bottom flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+						<div class="pagination flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+							{{ TOTAL_TOPICS }}
+							{% if loops.pagination %}
+								{% include 'pagination.html' %}
+							{% else %}
+								<span aria-hidden="true">&bull;</span> {{ PAGE_NUMBER }}
+							{% endif %}
+						</div>
+					</div>
+
+				{% else %}
+					<div class="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
+						<strong>{{ lang('NO_BOOKMARKS') }}</strong>
+					</div>
+				{% endif %}
+
+			{% endif %}
+
+		</div>
+
+		{% if loops.topicrow and not S_NO_DISPLAY_BOOKMARKS %}
+			<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<button type="button" data-marklist="ucp" data-marklist-name="" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+					<span aria-hidden="true">&bull;</span>
+					<button type="button" data-marklist="ucp" data-marklist-name="" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+				</div>
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					<input type="submit" name="unbookmark" value="{{ lang('REMOVE_BOOKMARK_MARKED') }}" class="button1 button c-button-primary" />
+					{{ S_FORM_TOKEN }}
+				</div>
+			</div>
+		{% endif %}
+	</form>
+
+	{% include 'ucp_footer.html' %}
+{% endblock %}

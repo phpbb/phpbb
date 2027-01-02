@@ -1,0 +1,21 @@
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
+	<div class="sm:col-span-1 sm:pt-2.5">
+		<label for="timezone" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('BOARD_TIMEZONE') ~ lang('COLON') }}</label>
+	</div>
+	<div class="sm:col-span-2 space-y-2">
+		{% if TIMEZONE_OPTIONS %}
+			<div id="tz_select_date" class="flex flex-wrap items-center gap-2" style="display: none;">{# shown by timezone.js #}
+				<label for="tz_date" class="sr-only">{{ lang('SELECT_CURRENT_TIME') }}</label>
+				{% set tz_date_data = TIMEZONE_OPTIONS | merge({ options: [{ value: "", label: lang('SELECT_CURRENT_TIME') }] | merge(TIMEZONE_OPTIONS.options) }) %}
+				{{ FormsSelect(tz_date_data | merge({class: 'autowidth tz_select c-select w-full max-w-md', id: 'tz_date', name: 'tz_date', group_only: true})) }}
+				<input type="button" id="tz_select_date_suggest" class="button2 c-button-secondary c-button-wrap" style="display: none;" timezone-preselect="{% if S_TZ_PRESELECT %}true{% else %}false{% endif %}" data-l-suggestion="{{ lang('TIMEZONE_DATE_SUGGESTION')|e('html_attr') }}" value="{{ lang('TIMEZONE_DATE_SUGGESTION') }}" />
+			</div>
+		{% endif %}
+		<div>
+			{% set tz_select_data = TIMEZONE_OPTIONS | merge({ options: [{ value: "", label: lang('SELECT_TIMEZONE') }] | merge(TIMEZONE_OPTIONS.options) }) %}
+			{{ FormsSelect(tz_select_data | merge({class: 'autowidth tz_select c-select w-full max-w-md', id: 'timezone'})) }}
+
+			{% INCLUDEJS('timezone.js') %}
+		</div>
+	</div>
+</div>

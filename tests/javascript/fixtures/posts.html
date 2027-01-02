@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: viewtopic_body.html, bbcode.html, posting_topic_review.html, mcp_post.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Topic</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<a id="unread" class="anchor block"></a>
+	<article id="p1" class="post">
+		<div class="content">
+			<div class="codebox"><p>Code: <button type="button" data-select-code="" hidden="hidden">Select all</button></p><pre tabindex="0"><code>first
+second</code></pre></div>
+			<blockquote><div><cite>Bob wrote: <a href="/viewtopic.php?p=2#p2" aria-label="View quoted post" data-post-id="2" data-quoted-post="" id="quoted-here">^</a></cite>Here</div></blockquote>
+			<blockquote><div><cite>Eve wrote: <a href="/viewtopic.php?p=99#p99" aria-label="View quoted post" data-post-id="99" data-quoted-post="" id="quoted-elsewhere">^</a></cite>There</div></blockquote>
+			<span style="color: darkblue" id="bbcode-colour">Dark blue</span>
+		</div>
+		<a href="/memberlist.php?u=2" class="username-coloured" style="color: #AA0000;" id="admin">Admin</a>
+		<a href="/memberlist.php?u=3" class="username-coloured" style="color: #FFFFAA;" id="light">Light</a>
+		<a href="/memberlist.php?u=4" class="username-coloured" id="plain">Plain</a>
+	</article>
+	<article id="p2" class="post">Second post</article>
+
+	<div id="post_hidden3"><span>This post was made by Eve, who is on your ignore list.</span> <a class="display_post" data-post-id="3" href="/viewtopic.php?p=3&amp;view=show#p3">Display this post</a></div>
+	<article id="p3" hidden class="post">Ignored post</article>
+	<div id="post_hidden_pr4"><a href="/viewtopic.php?p=4&amp;view=show#p4" data-reveal="pr4" class="display_post display_post_review">Display the reviewed post</a></div>
+	<article id="pr4" hidden class="post">Ignored post in the review</article>
+	<a class="display_post" data-post-id="404" href="/viewtopic.php?p=404&amp;view=show#p404">Display a missing post</a>
+
+	<button type="button" class="hidden" data-expand-target="post_details" title="Expand view" aria-expanded="false" aria-controls="post_details" id="expand">Expand view</button>
+	<div id="post_details" tabindex="0" data-scroll-focus role="region" aria-label="Post details" class="content post_details max-h-[32rem] overflow-y-auto"><p>Line 1</p><p>Line 2</p><p>Line 3</p><p>Line 4</p><p>Line 5</p><p>Line 6</p><p>Line 7</p><p>Line 8</p><p>Line 9</p><p>Line 10</p><p>Line 11</p><p>Line 12</p><p>Line 13</p><p>Line 14</p><p>Line 15</p><p>Line 16</p><p>Line 17</p><p>Line 18</p><p>Line 19</p><p>Line 20</p><p>Line 21</p><p>Line 22</p><p>Line 23</p><p>Line 24</p><p>Line 25</p><p>Line 26</p><p>Line 27</p><p>Line 28</p><p>Line 29</p><p>Line 30</p><p>Line 31</p><p>Line 32</p><p>Line 33</p><p>Line 34</p><p>Line 35</p><p>Line 36</p><p>Line 37</p><p>Line 38</p><p>Line 39</p><p>Line 40</p><p>Line 41</p><p>Line 42</p><p>Line 43</p><p>Line 44</p><p>Line 45</p><p>Line 46</p><p>Line 47</p><p>Line 48</p><p>Line 49</p><p>Line 50</p><p>Line 51</p><p>Line 52</p><p>Line 53</p><p>Line 54</p><p>Line 55</p><p>Line 56</p><p>Line 57</p><p>Line 58</p><p>Line 59</p><p>Line 60</p></div>
+	<button type="button" class="hidden" data-expand-target="short" title="Expand view" aria-expanded="false" id="expand-short">Expand view</button>
+	<div id="short" tabindex="0" data-scroll-focus role="region" aria-label="Short" class="max-h-[32rem] overflow-y-auto"><p>Short</p></div>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

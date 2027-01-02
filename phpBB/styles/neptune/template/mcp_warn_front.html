@@ -1,0 +1,83 @@
+{% extends "base.html.twig" %}
+
+{# Warnings front page: pick a user to warn, then the users with the most warnings and the
+   latest warnings issued. Only the user picker is a form, as in prosilver. #}
+{% macro warn_table(rows, cols, notes_label, name) %}
+	<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+		<table aria-label="{{ name }}" class="table1 w-full text-start text-xs">
+			<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+				<tr>
+					<th scope="col" class="name p-3.5 ps-4 text-start">{{ cols[0] }}</th>
+					<th scope="col" class="p-3.5 text-end sm:whitespace-nowrap">{{ cols[1] }}</th>
+					<th scope="col" class="p-3.5 hidden sm:table-cell text-start whitespace-nowrap">{{ cols[2] }}</th>
+					<th scope="col" class="p-3.5 pe-4 text-end"><span class="sr-only">{{ notes_label }}</span></th>
+				</tr>
+			</thead>
+			<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+				{% for row in rows %}
+					<tr class="row transition-colors {% if row.S_ROW_COUNT is odd %}bg2 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg1 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
+						<td class="p-3.5 ps-4 align-top">
+							<div class="c-username-title text-sm font-semibold">{{ row.USERNAME_FULL }}</div>
+							<div class="sm:hidden mt-1 text-2xs text-slate-500 dark:text-slate-400">{{ row.WARNING_TIME }}</div>
+						</td>
+						<td class="p-3.5 align-top text-end tabular-nums">
+							<span class="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-amber-100 dark:bg-amber-500/15 text-2xs font-bold text-amber-800 dark:text-amber-300">{{ row.WARNINGS }}</span>
+						</td>
+						<td class="p-3.5 hidden sm:table-cell align-top whitespace-nowrap text-slate-500 dark:text-slate-400">{{ row.WARNING_TIME }}</td>
+						<td class="p-3.5 pe-4 align-top text-end">
+							<a href="{{ row.U_NOTES }}" title="{{ notes_label }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-2 inline-flex items-center justify-center size-7 rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ Icon('font', 'note-sticky', '', true, 'w-3.5 h-3.5') }}<span class="sr-only">{{ notes_label }}</span></a>
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{% endmacro %}
+{% from _self import warn_table %}
+
+{% block content %}
+	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
+	{% set empty_box = 'flex items-center gap-2.5 px-4 py-3.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 text-sm text-slate-600 dark:text-slate-400' %}
+
+	{% include 'mcp_header.html' %}
+
+	<div class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('WARN_USER') }}</h2>
+
+		<section>
+			<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="grid grid-cols-1 gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
+				<label for="username" class="block text-sm font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5">{{ lang('SELECT_USER') }}</label>
+				<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
+					<div class="flex flex-wrap items-center gap-2">
+						<input name="username" id="username" type="text" class="inputbox c-input min-w-0 flex-1 basis-40 max-w-md" autocomplete="off" />
+						<button type="submit" name="submituser" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary shrink-0">{{ lang('SUBMIT') }}</button>
+					</div>
+					<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3') }}{{ lang('FIND_USERNAME') }}</a>
+				</div>
+				{{ S_FORM_TOKEN }}
+			</form>
+		</section>
+
+		<section class="space-y-3">
+			<h3 class="{{ section_title }}">{{ lang('MOST_WARNINGS') }}</h3>
+			{% if loops.highest %}
+				{{ warn_table(loops.highest, [lang('USERNAME'), lang('WARNINGS'), lang('LATEST_WARNING_TIME')], lang('VIEW_NOTES'), lang('MOST_WARNINGS')) }}
+			{% else %}
+				<p class="{{ empty_box }}">{{ Icon('font', 'circle-check', '', true, 'w-4 h-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400') }}<span>{{ lang('NO_WARNINGS') }}</span></p>
+			{% endif %}
+		</section>
+
+		<section class="space-y-3">
+			<h3 class="{{ section_title }}">{{ lang('LATEST_WARNINGS') }}</h3>
+			{% if loops.latest %}
+				{{ warn_table(loops.latest, [lang('USERNAME'), lang('TOTAL_WARNINGS'), lang('TIME')], lang('VIEW_NOTES'), lang('LATEST_WARNINGS')) }}
+			{% else %}
+				<p class="{{ empty_box }}">{{ Icon('font', 'circle-check', '', true, 'w-4 h-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400') }}<span>{{ lang('NO_WARNINGS') }}</span></p>
+			{% endif %}
+		</section>
+	</div>
+
+	{% include 'member_search_dialog.html' %}
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

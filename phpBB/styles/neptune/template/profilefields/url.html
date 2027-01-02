@@ -1,0 +1,3 @@
+{% for field in loops.url %}
+	<input type="url" name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}" size="{{ field.FIELD_LENGTH }}" maxlength="{{ field.FIELD_MAXLEN }}" value="{{ field.FIELD_VALUE }}" dir="ltr" class="inputbox c-input w-full max-w-md" />
+{% endfor %}

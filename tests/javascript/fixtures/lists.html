@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: memberlist_body.html, memberlist_search.html, pagination.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Members</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/memberlist.php" id="search_memberlist">
+		<select name="sk"><option value="a">Username</option><option value="c">Joined</option><option value="d">Posts</option></select>
+		<select name="sd"><option value="a">Ascending</option><option value="d">Descending</option></select>
+	</form>
+
+	<form method="post" action="/memberlist.php" id="results-form">
+		<table data-sort-default="c a" class="table1 memberlist" id="memberlist">
+			<thead><tr>
+				<th scope="col" id="th-name"><span><a href="/memberlist.php?mode=&amp;sk=m&amp;sd=d" id="by-rank">Rank</a></span> <a href="/memberlist.php?mode=&amp;sk=a&amp;sd=a" id="by-name">Username</a></th>
+				<th scope="col" id="th-posts"><a href="/memberlist.php?mode=&amp;sk=d&amp;sd=d#memberlist" id="by-posts">Posts</a></th>
+				<th scope="col" id="th-joined"><a href="/memberlist.php?mode=&amp;sk=c&amp;sd=a#memberlist" id="by-joined">Joined</a></th>
+			</tr></thead>
+			<tbody><tr><td>Ada</td><td>1</td><td>Today</td></tr></tbody>
+		</table>
+		<div style="margin-top: 200px">
+			<ul class="pagination-list flex">
+				<li class="page-jump relative" data-dropdown>
+					<button type="button" data-dropdown-button aria-expanded="false" aria-controls="page-jump-1" title="Click to jump to page" id="jump-open">Jump</button>
+					<div id="page-jump-1" data-dropdown-menu class="hidden absolute start-0 bottom-full mb-2 z-50">
+						<label for="page-jump-1-input">Jump to page:</label>
+						<div class="page-jump-form flex" data-page-jump data-per-page="25" data-base-url="/memberlist.php?sk=c&amp;amp;sd=a" data-start-name="start" data-total-pages="7" data-l-hint="Enter the page number you wish to go to">
+							<input type="number" id="page-jump-1-input" min="1" max="7" inputmode="numeric" autocomplete="off" class="c-input">
+							<button type="button" data-page-jump-go class="c-button-secondary">Go</button>
+						</div>
+						<p id="page-jump-1-error" data-page-jump-error hidden></p>
+					</div>
+				</li>
+			</ul>
+		</div>
+		<input type="submit" name="submit" value="Submit">
+	</form>
+
+	<form id="ucp" method="post" action="/ucp.php">
+		<input type="checkbox" name="t[1]" id="t1" class="c-check">
+		<input type="checkbox" name="t[2]" id="t2" class="c-check" checked>
+		<input type="checkbox" name="t[3]" id="t3" class="c-check" disabled>
+		<input type="checkbox" name="f[1]" id="f1" class="c-check">
+		<input type="checkbox" name="mark[]" id="m1" class="c-check">
+		<button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="1" id="mark-all">Mark all</button>
+		<button type="button" data-marklist="ucp" data-marklist-name="t f" data-marklist-state="0" id="unmark-all">Unmark all</button>
+		<button type="button" data-marklist="gone" data-marklist-name="t" data-marklist-state="1" id="mark-gone">Mark nothing</button>
+		<button type="submit" name="unwatch" data-mark-count="t" data-label="Unwatch marked" id="unwatch">Unwatch marked</button>
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+</body>
+</html>

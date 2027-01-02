@@ -1,0 +1,110 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	{% include 'ucp_header.html' %}
+
+	{% EVENT ucp_notifications_form_before %}
+
+	<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
+
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h2 class="cp-title flex items-center gap-2 text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">
+				{{ TITLE }}
+				{% if loops.notification_list %}<span class="inline-flex items-center h-6 px-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums" title="{{ lang('NOTIFICATIONS') }}"><span class="sr-only">{{ lang('NOTIFICATIONS') ~ lang('COLON') }} </span>{{ TOTAL_COUNT }}</span>{% endif %}
+			</h2>
+			{% if loops.notification_list and U_MARK_ALL %}
+				<a href="{{ U_MARK_ALL }}" class="mark c-button-secondary c-button-sm">
+					{{ Icon('font', 'check-double', '', true, 'w-3.5 h-3.5') }}
+					{{ lang('NOTIFICATIONS_MARK_ALL_READ') }}
+				</a>
+			{% endif %}
+		</div>
+
+		{% EVENT ucp_notifications_content_before %}
+
+		<div class="space-y-4">
+
+			<p class="cp-desc text-sm text-slate-600 dark:text-slate-400">{{ TITLE_EXPLAIN }}</p>
+
+			{% if loops.notification_list %}
+				<div class="notification-list rounded-xl border border-slate-200 dark:border-slate-800">
+					<div class="overflow-x-auto {% if TOTAL_PAGES > 1 %}rounded-t-xl{% else %}rounded-xl{% endif %}">
+						<table class="w-full text-start text-xs">
+							<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+								<tr>
+									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('NOTIFICATIONS') }}</th>
+									<th scope="col" class="mark p-3.5 pe-4 text-end whitespace-nowrap">{{ lang('MARK_READ') }}</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+								{% for notification_list in loops.notification_list %}
+									<tr class="row {% if notification_list.UNREAD %}bg3 bg-brand-50/60 dark:bg-brand-500/[0.07]{% else %}{% if notification_list.S_ROW_COUNT is odd %}bg1{% else %}bg2{% endif %} bg-white dark:bg-slate-900{% endif %}{% if notification_list.STYLING %} {{ notification_list.STYLING }}{% endif %}">
+										<td class="p-3.5 ps-4">
+											<div class="list-inner notification-item flex items-start gap-3">
+												<div class="relative w-10 shrink-0">
+													{% include 'avatar.html' with {'avatar_data': notification_list.AVATAR, 'avatar_size': 'size-10 text-sm', 'avatar_alt_empty': true} only %}
+													{% if notification_list.UNREAD %}<span class="c-status-dot absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-brand-500 ring-2 ring-white dark:ring-slate-900" aria-hidden="true"></span>{% endif %}
+												</div>
+												<div class="notification-text min-w-0 flex-1 space-y-0.5">
+													{% if notification_list.URL %}<a href="{% if notification_list.UNREAD %}{{ notification_list.U_MARK_READ }}{% else %}{{ notification_list.URL }}{% endif %}"{% if notification_list.UNREAD %} data-real-url="{{ notification_list.URL }}"{% endif %} class="group block rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{% endif %}
+														<span class="notification-title c-notification-title block text-sm leading-snug {% if notification_list.UNREAD %}text-slate-800 dark:text-white{% else %}text-slate-600 dark:text-slate-400{% endif %}{% if notification_list.URL %} group-hover:underline decoration-slate-400/60 underline-offset-2{% endif %}">{{ notification_list.FORMATTED_TITLE }}{% if notification_list.REFERENCE %} {{ notification_list.REFERENCE }}{% endif %}</span>
+													{% if notification_list.URL %}</a>{% endif %}
+													{% if notification_list.FORUM %}<p class="notifications-forum text-xs text-slate-600 dark:text-slate-400">{{ notification_list.FORUM }}</p>{% endif %}
+													{% if notification_list.REASON %}<p class="notifications-reason text-xs text-slate-600 dark:text-slate-400">{{ notification_list.REASON }}</p>{% endif %}
+													<p class="notifications-time text-xs text-slate-500 dark:text-slate-400">{{ notification_list.TIME }}</p>
+												</div>
+											</div>
+										</td>
+										<td class="mark p-3.5 pe-4 w-20 text-end align-middle">
+											{#- Read rows leave the cell empty, as a tick under "Mark read" looks like a checked box. Unread
+											    rows carry this checkbox, whose name says what it marks. -#}
+											{% if notification_list.UNREAD %}
+												<input type="checkbox" name="mark[]" value="{{ notification_list.NOTIFICATION_ID }}" class="c-check" aria-label="{{ lang('MARK_READ') ~ lang('COLON') }} {{ notification_list.FORMATTED_TITLE|striptags|replace({'"': '&quot;'}) }}" />
+											{% endif %}
+										</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+
+					{% if TOTAL_PAGES > 1 %}
+						<div class="action-bar bar-bottom flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-b-xl border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+							<span class="text-xs text-slate-600 dark:text-slate-400 tabular-nums [&_strong]:text-slate-800 dark:[&_strong]:text-white">{{ lang('PAGINATION_RANGE', (CURRENT_PAGE - 1) * PER_PAGE + 1, min(CURRENT_PAGE * PER_PAGE, TOTAL_COUNT), TOTAL_COUNT) }}</span>
+							<div class="pagination">
+								{% include 'pagination.html' %}
+							</div>
+						</div>
+					{% endif %}
+				</div>
+			{% else %}
+				<div class="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
+					<strong>{{ lang('NO_NOTIFICATIONS') }}</strong>
+				</div>
+			{% endif %}
+		</div>
+
+		{% EVENT ucp_notifications_content_after %}
+
+		{% if loops.notification_list %}
+			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<button type="button" data-marklist="ucp" data-marklist-name="mark" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+					<span aria-hidden="true">&bull;</span>
+					<button type="button" data-marklist="ucp" data-marklist-name="mark" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+				</div>
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					<input type="hidden" name="form_time" value="{{ FORM_TIME }}" />
+					{{ S_HIDDEN_FIELDS }}
+					<button type="submit" name="submit" value="{{ lang('MARK_READ') }}" class="button1 button c-button-primary" data-mark-count="mark" data-label="{{ lang('MARK_READ')|e('html_attr') }}">{{ lang('MARK_READ') }}</button>
+					{{ S_FORM_TOKEN }}
+				</div>
+			</div>
+		{% endif %}
+
+	</form>
+
+	{% EVENT ucp_notifications_form_after %}
+
+	{% include 'ucp_footer.html' %}
+{% endblock %}

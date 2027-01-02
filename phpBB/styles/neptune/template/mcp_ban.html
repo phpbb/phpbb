@@ -1,0 +1,139 @@
+{% extends "base.html.twig" %}
+
+{# Banning (usernames / IPs / emails, mcp_ban.php). One form, two blocks: ban and unban.
+
+   phpBB 4: display_ban_options() no longer assigns S_BANNED_OPTIONS / BANNED_OPTIONS (which
+   prosilver's template still tests); it assigns BANNED_SELECT, a select definition array
+   for FormsSelect(): { name, id, multiple, size, options: [ { label, options: [ {value,
+   label} ] } ] }. Neptune renders that array itself so the select gets c-select styling,
+   and joins each option with its `bans` row (length / reasons) via data-* attributes,
+   which a small script shows in the details panel. Core builds the options and the bans
+   rows in the same loop (display_ban_options()), so they line up by index; the id check
+   guards against that ever changing. #}
+{% block content %}
+	{% set field_label = 'block text-sm font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5' %}
+	{% set field_row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
+	{% set section_title = 'text-sm font-black text-slate-800 dark:text-white' %}
+
+	{% set bans = loops.bans ?? [] %}
+
+	{% include 'mcp_header.html' %}
+
+	<form id="mcp_ban" method="post" action="{{ U_ACTION }}" class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
+
+		{# ---- Ban ------------------------------------------------------------------------- #}
+		<section class="space-y-5">
+			<p class="cp-desc text-sm text-slate-600 dark:text-slate-400">{{ L_EXPLAIN }}</p>
+
+			{% EVENT mcp_ban_fields_before %}
+
+			<div class="{{ field_row }}">
+				<label for="ban" class="{{ field_label }}">{{ L_BAN_CELL }}</label>
+				<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
+					<textarea name="ban" id="ban" rows="3" class="inputbox c-input h-auto py-2 w-full max-w-md">{{ BAN_QUANTIFIER }}</textarea>
+					{% if S_USERNAME_BAN %}
+						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3') }}{{ lang('FIND_USERNAME') }}</a>
+					{% endif %}
+				</div>
+			</div>
+
+			<div class="{{ field_row }}">
+				<label for="banlength" class="{{ field_label }}">{{ lang('BAN_LENGTH') }}</label>
+				<div class="flex flex-wrap items-center gap-2">
+					<select name="banlength" id="banlength" class="c-select w-full max-w-xs">{{ S_BAN_END_OPTIONS }}</select>
+					{# Native date picker: it shows the date in the browser's locale format but always
+					   submits YYYY-MM-DD (what user_ban() expects), so prosilver's "(YYYY-MM-DD)" hint for
+					   its plain text field is left out: it contradicted what the field shows. #}
+					<span id="banlengthother" class="hidden items-center gap-2">
+						<label for="banlengthother_input" class="sr-only">{{ lang('BAN_LENGTH') ~ lang('COLON') }} {{ lang('UNTIL') }}</label>
+						<input type="date" name="banlengthother" id="banlengthother_input" class="inputbox c-input w-44" />
+					</span>
+				</div>
+			</div>
+
+			<div class="{{ field_row }}">
+				<label for="banreason" class="{{ field_label }}">{{ lang('BAN_REASON') }}</label>
+				<input name="banreason" id="banreason" type="text" maxlength="255" class="inputbox c-input w-full max-w-md" />
+			</div>
+
+			<div class="{{ field_row }}">
+				<label for="bangivereason" class="{{ field_label }}">{{ lang('BAN_GIVE_REASON') }}</label>
+				<input name="bangivereason" id="bangivereason" type="text" maxlength="255" class="inputbox c-input w-full max-w-md" />
+			</div>
+
+			{% EVENT mcp_ban_fields_after %}
+
+			<div class="flex justify-end pt-5 border-t border-slate-200 dark:border-slate-800">
+				<button type="submit" name="bansubmit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
+			</div>
+		</section>
+
+		{# ---- Unban ----------------------------------------------------------------------- #}
+		<section class="space-y-5">
+			<div class="space-y-1">
+				<h3 class="{{ section_title }}">{{ L_UNBAN_TITLE }}</h3>
+				<p class="text-sm text-slate-600 dark:text-slate-400">{{ L_UNBAN_EXPLAIN }}</p>
+			</div>
+
+			{% if BANNED_SELECT %}
+				{% EVENT mcp_ban_unban_before %}
+
+				<div class="{{ field_row }}">
+					<label for="unban" class="{{ field_label }}">{{ L_BAN_CELL }}</label>
+					{# Side by side only from xl: beside the select at lg the details box is too narrow. Options
+					   reset the optgroup's small-caps label style, so usernames keep their case. #}
+					{% set unban_size = max(4, min(BANNED_SELECT.size ?? 10, (loops.bans ?? [])|length + 1)) %}
+					<div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] items-start">
+						<select name="{{ BANNED_SELECT.name ?? 'unban[]' }}" id="{{ BANNED_SELECT.id ?? 'unban' }}" multiple size="{{ unban_size }}" class="c-unban-select w-full max-w-md rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 [&_optgroup]:text-2xs [&_optgroup]:font-bold [&_optgroup]:uppercase [&_optgroup]:tracking-wider [&_optgroup]:text-slate-500 dark:[&_optgroup]:text-slate-400 [&_option]:px-2 [&_option]:py-1 [&_option]:rounded [&_option]:text-sm [&_option]:font-normal [&_option]:normal-case [&_option]:tracking-normal [&_option]:text-slate-800 dark:[&_option]:text-slate-200">
+							{% for group in BANNED_SELECT.options %}
+								{% if group.options is defined %}
+									<optgroup label="{{ group.label }}">
+										{% for opt in group.options %}
+											{% set ban = bans[loop.index0] ?? null %}
+											{% set info = ban and ban.BAN_ID == opt.value ? ban : null %}
+											<option value="{{ opt.value }}"{% if info %} data-length="{{ info.LENGTH }}" data-reason="{{ info.REASON }}" data-give-reason="{{ info.GIVE_REASON }}"{% endif %}{% if opt.selected ?? false %} selected{% endif %}>{{ opt.label }}</option>
+										{% endfor %}
+									</optgroup>
+								{% else %}
+									{% set ban = bans[loop.index0] ?? null %}
+									{% set info = ban and ban.BAN_ID == group.value ? ban : null %}
+									<option value="{{ group.value }}"{% if info %} data-length="{{ info.LENGTH }}" data-reason="{{ info.REASON }}" data-give-reason="{{ info.GIVE_REASON }}"{% endif %}>{{ group.label }}</option>
+								{% endif %}
+							{% endfor %}
+						</select>
+
+						<dl id="unban-details" class="grid gap-y-1 rounded-xl bg-slate-50 dark:bg-slate-800/40 p-4 text-sm [&>dd:not(:last-child)]:mb-2" data-l-colon="{{ lang('COLON')|e('html_attr') }}" data-l-separator="{{ lang('COMMA_SEPARATOR')|e('html_attr') }}">
+							<dt class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ lang('BAN_LENGTH') }}</dt>
+							<dd id="unbanlength" class="min-w-0 text-slate-800 dark:text-slate-200 break-words">&ndash;</dd>
+							<dt class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ lang('BAN_REASON') }}</dt>
+							<dd id="unbanreason" class="min-w-0 text-slate-800 dark:text-slate-200 break-words">&ndash;</dd>
+							<dt class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ lang('BAN_GIVE_REASON') }}</dt>
+							<dd id="unbangivereason" class="min-w-0 text-slate-800 dark:text-slate-200 break-words">&ndash;</dd>
+						</dl>
+					</div>
+				</div>
+
+				{% EVENT mcp_ban_unban_after %}
+
+				<div class="flex justify-end pt-5 border-t border-slate-200 dark:border-slate-800">
+					<button type="submit" name="unbansubmit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
+				</div>
+			{% else %}
+				<div class="text-center py-10 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
+					<strong>{{ L_NO_BAN_CELL }}</strong>
+				</div>
+			{% endif %}
+		</section>
+
+		{{ S_HIDDEN_FIELDS }}
+		{{ S_FORM_TOKEN }}
+	</form>
+
+	{% if S_USERNAME_BAN %}
+		{% include 'member_search_dialog.html' %}
+	{% endif %}
+
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

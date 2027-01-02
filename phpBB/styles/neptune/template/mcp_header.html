@@ -1,0 +1,103 @@
+{# Same "settings sidebar" layout as ucp_header.html: one navigation column, the modules are
+   groups and the selected module lists its sub-pages. Core only sends t_block2 for the selected
+   module, so the other groups are plain links. #}
+{% set mcp_module_icons = {
+	'MCP_MAIN': 'house',
+	'MCP_QUEUE': 'hourglass-half',
+	'MCP_REPORTS': 'flag',
+	'MCP_PM_REPORTS': 'envelope',
+	'MCP_NOTES': 'note-sticky',
+	'MCP_WARN': 'triangle-exclamation',
+	'MCP_LOGS': 'clock-rotate-left',
+	'MCP_BAN': 'ban',
+} %}
+{% set mcp_sel_module = (loops.t_block1 ?? [])|filter(t => t.S_SELECTED)|first %}
+{% set mcp_sel_page = (loops.t_block2 ?? [])|filter(t => t.S_SELECTED)|first %}
+{% set mcp_page_title = mcp_sel_page ? mcp_sel_page.L_TITLE : PAGE_TITLE %}
+
+{% set sub_link = 'flex items-center justify-between gap-2 ps-11 pe-3 py-1.5 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors' %}
+{% set sub_active = 'bg-brand-600 text-white font-semibold shadow-sm' %}
+{% set sub_idle = 'font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white' %}
+{% set side_heading = 'px-3 pb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+{% set quick_link = 'flex items-center gap-3 px-3 py-1.5 [@media(pointer:coarse)]:py-3 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors' %}
+{% set quick_icon = 'w-5 h-4 flex-shrink-0 text-slate-400 dark:text-slate-500' %}
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-8">
+	<div id="cp-menu" class="cp-menu md:col-start-1 md:row-start-1 space-y-3">
+		<h1 class="md:px-3 text-lg font-bold text-slate-800 dark:text-white">{{ lang('MCP') }}</h1>
+
+		<details id="cp-nav" open class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 md:border-0 md:bg-transparent md:dark:bg-transparent">
+			<summary class="md:hidden flex items-center gap-3 px-4 py-3 text-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+				{{ Icon('font', mcp_module_icons[mcp_sel_module.LANGNAME ?? '']|default('puzzle-piece'), '', true, 'w-4 h-4 flex-shrink-0 text-brand-600 dark:text-brand-400') }}
+				<span class="flex-1 min-w-0 truncate">
+					{% if mcp_sel_module %}<span class="text-slate-500 dark:text-slate-400">{{ mcp_sel_module.L_TITLE }} /</span> {% endif %}<strong class="font-semibold text-slate-800 dark:text-white">{{ mcp_page_title }}</strong>
+				</span>
+				{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 flex-shrink-0 text-slate-400 transition-transform motion-reduce:transition-none group-open:rotate-180') }}
+			</summary>
+
+			<nav id="navigation" class="navigation p-2 md:p-0 border-t border-slate-200 dark:border-slate-800 md:border-0" aria-label="{{ lang('MCP') }}">
+				<ul class="space-y-0.5">
+					{% for t_block1 in loops.t_block1 %}
+						<li class="tab{% if t_block1.S_SELECTED %} activetab{% endif %}">
+							<a href="{{ t_block1.U_TITLE }}" class="flex items-center gap-3 px-3 py-2 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors {% if t_block1.S_SELECTED %}font-bold text-slate-900 dark:text-white{% else %}font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white{% endif %}">
+								{{ Icon('font', mcp_module_icons[t_block1.LANGNAME]|default('puzzle-piece'), '', true, 'w-5 h-4 flex-shrink-0 ' ~ (t_block1.S_SELECTED ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
+								<span class="flex-1 min-w-0 truncate">{{ t_block1.L_TITLE }}</span>
+								{{ Icon('font', t_block1.S_SELECTED ? 'chevron-down' : 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-2.5 h-2.5 flex-shrink-0 text-slate-400') }}
+							</a>
+
+							{% if t_block1.S_SELECTED and loops.t_block2 %}
+								<ul class="mt-0.5 mb-2 space-y-0.5">
+									{% for t_block2 in loops.t_block2 %}
+										<li{% if t_block2.S_SELECTED %} id="active-subsection" class="active-subsection"{% endif %}>
+											<a href="{{ t_block2.U_TITLE }}"{% if t_block2.S_SELECTED %} aria-current="page"{% endif %} class="{{ sub_link }} {{ t_block2.S_SELECTED ? sub_active : sub_idle }}">
+												<span class="truncate">{{ t_block2.L_TITLE }}</span>
+											</a>
+										</li>
+									{% endfor %}
+								</ul>
+							{% endif %}
+						</li>
+					{% endfor %}
+				</ul>
+
+				{# Prosilver's "[ ACP | MCP | Moderate forum | … ]" line. The MCP link itself is the
+				   heading above, so only the ACP and the context links (forum/topic/post the
+				   moderator came from) are listed. #}
+				{% if U_ACP or U_MCP_FORUM or U_MCP_TOPIC or U_MCP_POST %}
+					<div class="linkmcp mt-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+						<h2 class="{{ side_heading }}">{{ lang('QUICK_LINKS') }}</h2>
+						<ul class="space-y-0.5">
+							{% if U_MCP_FORUM %}
+								<li><a href="{{ U_MCP_FORUM }}" class="{{ quick_link }}">{{ Icon('font', 'folder-open', '', true, quick_icon) }}<span class="min-w-0 truncate">{{ lang('MODERATE_FORUM') }}</span></a></li>
+							{% endif %}
+							{% if U_MCP_TOPIC %}
+								<li><a href="{{ U_MCP_TOPIC }}" class="{{ quick_link }}">{{ Icon('font', 'comments', '', true, quick_icon) }}<span class="min-w-0 truncate">{{ lang('MODERATE_TOPIC') }}</span></a></li>
+							{% endif %}
+							{% if U_MCP_POST %}
+								<li><a href="{{ U_MCP_POST }}" class="{{ quick_link }}">{{ Icon('font', 'comment', '', true, quick_icon) }}<span class="min-w-0 truncate">{{ lang('MODERATE_POST') }}</span></a></li>
+							{% endif %}
+							{% if U_ACP %}
+								<li><a href="{{ U_ACP }}" class="{{ quick_link }}">{{ Icon('font', 'gears', '', true, quick_icon) }}<span class="min-w-0">{{ lang('ACP') }}</span></a></li>
+							{% endif %}
+						</ul>
+					</div>
+				{% endif %}
+			</nav>
+		</details>
+	</div>
+
+	<div id="cp-main" class="cp-main mcp-main md:col-start-2 md:row-start-1 self-start min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+		{% if MESSAGE %}
+			<div class="content mb-6 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-sm" role="alert">
+				{{ Icon('font', 'circle-info', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0 text-amber-600 dark:text-amber-400') }}
+				<div class="min-w-0 space-y-1">
+					<h2 class="message-title font-bold text-slate-800 dark:text-white">{{ lang('MESSAGE') }}</h2>
+					<p class="error text-slate-700 dark:text-slate-300">{{ MESSAGE }}</p>
+					{% if loops.return_links %}
+						<p class="c-hit-links flex flex-wrap gap-x-4 gap-y-1 [@media(pointer:coarse)]:gap-y-7 [@media(pointer:coarse)]:!mt-3.5 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a:hover]:underline">
+							{% for return_links in loops.return_links %}<span>{{ return_links.MESSAGE_LINK }}</span>{% endfor %}
+						</p>
+					{% endif %}
+				</div>
+			</div>
+		{% endif %}

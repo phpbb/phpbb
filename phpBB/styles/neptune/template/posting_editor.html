@@ -1,0 +1,273 @@
+{#
+	Shared message editor: toolbar, textarea and smiley box.
+	Included by posting_body.html and ucp_profile_signature.html (which sets SIG_EDIT),
+	the counterpart of prosilver's posting_editor.html + posting_buttons.html.
+	The surrounding card and the submit buttons belong to the including template.
+#}
+{#
+	No editor.js: theme.js provides its functions (bbstyle(), insert_text(), addquote() ...) under
+	the same names, plus Tab and indentation inside [code] and Ctrl/Cmd+Enter.
+#}
+{% INCLUDEJS 'emoji-picker.js' %}
+{# One BBCode toolbar button (see the toolbar below). #}
+{% macro tb_button(accesskey, name, value, bbcode, help, icon, classes, icon_style) %}
+	<button type="button"{% if accesskey %} accesskey="{{ accesskey }}"{% endif %} name="{{ name }}" value="{{ value }}" data-bbcode="{{ bbcode }}" title="{{ help }}" aria-label="{{ help }}" class="{{ classes }}">{{ Icon('font', icon, '', true, (icon_style ? icon_style ~ ' ' : '') ~ 'w-4 h-4') }}</button>
+{% endmacro %}
+{% from _self import tb_button %}
+{#
+	@mentions (js/mentions.js on Tribute): posts only. The mention controller needs a forum,
+	so private messages, signatures and UCP drafts, which prosilver also wires up, would only get errors.
+#}
+{% set S_MENTIONS = S_ALLOW_MENTIONS and not S_PRIVMSGS and not SIG_EDIT and not S_UCP_ACTION %}
+{% if S_MENTIONS %}
+	{% include 'mentions_templates.html' %}
+	{% INCLUDEJS T_ASSETS_PATH ~ '/javascript/tribute.min.js' %}
+	{% INCLUDEJS 'mentions.js' %}
+{% endif %}
+{#
+	Emoji picker (js/emoji-picker.js): a toolbar button and a native popover. The button
+	stays hidden until the script has checked that the browser supports popovers.
+#}
+{% set emoji_button %}
+	<button type="button" id="emoji-button" popovertarget="emoji-picker" aria-haspopup="dialog" aria-expanded="false" title="{{ lang('EMOJI') }}" aria-label="{{ lang('EMOJI') }}" class="hidden ms-auto relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 transition-colors">{{ Icon('font', 'face-smile', '', true) }}</button>
+{% endset %}
+
+{% if ERROR %}
+	{#- c-error-box: theme.js focuses the first one on load, as role="alert" present at load isn't
+	    reliably announced -#}
+	<div role="alert" class="c-error-box">
+		{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+		<span>{{ ERROR }}</span>
+	</div>
+{% endif %}
+
+{% EVENT posting_editor_topic_icons_before %}
+{% if S_SHOW_TOPIC_ICONS or S_SHOW_PM_ICONS %}
+{#- A fieldset with a legend: the radios are one group, and "No topic icon" keeps the only
+    <label for="icon">. -#}
+<fieldset class="min-w-0">
+	<legend class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('ICON') ~ lang('COLON') }}</legend>
+	{% EVENT posting_editor_topic_icons_prepend %}
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+		<label for="icon" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+			<input type="radio" name="icon" id="icon" value="0" checked="checked" class="c-choice" />
+			{% if S_SHOW_TOPIC_ICONS %}{{ lang('NO_TOPIC_ICON') }}{% else %}{{ lang('NO_PM_ICON') }}{% endif %}
+		</label>
+		{% for topic_icon in loops.topic_icon %}
+		<label for="icon-{{ topic_icon.ICON_ID }}" class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+			<input type="radio" name="icon" id="icon-{{ topic_icon.ICON_ID }}" value="{{ topic_icon.ICON_ID }}" {{ topic_icon.S_ICON_CHECKED }} class="c-choice" />
+			<img src="{{ topic_icon.ICON_IMG }}" width="{{ topic_icon.ICON_WIDTH }}" height="{{ topic_icon.ICON_HEIGHT }}" alt="{{ topic_icon.ICON_ALT }}" title="{{ topic_icon.ICON_ALT }}" class="inline" />
+		</label>
+		{% endfor %}
+	</div>
+	{% EVENT posting_editor_topic_icons_append %}
+</fieldset>
+{% endif %}
+{% EVENT posting_editor_topic_icons_after %}
+
+{% if not S_PRIVMSGS and S_DISPLAY_USERNAME %}
+<div>
+	<label for="username" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+	<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" class="c-input w-full max-w-sm" />
+</div>
+{% endif %}
+
+{% EVENT posting_editor_subject_before %}
+{#- Editing a draft from UCP » Drafts (ucp_main_drafts.html includes this file): the way back,
+    where prosilver's posting_editor.html puts it. posting.php never sets S_EDIT_DRAFT. -#}
+{% if S_EDIT_DRAFT %}
+<p class="text-xs font-bold"><a href="{{ S_UCP_ACTION }}" class="c-hit inline-flex items-center gap-1.5 text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'angle-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3.5 h-3.5') }}{{ lang('BACK_TO_DRAFTS') }}</a></p>
+{% endif %}
+{% if S_POST_ACTION or S_PRIVMSGS or S_EDIT_DRAFT %}
+<div>
+	<label for="subject" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SUBJECT') ~ lang('COLON') }}</label>
+	{% EVENT posting_editor_subject_prepend %}
+	<input type="text" name="subject" id="subject" size="45" maxlength="{% if S_NEW_MESSAGE %}120{% else %}124{% endif %}" value="{{ SUBJECT ~ DRAFT_SUBJECT }}" class="c-input w-full" />
+	{% EVENT posting_editor_subject_append %}
+</div>
+{% if CAPTCHA_TEMPLATE and S_CONFIRM_CODE %}
+	{# Guest posting confirmation, below the subject as in prosilver; label stacked like the fields above #}
+	{% set captcha_row = 'space-y-2' %}
+	{% set captcha_label_cell = '' %}
+	{% set captcha_field_cell = 'space-y-2' %}
+	{% set captcha_label = 'block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+	{% set captcha_question_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
+	{% include CAPTCHA_TEMPLATE %}
+{% endif %}
+{% endif %}
+{% EVENT posting_editor_subject_after %}
+
+{% if S_BBCODE_ALLOWED %}
+<div id="format-buttons" class="relative flex flex-wrap items-center gap-1.5 [@media(pointer:coarse)]:gap-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+	{% EVENT posting_editor_buttons_before %}
+	{#- Toolbar buttons are icons named by core's BBCODE_*_HELP strings ("Bold text: [b]text[/b]"),
+	    which are both the tooltip and the accessible name. The thin rules group the buttons. -#}
+	{% set tb = 'relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors' %}
+	{% set tb_rule = '<span class="w-px h-5 mx-0.5 bg-slate-200 dark:bg-slate-700" aria-hidden="true"></span>' %}
+	{{ tb_button('b', 'addbbcode0', ' B ', 0, lang('BBCODE_B_HELP'), 'bold', tb) }}
+	{{ tb_button('i', 'addbbcode2', ' i ', 2, lang('BBCODE_I_HELP'), 'italic', tb) }}
+	{{ tb_button('u', 'addbbcode4', ' u ', 4, lang('BBCODE_U_HELP'), 'underline', tb) }}
+	{{ tb_rule|raw }}
+	{% if S_BBCODE_QUOTE %}
+		{{ tb_button('q', 'addbbcode6', 'Quote', 6, lang('BBCODE_Q_HELP'), 'quote-left', tb) }}
+	{% endif %}
+	{{ tb_button('c', 'addbbcode8', 'Code', 8, lang('BBCODE_C_HELP'), 'code', tb) }}
+	{{ tb_rule|raw }}
+	{{ tb_button('l', 'addbbcode10', 'List', 10, lang('BBCODE_L_HELP'), 'list-ul', tb) }}
+	{{ tb_button('o', 'addbbcode12', 'List=', 12, lang('BBCODE_O_HELP'), 'list-ol', tb) }}
+	{{ tb_button('y', 'addlistitem', '[*]', -1, lang('BBCODE_LISTITEM_HELP'), 'asterisk', tb) }}
+	{% if S_BBCODE_IMG or S_LINKS_ALLOWED %}{{ tb_rule|raw }}{% endif %}
+	{% if S_BBCODE_IMG %}
+		{{ tb_button('p', 'addbbcode14', 'Img', 14, lang('BBCODE_P_HELP'), 'image', tb, 'far') }}
+	{% endif %}
+	{% if S_LINKS_ALLOWED %}
+		{{ tb_button('w', 'addbbcode16', 'URL', 16, lang('BBCODE_W_HELP'), 'link', tb) }}
+	{% endif %}
+	{{ tb_rule|raw }}
+	{#- Font size: a disclosure like the font colour beside it, not prosilver's <select>, as on
+	    Windows an arrow key on a closed select fires "change". Values and the MAX_FONT_SIZE limit
+	    are core's. Below sm the panel anchors to the toolbar, like the colour panel. -#}
+	{% set font_sizes = [
+		{ value: 50, name: 'FONT_TINY', text: 'text-2xs' },
+		{ value: 85, name: 'FONT_SMALL', text: 'text-[0.8125rem]' },
+		{ value: 100, name: 'FONT_NORMAL', text: 'text-[0.9375rem]' },
+		{ value: 150, name: 'FONT_LARGE', text: 'text-[1.1875rem]' },
+		{ value: 200, name: 'FONT_HUGE', text: 'text-2xl' },
+	] %}
+	<div class="sm:relative" data-dropdown>
+		<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-size-panel" title="{{ lang('BBCODE_F_HELP') }}" aria-label="{{ lang('FONT_SIZE') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+			<span class="font-bold leading-none" aria-hidden="true"><span class="text-[0.625rem]">A</span><span class="text-[0.9375rem]">A</span></span>
+		</button>
+		<div id="font-size-panel" data-dropdown-menu class="hidden absolute start-0 top-full mt-2 w-max min-w-[8.5rem] rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-1.5 z-50">
+			{% for size in font_sizes %}
+				{% if size.value <= 100 or not MAX_FONT_SIZE or MAX_FONT_SIZE >= size.value %}
+				<button type="button" data-bbcode-size="{{ size.value }}" class="flex w-full items-center min-h-8 [@media(pointer:coarse)]:min-h-11 px-3 py-1 rounded-lg text-start leading-tight {{ size.text }} text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 transition-colors">{{ lang(size.name) }}</button>
+				{% endif %}
+			{% endfor %}
+		</div>
+	</div>
+	{#- Font colour: curated swatches plus custom, in a disclosure. The swatches are tuned for the
+	    light theme (4.5:1 or better on white); in dark mode theme.js lifts [color] text like group
+	    colours. A swatch is named "Font colour #HEX", as Neptune ships no colour names. -#}
+	{% set font_colours = ['#C53030', '#C05621', '#A0640C', '#2F855A', '#287A7B', '#0E7490', '#2B6CB0', '#4C51BF', '#7E3FB0', '#B83280', '#8B5A2B', '#5A6475'] %}
+	{#- Below sm the panel anchors to the toolbar (#format-buttons is relative), not to this
+	    button, or it would run past #postingbox, which clips. -#}
+	<div class="sm:relative" data-dropdown>
+		<button type="button" data-dropdown-button aria-expanded="false" aria-controls="font-colour-panel" title="{{ lang('BBCODE_S_HELP') }}" aria-label="{{ lang('FONT_COLOR') }}" class="relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 w-8 h-8 flex flex-col items-center justify-center gap-0.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 aria-expanded:bg-white aria-expanded:text-brand-600 dark:aria-expanded:bg-slate-700 dark:aria-expanded:text-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+			<span class="text-sm font-bold leading-none" aria-hidden="true">A</span>
+			<span class="block w-4 h-1 rounded-full" style="background-image: linear-gradient(to right, #C53030, #2F855A, #2B6CB0)" aria-hidden="true"></span>
+		</button>
+		<div id="font-colour-panel" data-dropdown-menu class="hidden absolute start-0 top-full mt-2 w-max rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl p-3 z-50">
+			<div class="grid grid-cols-6 gap-2 [@media(pointer:coarse)]:gap-4">
+				{% for colour in font_colours %}
+				<button type="button" data-bbcode-colour="{{ colour }}" title="{{ lang('FONT_COLOR') }} {{ colour }}" aria-label="{{ lang('FONT_COLOR') }} {{ colour }}" style="background-color: {{ colour }}" class="relative w-7 h-7 rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/40 motion-safe:hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 transition-transform after:absolute [@media(pointer:coarse)]:after:-inset-2"></button>
+				{% endfor %}
+			</div>
+			<label class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+				<input type="color" value="#2B6CB0" data-bbcode-colour-custom class="w-8 h-8 [@media(pointer:coarse)]:size-11 shrink-0 p-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+				<span>{{ lang('FONT_COLOR') ~ lang('ELLIPSIS') }}</span>
+			</label>
+		</div>
+	</div>
+	{% EVENT posting_editor_buttons_custom_tags_before %}
+	{% for custom_tags in loops.custom_tags %}
+	{#- Custom BBCodes: the admin's Font Awesome icon when one is set (ACP » BBCodes), else the tag.
+	    bbcode-{tag} is prosilver's class, which extensions style. -#}
+	<button type="button" name="addbbcode{{ custom_tags.BBCODE_ID }}" value="{{ custom_tags.BBCODE_TAG }}" data-bbcode="{{ custom_tags.BBCODE_ID }}" data-bbcode-name="{{ custom_tags.BBCODE_NAME }}" title="{{ custom_tags.BBCODE_HELPLINE }}"{% if custom_tags.BBCODE_FONT_ICON %} aria-label="{{ custom_tags.BBCODE_HELPLINE|default(custom_tags.BBCODE_TAG) }}"{% endif %} class="bbcode-{{ custom_tags.BBCODE_TAG_CLEAN }} relative after:absolute [@media(pointer:coarse)]:after:-inset-1.5 {{ custom_tags.BBCODE_FONT_ICON ? 'w-8' : 'px-2.5 text-xs font-bold' }} h-8 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+		{%- if custom_tags.BBCODE_FONT_ICON %}{{ Icon('font', custom_tags.BBCODE_FONT_ICON, '', true, 'w-4 h-4') }}{% else %}{{ custom_tags.BBCODE_TAG }}{% endif -%}
+	</button>
+	{% endfor %}
+	{% EVENT posting_editor_buttons_after %}
+	{{ emoji_button }}
+</div>
+{% else %}
+<div class="flex justify-end">
+	{{ emoji_button }}
+</div>
+{% endif %}
+
+<div id="emoji-picker" popover role="dialog" aria-label="{{ lang('EMOJI') }}" tabindex="-1" class="c-emoji-picker"
+	data-src="{{ T_THEME_PATH }}/" data-lang-dir="{{ T_THEME_LANG_NAME }}" data-version="{{ T_ASSETS_VERSION }}"
+	data-l-results="{{ lang('EMOJI_RESULTS')|e('html_attr') }}" data-l-no-results="{{ lang('EMOJI_NO_RESULTS')|e('html_attr') }}" data-l-error="{{ lang('EMOJI_LOAD_ERROR')|e('html_attr') }}" data-l-colon="{{ lang('COLON')|e('html_attr') }}">
+	<div class="c-emoji-handle" aria-hidden="true"></div>
+	<div class="flex gap-2">
+		<input type="search" id="emoji-search" class="c-emoji-search inputbox c-input h-9 w-full text-sm" placeholder="{{ lang('EMOJI_SEARCH') }}" aria-label="{{ lang('EMOJI_SEARCH') }}" autocomplete="off" spellcheck="false" />
+		{#- Six tones cycle on one button, so it isn't a toggle (no aria-pressed). Its name is "Skin
+		    tone" plus its own content, the waving hand in the current tone, which screen readers
+		    announce with the tone ("waving hand: medium skin tone"), in the reader's own language. -#}
+		<span id="emoji-tone-label" class="sr-only">{{ lang('EMOJI_SKIN_TONE') }}</span>
+		<button type="button" id="emoji-tone-button" class="c-emoji-tone c-tool-button" title="{{ lang('EMOJI_SKIN_TONE') }}" aria-labelledby="emoji-tone-label emoji-tone-button"></button>
+	</div>
+	<nav class="c-emoji-cats" aria-label="{{ lang('EMOJI_CATEGORIES') }}">
+		<button type="button" data-group="recent" title="{{ lang('EMOJI_RECENT') }}" aria-label="{{ lang('EMOJI_RECENT') }}" hidden>{{ Icon('font', 'clock', '', true) }}</button>
+		<button type="button" data-group="smileys" title="{{ lang('EMOJI_GROUP_SMILEYS') }}" aria-label="{{ lang('EMOJI_GROUP_SMILEYS') }}">{{ Icon('font', 'face-smile', '', true) }}</button>
+		<button type="button" data-group="people" title="{{ lang('EMOJI_GROUP_PEOPLE') }}" aria-label="{{ lang('EMOJI_GROUP_PEOPLE') }}">{{ Icon('font', 'hand', '', true) }}</button>
+		<button type="button" data-group="nature" title="{{ lang('EMOJI_GROUP_NATURE') }}" aria-label="{{ lang('EMOJI_GROUP_NATURE') }}">{{ Icon('font', 'paw', '', true) }}</button>
+		<button type="button" data-group="food" title="{{ lang('EMOJI_GROUP_FOOD') }}" aria-label="{{ lang('EMOJI_GROUP_FOOD') }}">{{ Icon('font', 'mug-hot', '', true) }}</button>
+		<button type="button" data-group="travel" title="{{ lang('EMOJI_GROUP_TRAVEL') }}" aria-label="{{ lang('EMOJI_GROUP_TRAVEL') }}">{{ Icon('font', 'plane', '', true) }}</button>
+		<button type="button" data-group="activities" title="{{ lang('EMOJI_GROUP_ACTIVITIES') }}" aria-label="{{ lang('EMOJI_GROUP_ACTIVITIES') }}">{{ Icon('font', 'futbol', '', true) }}</button>
+		<button type="button" data-group="objects" title="{{ lang('EMOJI_GROUP_OBJECTS') }}" aria-label="{{ lang('EMOJI_GROUP_OBJECTS') }}">{{ Icon('font', 'lightbulb', '', true) }}</button>
+		<button type="button" data-group="symbols" title="{{ lang('EMOJI_GROUP_SYMBOLS') }}" aria-label="{{ lang('EMOJI_GROUP_SYMBOLS') }}">{{ Icon('font', 'heart', '', true) }}</button>
+		<button type="button" data-group="flags" title="{{ lang('EMOJI_GROUP_FLAGS') }}" aria-label="{{ lang('EMOJI_GROUP_FLAGS') }}">{{ Icon('font', 'flag', '', true) }}</button>
+	</nav>
+	<div class="c-emoji-scroll" tabindex="-1">
+		<p class="c-emoji-empty">{{ lang('LOADING') }}</p>
+	</div>
+	{#- The foot shows the hovered or focused emoji for sighted users only (each emoji button is
+	    already named). Search results are announced by the quiet status line instead. -#}
+	<div class="c-emoji-foot" aria-hidden="true"></div>
+	<p class="sr-only" role="status" data-emoji-status></p>
+</div>
+
+{% EVENT posting_editor_message_before %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+	<div class="lg:col-span-9">
+		<textarea {% if S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT %}name="signature" id="signature" rows="7"{% else %}name="message" id="message" rows="15"{% endif %} cols="76" aria-label="{{ (S_UCP_ACTION and not S_PRIVMSGS and not S_EDIT_DRAFT) ? lang('SIGNATURE') : lang('MESSAGE_BODY') }}" data-editor{% if S_MENTIONS %} data-mention-url="{{ U_MENTION_URL }}" data-mention-names-limit="{{ S_MENTION_NAMES_LIMIT }}" data-forum-id="{{ S_FORUM_ID }}" data-topic-id="{{ S_TOPIC_ID }}" data-user-id="{{ S_USER_ID }}"{% endif %} class="inputbox c-input h-auto py-3 w-full resize-y leading-relaxed">{{ MESSAGE ~ DRAFT_MESSAGE ~ SIGNATURE }}</textarea>
+	</div>
+
+	<aside class="lg:col-span-3">
+		<div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+			{% EVENT posting_editor_smilies_before %}
+			{% if S_SMILIES_ALLOWED and loops.smiley %}
+				<h3 class="text-2xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('SMILIES') }}</h3>
+				<div class="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1">
+					{% for smiley in loops.smiley %}
+					<button type="button" data-insert-smiley="{{ smiley.SMILEY_CODE }}" class="inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 motion-safe:transition motion-safe:hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" title="{{ smiley.SMILEY_DESC }}">
+						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_DESC }}" />
+					</button>
+					{% endfor %}
+				</div>
+			{% endif %}
+			{% if S_SHOW_SMILEY_LINK and S_SMILIES_ALLOWED %}
+				<div class="mt-3 [@media(pointer:coarse)]:mt-4 text-center"><a href="{{ U_MORE_SMILIES }}" data-frame-dialog="smilies-dialog" target="_blank" rel="opener" class="c-hit text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ lang('MORE_SMILIES') }}</a></div>
+				{#
+					"More smilies" in a modeless dialog instead of prosilver's popup window (theme.js "A page in
+					a dialog"); the iframe's posting_smilies.html inserts through insert_text(). It sits inside
+					the posting form, so its close button is a plain button (a method="dialog" form can't nest).
+				#}
+				<dialog id="smilies-dialog" data-frame-dialog-host data-modeless data-draggable aria-labelledby="smilies-dialog-title" class="open:flex flex-col fixed z-50 m-0 inset-x-4 bottom-4 top-auto w-auto md:start-auto md:end-6 md:top-24 md:bottom-auto md:w-[min(30rem,calc(100vw-3rem))] h-[min(19rem,calc(100vh-2rem))] supports-[height:100dvh]:h-[min(19rem,calc(100dvh-2rem))] max-w-none max-h-none p-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5">
+					<div data-drag-handle class="touch-none flex items-center justify-between gap-4 ps-5 pe-3 py-3 border-b border-slate-200 dark:border-slate-800 select-none">
+						<h2 id="smilies-dialog-title" class="text-sm font-black text-slate-800 dark:text-white">{{ lang('SMILIES') }}</h2>
+						<button type="button" data-dialog-close title="{{ lang('CLOSE_WINDOW') }}" aria-label="{{ lang('CLOSE_WINDOW') }}" class="relative after:absolute after:-inset-1.5 inline-flex items-center justify-center size-8 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer">
+							{{ Icon('font', 'xmark', '', true, 'w-4') }}
+						</button>
+					</div>
+					<iframe title="{{ lang('SMILIES') }}" src="about:blank" class="block w-full flex-1 min-h-0 border-0 bg-slate-50 dark:bg-slate-950"></iframe>
+				</dialog>
+			{% endif %}
+			{% EVENT posting_editor_smilies_after %}
+			{% if BBCODE_STATUS %}
+			<div class="c-hit-links mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 leading-relaxed [&_a]:font-semibold [&_a]:text-brand-600 [&_a]:underline [&_a]:underline-offset-2 dark:[&_a]:text-brand-400">
+				{{ BBCODE_STATUS }}<br />
+				{% if S_BBCODE_ALLOWED %}
+					{{ IMG_STATUS }}<br />
+					{{ URL_STATUS }}<br />
+				{% endif %}
+				{{ SMILIES_STATUS }}
+			</div>
+			{% endif %}
+			{% EVENT posting_editor_bbcode_status_after %}
+		</div>
+	</aside>
+</div>
+{% EVENT posting_editor_message_after %}

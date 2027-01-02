@@ -1,0 +1,246 @@
+{% for forumrow in loops.forumrow %}
+	{% if (forumrow.S_IS_CAT and not forumrow.S_FIRST_ROW) or forumrow.S_NO_CAT %}
+		</div>
+		</div>
+	{% endif %}
+
+	{% EVENT forumlist_body_category_header_before %}
+	{% if forumrow.S_IS_CAT or forumrow.S_FIRST_ROW or forumrow.S_NO_CAT %}
+		<div class="mb-6 overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors duration-200">
+		<div class="p-4 sm:px-5 text-white flex items-center justify-between gap-4 bg-gradient-to-r rtl:bg-gradient-to-l from-brand-700 to-brand-600">
+			{% EVENT forumlist_body_category_header_row_prepend %}
+			<h2 class="text-sm sm:text-base font-black tracking-wider uppercase flex items-center gap-2.5 min-w-0">
+				{% if forumrow.S_IS_CAT and forumrow.FORUM_IMAGE %}
+					<span class="forum-image flex-shrink-0">{{ forumrow.FORUM_IMAGE|raw }}</span>
+				{% endif %}
+				{% if forumrow.S_IS_CAT %}
+					<a href="{{ forumrow.U_VIEWFORUM }}" class="truncate hover:underline rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+						{{ forumrow.FORUM_NAME }}
+					</a>
+				{% else %}
+					{{ lang('FORUM') }}
+				{% endif %}
+			</h2>
+
+			{# Column headings, aligned with the stat columns of each forum row #}
+			<div class="hidden md:flex items-center gap-6 flex-shrink-0 text-2xs font-extrabold uppercase tracking-wider text-white">
+				<div class="flex items-center gap-6 text-center">
+					<div class="w-14">{{ lang('TOPICS') }}</div>
+					<div class="w-14">{{ lang('POSTS') }}</div>
+				</div>
+				<div class="w-44 text-end">{{ lang('LAST_POST') }}</div>
+			</div>
+			{% EVENT forumlist_body_category_header_row_append %}
+		</div>
+
+		<div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+	{% endif %}
+	{% EVENT forumlist_body_category_header_after %}
+
+	{% if not forumrow.S_IS_CAT %}
+		{% EVENT forumlist_body_forum_row_before %}
+		{% if forumrow.S_IS_LINK %}
+			{# Redirect / external link forum #}
+			<div class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 p-4 sm:p-5 flex items-center justify-between gap-4 transition-colors duration-150">
+				{% EVENT forumlist_body_forum_row_prepend %}
+				<div class="flex items-start gap-3.5 flex-1 min-w-0">
+					<div class="w-11 h-11 rounded-lg flex items-center justify-center bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 flex-shrink-0" title="{{ lang('FORUM_LINK') }}">
+						{{ Icon('font', 'arrow-up-right-from-square', '', true, 'w-5 h-5') }}<span class="sr-only">{{ lang('FORUM_LINK') }}</span>
+					</div>
+					<div class="min-w-0">
+						{% if forumrow.FORUM_IMAGE %}
+							{% EVENT forumlist_body_forum_image_before %}
+							<span class="forum-image block mb-1.5">{% EVENT forumlist_body_forum_image_prepend %}{{ forumrow.FORUM_IMAGE|raw }}{% EVENT forumlist_body_forum_image_append %}</span>
+							{% EVENT forumlist_body_forum_image_after %}
+						{% endif %}
+						<h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug">
+							<a href="{{ forumrow.U_VIEWFORUM }}" class="forumtitle hover:text-brand-600 dark:hover:text-brand-400 transition-colors inline-flex items-center gap-1.5">
+								{{ forumrow.FORUM_NAME }}
+								{{ Icon('font', 'arrow-up-right-from-square', '', true, 'w-3.5 h-3.5 text-slate-500 dark:text-slate-400') }}
+							</a>
+						</h3>
+						{% if forumrow.FORUM_DESC %}
+							<p class="forum-desc text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">{{ forumrow.FORUM_DESC|raw }}</p>
+						{% endif %}
+						{% EVENT forumlist_body_forum_desc_after %}
+						{% if forumrow.MODERATORS %}
+							<p class="forum-mods text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+								<span class="text-2xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ forumrow.L_MODERATOR_STR ~ lang('COLON') }}</span>
+								{{ forumrow.MODERATORS|raw }}
+							</p>
+						{% endif %}
+					</div>
+				</div>
+				{% if forumrow.CLICKS is not empty %}
+					<div class="redirect text-sm font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 self-center">
+						{{ lang('REDIRECTS') ~ lang('COLON') }} <span class="font-mono font-black text-slate-700 dark:text-slate-300">{{ forumrow.CLICKS }}</span>
+					</div>
+				{% endif %}
+				{% EVENT forumlist_body_forum_row_append %}
+			</div>
+		{% else %}
+			{# Standard forum #}
+			<div class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4 transition-colors duration-150">
+				{% EVENT forumlist_body_forum_row_prepend %}
+				<div class="flex items-start gap-3.5 flex-1 min-w-0">
+					<a href="{{ forumrow.U_VIEWFORUM }}" id="forum-status-{{ forumrow.FORUM_ID }}" aria-labelledby="forum-status-{{ forumrow.FORUM_ID }} forum-title-{{ forumrow.FORUM_ID }}" title="{{ forumrow.FORUM_FOLDER_IMG_ALT }}" tabindex="-1"
+						class="row-item-link {% if forumrow.S_UNREAD_FORUM %}unread{% else %}read{% endif %} w-11 h-11 rounded-lg flex items-center justify-center relative flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {% if forumrow.S_UNREAD_FORUM %}bg-sky-100 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 font-bold{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500{% endif %}">
+						{% if forumrow.S_LOCKED_FORUM %}
+							{{ Icon('font', 'lock', '', true, 'w-5 h-5') }}
+						{% elseif forumrow.S_SUBFORUMS %}
+							{{ Icon('font', 'comments', '', true, 'w-5 h-5') }}
+						{% else %}
+							{{ Icon('font', 'comment', '', true, 'w-5 h-5') }}
+						{% endif %}
+
+						<span class="sr-only" data-folder-label>{{ forumrow.FORUM_FOLDER_IMG_ALT }}</span>
+
+						{% if forumrow.S_UNREAD_FORUM %}
+							<span class="absolute -top-1 -end-1 flex h-2.5 w-2.5" data-unread-dot>
+								<span class="c-status-dot relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500"></span>
+							</span>
+						{% endif %}
+					</a>
+
+					<div class="min-w-0 flex-1">
+						{% if forumrow.FORUM_IMAGE %}
+							{% EVENT forumlist_body_forum_image_before %}
+							<span class="forum-image block mb-1.5">{% EVENT forumlist_body_forum_image_prepend %}{{ forumrow.FORUM_IMAGE|raw }}{% EVENT forumlist_body_forum_image_append %}</span>
+							{% EVENT forumlist_body_forum_image_after %}
+						{% endif %}
+
+						<h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-snug flex items-center gap-2">
+							<a href="{{ forumrow.U_VIEWFORUM }}" id="forum-title-{{ forumrow.FORUM_ID }}" class="forumtitle hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ forumrow.FORUM_NAME }}</a>
+							{% if S_ENABLE_FEEDS and forumrow.S_FEED_ENABLED %}
+								{# Per-forum RSS feed icon. Disabled by default; uncomment to enable it on the board index. #}
+								{#
+								<a class="feed-icon-forum text-slate-300 hover:text-orange-500 dark:text-slate-600 dark:hover:text-orange-400 transition-colors"
+									href="{{ path('phpbb_feed_forum', { forum_id : forumrow.FORUM_ID }) }}" title="{{ lang('FEED') }} - {{ forumrow.FORUM_NAME }}">
+									{{ Icon('font', 'square-rss', '', true, 'fas w-4 h-4') }}<span class="sr-only">{{ lang('FEED') }} - {{ forumrow.FORUM_NAME }}</span>
+								</a>
+								#}
+							{% endif %}
+						</h3>
+
+						{% if forumrow.FORUM_DESC %}
+							<p class="forum-desc text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 pb-1 leading-relaxed">
+								{{ forumrow.FORUM_DESC|raw }}
+							</p>
+						{% endif %}
+						{% EVENT forumlist_body_forum_desc_after %}
+
+						{% if forumrow.MODERATORS %}
+							<p class="forum-mods text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+								<span class="text-2xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ forumrow.L_MODERATOR_STR ~ lang('COLON') }}</span>
+								{{ forumrow.MODERATORS|raw }}
+							</p>
+						{% endif %}
+
+						{% if forumrow.subforum and forumrow.S_LIST_SUBFORUMS %}
+							{% EVENT forumlist_body_subforums_before %}
+							<div class="forum-subs flex items-center gap-2 mt-1.5 [@media(pointer:coarse)]:mt-3.5 [@media(pointer:coarse)]:gap-y-7 flex-wrap">
+								<span class="text-2xs uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400">{{ forumrow.L_SUBFORUM_STR ~ lang('COLON') }}</span>
+								{% for subforum in forumrow.subforum %}
+									<span class="inline-flex items-center">
+									{% EVENT forumlist_body_subforum_link_prepend %}
+									<a href="{{ subforum.U_SUBFORUM }}" class="subforum c-hit {% if subforum.S_UNREAD %}unread{% else %}read{% endif %} text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline transition-colors inline-flex items-center gap-1 {% if subforum.S_UNREAD %}font-black{% endif %}"
+										title="{% if subforum.IS_LINK %}{{ lang('FORUM_LINK') }}{% elseif subforum.S_UNREAD %}{{ lang('UNREAD_POSTS') }}{% else %}{{ lang('NO_UNREAD_POSTS') }}{% endif %}">
+										{% if subforum.IS_LINK %}
+											{{ Icon('font', 'arrow-up-right-from-square', '', true, 'fas w-3 h-3 opacity-70') }}
+										{% else %}
+											{{ Icon('font', 'file', '', true, 'far w-3 h-3 opacity-70') }}
+										{% endif %}
+										{{ subforum.SUBFORUM_NAME }}
+									</a>{% if not loop.last %}<span class="text-slate-500 dark:text-slate-400">{{ lang('COMMA_SEPARATOR') }}</span>{% endif %}
+									{% EVENT forumlist_body_subforum_link_append %}
+									</span>
+								{% endfor %}
+							</div>
+							{% EVENT forumlist_body_subforums_after %}
+						{% endif %}
+
+						{# Topic and post counts as one line on phones; from md they are the stat columns #}
+						<p class="md:hidden text-xs text-slate-500 dark:text-slate-400 mt-1">
+							{{ lang('TOPICS') ~ lang('COLON') }} <span class="font-bold text-slate-700 dark:text-slate-200">{{ forumrow.TOPICS }}</span>
+							<span aria-hidden="true">&bull;</span>
+							{{ lang('POSTS') ~ lang('COLON') }} <span class="font-bold text-slate-700 dark:text-slate-200">{{ forumrow.POSTS }}</span>
+						</p>
+					</div>
+				</div>
+
+				{# On phones the strip only carries the last post (or the unapproved-topics note), so a forum without either gets no strip #}
+				{% set has_strip = forumrow.LAST_POST_TIME_RFC3339 or forumrow.U_UNAPPROVED_TOPICS %}
+				<div class="{% if has_strip %}flex{% else %}hidden md:flex{% endif %} items-center gap-6 md:justify-end border-t border-slate-100 dark:border-slate-800/40 pt-2.5 md:border-none md:pt-0 w-full md:w-auto">
+					<div class="hidden md:flex items-center gap-6 text-center">
+						<div class="topics w-14">
+							<div class="text-sm font-mono font-black text-slate-800 dark:text-slate-200">{{ forumrow.TOPICS }}</div>
+							<div class="sr-only">{{ lang('TOPICS') }}</div>
+						</div>
+						<div class="posts w-14">
+							<div class="text-sm font-mono font-black text-slate-800 dark:text-slate-200">{{ forumrow.POSTS }}</div>
+							<div class="sr-only">{{ lang('POSTS') }}</div>
+						</div>
+					</div>
+
+					<div class="lastpost min-w-0 w-full md:w-44 md:text-end text-xs text-slate-500 dark:text-slate-400 leading-tight">
+						{# The unapproved link is a moderator shortcut: an icon after the last poster from md up, never on phones (as in prosilver) #}
+						{% set unapproved_url = forumrow.U_UNAPPROVED_TOPICS ?: forumrow.U_UNAPPROVED_POSTS %}
+						{% set unapproved_title = forumrow.U_UNAPPROVED_TOPICS ? lang('TOPICS_UNAPPROVED') : lang('POSTS_UNAPPROVED_FORUM') %}
+						{% if forumrow.LAST_POST_TIME_RFC3339 %}
+							{% if forumrow.S_DISPLAY_SUBJECT %}
+								{% EVENT forumlist_body_last_post_title_prepend %}
+								<a href="{{ forumrow.U_LAST_POST }}" title="{{ forumrow.LAST_POST_SUBJECT }}" class="lastsubject c-hit font-semibold text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 block min-w-0 text-xs mb-1 [@media(pointer:coarse)]:mb-3.5">
+									{#- truncate on an inner span: on the link it would clip the c-hit area (DESIGN.md) -#}
+									<span class="block truncate">{{ forumrow.LAST_POST_SUBJECT_TRUNCATED }}</span>
+								</a>
+							{% endif %}
+							{#- From md the line is a flex row: only the name truncates, so the icon link (and its hit area and
+							    focus ring) stays outside the clipping box (DESIGN.md: no c-hit on a truncating element) -#}
+							<span class="inline md:flex md:min-w-0 md:items-center md:justify-end text-xs text-slate-600 dark:text-slate-300">
+								<span class="min-w-0 md:truncate md:-my-1.5 md:py-1.5">{{ lang('POST_BY_AUTHOR') }} {% EVENT forumlist_body_last_poster_username_prepend %}{{ forumrow.LAST_POSTER_FULL|raw }}{% EVENT forumlist_body_last_poster_username_append %}</span>
+								{# The subject already links to the last post; the icon is only needed without it #}
+								{% if not S_IS_BOT and not forumrow.S_DISPLAY_SUBJECT %}
+									<a href="{{ forumrow.U_LAST_POST }}" title="{{ lang('VIEW_LATEST_POST') }}" class="relative inline-flex shrink-0 items-center justify-center w-6 h-6 -my-1.5 md:ms-1 align-middle rounded after:absolute after:-inset-2.5 text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+										{{ Icon('font', 'arrow-up-right-from-square', '', true, 'fas w-3 h-3') }}<span class="sr-only">{{ lang('VIEW_LATEST_POST') }}</span>
+									</a>
+								{% endif %}
+								{% if unapproved_url %}
+									<a href="{{ unapproved_url }}" title="{{ unapproved_title }}" class="relative hidden md:inline-flex shrink-0 items-center justify-center w-6 h-6 -my-1.5 md:ms-1 align-middle rounded after:absolute after:-inset-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
+										{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_title }}</span>
+									</a>
+								{% endif %}
+							</span>
+							<span class="md:hidden" aria-hidden="true">&bull;</span>
+							<time datetime="{{ forumrow.LAST_POST_TIME_RFC3339 }}" class="inline md:block md:mt-0.5 text-xs text-slate-500 dark:text-slate-400 font-medium">{{ forumrow.LAST_POST_TIME }}</time>
+						{% else %}
+							<span class="text-slate-500 dark:text-slate-400 italic text-xs">
+								{% if forumrow.U_UNAPPROVED_TOPICS %}
+									{{ lang('TOPIC_UNAPPROVED_FORUM', forumrow.TOPICS) }}
+									<a href="{{ unapproved_url }}" title="{{ unapproved_title }}" class="relative hidden md:inline-flex shrink-0 items-center justify-center w-6 h-6 -my-1.5 md:ms-1 align-middle rounded after:absolute after:-inset-2.5 text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors">
+										{{ Icon('font', 'circle-question', '', true, 'fas w-3.5 h-3.5') }}<span class="sr-only">{{ unapproved_title }}</span>
+									</a>
+								{% else %}
+									{{ lang('NO_POSTS') }}
+								{% endif %}
+							</span>
+						{% endif %}
+					</div>
+				</div>
+				{% EVENT forumlist_body_forum_row_append %}
+			</div>
+		{% endif %}
+		{% EVENT forumlist_body_forum_row_after %}
+	{% endif %}
+
+	{% if forumrow.S_LAST_ROW %}
+		</div>
+		</div>
+		{% EVENT forumlist_body_last_row_after %}
+	{% endif %}
+
+{% else %}
+	<div class="text-center py-12 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800">
+		{{ Icon('font', 'ban', '', true, 'w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3') }}
+		<p class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">{{ lang('NO_FORUMS') }}</p>
+	</div>
+{% endfor %}

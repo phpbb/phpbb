@@ -1,0 +1,37 @@
+{% extends "base.html.twig" %}
+
+{# Warn a user (not tied to a post) #}
+{% block content %}
+	{% include 'mcp_header.html' %}
+
+	<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="space-y-6 [&>section+section]:pt-6 [&>section+section]:border-t [&>section+section]:border-slate-200 dark:[&>section+section]:border-slate-800">
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('WARN_USER') }}</h2>
+
+		{% include 'mcp_user_header.html' with {'summary_page': 'warn_user'} %}
+
+		{% EVENT mcp_warn_user_add_warning_field_before %}
+
+		<section class="space-y-3">
+			<div class="space-y-1">
+				<h3 class="text-sm font-black text-slate-800 dark:text-white"><label for="warning">{{ lang('ADD_WARNING') }}</label></h3>
+				<p class="text-xs text-slate-600 dark:text-slate-400">{{ lang('ADD_WARNING_EXPLAIN') }}</p>
+			</div>
+			<textarea name="warning" id="warning" rows="3" class="inputbox c-input h-auto py-2 w-full"></textarea>
+			{% if S_CAN_NOTIFY %}
+				<label class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+					<input type="checkbox" name="notify_user" class="c-check" checked />
+					{{ lang('NOTIFY_USER_WARN') }}
+				</label>
+			{% endif %}
+		</section>
+
+		{% EVENT mcp_warn_user_add_warning_field_after %}
+
+		<div class="flex justify-end pt-5 border-t border-slate-200 dark:border-slate-800">
+			<button type="submit" name="action[add_warning]" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
+			{{ S_FORM_TOKEN }}
+		</div>
+	</form>
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

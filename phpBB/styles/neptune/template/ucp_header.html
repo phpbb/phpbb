@@ -1,0 +1,148 @@
+{# "Settings sidebar": one navigation column, the modules are groups and the selected module
+   lists its sub-pages. Core only sends t_block2 for the selected module, so the other groups
+   are plain links. #}
+{% set ucp_module_icons = {
+	'UCP_MAIN': 'house',
+	'UCP_PROFILE': 'user',
+	'UCP_PREFS': 'sliders',
+	'UCP_PM': 'envelope',
+	'UCP_USERGROUPS': 'users',
+	'UCP_ZEBRA': 'user-group',
+} %}
+{% set ucp_sel_module = (loops.t_block1 ?? [])|filter(t => t.S_SELECTED)|first %}
+{% set ucp_sel_page = (loops.t_block2 ?? [])|filter(t => t.S_SELECTED)|first %}
+{% set ucp_sel_folder = (loops.folder ?? [])|filter(f => f.S_CUR_FOLDER)|first %}
+{% set ucp_page_title = ucp_sel_page ? ucp_sel_page.L_TITLE : (ucp_sel_folder ? ucp_sel_folder.FOLDER_NAME : PAGE_TITLE) %}
+
+{% set sub_link = 'flex items-center justify-between gap-2 ps-11 pe-3 py-1.5 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors' %}
+{% set sub_active = 'bg-brand-600 text-white font-semibold shadow-sm' %}
+{% set sub_idle = 'font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white' %}
+{% set side_heading = 'px-3 pb-2 text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400' %}
+
+{% macro sub_item(url, title, selected, sub_link, sub_active, sub_idle, badge) %}
+	<li{% if selected %} id="active-subsection" class="active-subsection"{% endif %}>
+		<a href="{{ url }}"{% if selected %} aria-current="page"{% endif %} class="{{ sub_link }} {{ selected ? sub_active : sub_idle }}">
+			<span class="truncate">{{ title }}</span>
+			{% if badge %}
+				<span class="px-1.5 py-0.5 text-2xs font-bold rounded-full {{ selected ? 'bg-white text-brand-700' : 'bg-brand-600 text-white' }}">{{ badge }}</span>
+			{% endif %}
+		</a>
+	</li>
+{% endmacro %}
+{% from _self import sub_item %}
+
+{% if S_COMPOSE_PM %}
+<form id="postform" method="post" action="{{ S_POST_ACTION }}"{{ S_FORM_ENCTYPE }}>
+{% endif %}
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-6">
+	<div id="cp-menu" class="cp-menu md:col-start-1 md:row-start-1 space-y-3">
+		<h1 class="md:px-3 text-lg font-bold text-slate-800 dark:text-white">{{ lang('UCP') }}</h1>
+
+		<details id="cp-nav" open class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 md:border-0 md:bg-transparent md:dark:bg-transparent">
+			<summary class="md:hidden flex items-center gap-3 px-4 py-3 text-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+				{{ Icon('font', ucp_module_icons[ucp_sel_module.LANGNAME ?? '']|default('puzzle-piece'), '', true, 'w-4 h-4 flex-shrink-0 text-brand-600 dark:text-brand-400') }}
+				<span class="flex-1 min-w-0 truncate">
+					{% if ucp_sel_module %}<span class="text-slate-500 dark:text-slate-400">{{ ucp_sel_module.L_TITLE }}</span> <span aria-hidden="true" class="text-slate-400 dark:text-slate-500">/</span> {% endif %}<strong class="font-semibold text-slate-800 dark:text-white">{{ ucp_page_title }}</strong>
+				</span>
+				{{ Icon('font', 'chevron-down', '', true, 'w-3 h-3 flex-shrink-0 text-slate-400 transition-transform motion-reduce:transition-none group-open:rotate-180') }}
+			</summary>
+
+			<nav id="navigation" class="navigation p-2 md:p-0 border-t border-slate-200 dark:border-slate-800 md:border-0" aria-label="{{ lang('UCP') }}">
+				<ul class="space-y-0.5">
+					{% for t_block1 in loops.t_block1 %}
+						<li class="tab{% if t_block1.S_SELECTED %} activetab{% endif %}">
+							<a href="{{ t_block1.U_TITLE }}" class="flex items-center gap-3 px-3 py-2 [@media(pointer:coarse)]:py-3 text-sm rounded-lg transition-colors {% if t_block1.S_SELECTED %}font-bold text-slate-900 dark:text-white{% else %}font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white{% endif %}">
+								{{ Icon('font', ucp_module_icons[t_block1.LANGNAME]|default('puzzle-piece'), '', true, 'w-5 h-4 flex-shrink-0 ' ~ (t_block1.S_SELECTED ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500')) }}
+								<span class="flex-1 min-w-0 truncate">{{ t_block1.L_TITLE }}</span>
+								{{ Icon('font', t_block1.S_SELECTED ? 'chevron-down' : 'chevron-' ~ S_CONTENT_FLOW_END, '', true, 'w-2.5 h-2.5 flex-shrink-0 text-slate-400') }}
+							</a>
+
+							{% if t_block1.S_SELECTED %}
+								<ul class="mt-0.5 mb-2 space-y-0.5">
+									{% if S_PRIVMSGS %}
+										{# Prosilver order: every sub-page but the last, then the folders, then the last sub-page #}
+										{% for t_block2 in loops.t_block2 %}
+											{% if not t_block2.S_LAST_ROW %}{{ sub_item(t_block2.U_TITLE, t_block2.L_TITLE, t_block2.S_SELECTED, sub_link, sub_active, sub_idle) }}{% endif %}
+										{% endfor %}
+										{% if loops.folder %}
+											<li class="ms-11 me-3 !my-2 border-t border-slate-200 dark:border-slate-800" role="presentation" aria-hidden="true"></li>
+											{% for folder in loops.folder %}
+												{{ sub_item(folder.U_FOLDER, folder.FOLDER_NAME, folder.S_CUR_FOLDER and not ucp_sel_page, sub_link, sub_active, sub_idle, folder.UNREAD_MESSAGES > 0 ? folder.UNREAD_MESSAGES : '') }}
+											{% endfor %}
+										{% endif %}
+										<li class="ms-11 me-3 !my-2 border-t border-slate-200 dark:border-slate-800" role="presentation" aria-hidden="true"></li>
+										{% for t_block2 in loops.t_block2 %}
+											{% if t_block2.S_LAST_ROW %}{{ sub_item(t_block2.U_TITLE, t_block2.L_TITLE, t_block2.S_SELECTED, sub_link, sub_active, sub_idle) }}{% endif %}
+										{% endfor %}
+									{% else %}
+										{% for t_block2 in loops.t_block2 %}
+											{{ sub_item(t_block2.U_TITLE, t_block2.L_TITLE, t_block2.S_SELECTED, sub_link, sub_active, sub_idle) }}
+										{% endfor %}
+									{% endif %}
+								</ul>
+
+								{% if S_PRIVMSGS and FOLDER_STATUS and FOLDER_PERCENT is defined %}
+									<div class="ps-11 pe-3 pb-3 space-y-1.5">
+										<p class="text-xs text-slate-500 dark:text-slate-400">{{ FOLDER_STATUS }}</p>
+										<div class="c-meter w-full h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+											<div class="c-meter-fill h-1.5 rounded-full bg-brand-600" style="width: {{ FOLDER_PERCENT }}%"></div>
+										</div>
+									</div>
+								{% endif %}
+							{% endif %}
+						</li>
+					{% endfor %}
+				</ul>
+			</nav>
+		</details>
+	</div>
+
+	{% if loops.friends_online or loops.friends_offline or S_SHOW_COLOUR_LEGEND %}
+		<div class="order-last md:order-none md:col-start-1 md:row-start-2 space-y-5">
+			{% if loops.friends_online or loops.friends_offline %}
+				<div class="cp-mini md:pt-5 md:border-t border-slate-200 dark:border-slate-800">
+					<h2 class="{{ side_heading }}">{{ lang('FRIENDS') }}</h2>
+					<ul class="px-3 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+						{% for friends_online in loops.friends_online %}
+							<li class="friend-online flex items-center gap-2" title="{{ lang('FRIENDS_ONLINE') }}">
+								<span class="c-status-dot w-2 h-2 flex-shrink-0 rounded-full bg-emerald-700 dark:bg-emerald-500" aria-hidden="true"></span>
+								<span class="min-w-0 truncate">{% EVENT ucp_header_friends_online_username_full_prepend %}{{ friends_online.USERNAME_FULL }}{% EVENT ucp_header_friends_online_username_full_append %}</span>
+								<span class="sr-only">({{ lang('FRIENDS_ONLINE') }})</span>
+								{% if S_SHOW_PM_BOX %}
+									<input type="submit" name="add_to[{{ friends_online.USER_ID }}]" value="{{ lang('ADD') }}" class="ms-auto c-button-secondary c-button-sm">
+								{% endif %}
+							</li>
+						{% endfor %}
+						{% for friends_offline in loops.friends_offline %}
+							<li class="friend-offline flex items-center gap-2" title="{{ lang('FRIENDS_OFFLINE') }}">
+								<span class="w-2 h-2 flex-shrink-0 rounded-full bg-slate-500 dark:bg-slate-400" aria-hidden="true"></span>
+								<span class="min-w-0 truncate">{% EVENT ucp_header_friends_offline_username_full_prepend %}{{ friends_offline.USERNAME_FULL }}{% EVENT ucp_header_friends_offline_username_full_append %}</span>
+								<span class="sr-only">({{ lang('FRIENDS_OFFLINE') }})</span>
+								{% if S_SHOW_PM_BOX %}
+									<input type="submit" name="add_to[{{ friends_offline.USER_ID }}]" value="{{ lang('ADD') }}" class="ms-auto c-button-secondary c-button-sm">
+								{% endif %}
+							</li>
+						{% endfor %}
+					</ul>
+				</div>
+			{% endif %}
+
+			{% if S_SHOW_COLOUR_LEGEND %}
+				<div class="cp-mini md:pt-5 md:border-t border-slate-200 dark:border-slate-800">
+					<h2 class="{{ side_heading }}">{{ lang('MESSAGE_COLOURS') }}</h2>
+					{#- The same tags the folder rows show (ucp_pm_tag.html); core's IMG is prosilver's
+					    colour swatch and is not used -#}
+					<ul class="px-3 flex flex-wrap md:flex-col md:items-start gap-1.5">
+						{% for pm_colour_info in loops.pm_colour_info %}
+							<li class="pm-legend [&>.pm-tag]:whitespace-normal">{% include 'ucp_pm_tag.html' with {pm_class: pm_colour_info.CLASS, pm_label: pm_colour_info.LANG} %}</li>
+						{% endfor %}
+					</ul>
+				</div>
+			{% endif %}
+		</div>
+	{% endif %}
+
+	{% EVENT ucp_header_content_before %}
+
+	<div id="cp-main" class="cp-main ucp-main md:col-start-2 md:row-start-1 md:row-span-2 self-start min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">

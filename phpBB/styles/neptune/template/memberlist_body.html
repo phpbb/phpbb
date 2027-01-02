@@ -1,0 +1,348 @@
+{% extends "base.html.twig" %}
+
+{% set simple_page = S_IN_SEARCH_POPUP %}
+
+{% block header %}
+	{% if not S_IN_SEARCH_POPUP %}
+		{{ parent() }}
+	{% endif %}
+{% endblock %}
+
+{% block content %}
+	<div class="space-y-6">
+		{% if S_IN_SEARCH_POPUP %}
+		<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm">
+			{% include 'memberlist_search.html' ignore missing %}
+		</div>
+		<form method="post" id="results" action="{{ S_MODE_ACTION }}" data-form-name="{{ S_FORM_NAME }}" data-field-name="{{ S_FIELD_NAME }}" class="space-y-4">
+			{% else %}
+			<div class="panel bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm" id="memberlist_search"{% if not S_SEARCH_USER %} style="display: none;"{% endif %}>
+				{% include 'memberlist_search.html' ignore missing %}
+			</div>
+			<form method="post" action="{{ S_MODE_ACTION }}" class="space-y-4">
+				{% endif %}
+
+				{% EVENT memberlist_body_page_header_after %}
+
+				{% if S_SHOW_GROUP %}
+					<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+						<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+							<div class="space-y-2">
+								{% EVENT memberlist_body_group_name_before %}
+								<h1 class="group-title group-coloured break-words text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white" {% if GROUP_COLOR %}style="color: #{{ GROUP_COLOR }};"{% endif %}>
+									{{ GROUP_NAME }}
+								</h1>
+								{% EVENT memberlist_body_group_name_after %}
+
+								<div class="group-description text-sm text-slate-600 dark:text-slate-300 flex items-center gap-2 flex-wrap">
+									<span>{{ GROUP_DESC }}</span>
+									{% if GROUP_TYPE %}
+										<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+						{{ GROUP_TYPE }}
+					</span>
+									{% endif %}
+								</div>
+							</div>
+
+							{% if U_MANAGE %}
+								<div>
+									<a href="{{ U_MANAGE }}" class="c-button-secondary c-button-sm">
+										{{ Icon('font', 'gear', '', true, 'w-3.5 h-3.5') }}
+										<span>{{ lang('MANAGE_GROUP') }}</span>
+									</a>
+								</div>
+							{% endif %}
+						</div>
+
+						{% EVENT memberlist_body_group_desc_after %}
+
+						<div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
+							{% include 'avatar.html' with {'avatar_data': AVATAR, 'avatar_alt_empty': true} only %}
+							{% EVENT memberlist_body_group_rank_before %}
+							{% if RANK_IMG %}
+								<span class="rank-img">{{ RANK_IMG }}</span>
+							{% endif %}
+							{% if GROUP_RANK %}
+								<span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+					{% if not RANK_IMG %}{{ lang('GROUP_RANK') ~ lang('COLON') }} {% endif %}
+									{{ GROUP_RANK }}
+				</span>
+							{% endif %}
+							{% EVENT memberlist_body_group_rank_after %}
+						</div>
+					</div>
+				{% else %}
+					{% EVENT memberlist_body_page_title_before %}
+					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+						<div>
+							<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-800 dark:text-white">
+								{{ PAGE_TITLE }}
+								{% if SEARCH_WORDS %}
+									<span class="text-sm font-semibold text-slate-500 dark:text-slate-400">
+						{{ lang('COLON') }} <a href="{{ U_SEARCH_WORDS }}" class="text-brand-600 dark:text-brand-400 hover:underline">{{ SEARCH_WORDS }}</a>
+					</span>
+								{% endif %}
+							</h1>
+						</div>
+
+						<div class="flex items-center gap-3">
+							{% if U_FIND_MEMBER and not S_SEARCH_USER %}
+								<a href="{{ U_FIND_MEMBER }}" id="member_search" class="c-button-secondary c-button-sm">
+									{{ Icon('font', 'search', '', true, 'w-3.5 h-3.5 text-brand-500') }}
+									<span>{{ lang('FIND_USERNAME') }}</span>
+								</a>
+							{% elseif S_SEARCH_USER and U_HIDE_FIND_MEMBER and not S_IN_SEARCH_POPUP %}
+								<a href="{{ U_HIDE_FIND_MEMBER }}" id="member_search" class="c-button-secondary c-button-sm">
+									<span>{{ lang('HIDE_MEMBER_SEARCH') }}</span>
+								</a>
+							{% endif %}
+						</div>
+					</div>
+
+					{#- Always stacked: side by side, the letter strip and a one-line pager don't both fit, so one
+					    of them wrapped. -#}
+					<div class="action-bar bar-top flex flex-col justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
+						<div class="member-search flex items-center gap-1 flex-wrap text-xs">
+							{#- On touch every letter becomes a 44px box and the row wraps; on a mouse the compact strip stays. -#}
+							<span class="font-bold text-slate-500 dark:text-slate-400 me-1 uppercase text-2xs tracking-wider">{{ lang('USERNAME_BEGINS_WITH') ~ lang('COLON') }}</span>
+							{% for first_char in loops.first_char %}
+								{#- The current letter takes the Filled Selection fill (core sets S_SELECTED from first_char) -#}
+								<a href="{{ first_char.U_SORT }}"{% if first_char.S_SELECTED %} aria-current="page"{% endif %} class="px-1.5 py-0.5 min-w-6 min-h-6 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:h-11 inline-flex items-center justify-center font-bold rounded transition-colors {% if first_char.S_SELECTED %}bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900{% else %}text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-800{% endif %}">
+									{{ first_char.DESC }}
+								</a>
+							{% endfor %}
+						</div>
+
+						<div class="pagination flex shrink-0 items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 self-end">
+							<span class="whitespace-nowrap">{{ TOTAL_USERS }}</span>
+							{% if loops.pagination %}
+								{% include 'pagination.html' %}
+							{% else %}
+								<span aria-hidden="true">&bull;</span> <span>{{ PAGE_NUMBER }}</span>
+							{% endif %}
+						</div>
+					</div>
+				{% endif %}
+
+				{% if S_LEADERS_SET or not S_SHOW_GROUP or not loops.memberrow %}
+				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+					<div class="inner overflow-x-auto">
+						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
+						<table aria-label="{% if S_SHOW_GROUP and loops.memberrow %}{{ lang('GROUP_LEADER') }}{% else %}{{ lang('MEMBERLIST') }}{% endif %}" data-sort-default="c a" class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80" id="memberlist">
+							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-2xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+							<tr>
+								<th scope="col" class="name px-4 py-3">
+									<span class="rank-img me-2"><a href="{{ U_SORT_RANK }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('RANK') }}</a></span>
+									<a href="{{ U_SORT_USERNAME }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">
+										{% if S_SHOW_GROUP and loops.memberrow %}{{ lang('GROUP_LEADER') }}{% else %}{{ lang('USERNAME') }}{% endif %}
+									</a>
+								</th>
+								<th scope="col" class="posts px-4 py-3 text-center sm:text-start"><a href="{{ U_SORT_POSTS }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('POSTS') }}</a></th>
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">
+									{% if not loops.custom_fields %}<span class="sr-only">{{ lang('INFORMATION') }}</span>{% endif %}
+									{% for custom_fields in loops.custom_fields %}
+										{% if not custom_fields.S_FIRST_ROW %}{{ lang('COMMA_SEPARATOR') }} {% endif %}
+										{{ custom_fields.PROFILE_FIELD_NAME }}
+									{% endfor %}
+								</th>
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
+								{% EVENT memberlist_body_memberlist_after %}
+							</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+							{% endif %}
+
+							{% for memberrow in loops.memberrow %}
+							{#- Group view: members after the leaders get their own table. The leaders table is only open
+							    when the group has leaders (S_LEADERS_SET). As in prosilver: without leaders this is the
+							    only table and gets the sortable header; after leaders it gets a plain one. -#}
+							{% if S_SHOW_GROUP and not memberrow.S_GROUP_LEADER and not member_header_rendered %}
+							{% if S_LEADERS_SET %}
+							</tbody>
+						</table>
+					</div>
+				</div>
+				{% endif %}
+
+				<div class="forumbg forumbg-table bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+					<div class="inner overflow-x-auto">
+						{#- data-sort-default: memberlist.php's default sort (sk=c joined, sd=a), so theme.js can mark the current column when the URL has no sk/sd -#}
+						<table aria-label="{{ lang('GROUP_MEMBERS') }}" data-sort-default="c a" class="table1 memberlist w-full text-start text-xs text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800/80"{% if not S_LEADERS_SET %} id="memberlist"{% endif %}>
+							<thead class="bg-slate-50/90 dark:bg-slate-800/70 text-2xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+							<tr>
+							{% if not S_LEADERS_SET %}
+								<th scope="col" class="name px-4 py-3">
+									<span class="rank-img me-2"><a href="{{ U_SORT_RANK }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('RANK') }}</a></span>
+									<a href="{{ U_SORT_USERNAME }}" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('GROUP_MEMBERS') }}</a>
+								</th>
+								<th scope="col" class="posts px-4 py-3 text-center sm:text-start"><a href="{{ U_SORT_POSTS }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('POSTS') }}</a></th>
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% if not loops.custom_fields %}<span class="sr-only">{{ lang('INFORMATION') }}</span>{% endif %}{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell"><a href="{{ U_SORT_JOINED }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('JOINED') }}</a></th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell"><a href="{{ U_SORT_ACTIVE }}#memberlist" class="c-hit hover:text-brand-600 dark:hover:text-brand-400">{{ lang('LAST_ACTIVE') }}</a></th>{% endif %}
+								{% EVENT memberlist_body_leaders_set_after %}
+							{% else %}
+								<th scope="col" class="name px-4 py-3">{{ lang('GROUP_MEMBERS') }}</th>
+								<th scope="col" class="posts px-4 py-3 text-center sm:text-start">{{ lang('POSTS') }}</th>
+								<th scope="col" class="info px-4 py-3 hidden md:table-cell">{% if not loops.custom_fields %}<span class="sr-only">{{ lang('INFORMATION') }}</span>{% endif %}{% for field in loops.custom_fields %}{% if not loop.first %}{{ lang('COMMA_SEPARATOR') }} {% endif %}{{ field.PROFILE_FIELD_NAME }}{% endfor %}</th>
+								<th scope="col" class="joined px-4 py-3 hidden sm:table-cell">{{ lang('JOINED') }}</th>
+								{% if U_SORT_ACTIVE %}<th scope="col" class="active px-4 py-3 hidden lg:table-cell">{{ lang('LAST_ACTIVE') }}</th>{% endif %}
+								{% EVENT memberlist_body_show_group_after %}
+							{% endif %}
+							</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+							{% set member_header_rendered = true %}
+							{% endif %}
+
+							{#- Inactive members: a faint row tint, italics and the "(Inactive)" note. No opacity:
+							    opacity-60 took the row's text to about 2.9:1. -#}
+							<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors {% if memberrow.S_INACTIVE %}italic bg-slate-50 dark:bg-slate-800/30{% endif %}">
+								<td class="px-4 py-3.5">
+									<div class="flex items-center gap-3">
+										{% if S_IN_SEARCH_POPUP and not S_SELECT_SINGLE %}
+											<input type="checkbox" name="user" value="{{ memberrow.USERNAME }}" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ memberrow.USERNAME }}" class="c-check" />
+										{% endif %}
+
+										<span class="rank-img shrink-0">
+					{% EVENT memberlist_body_rank_prepend %}
+											{% if memberrow.RANK_IMG %}
+												{{ memberrow.RANK_IMG }}
+											{% elseif memberrow.RANK_TITLE %}
+												<span class="px-2 py-0.5 text-2xs font-bold uppercase tracking-wider rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+							{{ memberrow.RANK_TITLE }}
+						</span>
+											{% endif %}
+											{% EVENT memberlist_body_rank_append %}
+				</span>
+
+										<div class="min-w-0">
+											{% EVENT memberlist_body_username_prepend %}
+											<div id="member-name-{{ memberrow.S_ROW_COUNT }}" class="c-username-title font-bold text-slate-800 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400">
+												{{ memberrow.USERNAME_FULL }}
+												{% if memberrow.S_INACTIVE %}
+													<span class="text-xs text-red-600 dark:text-red-400 font-normal">({{ lang('INACTIVE') }})</span>
+												{% endif %}
+											</div>
+											{% EVENT memberlist_body_username_append %}
+
+											{% if S_IN_SEARCH_POPUP %}
+												<div class="mt-1 [@media(pointer:coarse)]:mt-3.5 text-xs">
+													<button type="button" id="member-select-{{ memberrow.S_ROW_COUNT }}" aria-labelledby="member-select-{{ memberrow.S_ROW_COUNT }} member-name-{{ memberrow.S_ROW_COUNT }}" data-insert-user="{{ memberrow.USERNAME }}" class="c-hit font-bold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ lang('SELECT') }}</button>
+												</div>
+											{% endif %}
+										</div>
+									</div>
+								</td>
+
+								<td class="posts px-4 py-3.5 text-center sm:text-start font-semibold">
+									{% if memberrow.POSTS and S_DISPLAY_SEARCH %}
+										<a href="{{ memberrow.U_SEARCH_USER }}" title="{{ lang('SEARCH_USER_POSTS') }}" class="c-hit text-brand-600 dark:text-brand-400 hover:underline font-bold">
+											{{ memberrow.POSTS }}
+										</a>
+									{% else %}
+										<span class="text-slate-600 dark:text-slate-400">{{ memberrow.POSTS|default(0) }}</span>
+									{% endif %}
+								</td>
+
+								<td class="info px-4 py-3.5 hidden md:table-cell text-xs text-slate-500 dark:text-slate-400">
+									{% for field in memberrow.custom_fields %}
+										<div>
+											{% if field.S_PROFILE_CONTACT %}
+												<a href="{{ field.PROFILE_FIELD_CONTACT }}" class="c-hit-fine text-brand-600 dark:text-brand-400 hover:underline">
+													{{ field.PROFILE_FIELD_VALUE }}
+												</a>
+											{% else %}
+												{{ field.PROFILE_FIELD_VALUE }}
+											{% endif %}
+										</div>
+									{% else %}
+										<span class="text-slate-500 dark:text-slate-400">&mdash;</span>
+									{% endfor %}
+								</td>
+
+								<td class="joined px-4 py-3.5 hidden sm:table-cell text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+									{{ memberrow.JOINED }}
+								</td>
+
+								{% if S_VIEWONLINE %}
+									<td class="active px-4 py-3.5 hidden lg:table-cell text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+										{{ memberrow.LAST_ACTIVE }}
+									</td>
+								{% endif %}
+
+								{% EVENT memberlist_body_memberrow_after %}
+							</tr>
+							{% else %}
+								<tr>
+									<td colspan="{% if S_VIEWONLINE %}5{% else %}4{% endif %}" class="px-6 py-10 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+										{{ lang('NO_MEMBERS') }}
+									</td>
+								</tr>
+							{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				{% if S_IN_SEARCH_POPUP and not S_SELECT_SINGLE %}
+					<fieldset class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800">
+						<input type="submit" name="submit" value="{{ lang('SELECT_MARKED') }}" class="button1 button c-button-primary c-button-sm" />
+						<div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+							<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+							<span aria-hidden="true">&bull;</span>
+							<button type="button" data-marklist="results" data-marklist-name="user" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+						</div>
+					</fieldset>
+				{% endif %}
+
+				{% if S_IN_SEARCH_POPUP %}
+			</form>
+			<form method="post" id="sort-results" action="{{ S_MODE_ACTION }}">
+				{% endif %}
+
+				{% if S_IN_SEARCH_POPUP and not S_SEARCH_USER %}
+					<fieldset class="display-options flex flex-wrap items-center justify-end gap-x-3 gap-y-2 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+						<label for="sort_sk" class="text-slate-600 dark:text-slate-400 font-medium">
+							{{ lang('SELECT_SORT_METHOD') ~ lang('COLON') }}
+							<select name="sk" id="sort_sk" class="c-select ms-1">
+								{{ S_MODE_SELECT }}
+							</select>
+						</label>
+						<label for="sort_sd" class="text-slate-600 dark:text-slate-400 font-medium">
+							{{ lang('ORDER') }}
+							<select name="sd" id="sort_sd" class="c-select ms-1">
+								{{ S_ORDER_SELECT }}
+							</select>
+						</label>
+						<input type="submit" name="sort" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary c-button-sm" />
+					</fieldset>
+				{% endif %}
+
+			</form>
+
+			<div class="action-bar bar-bottom flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-slate-50/90 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-800">
+				<div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+					{{ TOTAL_USERS }}
+				</div>
+				<div class="pagination flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+					{% if loops.pagination %}
+						{% include 'pagination.html' with {pagination_landmark: false} %}
+					{% else %}
+						<span aria-hidden="true">&bull;</span> <span>{{ PAGE_NUMBER }}</span>
+					{% endif %}
+				</div>
+			</div>
+
+			{% EVENT memberlist_body_page_footer_before %}
+	</div>
+{% endblock %}
+
+{% block footer %}
+	{% if not S_IN_SEARCH_POPUP %}
+		{{ parent() }}
+	{% else %}
+		{# No footer in the popup, but "Mark all" (marklist) needs theme.js #}
+		{% include 'simple_footer.html' %}
+	{% endif %}
+{% endblock %}

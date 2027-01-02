@@ -1,0 +1,21 @@
+{% extends "base.html.twig" %}
+
+{# Whois lookup for a poster IP, reached from the IP links on mcp_post.html #}
+{% block content %}
+	{% include 'mcp_header.html' %}
+
+	<div class="space-y-6">
+		<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
+			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('WHOIS') }}</h2>
+			<p class="text-xs">
+				<a href="{{ U_RETURN_POST }}" accesskey="r" class="c-hit inline-flex items-center gap-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+					{{ Icon('font', 'arrow-' ~ S_CONTENT_FLOW_BEGIN, '', true, 'w-3 h-3') }}{{ L_RETURN_POST }}
+				</a>
+			</p>
+		</div>
+
+		<pre class="overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-800/40 p-4 text-xs leading-relaxed font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">{{ WHOIS }}</pre>
+	</div>
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

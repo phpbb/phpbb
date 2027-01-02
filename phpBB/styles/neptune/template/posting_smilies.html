@@ -1,0 +1,49 @@
+{% extends "base.html.twig" %}
+
+{% set simple_page = true %}
+
+{#
+	"More smilies" (posting.php?mode=smilies), in the posting page's smilies dialog or, without
+	JavaScript or with a modifier key, in a tab opened from it. Either way the smilies go into the
+	posting page's textarea through its own insert_text() (theme.js).
+#}
+
+{% block header %}{% endblock %}
+
+{% block content %}
+	<div class="space-y-4">
+		<h1 class="sr-only">{{ lang('SMILIES') }}</h1>
+
+		<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm">
+			<div class="flex flex-wrap gap-1" data-smilies>
+				{% for smiley in loops.smiley %}
+					<button type="button" data-smiley="{{ smiley.SMILEY_CODE }}" title="{{ smiley.SMILEY_DESC }}" class="cursor-pointer inline-flex items-center justify-center min-w-11 min-h-11 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors">
+						<img src="{{ smiley.SMILEY_IMG }}" loading="lazy" width="{{ smiley.SMILEY_WIDTH }}" height="{{ smiley.SMILEY_HEIGHT }}" alt="{{ smiley.SMILEY_DESC }}" />
+					</button>
+				{% endfor %}
+			</div>
+		</div>
+
+		{# Pagination and, for the tab case only, a close button (the dialog has its own). The
+		   row is rendered only when it has something to show; [hidden] sits on a plain wrapper
+		   because c-button-secondary's and flex's display would override it. #}
+		<div data-smilies-footer{% if not loops.pagination %} hidden{% endif %}>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				{% if loops.pagination %}
+					<div class="pagination">
+						{% include 'pagination.html' %}
+					</div>
+				{% endif %}
+				<div data-smilies-close-wrap hidden class="ms-auto">
+					<button type="button" data-smilies-close class="c-button-secondary">{{ lang('CLOSE_WINDOW') }}</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+{% endblock %}
+
+{% block footer %}
+	{# No site footer inside the dialog; theme.js still drives the pagination's page jump. #}
+	{% include 'simple_footer.html' %}
+{% endblock %}

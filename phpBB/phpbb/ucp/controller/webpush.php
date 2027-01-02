@@ -13,6 +13,7 @@
 
 namespace phpbb\ucp\controller;
 
+use phpbb\cache\driver\driver_interface as cache_interface;
 use phpbb\config\config;
 use phpbb\controller\helper as controller_helper;
 use phpbb\db\driver\driver_interface;
@@ -45,6 +46,9 @@ class webpush
 
 	/** @var int Maximum number of surplus subscriptions removed per query */
 	private const SUBSCRIPTION_PRUNE_BATCH_SIZE = 100;
+
+	/** @var int Seconds a user has to wait between two test notifications */
+	public const TEST_INTERVAL = 15;
 
 	/** @var config */
 	protected $config;
@@ -88,6 +92,9 @@ class webpush
 	/** @var string */
 	protected $push_subscriptions_table;
 
+	/** @var cache_interface|null */
+	protected $cache;
+
 	/**
 	 * Constructor for webpush controller
 	 *
@@ -105,9 +112,11 @@ class webpush
 	 * @param Environment $template
 	 * @param string $notification_webpush_table
 	 * @param string $push_subscriptions_table
+	 * @param cache_interface|null $cache Used to rate-limit test notifications
 	 */
 	public function __construct(config $config, controller_helper $controller_helper, driver_interface $db, dispatcher_interface $dispatcher, form_helper $form_helper, language $language, manager $notification_manager,
-								path_helper $path_helper, request_interface $request, user_loader $user_loader, user $user, Environment $template, string $notification_webpush_table, string $push_subscriptions_table)
+								path_helper $path_helper, request_interface $request, user_loader $user_loader, user $user, Environment $template, string $notification_webpush_table, string $push_subscriptions_table,
+								cache_interface|null $cache = null)
 	{
 		$this->config = $config;
 		$this->controller_helper = $controller_helper;
@@ -123,6 +132,7 @@ class webpush
 		$this->template = $template;
 		$this->notification_webpush_table = $notification_webpush_table;
 		$this->push_subscriptions_table = $push_subscriptions_table;
+		$this->cache = $cache;
 	}
 
 	/**
@@ -573,5 +583,101 @@ class webpush
 			'success'		=> true,
 			'form_tokens'	=> $this->form_helper->get_form_tokens(self::FORM_TOKEN_UCP),
 		]);
+	}
+
+	/**
+	 * Handle test notification requests
+	 *
+	 * Sends one test push message to the subscription of the browser making the request.
+	 * The response's status is "sent", "expired" (the subscription was removed and the
+	 * browser has to subscribe again), "failed" or "wait" (rate limited). retry_after is
+	 * the number of seconds until the next test can be sent.
+	 *
+	 * @param symfony_request $symfony_request
+	 * @return JsonResponse
+	 */
+	public function test(symfony_request $symfony_request): JsonResponse
+	{
+		$this->check_subscribe_requests();
+
+		$data = json_sanitizer::decode($symfony_request->request->get('data', ''));
+		$endpoint = is_string($data['endpoint'] ?? null) ? $data['endpoint'] : '';
+
+		/** @var \phpbb\notification\method\webpush $webpush_method */
+		$webpush_method = $this->notification_manager->get_method_class('notification.method.webpush');
+		if (!$webpush_method->is_available())
+		{
+			throw new http_exception(Response::HTTP_FORBIDDEN, 'NO_AUTH_OPERATION');
+		}
+
+		$cache_key = '_webpush_test_' . (int) $this->user->id();
+		$last_test = $this->cache ? (int) $this->cache->get($cache_key) : 0;
+		if ($last_test)
+		{
+			$retry_after = max(1, self::TEST_INTERVAL - (time() - $last_test));
+			$response = $this->get_test_response('wait', '', $retry_after, Response::HTTP_TOO_MANY_REQUESTS);
+			$response->headers->set('Retry-After', (string) $retry_after);
+
+			return $response;
+		}
+
+		$sql = 'SELECT subscription_id, user_id, endpoint, p256dh, auth
+			FROM ' . $this->push_subscriptions_table . '
+			WHERE user_id = ' . (int) $this->user->id() . "
+				AND endpoint = '" . $this->db->sql_escape($endpoint) . "'";
+		$result = $this->db->sql_query_limit($sql, 1);
+		$subscription = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if ($endpoint === '' || !$subscription)
+		{
+			return $this->get_test_response('expired', 'NOTIFY_WEB_PUSH_TEST_EXPIRED');
+		}
+
+		$this->cache?->put($cache_key, time(), self::TEST_INTERVAL);
+
+		$payload = json_encode([
+			'test'		=> true,
+			'heading'	=> html_entity_decode($this->config['sitename'], ENT_QUOTES, 'UTF-8'),
+			'title'		=> $this->language->lang('NOTIFY_WEB_PUSH_TEST_TITLE'),
+			'text'		=> $this->language->lang('NOTIFY_WEB_PUSH_TEST_TEXT'),
+			'url'		=> generate_board_url() . '/ucp.' . $this->path_helper->get_php_ext() . '?i=ucp_notifications&mode=notification_options',
+		]);
+
+		$status = $webpush_method->send_test($subscription, $payload);
+
+		$retry_after = $this->cache ? self::TEST_INTERVAL : 0;
+
+		if ($status === 'sent')
+		{
+			return $this->get_test_response('sent', '', $retry_after);
+		}
+
+		if ($status === 'expired')
+		{
+			return $this->get_test_response('expired', 'NOTIFY_WEB_PUSH_TEST_EXPIRED', $retry_after);
+		}
+
+		return $this->get_test_response('failed', 'NOTIFY_WEB_PUSH_TEST_FAILED', $retry_after);
+	}
+
+	/**
+	 * Build the JSON response for a test notification request
+	 *
+	 * @param string $status sent, expired, failed or wait
+	 * @param string $message Language key of the message shown to the user
+	 * @param int $retry_after Seconds until the next test can be sent
+	 * @param int $http_status HTTP status code
+	 * @return JsonResponse
+	 */
+	protected function get_test_response(string $status, string $message = '', int $retry_after = 0, int $http_status = Response::HTTP_OK): JsonResponse
+	{
+		return new JsonResponse([
+			'success'		=> $status === 'sent',
+			'status'		=> $status,
+			'message'		=> $message ? $this->language->lang($message) : '',
+			'retry_after'	=> $retry_after,
+			'form_tokens'	=> $this->form_helper->get_form_tokens(self::FORM_TOKEN_UCP),
+		], $http_status);
 	}
 }

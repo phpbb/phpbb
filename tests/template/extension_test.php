@@ -528,8 +528,50 @@ class phpbb_template_extension_test extends phpbb_template_template_test_case
 	#[DataProvider('data_template_icon_extension')]
 	public function test_template_icon_extension($vars, $lang_vars, $expected)
 	{
-		$file = 'extension_icon_test.html';
+		// Title passed through lang() in the template
+		$this->run_icon_test('extension_icon_test.html', $vars, $lang_vars, $expected);
+	}
 
+	public function test_template_icon_extension_title_translated_once()
+	{
+		$this->run_icon_test('extension_icon_lang_key_test.html', ['type' => 'font', 'icon' => 'gavel'], [
+			'MCP_SHORT'	=> 'MCP',
+			'MCP'		=> 'Moderator Control Panel',
+		], '<i class="o-icon o-icon-font fa-fw fa-gavel fas"></i><span>MCP</span>');
+	}
+
+	public function test_template_icon_extension_null_title()
+	{
+		// An undefined template variable as title must not break rendering
+		$this->template->set_filenames(['test' => 'extension_icon_null_title_test.html']);
+
+		$output = str_replace(["\n", "\r", "\t"], '', $this->display('test'));
+
+		$this->assertEquals('<i class="o-icon o-icon-font fa-fw fa-phone fas"></i>', $output);
+	}
+
+	public function test_template_icon_extension_undefined_vars()
+	{
+		$this->template->set_filenames(['test' => 'extension_icon_undefined_vars_test.html']);
+
+		$output = str_replace(["\n", "\r", "\t"], '', $this->display('test'));
+
+		$this->assertEquals('[][]<i class="o-icon o-icon-font fa-fw fa-phone fas"></i>', $output);
+	}
+
+	public function test_template_icon_extension_svg_metadata()
+	{
+		$this->template->set_filenames(['test' => 'extension_icon_metadata_test.html']);
+
+		$output = $this->display('test');
+
+		$this->assertStringContainsString('<path d="M0 0h24v24H0z"', $output);
+		$this->assertStringNotContainsString('<metadata', $output);
+		$this->assertStringNotContainsString('Some origin', $output);
+	}
+
+	protected function run_icon_test(string $file, array $vars, array $lang_vars, string $expected): void
+	{
 		$this->template->set_filenames(['test' => $file]);
 		$this->template->assign_vars($vars);
 

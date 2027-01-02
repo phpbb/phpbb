@@ -22,6 +22,7 @@
 !/phpBB/styles/prosilver/theme/en
 !/phpBB/styles/prosilver/theme/images
 !/phpBB/styles/all
+!/phpBB/styles/neptune
 
 # Excludes all custom env
 /phpBB/config/*
@@ -54,6 +55,7 @@
 /vagrant/composer.lock
 /vagrant/vendor
 node_modules
+/build/coverage
 /build/package_signature
 
 # Excludes IDE / editors files

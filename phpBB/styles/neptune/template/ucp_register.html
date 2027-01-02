@@ -1,0 +1,147 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	<div class="max-w-3xl mx-auto py-6 sm:py-10 space-y-6">
+
+
+		{% if PROVIDER_TEMPLATE_FILE %}
+			{#- Above the page <h1> (the form panel below), so its title is not a heading: a heading before the <h1> breaks the outline -#}
+			<section class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4" aria-labelledby="oauth-registration-title">
+				<p id="oauth-registration-title" class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('OAUTH_REGISTRATION') }}</p>
+
+				{% include PROVIDER_TEMPLATE_FILE %}
+			</section>
+		{% endif %}
+
+		<form id="register" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }}{% if LANG_OPTIONS %} data-lang-switch="{{ COOKIE_NAME }}_lang" data-lang-switch-path="{{ COOKIE_PATH }}" data-lang-select="{{ LANG_OPTIONS.id }}"{% endif %} class="space-y-6">
+			{#- Enter without JavaScript clicks the form's first submit button, and the language Go button
+			    comes before Submit, so a hidden copy of Submit goes first. No .default-submit-action:
+			    that class makes theme.js swallow plain Enter, for posting forms. -#}
+			{% if LANG_OPTIONS %}<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="sr-only" tabindex="-1" aria-hidden="true" />{% endif %}
+
+			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4">
+
+				<h1 id="registration-title" class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ SITENAME }} - {{ lang('REGISTRATION') }}</h1>
+
+				<fieldset class="fields2" aria-labelledby="registration-title">
+					{% if ERROR %}
+						<div class="c-error-box" role="alert">
+							{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+							<span>{{ ERROR }}</span>
+						</div>
+					{% endif %}
+					{% if L_REG_COND %}
+						<p class="text-sm font-bold text-slate-800 dark:text-white">{{ L_REG_COND }}</p>
+					{% endif %}
+
+					{% EVENT ucp_register_credentials_before %}
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="username" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('USERNAME') ~ lang('COLON') }}</label>
+							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('USERNAME_EXPLAIN') }}</span>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<input type="text" name="username" id="username" size="25" value="{{ USERNAME }}" title="{{ lang('USERNAME') }}" autocomplete="username" class="inputbox autowidth c-input w-full max-w-md" />
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="new_password" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('PASSWORD') ~ lang('COLON') }}</label>
+							<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('PASSWORD_EXPLAIN') }}</span>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<input type="password" name="new_password" id="new_password" size="25" value="{{ PASSWORD }}" title="{{ lang('NEW_PASSWORD') }}" autocomplete="new-password" class="inputbox autowidth c-input w-full max-w-md" />
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="password_confirm" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('CONFIRM_PASSWORD') ~ lang('COLON') }}</label>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<input type="password" name="password_confirm" id="password_confirm" size="25" value="{{ PASSWORD_CONFIRM }}" title="{{ lang('CONFIRM_PASSWORD') }}" autocomplete="new-password" class="inputbox autowidth c-input w-full max-w-md" />
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+						<div class="sm:col-span-1 sm:pt-2.5">
+							<label for="email" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('EMAIL_ADDRESS') ~ lang('COLON') }}</label>
+						</div>
+						<div class="sm:col-span-2 space-y-2">
+							<input type="email" name="email" id="email" size="25" maxlength="100" value="{{ EMAIL }}" title="{{ lang('EMAIL_ADDRESS') }}" autocomplete="email" class="inputbox autowidth c-input w-full max-w-md" />
+						</div>
+					</div>
+
+					{% EVENT ucp_register_credentials_after %}
+
+					<hr class="my-2 border-slate-200 dark:border-slate-800" />
+
+					{% EVENT ucp_register_options_before %}
+
+					{% if LANG_OPTIONS %}
+						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+							<div class="sm:col-span-1 sm:pt-2.5">
+								<label for="{{ LANG_OPTIONS.id }}" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('LANGUAGE') ~ lang('COLON') }}</label>
+							</div>
+							<div class="sm:col-span-2 flex flex-wrap items-center gap-2">
+								{{ FormsSelect(LANG_OPTIONS | merge({class: 'c-select w-full max-w-xs'})) }}
+								<button type="submit" data-lang-switch-go class="c-button-secondary">{{ lang('GO') }}</button>
+							</div>
+						</div>
+					{% endif %}
+
+					{% include 'timezone_option.html' %}
+
+					{% EVENT ucp_register_profile_fields_before %}
+
+					{% if PROFILE_FIELDS_REQUIRED %}
+						<p class="text-sm font-bold text-slate-800 dark:text-white">{{ lang('ITEMS_REQUIRED') }}</p>
+					{% endif %}
+
+					{% for profile_fields in loops.profile_fields %}
+						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+							<div class="sm:col-span-1 sm:pt-2.5">
+								<label{% if profile_fields.FIELD_ID %} for="{{ profile_fields.FIELD_ID }}"{% if profile_fields.S_REQUIRED %} data-required{% endif %}{% endif %} class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ profile_fields.LANG_NAME }}{{ lang('COLON') }}{% if profile_fields.S_REQUIRED %} *{% endif %}</label>
+								{% if profile_fields.LANG_EXPLAIN %}
+									<span{% if profile_fields.FIELD_ID %} id="{{ profile_fields.FIELD_ID }}-explain" data-describes="{{ profile_fields.FIELD_ID }}"{% endif %} class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ profile_fields.LANG_EXPLAIN }}</span>
+								{% endif %}
+								{% if profile_fields.ERROR %}
+									<div{% if profile_fields.FIELD_ID %} id="{{ profile_fields.FIELD_ID }}-error" data-describes="{{ profile_fields.FIELD_ID }}"{% endif %} class="error c-error-box mt-1" role="alert">{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ profile_fields.ERROR }}</span></div>
+								{% endif %}
+							</div>
+							<div class="sm:col-span-2 space-y-2">
+								{{ profile_fields.FIELD }}
+							</div>
+						</div>
+					{% endfor %}
+
+					{% EVENT ucp_register_profile_fields_after %}
+				</fieldset>
+			</div>
+
+			{% if CAPTCHA_TEMPLATE %}
+				{% DEFINE CAPTCHA_TAB_INDEX = 8 %}
+				{% include CAPTCHA_TEMPLATE %}
+			{% endif %}
+
+			{% if S_COPPA %}
+				<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
+					<h2 class="text-sm font-black text-slate-800 dark:text-white">{{ lang('COPPA_COMPLIANCE') }}</h2>
+					<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('COPPA_EXPLAIN') }}</p>
+				</div>
+			{% endif %}
+
+			{% EVENT ucp_register_buttons_before %}
+
+			<div class="panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6">
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					{{ S_HIDDEN_FIELDS }}
+					<input type="submit" name="submit" id="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
+					{{ S_FORM_TOKEN }}
+				</div>
+			</div>
+		</form>
+	</div>
+{% endblock %}

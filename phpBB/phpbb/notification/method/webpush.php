@@ -237,17 +237,9 @@ class webpush extends base implements extended_method_interface
 			$user_subscription_map[$user_id] = $valid_subscriptions;
 		}
 
-		$auth = [
-			'VAPID' => [
-				'subject' => generate_board_url(false),
-				'publicKey' => $this->config['webpush_vapid_public'],
-				'privateKey' => $this->config['webpush_vapid_private'],
-			],
-		];
-
 		try
 		{
-			$web_push = new \Minishlink\WebPush\WebPush($auth, [], new \GuzzleHttp\Client(['timeout' => 30]), logger: new logger($this->log));
+			$web_push = $this->get_web_push();
 		}
 		catch (\Throwable $exception)
 		{
@@ -347,6 +339,70 @@ class webpush extends base implements extended_method_interface
 	}
 
 	/**
+	 * Create the Web Push sender with the board's VAPID keys
+	 *
+	 * @return \Minishlink\WebPush\WebPush
+	 * @throws \ErrorException
+	 */
+	protected function get_web_push(): \Minishlink\WebPush\WebPush
+	{
+		return new \Minishlink\WebPush\WebPush([
+			'VAPID' => [
+				'subject' => generate_board_url(false),
+				'publicKey' => $this->config['webpush_vapid_public'],
+				'privateKey' => $this->config['webpush_vapid_private'],
+			],
+		], [], new \GuzzleHttp\Client(['timeout' => 30]), logger: new logger($this->log));
+	}
+
+	/**
+	 * Send a test push message to a single subscription
+	 *
+	 * A subscription the push service reports as gone is removed, like during normal sending.
+	 *
+	 * @param array $subscription Subscription row with subscription_id, endpoint, p256dh and auth
+	 * @param string $payload JSON payload handed to the service worker
+	 *
+	 * @return string "sent", "expired" (subscription removed) or "failed"
+	 */
+	public function send_test(array $subscription, string $payload): string
+	{
+		try
+		{
+			$web_push = $this->get_web_push();
+			$this->set_endpoint_padding($web_push, $subscription['endpoint']);
+			$report = $web_push->sendOneNotification(Subscription::create([
+				'endpoint'	=> $subscription['endpoint'],
+				'keys'		=> [
+					'p256dh'	=> $subscription['p256dh'],
+					'auth'		=> $subscription['auth'],
+				],
+			]), $payload);
+		}
+		catch (\Exception $exception)
+		{
+			$this->log->add('critical', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, [$exception->getMessage()]);
+			return 'failed';
+		}
+
+		if ($report->isSuccess())
+		{
+			return 'sent';
+		}
+
+		if ($this->should_remove_subscription($report))
+		{
+			$this->remove_subscriptions([(int) $subscription['subscription_id']]);
+			return 'expired';
+		}
+
+		$report_data = sanitizer::sanitize($report->jsonSerialize());
+		$this->log->add('admin', ANONYMOUS, '', 'LOG_WEBPUSH_MESSAGE_FAIL', false, [$report_data['reason'] ?? '']);
+
+		return 'failed';
+	}
+
+	/**
 	* {@inheritdoc}
 	*/
 	public function mark_notifications($notification_type_id, $item_id, $user_id, $time = false, $mark_read = true)
@@ -432,6 +488,7 @@ class webpush extends base implements extended_method_interface
 			'S_WEBPUSH_DROPDOWN_SUBSCRIBE'	=> $this->config['load_notifications'] && $this->config['allow_board_notifications'] && $this->config['webpush_dropdown_subscribe'],
 			'U_WEBPUSH_SUBSCRIBE'			=> $controller_helper->route('phpbb_ucp_push_subscribe_controller'),
 			'U_WEBPUSH_UNSUBSCRIBE'			=> $controller_helper->route('phpbb_ucp_push_unsubscribe_controller'),
+			'U_WEBPUSH_TEST'				=> $controller_helper->route('phpbb_ucp_push_test_controller'),
 			'VAPID_PUBLIC_KEY'				=> $this->config['webpush_vapid_public'],
 			'U_WEBPUSH_WORKER_URL'			=> $controller_helper->route('phpbb_ucp_push_worker_controller'),
 			'SUBSCRIPTIONS'					=> $subscriptions,

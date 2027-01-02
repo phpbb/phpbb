@@ -1,0 +1,89 @@
+{% extends "base.html.twig" %}
+
+{#
+	Report a post or a private message (app.php/post/{id}/report, app.php/pm/{id}/report), the
+	counterpart of prosilver's report_body.html. One card: what a report does, the reason, the
+	"notify me" choice for members, more information, the guest CAPTCHA; then Submit and Cancel.
+
+	Submit comes first in the DOM and is laid out last (flex-row-reverse): Enter in the CAPTCHA
+	field presses the first submit button, which must not be Cancel.
+#}
+{% block content %}
+	{% set row = 'grid gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6' %}
+	{% set row_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200 sm:pt-2.5' %}
+	{% set row_explain = 'block mt-0.5 text-xs font-normal text-slate-500 dark:text-slate-400' %}
+	{% set choice = 'inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer' %}
+
+	<div class="max-w-3xl mx-auto">
+		<h1 class="mb-6 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight tracking-tight">{{ lang(S_REPORT_POST ? 'REPORT_POST' : 'REPORT_MESSAGE') }}</h1>
+
+		<form method="post" action="{{ S_REPORT_ACTION }}" id="report">
+			<div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+				<div class="p-5 md:p-6 space-y-5">
+					<p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ lang(S_REPORT_POST ? 'REPORT_POST_EXPLAIN' : 'REPORT_MESSAGE_EXPLAIN') }}</p>
+
+					{% if ERROR %}
+						<div class="c-error-box" role="alert">
+							{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+							<span>{{ ERROR }}</span>
+						</div>
+					{% endif %}
+
+					<fieldset class="space-y-5">
+						<div class="{{ row }}">
+							<label for="reason_id" class="{{ row_label }}">{{ lang('REASON') ~ lang('COLON') }}</label>
+							<div>
+								<select name="reason_id" id="reason_id" class="c-select w-full max-w-md">
+									{% for reason in loops.reason %}
+										<option value="{{ reason.ID }}"{% if reason.S_SELECTED %} selected="selected"{% endif %}>{{ reason.DESCRIPTION }}</option>
+									{% endfor %}
+								</select>
+							</div>
+						</div>
+
+						{% if S_CAN_NOTIFY %}
+							{#- Yes by default, as in prosilver; after an error the posted choice is kept -#}
+							{% set notify = S_NOTIFY or not ERROR %}
+							<div class="{{ row }}">
+								<span class="{{ row_label }}" id="notify_label">
+									{{ lang('REPORT_NOTIFY') ~ lang('COLON') }}
+									<span class="{{ row_explain }}">{{ lang('REPORT_NOTIFY_EXPLAIN') }}</span>
+								</span>
+								<div class="flex flex-wrap gap-x-5 gap-y-2 sm:pt-2.5" role="radiogroup" aria-labelledby="notify_label">
+									<label for="notify1" class="{{ choice }}"><input type="radio" name="notify" id="notify1" value="1" class="c-choice"{% if notify %} checked="checked"{% endif %} /> {{ lang('YES') }}</label>
+									<label for="notify0" class="{{ choice }}"><input type="radio" name="notify" id="notify0" value="0" class="c-choice"{% if not notify %} checked="checked"{% endif %} /> {{ lang('NO') }}</label>
+								</div>
+							</div>
+						{% endif %}
+
+						<div class="{{ row }}">
+							<label for="report_text" class="{{ row_label }}">
+								{{ lang('MORE_INFO') ~ lang('COLON') }}
+								<span class="{{ row_explain }}">{{ lang('CAN_LEAVE_BLANK') }}</span>
+							</label>
+							<div>
+								<textarea name="report_text" id="report_text" rows="8" cols="76" class="inputbox c-input h-auto py-2 w-full resize-y">{{ REPORT_TEXT }}</textarea>
+							</div>
+						</div>
+
+						{% if CAPTCHA_TEMPLATE %}
+							{# Guests: the CAPTCHA takes this form's row layout #}
+							{% set captcha_row = row %}
+							{% set captcha_label_cell = 'sm:pt-2.5' %}
+							{% set captcha_field_cell = 'space-y-2' %}
+							{% set captcha_label = 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
+							{% include CAPTCHA_TEMPLATE %}
+						{% endif %}
+					</fieldset>
+				</div>
+
+				<div class="flex flex-row-reverse flex-wrap justify-start gap-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-5 md:px-6 py-4 rounded-b-xl">
+					<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
+					<input type="submit" name="cancel" value="{{ lang('CANCEL') }}" class="c-button-secondary" />
+					{{ S_HIDDEN_FIELDS }}
+					{{ S_FORM_TOKEN }}
+				</div>
+			</div>
+		</form>
+	</div>
+{% endblock %}

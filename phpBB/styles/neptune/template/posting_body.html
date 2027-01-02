@@ -1,0 +1,200 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+{# PMs have their own layout inside the UCP shell, like prosilver's posting_body.html #}
+{% if S_PRIVMSGS %}
+	{% include 'posting_pm_layout.html' %}
+{% else %}
+
+{# The title links back to the topic (or, for a new topic, the forum), as in prosilver. No
+   "Return to" link and no trail above the title: the breadcrumbs already lead to the board and
+   forum, and the form card below names the mode ("Post a reply"). #}
+<h1 class="mb-6 text-xl md:text-2xl font-black text-slate-800 dark:text-white leading-tight">
+	{% if TOPIC_TITLE %}
+		{% EVENT posting_topic_title_before %}<a href="{{ U_VIEW_TOPIC }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ TOPIC_TITLE }}</a>{% EVENT posting_topic_title_after %}
+	{% else %}
+		<a href="{{ U_VIEW_FORUM }}" class="rounded-sm hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">{{ FORUM_NAME }}</a>
+	{% endif %}
+</h1>
+
+{% if S_FORUM_RULES %}
+	<div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-sm text-amber-800 dark:text-amber-200">
+		{% if U_FORUM_RULES %}
+			<a href="{{ U_FORUM_RULES }}" class="c-hit font-bold hover:underline">{{ lang('FORUM_RULES') }}</a>
+		{% else %}
+			<strong class="font-bold">{{ lang('FORUM_RULES') }}</strong>
+			<div class="forum-rules mt-2 leading-relaxed">{{ FORUM_RULES }}</div>
+		{% endif %}
+	</div>
+{% endif %}
+
+<form id="postform" method="post" action="{{ S_POST_ACTION }}"{{ S_FORM_ENCTYPE }}>
+
+	{% if S_DRAFT_LOADED %}
+		<div class="mb-6 p-4 rounded-xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200/80 dark:border-brand-800/60 text-sm text-brand-800 dark:text-brand-200">
+			<strong class="font-bold">{{ lang('INFORMATION') }}</strong>
+			<div class="mt-1 leading-relaxed">{{ lang('DRAFT_LOADED') }}</div>
+		</div>
+	{% endif %}
+
+	{% if S_SHOW_DRAFTS %}
+		{% if loops.draftrow %}
+		<div class="mb-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
+			<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+				<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ lang('LOAD_DRAFT') }}</h2>
+				<p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ lang('LOAD_DRAFT_EXPLAIN') }}</p>
+			</div>
+			<ul class="divide-y divide-slate-100 dark:divide-slate-800">
+				{% for draftrow in loops.draftrow %}
+				<li class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+					<div class="min-w-0">
+						<a href="{{ draftrow.U_INSERT }}" title="{{ lang('LOAD_DRAFT') }}" class="c-hit font-bold text-sm text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ draftrow.DRAFT_SUBJECT }}</a>
+						<div class="mt-0.5 [@media(pointer:coarse)]:mt-3.5 text-xs text-slate-500 dark:text-slate-400">
+							{% if draftrow.S_LINK_TOPIC %}{{ lang('TOPIC') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2">{{ draftrow.TITLE }}</a>
+							{% elseif draftrow.S_LINK_FORUM %}{{ lang('FORUM') ~ lang('COLON') }} <a href="{{ draftrow.U_VIEW }}" class="font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2">{{ draftrow.TITLE }}</a>
+							{% else %}{{ lang('NO_TOPIC_FORUM') }}{% endif %}
+							<span class="sm:hidden">{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong>{{ draftrow.DATE }}</strong></span>
+						</div>
+					</div>
+					<div class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block"><span>{{ lang('SAVE_DATE') ~ lang('COLON') }} <strong class="font-mono">{{ draftrow.DATE }}</strong></span></div>
+				</li>
+				{% endfor %}
+			</ul>
+		</div>
+		{% endif %}
+	{% endif %}
+
+	{# Post review: posts made since the reply was started #}
+	{% if S_POST_REVIEW %}
+	<div class="mb-6">
+		{% include 'posting_topic_review.html' with {review_kind: 'post', review_heading: 'h2'} %}
+	</div>
+	{% endif %}
+
+	{% if S_DISPLAY_PREVIEW %}
+	<div class="mb-6">{% include 'posting_preview.html' %}</div>
+	{% endif %}
+
+	<div id="postingbox" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
+		<div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+			<h2 class="text-sm font-black text-slate-700 dark:text-slate-200">{{ lang('POST_A') }}</h2>
+			{% if S_DISPLAY_REVIEW %}
+				<div class="text-xs font-bold">
+					<a href="#review" class="c-hit text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400">{{ lang('TOPIC_REVIEW') }}</a>
+				</div>
+			{% endif %}
+		</div>
+
+		<div class="p-5 md:p-6 flex flex-col gap-5">
+			{% include 'posting_editor.html' %}
+		</div>
+	</div>
+
+	<input type="hidden" name="show_panel" value="options-panel" />
+	{{ S_FORM_TOKEN }}
+
+	{% if not S_SHOW_DRAFTS %}
+	<div class="mt-4">{% include 'posting_submit.html' %}</div>
+	{% endif %}
+
+	{#
+		Options / Attachments / Poll: a tab set (theme.js "Tabs"). With JavaScript only the active
+		panel shows and switching never scrolls; the choice goes into show_panel, so a preview or
+		a no-JS upload comes back on the same tab (core hands it back as SHOW_PANEL). Without
+		JavaScript the links jump to the stacked panels below.
+		Extensions add tabs through posting_editor_add_panel_tab with prosilver's
+		<a href="#panel-id" data-subpanel="panel-id">; those switch the same way.
+	#}
+	{% set tab = 'px-4 py-2.5 [@media(pointer:coarse)]:py-3 -mb-px text-sm font-bold rounded-t-lg border-b-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500' %}
+	{% set tab_on = 'text-slate-800 dark:text-white border-brand-600 dark:border-brand-400' %}
+	{% set tab_off = 'text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-700 dark:hover:text-slate-200' %}
+	{% set active_panel = SHOW_PANEL ?: 'options-panel' %}
+	<div data-tabs data-tab-field="show_panel" data-active="{{ active_panel|e('html_attr') }}" data-tab-on="{{ tab_on }}" data-tab-off="{{ tab_off }}">
+	{% if not S_SHOW_DRAFTS %}
+	<div id="tabs" class="mt-6 flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+		<a href="#options-panel" data-tab="options-panel" class="{{ tab }} {{ active_panel == 'options-panel' ? tab_on : tab_off }}">{{ lang('OPTIONS') }}</a>
+		{% if S_SHOW_ATTACH_BOX and FILTERS %}
+			<a href="#attach-panel" data-tab="attach-panel" class="{{ tab }} {{ active_panel == 'attach-panel' ? tab_on : tab_off }}">{{ lang('ATTACHMENTS') }}</a>
+		{% endif %}
+		{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
+			<a href="#poll-panel" data-tab="poll-panel" class="{{ tab }} {{ active_panel == 'poll-panel' ? tab_on : tab_off }}">{{ lang('ADD_POLL') }}</a>
+		{% endif %}
+		{% EVENT posting_editor_add_panel_tab %}
+	</div>
+	{% endif %}
+
+	<div class="mt-4 flex flex-col gap-4">
+	{% if not S_SHOW_DRAFTS %}
+	{% include 'posting_options.html' %}
+	{% endif %}
+
+	{% if S_SHOW_ATTACH_BOX and FILTERS %}
+	<div id="attach-panel" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
+		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ATTACHMENTS') }}</h3>
+		{% include 'posting_attach_body.html' %}
+	</div>
+	{% endif %}
+
+	{% EVENT posting_layout_include_panel_body %}
+
+	{% if S_SHOW_POLL_BOX or S_POLL_DELETE %}
+	<div id="poll-panel" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-5">
+		<h3 class="text-sm font-black text-slate-700 dark:text-slate-200 mb-4">{{ lang('ADD_POLL') }}</h3>
+		{% if S_SHOW_POLL_BOX %}<p class="text-xs text-slate-500 dark:text-slate-400 mb-4">{{ lang('ADD_POLL_EXPLAIN') }}</p>{% endif %}
+
+		{% if S_POLL_DELETE %}
+		<div class="mb-4 text-sm text-slate-600 dark:text-slate-300">
+			<label class="flex items-center gap-2.5"><input type="checkbox" name="poll_delete" id="poll_delete"{% if S_POLL_DELETE_CHECKED %} checked="checked"{% endif %} class="c-check" /> {{ lang('POLL_DELETE') }}</label>
+		</div>
+		{% endif %}
+
+		{% if S_SHOW_POLL_BOX %}
+		{#- Fields on c-input; each explanation is tied to its field with aria-describedby. -#}
+		<div class="space-y-4 max-w-md">
+			<div>
+				<label for="poll_title" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_QUESTION') ~ lang('COLON') }}</label>
+				<input type="text" name="poll_title" id="poll_title" maxlength="100" value="{{ POLL_TITLE }}" class="c-input w-full" />
+			</div>
+			<div>
+				<label for="poll_option_text" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS') ~ lang('COLON') }}</label>
+				<p id="poll_option_text_explain" class="text-xs text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_OPTIONS_EXPLAIN') }}</p>
+				<textarea name="poll_option_text" id="poll_option_text" rows="5" cols="35" aria-describedby="poll_option_text_explain" class="c-input h-auto w-full resize-y py-2.5 leading-relaxed">{{ POLL_OPTIONS }}</textarea>
+			</div>
+			<div>
+				<label for="poll_max_options" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_MAX_OPTIONS') ~ lang('COLON') }}</label>
+				<input type="number" min="0" max="999" name="poll_max_options" id="poll_max_options" value="{{ POLL_MAX_OPTIONS }}" aria-describedby="poll_max_options_explain" class="c-input w-24" />
+				<p id="poll_max_options_explain" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ lang('POLL_MAX_OPTIONS_EXPLAIN') }}</p>
+			</div>
+			<div>
+				<label for="poll_length" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ lang('POLL_FOR') ~ lang('COLON') }}</label>
+				<div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+					<input type="number" min="0" max="999" name="poll_length" id="poll_length" value="{{ POLL_LENGTH }}" aria-describedby="poll_length_days poll_length_explain" class="c-input w-24" />
+					<span id="poll_length_days">{{ lang('DAYS') }}</span>
+				</div>
+				<p id="poll_length_explain" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{{ lang('POLL_FOR_EXPLAIN') }}</p>
+			</div>
+			{% if S_POLL_VOTE_CHANGE %}
+			<div class="text-sm text-slate-600 dark:text-slate-300">
+				<label class="flex items-center gap-2.5"><input type="checkbox" id="poll_vote_change" name="poll_vote_change"{{ VOTE_CHANGE_CHECKED }} class="c-check" /> {{ lang('POLL_VOTE_CHANGE_EXPLAIN') }}</label>
+			</div>
+			{% endif %}
+		</div>
+		{% endif %}
+		{% EVENT posting_poll_body_options_after %}
+	</div>
+	{% endif %}
+	</div>
+	</div>
+
+	{% if S_DISPLAY_REVIEW %}
+	<div class="mt-8">
+		{% include 'posting_topic_review.html' with {review_heading: 'h2'} %}
+	</div>
+	{% endif %}
+
+</form>
+{% endif %}
+
+{# Floating back-to-top, for posts and PMs alike (the topic review and PM history make these pages long) #}
+{% include 'back_to_top.html' %}
+{% endblock %}

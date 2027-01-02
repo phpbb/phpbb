@@ -1,0 +1,153 @@
+<footer id="page-footer" class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors py-10 mt-auto{% if definition.HAS_BACK_TO_TOP %} c-footer-back-to-top{% endif %}" role="contentinfo">
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+		{#- prosilver's footer breadcrumb events. Neptune has no footer breadcrumb, so the row only
+		    exists when an extension fills one of the events. -#}
+		{% set footer_crumbs %}{% EVENT overall_footer_breadcrumb_prepend %}{% EVENT overall_footer_breadcrumb_append %}{% endset %}
+		{% if footer_crumbs|trim %}
+			<div class="breadcrumbs flex flex-wrap items-center gap-2 pb-6 mb-8 border-b border-slate-100 dark:border-slate-800/60 text-sm text-slate-500 dark:text-slate-400">{{ footer_crumbs }}</div>
+		{% endif %}
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-slate-100 dark:border-slate-800/60">
+			<div>
+				<ul class="space-y-2 [@media(pointer:coarse)]:space-y-0 text-sm text-slate-500 dark:text-slate-400">
+					{% EVENT navbar_footer_right_side_prepend %}
+					<li><a href="{{ U_FAQ }}" rel="help" title="{{ lang('FAQ_EXPLAIN') }}" class="c-hit-fine hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('FAQ') }}</a></li>
+					{% if not S_IS_BOT and S_DISPLAY_MEMBERLIST %}
+						<li><a href="{{ U_MEMBERLIST }}" title="{{ lang('MEMBERLIST_EXPLAIN') }}" class="c-hit-fine hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('MEMBERLIST') }}</a></li>
+					{% endif %}
+					{% EVENT overall_footer_teamlink_before %}
+					{% if U_TEAM %}
+						<li><a href="{{ U_TEAM }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1 [@media(pointer:coarse)]:py-3">{{ lang('THE_TEAM') }}</a></li>
+					{% endif %}
+					{% EVENT overall_footer_teamlink_after %}
+				</ul>
+			</div>
+			<div>
+				<ul class="space-y-2 [@media(pointer:coarse)]:space-y-0 text-sm text-slate-500 dark:text-slate-400">
+					{% if not S_IS_BOT %}
+						<li><a href="{{ U_DELETE_COOKIES }}" class="block [@media(pointer:coarse)]:py-3 hover:text-brand-600 dark:hover:text-brand-400 transition-all">{{ lang('DELETE_COOKIES') }}</a></li>
+					{% endif %}
+					{% if U_CONTACT_US %}
+						<li><a href="{{ U_CONTACT_US }}" class="block [@media(pointer:coarse)]:py-3 hover:text-brand-600 dark:hover:text-brand-400 transition-all">{{ lang('CONTACT_US') }}</a></li>
+					{% endif %}
+					{% if not S_USER_LOGGED_IN and not S_IS_BOT %}
+						<li><a href="{{ U_LOGIN_LOGOUT }}" class="block [@media(pointer:coarse)]:py-3 hover:text-brand-600 dark:hover:text-brand-400 transition-all">{{ lang('LOGIN_LOGOUT') }}</a></li>
+					{% endif %}
+					{% EVENT navbar_footer_right_side_append %}
+				</ul>
+			</div>
+		</div>
+
+		<div class="copyright [&_.footer-copyright_a]:font-semibold [&_.footer-copyright_a]:underline [&_.footer-copyright_a]:underline-offset-2 pt-8 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+			<div class="space-y-1.5 [@media(pointer:coarse)]:space-y-4 text-center sm:text-start leading-relaxed">
+				{% EVENT overall_footer_copyright_prepend %}
+				<p class="footer-copyright">{{ CREDIT_LINE }}</p>
+				{% if TRANSLATION_INFO %}<p class="footer-copyright">{{ TRANSLATION_INFO }}</p>{% endif %}
+				{% EVENT overall_footer_copyright_append %}
+				<p class="flex items-center justify-center sm:justify-start gap-2">
+					<a href="{{ U_PRIVACY }}" title="{{ lang('PRIVACY_LINK') }}" class="c-hit font-semibold hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('PRIVACY_LINK') }}</a>
+					<span aria-hidden="true" class="text-slate-300 dark:text-slate-600">|</span>
+					<a href="{{ U_TERMS_USE }}" title="{{ lang('TERMS_LINK') }}" class="c-hit font-semibold hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('TERMS_LINK') }}</a>
+				</p>
+			</div>
+			<div class="flex flex-col items-center sm:items-end gap-2 text-center sm:text-end">
+				{% EVENT overall_footer_timezone_before %}
+				{% if S_TIMEZONE %}<span>{{ S_TIMEZONE }}</span>{% endif %}
+				{% EVENT overall_footer_timezone_after %}
+			</div>
+		</div>
+
+		{% if DEBUG_OUTPUT %}
+			{#
+				Debug strip. phpBB hands over one string whose parts are joined with " | ", e.g.
+				<span title="SQL time: …">Time: 0.030s</span> | Peak Memory Usage: 1.71 MiB | GZIP: Off | <span title="Cached: 7">Queries: 15</span> | <a href="…">SQL Explain</a>
+				Each part is split into label and value at its first ": "; hover titles and links are kept.
+			#}
+			<div class="footer-info mt-6 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 font-mono text-[0.72rem] tabular-nums text-slate-500 dark:text-slate-400">
+				<span class="inline-flex items-center gap-1.5 font-sans text-2xs font-extrabold uppercase tracking-wider">
+					{{ Icon('font', 'bug', '', true, 'w-3 h-3') }}{{ lang('DEBUG') }}
+				</span>
+				{% for part in DEBUG_OUTPUT|split(' | ') %}
+					{% set text = part|striptags|trim %}
+					{% if '<a ' in part %}
+						<span class="sm:ms-auto font-semibold text-brand-600 dark:text-brand-400 [&_a:hover]:underline">{{ part }}</span>
+					{% elseif ': ' in text %}
+						<span class="inline-flex items-baseline gap-1.5"{% if 'title="' in part %} title="{{ (part|split('title="'))[1]|split('"')|first }}"{% endif %}>
+							<span>{{ text|split(': ', 2)|first }}</span>
+							<span class="font-medium text-slate-700 dark:text-slate-300">{{ text|split(': ', 2)|last }}</span>
+						</span>
+					{% elseif text %}
+						<span class="font-medium text-slate-700 dark:text-slate-300">{{ text }}</span>
+					{% endif %}
+				{% endfor %}
+			</div>
+		{% endif %}
+	</div>
+</footer>
+
+<div>
+	<a id="bottom" class="anchor" accesskey="z"></a>
+	{% if not S_IS_BOT %}{{ RUN_CRON_TASK }}{% endif %}
+</div>
+
+
+{% if S_COOKIE_NOTICE %}
+	{# Initialised by theme.js ("Cookie notice") from these data attributes #}
+	<script src="{{ T_ASSETS_PATH }}/cookieconsent/cookieconsent.min.js?assets_version={{ T_ASSETS_VERSION }}" data-cookie-consent data-message="{{ lang('COOKIE_CONSENT_MSG')|e('html_attr') }}" data-dismiss="{{ lang('COOKIE_CONSENT_OK')|e('html_attr') }}" data-link="{{ lang('COOKIE_CONSENT_INFO')|e('html_attr') }}" data-href="{{ U_PRIVACY|e('html_attr') }}"></script>
+{% endif %}
+
+{% EVENT overall_footer_after %}
+
+{#
+	Markup for phpbb.alert(), cloned by theme.js for every alert, with prosilver's data-l-*
+	strings. A <dialog> opened with showModal(); it has no padding, so a click on the dialog
+	element itself is a click on the backdrop.
+#}
+<template id="phpbb_alert" data-l-loading="{{ lang('LOADING')|e('html_attr') }}" data-l-err="{{ lang('ERROR')|e('html_attr') }}" data-l-timeout-processing-req="{{ lang('TIMEOUT_PROCESSING_REQ')|e('html_attr') }}">
+	<dialog class="phpbb-alert c-alert-dialog" role="alertdialog" aria-labelledby="phpbb_alert_title" aria-describedby="phpbb_alert_text">
+		<div class="alert_box relative w-full overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl px-6 pt-6 pb-5 text-center text-slate-800 dark:text-slate-100 outline-none" tabindex="-1">
+			<button type="button" class="alert_close absolute top-2.5 end-2.5 after:absolute [@media(pointer:coarse)]:after:-inset-1.5 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors" title="{{ lang('CLOSE_WINDOW') }}">
+				{{ Icon('font', 'xmark', '', true, 'w-4 h-4') }}<span class="sr-only">{{ lang('CLOSE_WINDOW') }}</span>
+			</button>
+			<span class="alert_icon mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400" aria-hidden="true">
+				{{ Icon('font', 'info', '', true, 'text-lg') }}
+			</span>
+			<h3 id="phpbb_alert_title" class="alert_title text-base font-bold mb-1"></h3>
+			<p id="phpbb_alert_text" class="alert_text text-sm leading-relaxed text-slate-600 dark:text-slate-300 [&_a]:font-semibold [&_a]:text-brand-600 dark:[&_a]:text-brand-400 [&_a]:underline [&_a]:underline-offset-2"></p>
+			<div class="alert_countdown absolute inset-x-0 bottom-0 h-[3px] bg-brand-500 origin-left rtl:origin-right" hidden></div>
+		</div>
+	</dialog>
+</template>
+
+{#
+	Confirm step for a submit button with data-confirm="question" (theme.js "Confirm before
+	submitting"): cloned once into <body> on first use. The confirm button takes the label of
+	the button that was pressed ("Delete all"), so the action is named where it is taken.
+	Cancel comes first in the DOM and gets the focus, so Enter or a stray tap does nothing harmful.
+#}
+<template id="phpbb_confirm">
+	<dialog class="c-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="phpbb_confirm_title" aria-describedby="phpbb_confirm_text">
+		<div class="flex items-start gap-4 p-6">
+			<span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300" aria-hidden="true">
+				{{ Icon('font', 'triangle-exclamation', '', true, 'w-5 h-5') }}
+			</span>
+			<div class="min-w-0 flex-1 pt-0.5">
+				<h2 id="phpbb_confirm_title" class="text-base font-bold text-slate-800 dark:text-white" data-confirm-title data-default="{{ lang('CONFIRM')|e('html_attr') }}"></h2>
+				<p id="phpbb_confirm_text" class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 break-words" data-confirm-text></p>
+			</div>
+		</div>
+		<form method="dialog" class="flex flex-wrap justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+			<button type="submit" value="cancel" class="c-button-secondary" autofocus>{{ lang('CANCEL') }}</button>
+			<button type="submit" value="confirm" class="c-button-danger" data-confirm-accept>{{ lang('CONFIRM') }}</button>
+		</form>
+	</dialog>
+</template>
+
+{# theme.js must come before the scripts queued via INCLUDEJS: it provides the phpbb helpers
+   that core scripts such as webpush.js expect. #}
+<script src="{{ T_JS_PATH }}/theme.js?assets_version={{ T_ASSETS_VERSION }}"></script>
+
+{{ definition.SCRIPTS }}
+
+{{ CODES_FOOTER }}
+
+{% EVENT overall_footer_body_after %}

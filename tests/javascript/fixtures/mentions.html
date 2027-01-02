@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+	As Neptune's templates render it (utility classes that no script reads are left out). Update it
+	with the templates: posting_editor.html, mentions_templates.html.
+-->
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<title>Post a reply</title>
+	<link rel="stylesheet" href="/stylesheet.css">
+</head>
+<body>
+	<form method="post" action="/posting.php?mode=reply&amp;t=7" id="postform">
+		<template data-id="mention-item"><span class="flex"><span data-mention-media class="mention-media"></span><span><span data-mention-name class="mention-name"></span><span data-mention-rank class="mention-rank"></span></span></span></template>
+		<template data-id="mention-error"><li class="px-3 py-2">Something went wrong when processing your request.</li></template>
+		<template data-id="mention-timeout"><li class="px-3 py-2">Your request timed out; please try again.</li></template>
+		<template data-id="mention-no-match"><li class="px-3 py-2">No match found</li></template>
+		<template data-id="mention-default-avatar"><svg class="mention-media-avatar" data-default="user" aria-hidden="true"></svg></template>
+		<template data-id="mention-default-avatar-group"><svg class="mention-media-avatar" data-default="group" aria-hidden="true"></svg></template>
+		<div>
+			<textarea name="message" id="message" rows="15" cols="76" aria-label="Message body" data-editor data-mention-url="/app.php/mention" data-mention-names-limit="3" data-forum-id="2" data-topic-id="7" data-user-id="2" class="inputbox c-input"></textarea>
+		</div>
+		<input type="hidden" name="creation_time" value="100">
+		<input type="hidden" name="form_token" value="OLD">
+		<input type="submit" name="post" value="Submit">
+	</form>
+
+	<!-- footer.html -->
+	<script src="/theme.js"></script>
+	<script src="/tribute.min.js"></script>
+	<script src="/mentions.js"></script>
+</body>
+</html>

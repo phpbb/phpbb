@@ -1,0 +1,61 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+	{% include 'ucp_header.html' %}
+
+	<form id="ucp" method="post" action="{{ S_UCP_ACTION }}"{{ S_FORM_ENCTYPE }} class="space-y-6">
+
+		<div>
+			<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('TITLE') }}</h2>
+		</div>
+
+		<div class="space-y-6">
+
+			<p class="text-sm text-slate-600 dark:text-slate-400">{{ lang('FOES_EXPLAIN') }}</p>
+
+			<fieldset class="fields2">
+				{% if ERROR %}
+					<div class="c-error-box" role="alert">
+						{{ Icon('font', 'exclamation-triangle', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}
+						<span>{{ ERROR }}</span>
+					</div>
+				{% endif %}
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800">
+					<div class="sm:col-span-1">
+						<label {% if S_USERNAME_OPTIONS %}for="usernames" {% endif %}class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('YOUR_FOES') ~ lang('COLON') }}</label>
+						<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('YOUR_FOES_EXPLAIN') }}</span>
+					</div>
+					<div class="sm:col-span-2 space-y-2">
+						{% if S_USERNAME_OPTIONS %}
+							<select name="usernames[]" id="usernames" multiple="multiple" size="5" class="c-input h-auto py-1.5 w-full">{{ S_USERNAME_OPTIONS }}</select>
+						{% else %}
+							<strong class="text-sm font-bold text-slate-600 dark:text-slate-400">{{ lang('NO_FOES') }}</strong>
+						{% endif %}
+					</div>
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3">
+					<div class="sm:col-span-1">
+						<label for="add" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('ADD_FOES') ~ lang('COLON') }}</label>
+						<span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('ADD_FOES_EXPLAIN') }}</span>
+					</div>
+					<div class="sm:col-span-2 space-y-2 [@media(pointer:coarse)]:space-y-3.5">
+						<textarea name="add" id="add" rows="3" cols="30" class="inputbox c-input h-auto py-2 w-full">{{ USERNAMES }}</textarea>
+						<strong class="block"><a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3.5') }}{{ lang('FIND_USERNAME') }}</a></strong>
+					</div>
+				</div>
+			</fieldset>
+
+		</div>
+
+		<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
+			{{ S_HIDDEN_FIELDS }}
+			<input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary" />
+			{{ S_FORM_TOKEN }}
+		</div>
+	</form>
+
+	{% include 'ucp_footer.html' %}
+
+	{# Outside the form: the dialog has its own method="dialog" form #}
+	{% include 'member_search_dialog.html' %}
+{% endblock %}

@@ -1,0 +1,1704 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Open Sans, bundled (theme/fonts/open-sans, SIL OFL 1.1) so no font is requested from a third
+ * party. One variable file per script and style covers weights 300 to 800; unicode-range lets the
+ * browser fetch only the scripts a page uses. font-black (900) renders at 800.
+ */
+/* cyrillic-ext */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-cyrillic-ext.woff2") format("woff2");
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+/* cyrillic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-cyrillic.woff2") format("woff2");
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* greek */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-greek.woff2") format("woff2");
+	unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+/* hebrew */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-hebrew.woff2") format("woff2");
+	unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+/* vietnamese */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-vietnamese.woff2") format("woff2");
+	unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+/* latin-ext */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-latin-ext.woff2") format("woff2");
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* cyrillic-ext italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-cyrillic-ext.woff2") format("woff2");
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+/* cyrillic italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-cyrillic.woff2") format("woff2");
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* greek italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-greek.woff2") format("woff2");
+	unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+/* hebrew italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-hebrew.woff2") format("woff2");
+	unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+/* vietnamese italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-vietnamese.woff2") format("woff2");
+	unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
+/* latin-ext italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-latin-ext.woff2") format("woff2");
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* latin italic */
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+	src: url("fonts/open-sans/open-sans-italic-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+	:root {
+		/*
+		 * Brand ramp: the single source of the brand colour, used through the `brand-*` Tailwind
+		 * scale in both themes. Neutrals are Tailwind's slate scale. Redefining --brand-* after
+		 * this stylesheet re-colours the whole style without a Tailwind rebuild.
+		 */
+		--brand-50: 210 66.7% 96.5%;
+		--brand-100: 208.7 65.7% 93.1%;
+		--brand-200: 208.8 68.6% 86.3%;
+		--brand-300: 208.6 71.2% 76.9%;
+		--brand-400: 208.5 70.2% 67.1%;
+		--brand-500: 210.9 58.1% 54.1%;
+		--brand-600: 211.8 56% 45.5%;
+		--brand-700: 212 60% 36%;
+		--brand-800: 213.2 60.3% 27.6%;
+		--brand-900: 213 61% 21%;
+		--brand-950: 214.1 64.9% 11.2%;
+
+		--radius: 0.5rem;
+
+		/*
+		 * Site hero band. --header-image is the masthead: `none` shows just the brand gradient;
+		 * redefine it after this stylesheet to swap it without a rebuild (.dark has its own
+		 * value). --header-scrim keeps the small SITE_DESCRIPTION text at 4.5:1 over any image,
+		 * so don't set it to `none` while an image is set.
+		 */
+		--header-image: none;
+		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
+	}
+
+	/* Native UI (scrollbars, textareas, option lists, spinners) follows the theme. */
+	:root {
+		color-scheme: light;
+	}
+
+	.dark {
+		color-scheme: dark;
+
+		--header-image: none;
+		--header-scrim: linear-gradient(to right, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
+	}
+
+	/* The scrim's stronger stop follows the text to the right edge in RTL (see .c-site-hero) */
+	[dir="rtl"] {
+		--header-scrim: linear-gradient(to left, rgb(2 6 23 / 0.35), rgb(2 6 23 / 0.15));
+	}
+
+	.dark[dir="rtl"] {
+		--header-scrim: linear-gradient(to left, rgb(2 6 23 / 0.5), rgb(2 6 23 / 0.2));
+	}
+}
+
+@layer base {
+	/*
+	 * Always reserve the vertical scrollbar's space, so centred containers don't change width
+	 * between pages that scroll and pages that don't.
+	 */
+	html {
+		scrollbar-gutter: stable;
+	}
+
+	/* Focused controls and anchor targets stay clear of the sticky header (WCAG 2.4.11). */
+	html {
+		scroll-padding-top: 5rem;
+	}
+
+	/*
+	 * Default border colour, so a bare `border` needs no colour class. At (0,1,0) the dark rule
+	 * ties with a utility and comes first, so utilities and components still override it.
+	 */
+	* {
+		@apply border-slate-200;
+	}
+
+	.dark,
+	.dark * {
+		border-color: theme('colors.slate.800');
+	}
+
+	body {
+		@apply bg-slate-50 text-slate-800;
+	}
+
+	.dark body {
+		@apply bg-slate-950 text-slate-100;
+	}
+
+	/*
+	 * Fallback keyboard focus for controls without a focus style of their own (core and
+	 * extension markup). :where() keeps it at zero specificity, so a component's ring always
+	 * wins and nothing gets two indicators.
+	 */
+	:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+		outline: 2px solid hsl(var(--brand-500));
+		outline-offset: 2px;
+	}
+
+	/*
+	 * Without <dialog> support (Firefox before 98) a dialog's content would show in the page;
+	 * theme.js hides what opens them there.
+	 */
+	dialog:not([open]) {
+		display: none;
+	}
+
+	/*
+	 * Touch: text fields and selects are 44px tall on coarse pointers, like the buttons. This
+	 * covers core markup too, and min-height beats a template's fixed h-8/h-10.
+	 */
+	@media (pointer: coarse) {
+		select,
+		input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="range"]):not([type="image"]) {
+			min-height: 2.75rem;
+		}
+
+		/*
+		 * At least 16px text, or iOS Safari zooms in when a field gets focus and stays zoomed.
+		 * !important beats the smaller text utilities and covers core and extension markup.
+		 * Never maximum-scale=1 instead: that blocks pinch zoom (WCAG 1.4.4).
+		 */
+		select,
+		textarea,
+		input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="color"]):not([type="range"]):not([type="image"]):not([type="submit"]):not([type="button"]):not([type="reset"]) {
+			font-size: max(16px, 1rem) !important;
+		}
+
+		/*
+		 * iOS Safari 15 to 18 counts a dropdown's cut-off option text as page width, so a long
+		 * folder name made the page scroll sideways. Playwright's WebKit even freezes on it.
+		 * Not for list boxes, which have to scroll.
+		 */
+		select:not([multiple]):not([size]) {
+			overflow: hidden;
+		}
+	}
+
+	/*
+	 * Preflight makes every img a block, which puts each smiley in posts, signatures
+	 * and previews on a line of its own. Smilies are part of the text flow.
+	 */
+	img.smilies {
+		display: inline;
+		vertical-align: text-bottom;
+	}
+
+	/*
+	 * Usernames from core's get_username_string(): a.username without a group colour,
+	 * a.username-coloured with an inline one. Preflight would make them read as the text around
+	 * them (WCAG 1.4.1). A name that is the title of its row uses .c-username-title.
+	 */
+	a.username,
+	a.username-coloured {
+		@apply font-semibold underline-offset-2 hover:underline;
+	}
+
+	a.username {
+		@apply text-brand-600 dark:text-brand-400;
+	}
+}
+
+/**
+ * UCP/MCP side menu (<details id="cp-nav" open>): theme.js collapses it on phones. Until it
+ * has run, the head script's .js-nav-pending hides the menu's contents there, so phones never
+ * see it flash open. Without JavaScript the class never appears and the menu stays open.
+ */
+@media (max-width: 767.98px) {
+	.js-nav-pending #cp-nav > :not(summary) {
+		display: none;
+	}
+}
+
+@layer components {
+	/**
+	 * Error box (role="alert"). After a failed submit it is already in the markup, which a screen
+	 * reader may not announce, so theme.js focuses the first one on load; scroll-mt-24 clears the
+	 * sticky header. A notice that shows on every visit takes data-no-focus.
+	 */
+	.c-error-box {
+		@apply flex items-start gap-2.5 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-sm text-red-700 dark:text-red-300 scroll-mt-24 focus:outline-none;
+	}
+
+	/* logo.svg's tagline is unreadable below ~32px, so the compact logo drops it. */
+	.c-logo {
+		@apply block;
+	}
+
+	.c-logo-compact .logo-tagline {
+		@apply hidden;
+	}
+
+	/**
+	 * Site hero band. A board swaps the masthead by redefining --header-image (the successor to
+	 * prosilver's `.headerbar` background). The scrim sits on a negative-z ::before, over the
+	 * image and behind the content.
+	 */
+	.c-site-hero {
+		@apply relative isolate;
+		background-image: var(--header-image), linear-gradient(to right, hsl(var(--brand-700)), hsl(var(--brand-500)));
+		background-position: center;
+		background-size: cover;
+	}
+
+	/* Mirrored in RTL, so the darker end and the scrim stay behind the site name. */
+	[dir="rtl"] .c-site-hero {
+		background-image: var(--header-image), linear-gradient(to left, hsl(var(--brand-700)), hsl(var(--brand-500)));
+	}
+
+	.c-site-hero::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--header-scrim);
+	}
+
+	/**
+	 * Brand block in the bar: shown only once the hero band scrolls away. theme.js toggles
+	 * `hero-out` on <body> and marks the hidden copy inert. visibility: hidden backs up inert in
+	 * older engines; it flips after the collapse when hiding, so the fade-out still plays.
+	 */
+	.c-bar-brand-reveal {
+		display: grid;
+		grid-template-columns: minmax(0, 0fr);
+		opacity: 0;
+		visibility: hidden;
+		/* -0.625rem cancels the flex gap in front of the collapsed wrapper; the padding gives it back once open */
+		margin-inline-start: -0.625rem;
+		padding-inline-start: 0.625rem;
+		transition: grid-template-columns 0.26s ease, opacity 0.2s ease, visibility 0s linear 0.26s;
+	}
+
+	.c-bar-brand-reveal > .c-bar-brand {
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.hero-out .c-bar-brand-reveal {
+		grid-template-columns: minmax(0, 1fr);
+		opacity: 1;
+		visibility: visible;
+		transition: grid-template-columns 0.26s ease, opacity 0.2s ease, visibility 0s;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-bar-brand-reveal {
+			transition: none;
+		}
+	}
+
+	/**
+	 * Display and sorting options (display_options.html). Core renders these <select>s itself,
+	 * so they are styled from the fieldset, with .c-select-caret in place of the native arrow.
+	 */
+	.display-options select {
+		@apply block w-full h-8 appearance-none rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-8 text-xs font-medium text-slate-800 cursor-pointer transition-colors;
+		@apply hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500;
+		@apply dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600;
+	}
+
+	.display-options .c-select-caret {
+		@apply pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-[0.625rem] text-slate-500 dark:text-slate-400;
+	}
+
+	/**
+	 * Form controls: filled text fields and selects, h-10 to line up with the buttons. Width
+	 * stays in the template. @tailwindcss/forms isn't loaded, so the select's arrow is an inline
+	 * caret here.
+	 */
+	.c-input,
+	.c-select {
+		/* max-w-full: a select with long options would otherwise widen a phone page. */
+		@apply h-10 max-w-full rounded-lg border border-transparent bg-slate-100 px-3 text-sm text-slate-800 placeholder-slate-600 transition;
+		@apply hover:bg-slate-200/60 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/20;
+		@apply dark:bg-slate-800/75 dark:text-white dark:placeholder-slate-400 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-brand-500/35;
+	}
+
+	.c-select {
+		@apply appearance-none cursor-pointer pe-9;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+		background-position: right 0.75rem center;
+		background-repeat: no-repeat;
+		background-size: 0.75rem;
+	}
+
+	[dir="rtl"] .c-select {
+		background-position: left 0.75rem center;
+	}
+
+	/*
+	 * The quick-reply box: one line tall until it has focus or text, then six lines. Overflow is
+	 * hidden while it is one line, or the empty box shows a scrollbar. Comes after .c-input so its
+	 * transition (height as well as colour) replaces the base one.
+	 */
+	.c-quickreply-input {
+		@apply block w-full h-11 overflow-hidden resize-none py-2.5 leading-relaxed transition-[height,background-color] duration-200 motion-reduce:transition-none;
+		@apply focus:h-36 focus:overflow-auto focus:resize-y;
+		@apply [&:not(:placeholder-shown)]:h-36 [&:not(:placeholder-shown)]:overflow-auto [&:not(:placeholder-shown)]:resize-y;
+	}
+
+	/*
+	 * Selected options in multi-select lists: a solid brand fill that clears 3:1 against the list.
+	 * !important beats the inline colour core puts on group options; it returns on deselect.
+	 */
+	.c-input[multiple] option:checked,
+	.c-unban-select option:checked {
+		@apply bg-brand-600 !text-white dark:bg-brand-400 dark:!text-slate-900;
+	}
+
+	/* Code stays left-to-right in RTL pages, as in prosilver's bidi.css. */
+	[dir="rtl"] pre,
+	[dir="rtl"] code {
+		direction: ltr;
+		unicode-bidi: isolate;
+	}
+
+	.dark .c-select {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	}
+
+	/**
+	 * Radio (.c-choice): drawn like .c-check, since a native radio can only be tinted when
+	 * checked. Still a real <input type="radio">. Checkboxes use .c-check.
+	 */
+	.c-choice {
+		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-full border-[1.5px] border-slate-500 bg-white align-middle transition;
+		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:border-brand-500 dark:focus-visible:ring-offset-slate-900;
+		@apply checked:border-brand-600 checked:bg-brand-600;
+		@apply disabled:cursor-not-allowed disabled:opacity-40;
+		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:checked:hover:border-brand-500;
+	}
+
+	.c-choice::after {
+		content: "";
+		@apply size-1.5 scale-0 rounded-full bg-white transition-transform duration-100 ease-out;
+	}
+
+	.c-choice:checked::after {
+		@apply scale-100;
+	}
+
+	/**
+	 * Checkbox (.c-check): a drawn box, so it looks the same in every browser, but still a real
+	 * <input type="checkbox">. The unchecked border is slate-500 for 3:1 (WCAG 1.4.11).
+	 * dark:focus-visible:border-brand-500 is there for specificity, not for the colour.
+	 */
+	.c-check {
+		@apply inline-grid size-[1.125rem] shrink-0 cursor-pointer appearance-none place-content-center rounded-md border-[1.5px] border-slate-500 bg-white align-middle transition;
+		@apply hover:border-slate-600 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:border-brand-500 dark:focus-visible:ring-offset-slate-900;
+		@apply checked:border-brand-600 checked:bg-brand-600 indeterminate:border-brand-600 indeterminate:bg-brand-600;
+		@apply disabled:cursor-not-allowed disabled:opacity-40;
+		@apply dark:border-slate-500 dark:bg-slate-800 dark:hover:border-slate-400 dark:checked:border-brand-500 dark:checked:bg-brand-500 dark:indeterminate:border-brand-500 dark:indeterminate:bg-brand-500;
+		@apply dark:checked:hover:border-brand-500 dark:indeterminate:hover:border-brand-500;
+	}
+
+	.c-check::after {
+		content: "";
+		@apply size-[0.7rem] scale-0 bg-white transition-transform duration-100 ease-out;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	.c-check:checked::after {
+		@apply scale-100;
+	}
+
+	.c-check:indeterminate::after {
+		@apply h-0.5 w-[0.55rem] scale-100 rounded-sm;
+		-webkit-mask: none;
+		mask: none;
+	}
+
+	/*
+	 * Touch: a box with no label becomes its own 44px target: a 13px transparent border around
+	 * the 18px box, cancelled by a negative margin, with the edge drawn as an inset shadow. A box
+	 * or radio inside a <label> leaves the label as the target, which grows to 44px instead.
+	 * The forced-colours coarse block below must list the same selectors.
+	 */
+	@media (pointer: coarse) {
+		label:has(> .c-check, > .c-choice) {
+			min-height: 2.75rem;
+			min-width: 2.75rem;
+			justify-content: center;
+		}
+
+		.c-check:not(label .c-check),
+		.c-choice[aria-label]:not(label .c-choice) {
+			--tw-shadow: inset 0 0 0 1.5px theme('colors.slate.500');
+			width: 2.75rem;
+			height: 2.75rem;
+			margin: -0.8125rem;
+			border-width: 0.8125rem;
+			border-color: transparent !important;
+			background-clip: padding-box;
+			box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+		}
+
+		.c-check:not(label .c-check):checked,
+		.c-check:not(label .c-check):indeterminate,
+		.c-choice[aria-label]:not(label .c-choice):checked {
+			--tw-shadow: 0 0 #0000;
+		}
+	}
+
+	/**
+	 * Forced colours: fills, ticks and dots are backgrounds, which the browser forces to Canvas,
+	 * so they are painted with system colours instead.
+	 */
+	@media (forced-colors: active) {
+		/* The font-colour swatches (posting_editor.html) are author backgrounds on buttons, which
+		   forced colours would paint all alike; the ring is a box-shadow and is dropped too */
+		[data-bbcode-colour] {
+			forced-color-adjust: none;
+			border: 1px solid CanvasText;
+		}
+
+		.c-check:checked,
+		.c-check:indeterminate,
+		.c-choice:checked {
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats the dark: fills, which are more specific */
+			border-color: Highlight !important;
+		}
+
+		.c-check::after,
+		.c-choice::after {
+			forced-color-adjust: none;
+			background-color: HighlightText;
+		}
+
+		/* States shown only by colour: selected or current gets Highlight with HighlightText. */
+		#navigation a[aria-current="page"],
+		.member-search a[aria-current="page"],
+		.c-input[multiple] option:checked,
+		.c-unban-select option:checked,
+		[role="tab"][aria-selected="true"],
+		.c-chip-input:checked + .c-chip,
+		.pagination-list [aria-current="page"] > span,
+		span[aria-current="page"] {
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats the dark: variants, as on .c-check */
+			border-color: Highlight !important;
+			color: HighlightText !important;
+		}
+
+		#navigation a[aria-current="page"] *,
+		.member-search a[aria-current="page"] *,
+		[role="tab"][aria-selected="true"] *,
+		.c-chip-input:checked + .c-chip *,
+		span[aria-current="page"] * {
+			color: HighlightText !important;
+			background-color: transparent !important;
+		}
+
+		/* Status dots (unread forum/topic/post/PM/notification, friend online): a background
+		   alone, so they vanished. */
+		.c-status-dot {
+			forced-color-adjust: none;
+			background-color: Highlight;
+		}
+
+		/* The hero logo is white, which vanishes on a light palette; it takes the link colour
+		   like the site name beside it. */
+		.c-site-hero .c-logo {
+			forced-color-adjust: none;
+			color: LinkText;
+		}
+
+		/* Keep emoji as drawn instead of repainting them in the text colour. */
+		.c-emoji,
+		.c-emoji-foot-glyph,
+		.c-emoji-tone {
+			forced-color-adjust: none;
+			/* Forced colours also set font-variant-emoji: text, which only buttons reset. */
+			font-variant-emoji: emoji;
+		}
+
+		/* With its colours kept, the cell needs a system-coloured outline for keyboard focus. */
+		.c-emoji:focus-visible,
+		.c-emoji-tone:focus-visible {
+			outline: 2px solid Highlight !important; /* beats focus:outline-none's transparent outline */
+			outline-offset: -2px;
+		}
+
+		/* Filled buttons lose their fill, so they get a border to still read as buttons. */
+		.c-button-primary,
+		.c-button-danger {
+			border: 1px solid ButtonText;
+		}
+
+		/* Progress meters: an outlined track with a Highlight fill. */
+		.c-meter {
+			border: 1px solid CanvasText;
+		}
+
+		.c-meter-fill {
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats bg-brand-* and its dark: twin */
+		}
+
+		/* Poll bars: the share shows as a 4px Highlight line along the row's bottom edge, as wide
+		   as the fill, so a 0% option draws nothing. */
+		.poll-fill {
+			top: auto !important; /* beats inset-y-0 */
+			bottom: 0 !important;
+			height: 4px !important;
+			forced-color-adjust: none;
+			background-color: Highlight !important; /* beats the bg-slate / bg-brand fills and their dark: twins */
+		}
+
+		/* The active @mention suggestion and the current emoji category. */
+		.mention-item.is-active,
+		.c-emoji-cats button[aria-current="true"] {
+			forced-color-adjust: none;
+			background-color: Highlight !important;
+			color: HighlightText !important;
+		}
+
+		.mention-item.is-active *,
+		.c-emoji-cats button[aria-current="true"] * {
+			color: HighlightText !important;
+		}
+
+		/* Search terms: the system highlighter colours, with Highlight as the fallback. */
+		.posthilit {
+			forced-color-adjust: none;
+			background-color: Highlight !important;
+			background-color: Mark !important;
+			color: HighlightText !important;
+			color: MarkText !important;
+		}
+
+		/* Web push switch: the knob in CanvasText; "on" fills the track with Highlight. */
+		.notification-subscribe-toggle > span {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
+
+		.notification-subscribe-toggle[aria-checked="true"] {
+			forced-color-adjust: none;
+			background-color: Highlight;
+			border-color: Highlight;
+		}
+
+		.notification-subscribe-toggle[aria-checked="true"] > span {
+			background-color: HighlightText;
+		}
+
+		/* Touch boxes without a label: the 13px border stays invisible and the box edge comes back
+		   as an outline on the 18px box; focus replaces it with a Highlight ring. The selectors
+		   must match the coarse 44px rule. */
+		@media (pointer: coarse) {
+			.c-check:not(label .c-check),
+			.c-choice[aria-label]:not(label .c-choice) {
+				border-color: Canvas !important;
+				outline: 1.5px solid CanvasText;
+				outline-offset: -14.5px;
+			}
+
+			.c-check:not(label .c-check):focus-visible,
+			.c-choice[aria-label]:not(label .c-choice):focus-visible {
+				outline: 2px solid Highlight;
+				outline-offset: -13px;
+			}
+		}
+
+		/* Chip check mark, on the Highlight fill of the checked chip. */
+		.c-chip-input:checked + .c-chip::before {
+			forced-color-adjust: none;
+			background-color: HighlightText;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-check,
+		.c-check::after,
+		.c-choice,
+		.c-choice::after {
+			transition: none;
+		}
+	}
+
+	/**
+	* Method chips (ucp_notifications_options.html): a visually hidden checkbox followed by
+	* its <label class="c-chip">. The input stays focusable; the chip shows its state.
+	 */
+	.c-chip-input {
+		@apply absolute size-px opacity-0;
+	}
+
+	.c-chip {
+		@apply inline-flex h-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-4 cursor-pointer select-none items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors;
+		@apply hover:border-slate-300 hover:text-slate-800;
+		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200;
+	}
+
+	/* Checked: a 3:1 border and a check mark, so the state isn't shown by colour alone (WCAG 1.4.1). */
+	.c-chip-input:checked + .c-chip {
+		@apply border-brand-600 bg-brand-50 text-brand-800;
+		@apply dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-200;
+	}
+
+	.c-chip-input:checked + .c-chip::before {
+		content: '';
+		@apply size-3 shrink-0 bg-current;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.7l4.5-5.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	/* The transparent outline shows in forced colours, where the box-shadow ring is removed. */
+	.c-chip-input:focus-visible + .c-chip {
+		@apply ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+	}
+
+	.c-chip-input:disabled + .c-chip {
+		@apply cursor-not-allowed opacity-40;
+	}
+
+	/**
+	 * Notification titles: core's FORMATTED_TITLE HTML. Bold the type, colour the user, and turn
+	 * the type red on the rows core flags through STYLING.
+	 */
+	.c-notification-title strong {
+		@apply font-bold text-slate-900 dark:text-white;
+	}
+
+	.c-notification-title .username {
+		@apply font-semibold text-brand-700 dark:text-brand-400;
+	}
+
+	/*
+	 * A username that is the title of its row or header keeps the wrapper's ink and weight. A
+	 * group colour still shows.
+	 */
+	.c-username-title a.username {
+		color: inherit;
+	}
+
+	.c-username-title a.username,
+	.c-username-title a.username-coloured {
+		font-weight: inherit;
+	}
+
+	.notification-reported .c-notification-title strong,
+	.notification-disapproved .c-notification-title strong {
+		@apply text-red-600 dark:text-red-400;
+	}
+
+	/**
+	 * File picker: the native control, with its button drawn like .c-button-secondary.
+	 */
+	.c-file-input {
+		@apply block w-full rounded-lg text-sm text-slate-700 cursor-pointer;
+		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply file:me-3 file:h-10 [@media(pointer:coarse)]:file:h-11 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-slate-300 file:bg-white file:px-4 file:text-sm file:font-bold file:text-slate-800 file:transition-colors hover:file:bg-slate-50;
+		@apply dark:text-slate-200 dark:focus-visible:ring-offset-slate-900 dark:file:border-slate-700 dark:file:bg-slate-900 dark:file:text-slate-100 dark:hover:file:bg-slate-800;
+	}
+
+	/**
+	 * Square icon button for tool rows (avatar cropper toolbar). Needs an aria-label.
+	 */
+	.c-tool-button {
+		@apply inline-flex size-9 [@media(pointer:coarse)]:size-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 cursor-pointer transition-colors;
+		@apply hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+		@apply dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+	}
+
+	/**
+	 * Avatar cropper: cropper.min.css draws the frame in a fixed #39f; use the brand ramp.
+	 */
+	.c-avatar-cropper .cropper-view-box {
+		outline: 2px solid hsl(var(--brand-500) / 0.85);
+	}
+
+	.c-avatar-cropper .cropper-line,
+	.c-avatar-cropper .cropper-point {
+		background-color: hsl(var(--brand-500));
+	}
+
+	.c-avatar-cropper .cropper-modal {
+		@apply bg-slate-950;
+	}
+
+	/* Forced colours would paint the handles Canvas; CanvasText keeps them visible. */
+	@media (forced-colors: active) {
+		.c-avatar-cropper .cropper-point {
+			background-color: CanvasText;
+		}
+	}
+
+	/**
+	 * Secondary button, the quiet partner of .c-button-primary (Cancel next to Submit): white with
+	 * a border, so it stands out on white cards and the slate-50 page alike.
+	 */
+	.c-button-secondary {
+		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
+		@apply border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+	}
+
+	/**
+	 * Primary button: brand-600, darkening to brand-700 on hover (lightening would drop the label
+	 * below 4.5:1). Add .c-button-sm for the 32px size.
+	 */
+	.c-button-primary {
+		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
+		@apply bg-brand-600 text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+	}
+
+	/**
+	 * Destructive button (Delete, Disapprove, Remove). Hover darkens, as on the primary button.
+	 * Add .c-button-sm for the 32px size. Don't combine with .button-form / .button-form-bold:
+	 * they are unlayered and would win.
+	 */
+	.c-button-danger {
+		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors shadow-sm;
+		@apply bg-red-600 text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+	}
+
+	/**
+	* Quieter destructive button: the broader action of a destructive pair (Delete all beside
+	* Delete marked). Red text on the card fill with a red hairline. Always behind a confirm step.
+	 */
+	.c-button-danger-outline {
+		@apply inline-flex h-10 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-[2.75rem] items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold whitespace-nowrap cursor-pointer transition-colors;
+		@apply border-red-300 bg-white text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+		@apply dark:border-red-900/60 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/30 dark:focus-visible:ring-offset-slate-900;
+		@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+	}
+
+	/**
+	* Compact size for any of the buttons above: 32px, 12px text, for rows that sit inside a
+	* panel (PM Add, list filters, the sort menu, page jump, moderation notices). Combine it
+	* with a colour class: c-button-secondary c-button-sm. On touch it still grows to 44px.
+	* Declared after the colour classes so its height and padding win.
+	 */
+	.c-button-sm {
+		@apply h-8 px-3 text-xs [@media(pointer:coarse)]:h-11;
+	}
+
+	/**
+	 * For a long label: it wraps instead of running off a narrow screen at large text sizes,
+	 * and the button grows with it. Same height as before while the label fits on one line.
+	 */
+	.c-button-wrap {
+		@apply h-auto min-h-10 max-w-full py-1 whitespace-normal [@media(pointer:coarse)]:h-auto [@media(pointer:coarse)]:min-h-11;
+	}
+
+	/**
+	 * BBCode output: posts, PMs, previews, signatures, forum rules and forum descriptions.
+	 * bbcode.html covers quote, code, list, url and attachment; other tags come from core's
+	 * defaults, so their look lives here, since preflight strips it.
+	 */
+	.content a.postlink,
+	.content a[href^="mailto:"],
+	.signature a.postlink,
+	.signature a[href^="mailto:"],
+	.forum-rules a.postlink,
+	.forum-rules a[href^="mailto:"],
+	.forum-desc a.postlink,
+	.forum-desc a[href^="mailto:"] {
+		@apply font-medium text-brand-600 underline decoration-brand-600/40 underline-offset-2 hover:decoration-current dark:text-brand-400 dark:decoration-brand-400/40;
+	}
+
+	/* Named elements: preflight's "ul, ol { margin: 0; padding: 0 }" would otherwise leave lists
+	   flush with their bullets outside */
+	.content ul,
+	.signature ul,
+	.forum-rules ul,
+	.forum-desc ul,
+	.content ol,
+	.signature ol,
+	.forum-rules ol,
+	.forum-desc ol {
+		@apply my-2 ps-6;
+	}
+
+	.content ul,
+	.signature ul,
+	.forum-rules ul,
+	.forum-desc ul {
+		list-style-type: disc;
+	}
+
+	/* [list=1], [list=a] … set list-style-type inline; a bare <ol> gets numbers */
+	.content ol:not([style*="list-style-type"]),
+	.signature ol:not([style*="list-style-type"]),
+	.forum-rules ol:not([style*="list-style-type"]),
+	.forum-desc ol:not([style*="list-style-type"]) {
+		list-style-type: decimal;
+	}
+
+	.content li,
+	.signature li,
+	.forum-rules li,
+	.forum-desc li {
+		@apply my-0.5;
+	}
+
+	.content img.postimage,
+	.signature img.postimage,
+	.forum-rules img.postimage,
+	.forum-desc img.postimage {
+		@apply inline-block h-auto max-w-full rounded-lg;
+	}
+
+	/* Quote: a field-coloured panel; a nested quote steps back to the card colour */
+	.content blockquote,
+	.signature blockquote,
+	.forum-rules blockquote,
+	.forum-desc blockquote {
+		@apply my-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-[0.95em];
+		@apply dark:border-slate-700 dark:bg-slate-800/60;
+	}
+
+	.content blockquote blockquote,
+	.signature blockquote blockquote,
+	.forum-rules blockquote blockquote,
+	.forum-desc blockquote blockquote {
+		@apply bg-white dark:bg-slate-900;
+	}
+
+	.content blockquote cite,
+	.signature blockquote cite,
+	.forum-rules blockquote cite,
+	.forum-desc blockquote cite {
+		@apply mb-1.5 flex flex-wrap items-baseline gap-x-2 text-xs font-bold not-italic text-slate-800 dark:text-slate-100;
+	}
+
+	.content blockquote cite a,
+	.signature blockquote cite a,
+	.forum-rules blockquote cite a,
+	.forum-desc blockquote cite a {
+		@apply font-normal text-brand-600 hover:underline dark:text-brand-400;
+	}
+
+	.content blockquote cite .responsive-hide,
+	.signature blockquote cite .responsive-hide,
+	.forum-rules blockquote cite .responsive-hide,
+	.forum-desc blockquote cite .responsive-hide {
+		@apply font-normal text-slate-500 dark:text-slate-400;
+	}
+
+	/* Code: a bordered box with a label row ("Code: Select all") over a scrolling <pre> */
+	.content .codebox,
+	.signature .codebox,
+	.forum-rules .codebox,
+	.forum-desc .codebox {
+		@apply my-3 overflow-hidden rounded-lg border border-slate-200 bg-slate-50;
+		@apply dark:border-slate-700 dark:bg-slate-950;
+	}
+
+	/* On touch the label row loses its padding and "Select all" fills a 44px row instead:
+	   .codebox clips overflow, so an ::after hit area reaching past the row would be cut off */
+	.content .codebox > p,
+	.signature .codebox > p,
+	.forum-rules .codebox > p,
+	.forum-desc .codebox > p {
+		@apply m-0 flex items-center gap-2 border-b border-slate-200 px-3 py-1.5 [@media(pointer:coarse)]:py-0 [@media(pointer:coarse)]:min-h-[2.75rem] text-2xs font-bold uppercase tracking-wider text-slate-500;
+		@apply dark:border-slate-800 dark:text-slate-400;
+	}
+
+	.content .codebox > p a,
+	.content .codebox > p button,
+	.signature .codebox > p a,
+	.signature .codebox > p button,
+	.forum-rules .codebox > p a,
+	.forum-rules .codebox > p button,
+	.forum-desc .codebox > p a,
+	.forum-desc .codebox > p button {
+		@apply ms-auto [@media(pointer:coarse)]:min-h-[2.75rem] [@media(pointer:coarse)]:px-2 rounded-sm normal-case tracking-normal text-xs font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400;
+	}
+
+	/* tabindex="0" on every <pre> (bbcode.html) so a tall or wide block can be scrolled from the
+	   keyboard; the ring is inset because .codebox clips anything outside it */
+	.content .codebox pre,
+	.signature .codebox pre,
+	.forum-rules .codebox pre,
+	.forum-desc .codebox pre {
+		@apply m-0 max-h-96 overflow-auto px-3 py-2.5 text-[0.8125rem] leading-relaxed text-slate-800 dark:text-slate-200;
+		@apply focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500;
+		tab-size: 4;
+	}
+
+	.content .codebox code,
+	.signature .codebox code,
+	.forum-rules .codebox code,
+	.forum-desc .codebox code {
+		@apply font-mono;
+		white-space: pre;
+	}
+
+	/*
+	 * Current sort column: theme.js sets data-sort-current on the header link and aria-sort on
+	 * its <th>, and appends the chevron as a span, since ::after is the link's touch area.
+	 */
+	a[data-sort-current] {
+		@apply text-slate-800 dark:text-slate-100;
+	}
+
+	a[data-sort-current] > .c-sort-chevron {
+		display: inline-block;
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-inline-start: 0.25rem;
+		vertical-align: -1px;
+		background-color: currentColor;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
+
+	a[data-sort-current="ascending"] > .c-sort-chevron {
+		transform: rotate(180deg);
+	}
+
+	/* The chevron is a masked background, which forced colours would paint as Canvas */
+	@media (forced-colors: active) {
+		a[data-sort-current] > .c-sort-chevron {
+			forced-color-adjust: none;
+			background-color: LinkText;
+		}
+	}
+
+	/**
+	 * Text action: a button that reads as a link (Mark all / Unmark all). On touch screens an
+	 * invisible area grows it to 44px tall, clear of its neighbour across the 8px gap.
+	 */
+	.c-text-action {
+		@apply relative cursor-pointer rounded-sm font-semibold text-brand-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+		@apply dark:text-brand-400;
+	}
+
+	@media (pointer: coarse) {
+		.c-text-action::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
+
+	/*
+	 * Touch hit area for a small text link: 14px above and below and 4px to the sides, so a 16px
+	 * line becomes a 44px target. Rows that stack such links need ~28px between lines.
+	 */
+	.c-hit {
+		position: relative;
+	}
+
+	@media (pointer: coarse) {
+		.c-hit::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+	}
+
+	/*
+	 * Mouse: a 24px target (WCAG 2.5.8) for small links and for list-row titles and names.
+	 * .c-hit-fine is this area alone, for a link that must not get the touch area.
+	 */
+	@media (pointer: fine) {
+		.c-hit,
+		.c-hit-fine,
+		a.topictitle,
+		a.username,
+		a.username-coloured {
+			position: relative;
+		}
+
+		.c-hit::after,
+		.c-hit-fine::after,
+		a.topictitle::after,
+		a.username::after,
+		a.username-coloured::after {
+			content: '';
+			position: absolute;
+			inset: -0.3125rem 0;
+		}
+
+		/* A short link ("Re:", an IP) is under 24px wide. Not on names and titles: in Firefox the
+		   extra width makes a name that just fits in a truncating line end in an ellipsis. */
+		.c-hit::after,
+		.c-hit-fine::after {
+			inset-inline: -0.125rem;
+		}
+	}
+
+	/*
+	 * On pages with the floating back-to-top button the footer ends 5rem short, so its last line
+	 * scrolls clear of it. footer.html adds the class rather than relying on :has().
+	 */
+	#page-footer.c-footer-back-to-top {
+		padding-bottom: 5rem;
+	}
+
+	/*
+	 * The same hit area for links core writes as HTML that no template can class: message pages,
+	 * the MCP return links, log details and the quote header. Wrapping rows of such links need
+	 * [@media(pointer:coarse)]:gap-y-7.
+	 */
+	.c-hit-links a,
+	.content blockquote cite a,
+	.signature blockquote cite a,
+	.forum-rules blockquote cite a,
+	.forum-desc blockquote cite a {
+		position: relative;
+	}
+
+	@media (pointer: coarse) {
+		.c-hit-links a::after,
+		.content blockquote cite a::after,
+		.signature blockquote cite a::after,
+		.forum-rules blockquote cite a::after,
+		.forum-desc blockquote cite a::after {
+			content: '';
+			position: absolute;
+			inset: -0.875rem -0.25rem;
+		}
+
+		/* The arrow is an icon 15px wide: widen its area to 44px (the username link before it is text) */
+		blockquote cite a[data-quoted-post]::after,
+		blockquote cite a[data-msg-id]::after {
+			inset-inline: -0.9375rem;
+		}
+	}
+
+	/* Range slider (avatar zoom): native control, brand coloured */
+	.c-range {
+		@apply h-2 cursor-pointer accent-brand-600 dark:accent-brand-500;
+	}
+
+	/**
+	 * Native colour picker as a 40px tile (44px on touch). [data-empty]: the hex field is blank.
+	 */
+	.c-colour-input {
+		@apply size-10 [@media(pointer:coarse)]:size-11 shrink-0 cursor-pointer appearance-none rounded-lg border border-slate-300 bg-transparent p-0;
+		@apply dark:border-slate-700;
+	}
+
+	.c-colour-input::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+
+	.c-colour-input::-webkit-color-swatch {
+		border: 0;
+		border-radius: calc(0.5rem - 1px);
+	}
+
+	.c-colour-input::-moz-color-swatch {
+		border: 0;
+		border-radius: calc(0.5rem - 1px);
+	}
+
+	.c-colour-input[data-empty] {
+		@apply border-dashed border-slate-500 dark:border-slate-400;
+	}
+
+	.c-colour-input[data-empty]::-webkit-color-swatch {
+		opacity: 0;
+	}
+
+	.c-colour-input[data-empty]::-moz-color-swatch {
+		opacity: 0;
+	}
+
+	/* Same ring as the buttons; the transparent outline shows in forced colours. */
+	.c-colour-input:focus-visible {
+		@apply ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-slate-900;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+	}
+
+	/**
+	 * Avatar crop dialog: a native <dialog> opened with showModal(). A centred card from sm up;
+	 * below that it fills the screen.
+	 */
+	.c-avatar-dialog {
+		@apply m-auto w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
+		@apply dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100;
+		max-height: calc(100vh - 2rem); /* fallback: no dvh before iOS 15.4 */
+		max-height: calc(100dvh - 2rem);
+	}
+
+	.c-avatar-dialog[open] {
+		@apply flex;
+		animation: c-dialog-in 0.18s ease-out;
+	}
+
+	.c-avatar-dialog::backdrop {
+		background: rgb(2 6 23 / 0.6);
+		backdrop-filter: blur(3px);
+	}
+
+	@media (max-width: 639px) {
+		.c-avatar-dialog {
+			@apply max-w-none rounded-none border-0;
+			height: 100vh; /* fallback: no dvh before iOS 15.4 */
+			height: 100dvh;
+			max-height: 100vh;
+			max-height: 100dvh;
+			margin: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-avatar-dialog[open] {
+			animation: none;
+		}
+	}
+
+	/**
+	 * Confirm dialog (#phpbb_confirm): a centred card from sm up, a bottom sheet below.
+	 */
+	.c-confirm-dialog {
+		@apply m-auto w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl;
+		@apply dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100;
+	}
+
+	.c-confirm-dialog[open] {
+		animation: c-dialog-in 0.18s ease-out;
+	}
+
+	.c-confirm-dialog::backdrop {
+		background: rgb(2 6 23 / 0.6);
+		backdrop-filter: blur(3px);
+	}
+
+	@media (max-width: 639px) {
+		.c-confirm-dialog {
+			@apply max-w-none rounded-b-none border-x-0 border-b-0;
+			margin: auto 0 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-confirm-dialog[open] {
+			animation: none;
+		}
+	}
+
+	/**
+	 * phpbb.alert() (#phpbb_alert): the dialog is a transparent frame around .alert_box.
+	 */
+	.c-alert-dialog {
+		@apply m-auto w-[calc(100%-2rem)] max-w-sm overflow-visible border-0 bg-transparent p-0 text-inherit;
+	}
+
+	.c-alert-dialog::backdrop {
+		background: rgb(15 23 42 / 0.5);
+		backdrop-filter: blur(3px);
+	}
+
+	@keyframes c-dialog-in {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem) scale(0.98);
+		}
+	}
+
+	/**
+	 * Emoji picker: a native popover="auto", placed under its button from sm up and a bottom sheet
+	 * below. Wider on touch tablets for bigger cells and tabs. display: none mirrors the browser's
+	 * rule for a closed popover, for engines without the Popover API (where the button is hidden).
+	 */
+	.c-emoji-picker {
+		display: none;
+		@apply m-0 w-[22rem] [@media(pointer:coarse)]:w-[31rem] max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl;
+		@apply dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+		position: fixed;
+		inset: auto;
+	}
+
+	.c-emoji-picker:popover-open {
+		@apply flex;
+		animation: c-dialog-in 0.14s ease-out;
+	}
+
+	.c-emoji-picker::backdrop {
+		background: transparent;
+	}
+
+	.c-emoji-picker:focus {
+		@apply outline-none;
+	}
+
+	.c-emoji-handle {
+		@apply hidden;
+	}
+
+	.c-emoji-cats {
+		@apply flex gap-0.5 border-b border-slate-200 pb-1 dark:border-slate-700;
+	}
+
+	.c-emoji-picker.is-searching .c-emoji-cats {
+		@apply invisible;
+	}
+
+	.c-emoji-cats button {
+		@apply grid h-8 [@media(pointer:coarse)]:h-11 min-w-0 flex-1 cursor-pointer place-items-center rounded-md text-slate-500 transition-colors;
+		@apply hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500;
+		@apply dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200;
+	}
+
+	.c-emoji-cats button[hidden] {
+		@apply hidden;
+	}
+
+	/*
+	 * Current category: a solid brand fill, like selected multi-select options. Focus moves out to
+	 * a 2px offset, since a brand ring on a brand fill disappears.
+	 */
+	.c-emoji-cats button[aria-current="true"] {
+		@apply bg-brand-600 text-white hover:bg-brand-700 hover:text-white focus-visible:ring-offset-2;
+		@apply dark:bg-brand-400 dark:text-slate-900 dark:hover:bg-brand-300 dark:hover:text-slate-900 dark:focus-visible:ring-offset-slate-900;
+	}
+
+	/* scroll-pt-7: an emoji focused with the arrow keys scrolls clear of the sticky heading */
+	.c-emoji-scroll {
+		@apply h-64 overflow-y-auto overscroll-contain scroll-pt-7 focus:outline-none;
+	}
+
+	.c-emoji-heading {
+		@apply sticky top-0 z-[1] bg-white px-1 py-1 text-2xs font-bold uppercase tracking-wider text-slate-500;
+		@apply dark:bg-slate-900 dark:text-slate-400;
+	}
+
+	.c-emoji-grid {
+		@apply grid grid-cols-8;
+	}
+
+	/* The system's colour emoji font, never Open Sans */
+	.c-emoji,
+	.c-emoji-foot-glyph,
+	.c-emoji-tone {
+		font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+	}
+
+	.c-emoji {
+		@apply grid aspect-square cursor-pointer place-items-center rounded-md text-2xl leading-none transition-colors;
+		@apply hover:bg-slate-100 focus:outline-none focus-visible:bg-slate-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500;
+		@apply dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800;
+	}
+
+	.c-emoji-tone {
+		@apply size-9 [@media(pointer:coarse)]:size-11 shrink-0 text-lg;
+	}
+
+	.c-emoji-empty {
+		@apply px-2 py-10 text-center text-sm text-slate-500 dark:text-slate-400;
+	}
+
+	.c-emoji-foot {
+		@apply flex h-9 [@media(pointer:coarse)]:h-auto min-w-0 items-center gap-2 border-t border-slate-200 pt-2 text-sm font-semibold text-slate-700;
+		@apply dark:border-slate-700 dark:text-slate-200;
+	}
+
+	.c-emoji-foot-glyph {
+		@apply text-2xl leading-none;
+	}
+
+	@media (max-width: 639px) {
+		.c-emoji-picker {
+			@apply w-full max-w-none rounded-b-none rounded-t-2xl border-x-0 border-b-0 px-4 pt-2;
+			inset: auto 0 0 0;
+			padding-bottom: 0.75rem;
+		}
+
+		.c-emoji-picker:popover-open {
+			animation: c-sheet-in 0.2s ease-out;
+		}
+
+		.c-emoji-picker::backdrop {
+			background: rgb(2 6 23 / 0.5);
+		}
+
+		/*
+		 * The handle: a full-width 24px strip; dragging it down closes the sheet. touch-action:
+		 * none keeps the page from scrolling during the drag.
+		 */
+		.c-emoji-handle {
+			@apply relative -mt-2 block h-6 w-full;
+			touch-action: none;
+		}
+
+		.c-emoji-handle::after {
+			content: "";
+			@apply absolute start-1/2 top-1/2 h-1 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-300 rtl:translate-x-1/2 dark:bg-slate-600;
+		}
+
+		.c-emoji-scroll {
+			height: 45vh; /* fallback: no dvh before iOS 15.4 */
+			height: 45dvh;
+		}
+
+		/*
+		 * Seven columns; emoji-picker.js reads the count from the grid. The ten category tabs stay
+		 * in one row at about 32 x 44px, a recorded exception to the 44px rule.
+		 */
+		.c-emoji-grid {
+			@apply grid-cols-7;
+		}
+
+		.c-emoji {
+			@apply text-[1.625rem];
+		}
+
+		/* A tap inserts and closes the sheet, so the name line would never be read. */
+		.c-emoji-foot {
+			@apply hidden;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.c-emoji-picker:popover-open {
+			animation: none;
+		}
+	}
+
+	@keyframes c-sheet-in {
+		from {
+			transform: translateY(100%);
+		}
+	}
+}
+
+/**
+ * .button-form / .button-form-bold: prosilver's button classes, kept as an alias for templates
+ * Neptune doesn't override. Unlayered, so they beat utilities. Neptune's own templates use
+ * .c-button-primary.
+ */
+.button-form,
+.button-form-bold {
+	@apply h-10 [@media(pointer:coarse)]:h-11 px-4 py-2 gap-2 inline-flex items-center justify-center;
+	@apply whitespace-nowrap rounded-lg text-sm font-bold transition-all;
+	@apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900;
+	@apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
+	@apply border-0 shadow-sm cursor-pointer;
+	@apply bg-brand-600 hover:bg-brand-700 text-white;
+	background-image: none;
+	box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.button-form:hover,
+.button-form-bold:hover {
+	background-image: none;
+	box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+.button-form:focus,
+.button-form-bold:focus {
+	background-image: none;
+}
+
+/* Unlayered, or .button-form's display would beat the .hidden utility webpush.js toggles.
+   [class~="hidden"] because Tailwind rewrites a literal .hidden selector in this file. */
+.button-form[class~="hidden"],
+.button-form-bold[class~="hidden"] {
+	display: none;
+}
+
+/* Icons from Icon('font', …): centre the glyph in the box the template gives it. Unlayered,
+   since only core writes o-icon-font; Font Awesome's display comes from --fa-display. */
+.o-icon-font {
+	--fa-display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Search highlight (core's .posthilit). Unlayered, as only core writes the class. clone keeps
+   the padding and rounding when a match wraps. */
+.posthilit {
+	@apply rounded-sm bg-amber-200/80 px-0.5 text-slate-900;
+	@apply dark:bg-amber-400/25 dark:text-amber-100;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* Mentions: Tribute's suggestion list (js/mentions.js) and mentions in posts. Unlayered:
+   core and Tribute write these classes. */
+.mention-container {
+	@apply z-50 min-w-64 max-w-[calc(100vw-2rem)] max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl;
+	@apply dark:border-slate-700 dark:bg-slate-900;
+}
+
+.mention-container ul {
+	@apply m-0 list-none p-0;
+}
+
+.mention-item {
+	@apply flex cursor-pointer items-center rounded-lg px-2.5 py-2 text-sm text-slate-700 dark:text-slate-200;
+}
+
+/* The row Enter will insert: a tint plus an inset brand ring, so it clears 3:1. */
+.mention-item.is-active {
+	@apply bg-brand-50 text-slate-900 ring-2 ring-inset ring-brand-500 dark:bg-brand-500/15 dark:text-white;
+}
+
+/* slate-600 keeps the rank above 4.5:1 on the highlight. */
+.mention-item.is-active .mention-rank {
+	@apply text-slate-600 dark:text-slate-400;
+}
+
+.content .mention,
+.signature .mention,
+.forum-rules .mention,
+.forum-desc .mention {
+	@apply font-semibold text-brand-600 dark:text-brand-400;
+}
+
+.content a.mention:hover,
+.signature a.mention:hover,
+.forum-rules a.mention:hover,
+.forum-desc a.mention:hover {
+	@apply underline;
+}
+
+/* Below sm the foot-of-list actions stack; 16px keeps a .c-text-action touch area off the
+   buttons. Unlayered so it beats the row's gap-3. */
+@media (pointer: coarse) {
+	.display-actions {
+		row-gap: 1rem;
+	}
+}
+
+/* Web Push callout: show "Subscribed" while the unsubscribe button shows. */
+.c-webpush:has(#unsubscribe_webpush:not([class~="hidden"])) .c-webpush-on {
+	display: inline-flex;
+}
+
+/* The same from a class theme.js sets, for engines without :has(). A separate rule, because
+   one unsupported selector drops the whole list. */
+.c-webpush.is-subscribed .c-webpush-on {
+	display: inline-flex;
+}
+
+/* Printing a normal page: no chrome, and dark-theme pages print light. The print views remain
+   the way to print a topic or PM. Unlayered and !important to beat every utility. */
+@media print {
+	html,
+	body {
+		background: #fff !important;
+	}
+
+	html.dark {
+		color-scheme: light;
+	}
+
+	/* Keep the brand bars' gradient, or their white titles print white on white */
+	[class*="from-brand-"] {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	html.dark body,
+	html.dark body * {
+		color: #0f172a !important;
+		background-color: transparent !important;
+		border-color: #cbd5e1 !important;
+	}
+
+	/* White again on the brand bars */
+	html.dark [class*="from-brand-"],
+	html.dark [class*="from-brand-"] * {
+		color: #fff !important;
+	}
+
+	* {
+		box-shadow: none !important;
+		text-shadow: none !important;
+	}
+
+	#site-hero,
+	#nav-breadcrumbs,
+	#page-footer,
+	#qr_postform,
+	form[role="search"],
+	dialog,
+	.phpbb-alert,
+	button,
+	input[type="submit"],
+	input[type="button"],
+	input[type="reset"],
+	.button-form,
+	.button-form-bold,
+	.c-button-primary,
+	.c-button-secondary,
+	.c-button-danger,
+	.c-button-danger-outline,
+	.watch-topic-link,
+	.forum-watch-link,
+	.bookmark-link,
+	[role="button"],
+	.pagination-list,
+	[data-print-hide] {
+		display: none !important;
+	}
+
+	#main-content {
+		max-width: none;
+		padding: 0;
+	}
+
+	article.post {
+		break-inside: avoid-page;
+	}
+
+	/* Code prints in full instead of being cut off at the scroll box */
+	.content .codebox pre,
+	.signature .codebox pre,
+	.forum-rules .codebox pre,
+	.forum-desc .codebox pre {
+		max-height: none;
+		overflow: visible;
+	}
+
+	.content .codebox code,
+	.signature .codebox code,
+	.forum-rules .codebox code,
+	.forum-desc .codebox code {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	/* Links in posts keep their underline and print their address */
+	.content a.postlink,
+	.content a[href^="mailto:"],
+	.signature a.postlink,
+	.signature a[href^="mailto:"],
+	.forum-rules a.postlink,
+	.forum-rules a[href^="mailto:"],
+	.forum-desc a.postlink,
+	.forum-desc a[href^="mailto:"] {
+		text-decoration: underline;
+	}
+
+	.content a.postlink[href^="http"]::after,
+	.signature a.postlink[href^="http"]::after,
+	.forum-rules a.postlink[href^="http"]::after,
+	.forum-desc a.postlink[href^="http"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+		overflow-wrap: anywhere;
+	}
+}

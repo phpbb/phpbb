@@ -1,0 +1,53 @@
+{% extends S_AJAX_REQUEST ? "ajax_layout.html.twig" : "base.html.twig" %}
+
+{#
+	Confirmation page for confirm_box() (includes/functions.php), and the base of the confirm pages
+	that add fields: mcp_approve.html, mcp_move.html and confirm_delete_body.html. For a data-ajax
+	link (S_AJAX_REQUEST) core sends only this form, which theme.js shows in a dialog.
+
+	"Yes" must be posted as name="confirm" with the language's YES string: confirm_box(true)
+	compares the posted value with lang('YES'). "No" posts name="cancel" and core redirects back.
+#}
+{% block content %}
+	{% block confirm_before %}{% endblock %}
+	{% set heading = S_AJAX_REQUEST ? 'h2' : 'h1' %}
+	<div class="{{ S_AJAX_REQUEST ? '' : 'max-w-3xl mx-auto py-8 sm:py-12' }}">
+		<form id="confirm" action="{{ S_CONFIRM_ACTION }}" method="post" class="{{ S_AJAX_REQUEST ? '' : 'panel bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm' }} overflow-hidden">
+			<div class="inner {{ S_AJAX_REQUEST ? 'p-6' : 'p-6 sm:p-8' }}">
+				<div class="flex items-start gap-4">
+					{% block confirm_icon %}
+						<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+							{{ Icon('font', 'circle-question', '', true, 'w-5 h-5') }}
+						</div>
+					{% endblock %}
+
+					<div class="flex-1 min-w-0">
+						<{{ heading }} id="confirm_title" class="message-title {{ S_AJAX_REQUEST ? 'text-base' : 'text-xl sm:text-2xl' }} font-bold tracking-tight text-slate-800 dark:text-white mb-3">{{ MESSAGE_TITLE }}</{{ heading }}>
+						<div id="confirm_text" class="text-sm {{ S_AJAX_REQUEST ? '' : 'sm:text-base' }} text-slate-600 dark:text-slate-300 leading-relaxed space-y-2 break-words">{{ MESSAGE_TEXT }}</div>
+
+						{% if ADDITIONAL_MSG %}
+							<div role="alert" class="error c-error-box mt-4">
+								{{ Icon('font', 'triangle-exclamation', '', true, 'w-4 h-4 mt-0.5 flex-shrink-0') }}<span>{{ ADDITIONAL_MSG }}</span>
+							</div>
+						{% endif %}
+
+						{% block confirm_fields %}{% endblock %}
+					</div>
+				</div>
+			</div>
+
+			<div class="flex flex-wrap justify-end gap-2 {{ S_AJAX_REQUEST ? 'px-6' : 'px-6 sm:px-8' }} py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+				{{ S_HIDDEN_FIELDS }}
+				{{ S_FORM_TOKEN }}
+				{#- Tab order follows the visual one: No, then Yes. Enter in a field clicks the form's first
+				    submit button, so an invisible copy of Yes comes first (data-default-submit). Not `inert`:
+				    Firefox then treats the default button as unusable and Enter submits nothing. -#}
+				<div class="sr-only invisible" data-default-submit>{{ block('confirm_yes') }}</div>
+				<button type="submit" name="cancel" value="{{ lang('NO') }}" class="c-button-secondary">{{ lang('NO') }}</button>
+				{% block confirm_yes %}
+					<button type="submit" name="confirm" value="{{ YES_VALUE ?: lang('YES') }}" class="button1 button c-button-primary">{{ lang('YES') }}</button>
+				{% endblock %}
+			</div>
+		</form>
+	</div>
+{% endblock %}

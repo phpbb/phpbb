@@ -1,0 +1,5 @@
+{% for field in loops.dropdown %}
+	<select name="{{ field.FIELD_IDENT }}" id="{{ field.FIELD_IDENT }}" class="c-select max-w-full">
+		{% for option in field.options %}<option value="{{ option.OPTION_ID }}"{{ option.SELECTED }}>{{ option.VALUE }}</option>{% endfor %}
+	</select>
+{% endfor %}

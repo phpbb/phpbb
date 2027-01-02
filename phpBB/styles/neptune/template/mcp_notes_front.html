@@ -1,0 +1,27 @@
+{% extends "base.html.twig" %}
+
+{# User notes, step 1: pick the user whose notes to view #}
+{% block content %}
+	{% include 'mcp_header.html' %}
+
+	<form method="post" id="mcp" action="{{ U_POST_ACTION }}" class="space-y-6">
+		<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
+
+		<div class="grid grid-cols-1 gap-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6">
+			<label for="username" class="block text-sm font-bold text-slate-700 dark:text-slate-300 sm:pt-2.5">{{ lang('SELECT_USER') }}</label>
+			<div class="space-y-2 [@media(pointer:coarse)]:space-y-3.5">
+				<input name="username" id="username" type="text" class="inputbox c-input w-full max-w-md" autocomplete="off" />
+				<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">{{ Icon('font', 'user', '', true, 'w-3') }}{{ lang('FIND_USERNAME') }}</a>
+			</div>
+		</div>
+
+		<div class="flex justify-end pt-5 border-t border-slate-200 dark:border-slate-800">
+			<button type="submit" name="submituser" value="{{ lang('SUBMIT') }}" class="button1 button c-button-primary">{{ lang('SUBMIT') }}</button>
+			{{ S_FORM_TOKEN }}
+		</div>
+	</form>
+
+	{% include 'member_search_dialog.html' %}
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

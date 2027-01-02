@@ -1,0 +1,43 @@
+{#
+	Question-and-answer CAPTCHA. Included by login_body, ucp_login_link, ucp_register,
+	posting_editor and report_body.
+
+	Layout comes from the including page, which may set before the include (all optional):
+	  captcha_row         the row: label cell + field cell (default: the login / register row)
+	  captcha_label_cell  the label cell, captcha_field_cell the field cell
+	  captcha_label       the <label> itself
+	  captcha_question_label  the question's <label>, if it should differ from captcha_label
+	                      (the posting page's labels are 11px uppercase, but the question is a
+	                      sentence, which the Label Rule keeps in sentence case)
+	On registration (S_TYPE 1) the row sits in its own "Confirmation" card, as in prosilver.
+	Positive tabindex values (CAPTCHA_TAB_INDEX) are not used.
+#}
+{#- "is defined", not |default, which would also replace the posting editor's empty captcha_label_cell -#}
+{% set captcha_row = captcha_row is defined ? captcha_row : 'grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0' %}
+{% set captcha_label_cell = captcha_label_cell is defined ? captcha_label_cell : 'sm:col-span-1 sm:pt-2.5' %}
+{% set captcha_field_cell = captcha_field_cell is defined ? captcha_field_cell : 'sm:col-span-2 space-y-2' %}
+{% set captcha_label = captcha_label is defined ? captcha_label : 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
+
+{% if S_TYPE == 1 %}
+<div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
+	<h3 id="captcha-title" class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
+	{#- The heading names the group: a <fieldset> with controls is announced as a group, and without a name it is just "group" -#}
+	<fieldset aria-labelledby="captcha-title">
+{% endif %}
+
+	<div class="{{ captcha_row }}">
+		<div class="{{ captcha_label_cell }}">
+			{#- The question is the label; no colon after one that already ends in a question mark -#}
+			<label for="answer" class="{{ captcha_question_label|default(captcha_label) }}">{{ QA_CONFIRM_QUESTION }}{% if not (QA_CONFIRM_QUESTION ends with '?' or QA_CONFIRM_QUESTION ends with '？' or QA_CONFIRM_QUESTION ends with '؟') %}{{ lang('COLON') }}{% endif %}</label>
+			<span id="answer-explain" class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('CONFIRM_QUESTION_EXPLAIN') }}</span>
+		</div>
+		<div class="captcha {{ captcha_field_cell }}">
+			<input type="text" name="qa_answer" id="answer" size="45" autocomplete="off" aria-required="true" aria-describedby="answer-explain" class="inputbox autowidth c-input w-full max-w-md" />
+			<input type="hidden" name="qa_confirm_id" id="qa_confirm_id" value="{{ QA_CONFIRM_ID }}" />
+		</div>
+	</div>
+
+{% if S_TYPE == 1 %}
+	</fieldset>
+</div>
+{% endif %}

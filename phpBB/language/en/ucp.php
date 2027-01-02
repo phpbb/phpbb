@@ -422,6 +422,7 @@ $lang = array_merge($lang, array(
 	'NO_FRIENDS_OFFLINE'		=> 'No friends offline',
 	'NO_FRIENDS_ONLINE'			=> 'No friends online',
 	'NO_GROUP_SELECTED'			=> 'No group specified.',
+	'NO_GROUPS'					=> 'No groups available.',
 	'NO_IMPORTANT_NEWS'			=> 'No important announcements present.',
 	'NO_MESSAGE'				=> 'Private message could not be found.',
 	'NO_NEW_FOLDER_NAME'		=> 'You have to specify a new folder name.',

@@ -1,0 +1,15 @@
+{# Shared posting controls for viewtopic (used in the top and bottom action bars).
+   Bump topic lives in the topic tools menu (viewtopic_topic_tools.html) only. #}
+{% if not S_IS_BOT %}
+	{% if S_DISPLAY_REPLY_INFO and U_POST_REPLY_TOPIC %}
+		<a href="{{ U_POST_REPLY_TOPIC }}" title="{{ S_IS_LOCKED ? lang('TOPIC_LOCKED') : lang('POST_REPLY') }}" class="{{ S_IS_LOCKED ? 'c-button-secondary' : 'c-button-primary' }}">
+			{% if S_IS_LOCKED %}
+				{{ Icon('font', 'lock', '', true, 'w-4') }}
+				{{ lang('BUTTON_TOPIC_LOCKED') }}
+			{% else %}
+				{{ Icon('font', 'reply', '', true, 'w-4 rtl:-scale-x-100') }}
+				{{ lang('BUTTON_POST_REPLY') }}
+			{% endif %}
+		</a>
+	{% endif %}
+{% endif %}

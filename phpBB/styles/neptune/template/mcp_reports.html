@@ -1,0 +1,137 @@
+{% extends "base.html.twig" %}
+
+{# Report lists: open/closed post reports (mcp_reports.php) and open/closed PM reports
+   (mcp_pm_reports.php, S_PM). Same layout as mcp_queue.html. PM reports have no forum
+   filter and show the recipients instead of the forum. #}
+{% block content %}
+	{% set inline_link = 'c-hit-fine text-brand-600 dark:text-brand-400 hover:underline' %}
+	{# A link inside a line of text: colour alone does not set it apart (WCAG 1.4.1), see DESIGN.md "link inside muted text" #}
+	{% set sentence_link = 'font-semibold text-brand-600 dark:text-brand-400 underline underline-offset-2' %}
+	{% set row_meta = 'mt-1 text-2xs text-slate-500 dark:text-slate-400' %}
+
+	{% include 'mcp_header.html' %}
+
+	<form id="mcp" method="post" action="{{ S_MCP_ACTION }}" class="space-y-6">
+
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h2 class="cp-title text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ L_TITLE }}</h2>
+
+			{% if not S_PM %}
+				<div class="forum-selection flex min-w-0 flex-wrap items-center gap-2">
+					<label for="fo" class="sr-only">{{ lang('FORUM') }}</label>
+					<span class="text-slate-400 dark:text-slate-500" aria-hidden="true">{{ Icon('font', 'filter', '', true, 'w-3.5 h-3.5') }}</span>
+					<select name="f" id="fo" class="c-select w-56 min-w-0 flex-1 basis-20 max-w-56">{{ S_FORUM_OPTIONS }}</select>
+					<button type="submit" name="sort" value="{{ lang('GO') }}" class="c-button-secondary">{{ lang('GO') }}</button>
+				</div>
+			{% endif %}
+		</div>
+
+		<div class="space-y-4">
+			<p class="cp-desc text-sm text-slate-600 dark:text-slate-400">{{ L_EXPLAIN }}</p>
+
+			{% if TOPIC_ID %}
+				{# Ticking or clearing the box changes nothing until Go: the list reloads only on request (WCAG 3.2.2) #}
+				<div class="flex flex-wrap items-center gap-2">
+					<label class="inline-flex items-center gap-2 h-10 px-3 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-sm text-slate-800 dark:text-slate-200 cursor-pointer">
+						<input type="hidden" name="t" value="0" />
+						<input type="checkbox" class="c-check" name="t" value="{{ TOPIC_ID }}" checked />
+						<strong class="font-semibold">{{ L_ONLY_TOPIC }}</strong>
+					</label>
+					<button type="submit" class="c-button-secondary">{{ lang('GO') }}</button>
+				</div>
+			{% endif %}
+
+			{% if loops.postrow %}
+				<div class="rounded-xl border border-slate-200 dark:border-slate-800">
+					<div class="overflow-x-auto rounded-t-xl">
+						<table class="topiclist cplist w-full text-start text-xs">
+							<thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-800">
+								<tr>
+									<th scope="col" class="p-3.5 ps-4 text-start">{{ lang('VIEW_DETAILS') }}</th>
+									<th scope="col" class="moderation p-3.5 hidden md:table-cell text-start">{{ lang('REPORTER') }}{% if not S_PM %} &amp; {{ lang('FORUM') }}{% endif %}</th>
+									<th scope="col" class="mark p-3.5 pe-4 text-end whitespace-nowrap">{{ lang('MARK') }}</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+								{% for postrow in loops.postrow %}
+									{% set subject = S_PM ? postrow.PM_SUBJECT : postrow.POST_SUBJECT %}
+									<tr class="row transition-colors {% if postrow.S_ROW_COUNT is odd %}bg1 bg-slate-50/70 dark:bg-slate-800/30{% else %}bg2 bg-white dark:bg-slate-900{% endif %} hover:bg-slate-50 dark:hover:bg-slate-800/50">
+										<td class="p-3.5 ps-4 align-top">
+											<div class="list-inner min-w-0">
+												<a href="{{ postrow.U_VIEW_DETAILS }}" class="topictitle font-bold text-sm text-slate-800 dark:text-white hover:text-brand-600 dark:hover:text-brand-400">{{ subject }}</a>
+												{% if postrow.ATTACH_ICON_IMG %}<span class="ms-1 text-slate-500 dark:text-slate-400" title="{{ lang('TOTAL_ATTACHMENTS') }}">{{ Icon('font', 'paperclip', '', true, 'w-3 h-3') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span></span>{% endif %}
+												{% if S_PM %}
+													<div class="{{ row_meta }}">{{ lang('MESSAGE_BY_AUTHOR') }} {{ postrow.PM_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.PM_TIME }}</div>
+													<div class="{{ row_meta }}">{{ lang('MESSAGE_TO') }} <span class="core-coloured">{{ postrow.RECIPIENTS }}</span></div>
+												{% else %}
+													<div class="{{ row_meta }}">{{ lang('POSTED') }} {{ lang('POST_BY_AUTHOR') }} {{ postrow.POST_AUTHOR_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.POST_TIME }}</div>
+												{% endif %}
+												<div class="md:hidden {{ row_meta }}">
+													{{ lang('REPORTER') ~ lang('COLON') }} {{ postrow.REPORTER_FULL }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.REPORT_TIME }}
+													{% if not S_PM %}
+														<span aria-hidden="true">&bull;</span> {{ lang('FORUM') ~ lang('COLON') }} {% if postrow.U_VIEWFORUM %}<a href="{{ postrow.U_VIEWFORUM }}" class="{{ sentence_link }}">{{ postrow.FORUM_NAME }}</a>{% else %}{{ postrow.FORUM_NAME }}{% endif %}
+													{% endif %}
+												</div>
+											</div>
+										</td>
+										<td class="moderation p-3.5 hidden md:table-cell align-top">
+											<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1 text-xs">
+												<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('REPORTER') ~ lang('COLON') }}</dt>
+												<dd class="min-w-0">{{ postrow.REPORTER_FULL }} <span class="text-slate-500 dark:text-slate-400"><span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ postrow.REPORT_TIME }}</span></dd>
+												{% if not S_PM %}
+													<dt class="font-semibold text-slate-500 dark:text-slate-400">{{ lang('FORUM') ~ lang('COLON') }}</dt>
+													<dd class="min-w-0">{% if postrow.U_VIEWFORUM %}<a href="{{ postrow.U_VIEWFORUM }}" class="{{ inline_link }}">{{ postrow.FORUM_NAME }}</a>{% else %}{{ postrow.FORUM_NAME }}{% endif %}</dd>
+												{% endif %}
+											</dl>
+										</td>
+										<td class="mark p-3.5 pe-4 w-16 text-end align-middle">
+											<input type="checkbox" name="report_id_list[]" value="{{ postrow.REPORT_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ subject }}" />
+										</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+
+					{# List footer: total on the start side, pager + display/sort options on the end side.
+					   No overflow-hidden on the box, so the upward dropdowns aren't clipped. #}
+					<div class="action-bar bar-bottom flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-b-xl border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40">
+						<span class="text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">{{ TOTAL_REPORTS }}</span>
+						<div class="flex flex-wrap items-center justify-end gap-2">
+							{% if TOTAL_PAGES > 1 %}
+								<div class="pagination">
+									{% include 'pagination.html' %}
+								</div>
+							{% endif %}
+							{% include 'display_options.html' %}
+						</div>
+					</div>
+				</div>
+			{% else %}
+				<div class="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
+					<strong>{{ lang('NO_REPORTS') }}</strong>
+				</div>
+			{% endif %}
+		</div>
+
+		{% if loops.postrow %}
+			<div class="display-actions flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+					<button type="button" data-marklist="mcp" data-marklist-name="report_id_list" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+					<span aria-hidden="true">&bull;</span>
+					<button type="button" data-marklist="mcp" data-marklist-name="report_id_list" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+				</div>
+				<div class="flex flex-wrap items-center justify-end gap-2">
+					<button type="submit" name="action[delete]" value="{{ lang('DELETE_REPORTS') }}" class="c-button-danger">{{ lang('DELETE_REPORTS') }}</button>
+					{% if not S_CLOSED %}
+						<button type="submit" name="action[close]" value="{{ lang('CLOSE_REPORTS') }}" class="button1 button c-button-primary">{{ lang('CLOSE_REPORTS') }}</button>
+					{% endif %}
+				</div>
+			</div>
+		{% endif %}
+
+		{{ S_FORM_TOKEN }}
+	</form>
+
+	{% include 'mcp_footer.html' %}
+{% endblock %}

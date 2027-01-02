@@ -1,0 +1,57 @@
+{# Moderator actions for viewtopic.
+
+   Kept separate from the member-facing tools (viewtopic_topic_tools.html) and given its
+   own amber accent on purpose: "Delete topic" should never be reachable by the same
+   muscle memory as "Bookmark topic". Renders for nobody without moderation permissions,
+   because phpBB only populates the quickmod block for them. #}
+{% if loops.quickmod and not S_IS_BOT %}
+	<div class="relative" data-dropdown id="quickmod-parent">
+		<button type="button" id="quickmod-button" data-dropdown-button
+		        aria-expanded="false" aria-controls="quickmod-menu"
+		        title="{{ lang('QUICK_MOD') }}"
+		        class="c-button-secondary max-w-full whitespace-normal border border-amber-600/60 bg-white text-amber-700 shadow-sm hover:bg-amber-50 focus-visible:ring-amber-700 dark:bg-slate-900 dark:focus-visible:ring-amber-500 dark:text-amber-400 dark:hover:bg-amber-950/30">
+			{{ Icon('font', 'gavel', '', true, 'w-4') }}
+			<span>{{ lang('QUICK_MOD') }}</span>
+			{{ Icon('font', 'caret-down', '', true, 'w-3') }}
+		</button>
+
+		<div id="quickmod-menu" data-dropdown-menu data-dropdown-clamp
+		     class="hidden absolute end-0 mt-2 w-60 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-5rem)] supports-[height:100dvh]:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-amber-600/50 shadow-xl p-1.5 z-50">
+			<ul class="quickmod-contents">
+				{% EVENT viewtopic_quickmod_before %}
+
+				{# phpBB emits delete_topic second, between "Lock" and "Move". Rather than follow
+				   that order, the destructive entries are pulled out and rendered last, below a
+				   rule, so the red item is never adjacent to an everyday one. #}
+				{% set destructive = ['delete_topic', 'delete_post', 'delete_shadow_topic'] %}
+				{# These eight run through Ajax as in prosilver: theme.js shows core's confirm form in a
+				   dialog and reloads the page after the result (data-refresh). Without JavaScript they
+				   are plain links to core's confirm page. #}
+				{% set ajax_actions = ['lock', 'unlock', 'delete_topic', 'restore_topic', 'make_normal', 'make_sticky', 'make_announce', 'make_global'] %}
+
+				{% for quickmod in loops.quickmod|filter(qm => qm.VALUE not in destructive) %}
+					<li>
+						<a href="{{ quickmod.LINK }}"{% if quickmod.VALUE in ajax_actions %} data-ajax="true" data-refresh="true"{% endif %}
+						   class="flex items-center gap-2.5 px-3 py-2 [@media(pointer:coarse)]:py-3 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+							{{ quickmod.TITLE }}
+						</a>
+					</li>
+				{% endfor %}
+
+				{% for quickmod in loops.quickmod|filter(qm => qm.VALUE in destructive) %}
+					{% if loop.first %}
+						<li aria-hidden="true" class="h-px bg-slate-100 dark:bg-slate-800 my-1.5 mx-2"></li>
+					{% endif %}
+					<li>
+						<a href="{{ quickmod.LINK }}"{% if quickmod.VALUE in ajax_actions %} data-ajax="true" data-refresh="true"{% endif %}
+						   class="flex items-center gap-2.5 px-3 py-2 [@media(pointer:coarse)]:py-3 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors">
+							{{ quickmod.TITLE }}
+						</a>
+					</li>
+				{% endfor %}
+
+				{% EVENT viewtopic_quickmod_after %}
+			</ul>
+		</div>
+	</div>
+{% endif %}

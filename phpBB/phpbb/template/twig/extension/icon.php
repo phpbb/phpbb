@@ -36,7 +36,7 @@ class icon extends AbstractExtension
 	 *
 	 * @return string						The extension name
 	 */
-	public function getName()
+	public function getName(): string
 	{
 		return 'icon';
 	}
@@ -57,19 +57,20 @@ class icon extends AbstractExtension
 	 * Generate icon HTML for use in the template, depending on the mode.
 	 *
 	 * @param environment	$environment	Twig environment object
-	 * @param string		$type			Icon type (font|png|svg)
-	 * @param array|string	$icon			Icon name (eg. "bold")
-	 * @param string		$title			Icon title
-	 * @param bool			$hidden			Hide the icon title from view
-	 * @param string		$classes		Additional classes (eg. "fa-fw")
+	 * @param string|null	$type			Icon type (font|png|svg)
+	 * @param array|string|null	$icon		Icon name (eg. "bold"), nothing is rendered if empty
+	 * @param string|null	$title			Icon title, already translated: use lang() for language keys
+	 * @param bool|null		$hidden			Hide the icon title from view
+	 * @param string|null	$classes		Additional classes (eg. "fa-fw")
 	 * @param array			$attributes		Additional attributes for the icon, where the key is the attribute.
-	 *                      				{'data-ajax': 'mark_forums'} results in ' data-ajax="mark_forums"'
+	 *										{'data-ajax': 'mark_forums'} results in ' data-ajax="mark_forums"'
 	 * @return string
 	 */
-	public function icon(environment $environment, $type, $icon, $title = '', $hidden = false, $classes = '', array $attributes = [])
+	public function icon(environment $environment, string|null $type, array|string|null $icon, string|null $title = '', bool|null $hidden = false, string|null $classes = '', array $attributes = []): string
 	{
-		$type = strtolower($type);
+		$type = strtolower((string) $type);
 		$icon = is_array($icon) ? $this->get_first_icon($icon) : $icon;
+		$title = (string) $title;
 
 		if (empty($icon))
 		{
@@ -83,7 +84,7 @@ class icon extends AbstractExtension
 		switch ($type)
 		{
 			case 'font':
-				$classes = $this->insert_fa_class($classes);
+				$classes = $this->insert_fa_class((string) $classes);
 			break;
 
 			case 'png':
@@ -205,13 +206,13 @@ class icon extends AbstractExtension
 	 * Prepare an SVG for usage in the template icon.
 	 *
 	 * This removes any <?xml ?> and <!DOCTYPE> elements,
-	 * aswell as the root <svg> and any <title> elements.
+	 * aswell as the root <svg> and any <title> and <metadata> elements.
 	 *
 	 * @param \Twig\TemplateWrapper	$file		The SVG file loaded from the environment
 	 * @param string				$view_box	The viewBox attribute value
 	 * @return string							The cleaned SVG
 	 */
-	protected function prepare_svg(\Twig\TemplateWrapper $file, &$view_box = '')
+	protected function prepare_svg(\Twig\TemplateWrapper $file, string &$view_box = ''): string
 	{
 		$code = $file->render();
 		$code = preg_replace( "/<\?xml.+?\?>/", '', $code);
@@ -238,11 +239,11 @@ class icon extends AbstractExtension
 
 		/**
 		 * Remove the root <svg> element
-		 * and all <title> elements.
+		 * and all <title> and <metadata> elements.
 		 *
 		 * @var \DOMElement $element
 		 */
-		foreach ($xpath->query('/svg | //title') as $element)
+		foreach ($xpath->query('/svg | //title | //metadata') as $element)
 		{
 			if ($element->nodeName === 'svg')
 			{
@@ -289,7 +290,7 @@ class icon extends AbstractExtension
 	 * @param array		$icons			Array of icons and their booleans
 	 * @return string					The first 'true' icon
 	 */
-	protected function get_first_icon(array $icons)
+	protected function get_first_icon(array $icons): string
 	{
 		foreach ($icons as $icon => $boolean)
 		{
@@ -298,7 +299,7 @@ class icon extends AbstractExtension
 			// so instantly return it
 			if (!is_string($icon))
 			{
-				return $boolean;
+				return (string) $boolean;
 			}
 
 			if ($boolean)
@@ -316,7 +317,7 @@ class icon extends AbstractExtension
 	 * @param array		$attributes		Associated array of attributes
 	 * @return string
 	 */
-	protected function implode_attributes(array $attributes)
+	protected function implode_attributes(array $attributes): string
 	{
 		$string = '';
 
@@ -332,8 +333,9 @@ class icon extends AbstractExtension
 	 * Get the style tree of the style preferred by the current user.
 	 *
 	 * @return array					Style tree, most specific first
+	 * @phpstan-return string[]
 	 */
-	protected function get_style_list()
+	protected function get_style_list(): array
 	{
 		$style_list = [$this->user->style['style_path']];
 

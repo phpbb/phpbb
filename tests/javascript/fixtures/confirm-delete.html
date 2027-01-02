@@ -1,0 +1,18 @@
+<div class="">
+	<form id="confirm" action="/mcp.php?t=1&amp;quickmod=1&amp;action=delete_topic&amp;confirm_key=KEY" method="post" class="overflow-hidden">
+		<div class="inner p-6">
+			<h2 id="confirm_title" class="message-title">Delete topic</h2>
+			<div id="confirm_text">Are you sure you want to delete this topic?</div>
+			<label for="delete_permanent"><input id="delete_permanent" name="delete_permanent" type="checkbox" value="1" class="c-check"> Delete permanently</label>
+			<label for="delete_reason">Reason for deletion</label>
+			<input type="text" name="delete_reason" id="delete_reason" value="" maxlength="120" class="inputbox c-input">
+		</div>
+		<div class="flex flex-wrap justify-end gap-2 px-6 py-4">
+			<input type="hidden" name="topic_id_list[0]" value="1">
+			<input type="hidden" name="confirm_uid" value="2">
+			<div class="sr-only invisible" data-default-submit><button type="submit" name="confirm" value="Yes" class="c-button-danger">Yes</button></div>
+			<button type="submit" name="cancel" value="No" class="c-button-secondary">No</button>
+			<button type="submit" name="confirm" value="Yes" class="c-button-danger">Yes</button>
+		</div>
+	</form>
+</div>

@@ -1,0 +1,96 @@
+{#
+	PM recipients: the counterpart of prosilver's posting_pm_header.html, included by
+	posting_pm_layout.html. Two modes, as in prosilver: with mass PM allowed a textarea plus
+	"Add" / "Add [BCC]" and separate To / BCC lists, otherwise one input and one To list.
+	Every add and remove is a submit button handled by core. "Find a member" opens the member
+	search in member_search_dialog.html (theme.js); Enter in the single recipient field clicks Add.
+	The group select (S_GROUP_OPTIONS, from u_masspm_group) is independent of S_ALLOW_MASS_PM
+	(u_masspm), as in prosilver: a user who may write to groups but not to several members still
+	gets it next to the single field, and picks one group there, which "Add" submits. It is left
+	out while editing (S_EDIT_POST), where recipients can't change and there is no Add button.
+#}
+{% set rcpt_label = 'block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2' %}
+{% set rcpt_find = 'text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors' %}
+
+{#- list_id names the list for assistive technology: the visible label is a sibling span, which a <ul> doesn't pick up on its own.
+    The pill has a minimum height, not a fixed one, so a long group name wraps inside it instead of overflowing. -#}
+{% macro recipient_list(recipients, label, S_EDIT_POST, list_id) %}
+	<div>
+		<span id="{{ list_id }}" class="block text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ label }}</span>
+		<ul class="recipients flex flex-wrap gap-2 [@media(pointer:coarse)]:gap-3" aria-labelledby="{{ list_id }}">
+			{% for recipient in recipients %}
+				<li class="inline-flex items-center gap-1 [@media(pointer:coarse)]:gap-2.5 min-h-8 py-0.5 ps-3 {{ S_EDIT_POST ? 'pe-3' : 'pe-1' }} rounded-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200">
+					{% if recipient.IS_GROUP %}
+						{{ Icon('font', 'users', '', true, 'w-4 text-slate-500 dark:text-slate-400') }}
+						<a href="{{ recipient.U_VIEW }}"{% if recipient.COLOUR %} style="color: {{ recipient.COLOUR }}"{% endif %} class="group-coloured hover:underline underline-offset-2">{{ recipient.NAME }}</a>
+					{% else %}
+						<span class="c-username-title">{{ recipient.NAME_FULL }}</span>
+					{% endif %}
+					{% if not S_EDIT_POST %}
+						<button type="submit" name="remove_{{ recipient.TYPE }}[{{ recipient.UG_ID }}]" title="{{ lang('REMOVE') }}" aria-label="{{ lang('REMOVE') ~ lang('COLON') }} {{ (recipient.IS_GROUP ? recipient.NAME : recipient.NAME_FULL)|striptags|replace({'"': '&quot;'}) }}" class="relative ms-0.5 inline-flex items-center justify-center size-6 rounded-full text-slate-500 dark:text-slate-400 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-950/60 dark:hover:text-red-400 transition-colors cursor-pointer">
+							{{ Icon('font', 'xmark', '', true, 'w-3') }}
+						</button>
+					{% endif %}
+				</li>
+			{% endfor %}
+		</ul>
+	</div>
+{% endmacro %}
+{% from _self import recipient_list %}
+
+{% set show_groups = S_GROUP_OPTIONS and not S_EDIT_POST %}
+{% set add_grid = 'grid gap-5' ~ (show_groups ? ' md:grid-cols-[minmax(0,1fr)_16rem]' : '') %}
+{% set group_select %}
+	<div>
+		<label for="group_list" class="{{ rcpt_label }}">{{ lang('TO_ADD_GROUPS') ~ lang('COLON') }}</label>
+		<select name="group_list[]" id="group_list" multiple="multiple" size="4" class="inputbox c-input h-auto py-1.5 w-full">{{ S_GROUP_OPTIONS }}</select>
+	</div>
+{% endset %}
+
+{% if not S_SHOW_DRAFTS %}
+<fieldset id="pmheader-postingbox" class="flex flex-col gap-5">
+	<legend class="sr-only">{{ lang('RECIPIENTS') }}</legend>
+
+	{% if S_ALLOW_MASS_PM %}
+		{% if not S_EDIT_POST %}
+		<div class="{{ add_grid }}">
+			<div>
+				<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD_MASS') ~ lang('COLON') }}</label>
+				<textarea id="username_list" name="username_list" rows="2" cols="50" class="inputbox c-input h-auto py-2 w-full resize-y"></textarea>
+					<div class="mt-2 flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
+						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary c-button-sm" />
+						<input type="submit" name="add_bcc" value="{{ lang('ADD_BCC') }}" class="c-button-secondary c-button-sm" />
+						{% EVENT posting_pm_header_find_username_before %}
+						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit ms-1 {{ rcpt_find }}">{{ lang('FIND_USERNAME') }}</a>
+						{% EVENT posting_pm_header_find_username_after %}
+					</div>
+			</div>
+			{% if show_groups %}{{ group_select }}{% endif %}
+		</div>
+		{% endif %}
+
+		{% if loops.to_recipient or loops.bcc_recipient %}
+			{#- Two columns only when both lists exist; a lone To list takes the full width instead of wrapping at half of it -#}
+			<div class="grid grid-cols-1 gap-5{% if loops.to_recipient and loops.bcc_recipient %} sm:grid-cols-2{% endif %}">
+				{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST, 'recipients-to') }}{% endif %}
+				{% if loops.bcc_recipient %}{{ recipient_list(loops.bcc_recipient, lang('BCC') ~ lang('COLON'), S_EDIT_POST, 'recipients-bcc') }}{% endif %}
+			</div>
+		{% endif %}
+	{% else %}
+		{% if not S_EDIT_POST %}
+			<div class="{{ add_grid }}">
+				<div>
+					<label for="username_list" class="{{ rcpt_label }}">{{ lang('TO_ADD') ~ lang('COLON') }}</label>
+					<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-3.5">
+						<input type="text" name="username_list" id="username_list" size="20" value="" data-enter-click="input[name=add_to]" class="inputbox c-input w-full max-w-xs" />
+						<input type="submit" name="add_to" value="{{ lang('ADD') }}" class="c-button-secondary" />
+						<a href="{{ U_FIND_USERNAME }}" data-member-search target="_blank" rel="opener" class="c-hit ms-1 {{ rcpt_find }}">{{ lang('FIND_USERNAME') }}</a>
+					</div>
+				</div>
+				{% if show_groups %}{{ group_select }}{% endif %}
+			</div>
+		{% endif %}
+		{% if loops.to_recipient %}{{ recipient_list(loops.to_recipient, lang('TO_MASS') ~ lang('COLON'), S_EDIT_POST, 'recipients-to') }}{% endif %}
+	{% endif %}
+</fieldset>
+{% endif %}

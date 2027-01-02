@@ -1,0 +1,46 @@
+{#
+	Cloudflare Turnstile. The widget draws itself into .cf-turnstile and adds its own hidden
+	response field; no theme.js part is needed. On registration it sits in its own
+	"Confirmation" card; elsewhere in a form row (same layout variables as captcha_qa.html).
+	CONFIRM_TYPE_REGISTRATION holds the captcha type (1 = registration … 4), not a flag, so it
+	is compared with 1 (prosilver tests it as a boolean and shows the card everywhere).
+#}
+{#- "is defined", not |default, which would also replace the posting editor's empty captcha_label_cell -#}
+{% set captcha_row = captcha_row is defined ? captcha_row : 'grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 py-3 border-b border-slate-100 dark:border-slate-800 last:border-b-0' %}
+{% set captcha_label_cell = captcha_label_cell is defined ? captcha_label_cell : 'sm:col-span-1 sm:pt-2.5' %}
+{% set captcha_field_cell = captcha_field_cell is defined ? captcha_field_cell : 'sm:col-span-2 space-y-2' %}
+{% set captcha_label = captcha_label is defined ? captcha_label : 'block text-sm font-semibold text-slate-800 dark:text-slate-200' %}
+
+{% if CONFIRM_TYPE_REGISTRATION == 1 %}
+<div class="panel captcha-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-2">
+	<h3 id="captcha-title" class="captcha-title text-sm font-black text-slate-800 dark:text-white">{{ lang('CONFIRMATION') }}</h3>
+	{#- The heading names the group; elsewhere the visible "Confirmation:" is a loose <span>, so the field cell is a named group instead -#}
+	<fieldset aria-labelledby="captcha-title">
+{% else %}
+	<div class="{{ captcha_row }}">
+		<div class="{{ captcha_label_cell }}">
+			<span id="captcha-label" class="{{ captcha_label }}">{{ lang('CONFIRM_CODE') ~ lang('COLON') }}</span>
+		</div>
+		<div class="{{ captcha_field_cell }}" role="group" aria-labelledby="captcha-label">
+{% endif %}
+
+{% if S_TURNSTILE_AVAILABLE %}
+	<noscript>
+		<p class="p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('CAPTCHA_TURNSTILE_NOSCRIPT') }}</p>
+	</noscript>
+
+	<script src="{{ U_TURNSTILE_SCRIPT }}" async defer></script>
+
+	{# The cf-turnstile class is used by Cloudflare's script #}
+	<div class="cf-turnstile" data-language="{{ lang('TURNSTILE_LANG')|e('html_attr') }}" data-sitekey="{{ TURNSTILE_SITEKEY }}"{% if TURNSTILE_THEME %} data-theme="{{ TURNSTILE_THEME }}"{% endif %}></div>
+{% else %}
+	<p class="p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('CAPTCHA_TURNSTILE_NOT_AVAILABLE') }}</p>
+{% endif %}
+
+{% if CONFIRM_TYPE_REGISTRATION == 1 %}
+	</fieldset>
+</div>
+{% else %}
+		</div>
+	</div>
+{% endif %}

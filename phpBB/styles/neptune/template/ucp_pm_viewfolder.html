@@ -1,0 +1,185 @@
+{% extends "base.html.twig" %}
+
+{#- PM folder view, in the topic-row layout of viewforum: a read/unread tile, the subject with its
+    status tag, a "by … » time" line (outbox and sent: "To …"), and the mark box at the end.
+    ucp_pm_message_header.html opens <form id="viewfolder"> and the panel; the panel is closed
+    here, the form by ucp_pm_message_footer.html. The CSV options page (PROMPT) has its own form. -#}
+{% block content %}
+	{% include 'ucp_header.html' %}
+
+	{% if PROMPT %}
+		<h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white tracking-tight">{{ lang('EXPORT_AS_CSV') }}</h2>
+
+		<form id="viewfolder" method="post" action="{{ S_PM_ACTION }}" class="mt-4 space-y-6">
+			<fieldset class="space-y-4">
+				<legend class="text-2xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">{{ lang('OPTIONS') }}</legend>
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 items-center">
+					<label for="delimiter" class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('DELIMITER') ~ lang('COLON') }}</label>
+					<input type="text" id="delimiter" name="delimiter" value="," class="c-input w-24 sm:col-span-2" />
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 items-center">
+					<label for="enclosure" class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ lang('ENCLOSURE') ~ lang('COLON') }}</label>
+					<input type="text" id="enclosure" name="enclosure" value="&#034;" class="c-input w-24 sm:col-span-2" />
+				</div>
+			</fieldset>
+			<div class="flex flex-wrap items-center justify-end gap-2 pt-5 border-t border-slate-200 dark:border-slate-800">
+				<input type="hidden" name="export_option" value="CSV" />
+				<input type="reset" name="reset" value="{{ lang('RESET') }}" class="c-button-secondary" />
+				<input type="submit" name="submit_export" value="{{ lang('EXPORT_FOLDER') }}" class="button1 button c-button-primary" />
+				{{ S_FORM_TOKEN }}
+			</div>
+		</form>
+	{% else %}
+		{% include 'ucp_pm_message_header.html' %}
+
+		</div>
+	</div>
+
+	{% if NUM_REMOVED %}
+		<div class="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-sm text-amber-800 dark:text-amber-200">
+			{{ Icon('font', 'circle-info', '', true, 'w-4 mt-0.5 flex-shrink-0') }}
+			<p>{{ RULE_REMOVED_MESSAGES }}</p>
+		</div>
+	{% endif %}
+
+	{% if NUM_NOT_MOVED %}
+		<div class="flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-sm text-amber-800 dark:text-amber-200">
+			{{ Icon('font', 'circle-info', '', true, 'w-4 mt-0.5 flex-shrink-0') }}
+			<p class="[&_a]:font-semibold [&_a]:underline [&_a:hover]:no-underline">{{ NOT_MOVED_MESSAGES }}<br />{{ RELEASE_MESSAGE_INFO }}</p>
+		</div>
+	{% endif %}
+
+	{% if loops.messagerow %}
+		{#- CLASS → LANG, so a row's tag can name its own state -#}
+		{% set pm_tag_labels = {} %}
+		{% for pm_colour_info in loops.pm_colour_info %}
+			{% set pm_tag_labels = pm_tag_labels|merge({(pm_colour_info.CLASS): pm_colour_info.LANG}) %}
+		{% endfor %}
+
+		<ul class="pmlist overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+			{% for messagerow in loops.messagerow %}
+				<li class="row {{ messagerow.PM_CLASS }} flex items-center gap-4 p-4 sm:px-5 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+					{#- Read state tile, as in viewforum: brand tint when unread, slate when read -#}
+					<div class="relative flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center {{ messagerow.S_PM_UNREAD ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' }}" title="{{ lang(messagerow.S_PM_UNREAD ? 'NEW_MESSAGES' : 'NO_NEW_MESSAGES') }}">
+						{{ Icon('font', messagerow.S_PM_UNREAD ? 'envelope' : 'envelope-open', '', true, 'w-5') }}
+						<span class="sr-only">{{ lang(messagerow.S_PM_UNREAD ? 'NEW_MESSAGES' : 'NO_NEW_MESSAGES') }}</span>
+						{% if messagerow.S_PM_UNREAD %}
+							<span class="c-status-dot absolute -top-1 -end-1 h-3 w-3 rounded-full bg-brand-500 ring-2 ring-white dark:ring-slate-900" aria-hidden="true"></span>
+						{% endif %}
+					</div>
+
+					<div class="flex-1 min-w-0">
+						<div class="flex items-center gap-2 flex-wrap">
+							{#- A reported message gets the red report link below instead of a second "reported" tag -#}
+							{% if messagerow.PM_CLASS and not (messagerow.S_PM_REPORTED and messagerow.PM_CLASS == 'pm_message_reported_colour') %}
+								{% include 'ucp_pm_tag.html' with {pm_class: messagerow.PM_CLASS, pm_label: pm_tag_labels[messagerow.PM_CLASS] ?? ''} %}
+							{% endif %}
+
+							{% if messagerow.PM_ICON_URL and S_PM_ICONS %}
+								<img src="{{ messagerow.PM_ICON_URL }}" alt="" loading="lazy" class="flex-shrink-0 h-5 w-auto" />
+							{% endif %}
+
+							<h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-white leading-snug min-w-0 break-words">
+								{% if messagerow.S_PM_DELETED %}
+									<a href="{{ messagerow.U_REMOVE_PM }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ lang('DELETE_MESSAGE') }}</a>
+								{% else %}
+									<a href="{{ messagerow.U_VIEW_PM }}" class="c-hit-fine hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm">{{ messagerow.SUBJECT }}</a>
+								{% endif %}
+							</h3>
+
+							{% if messagerow.S_PM_REPORTED %}
+								<a href="{{ messagerow.U_MCP_REPORT }}" title="{{ lang('PM_REPORTED') }}" class="relative inline-flex size-6 items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 after:absolute [@media(pointer:coarse)]:after:-inset-2.5 [@media(pointer:coarse)]:ms-3 text-red-600 dark:text-red-400">
+									{{ Icon('font', 'triangle-exclamation', '', true, 'w-3.5') }}<span class="sr-only">{{ pm_tag_labels['pm_message_reported_colour'] ?? lang('PM_REPORTED') }}</span>
+								</a>
+							{% endif %}
+
+							{% if messagerow.ATTACH_ICON_IMG %}
+								<span title="{{ lang('TOTAL_ATTACHMENTS') }}" class="text-slate-500 dark:text-slate-400">
+									{{ Icon('font', 'paperclip', '', true, 'w-3.5') }}<span class="sr-only">{{ lang('TOTAL_ATTACHMENTS') }}</span>
+								</span>
+							{% endif %}
+						</div>
+
+						{% if messagerow.S_PM_DELETED %}
+							<p class="text-xs text-red-700 dark:text-red-400 mt-1">{{ lang('MESSAGE_REMOVED_FROM_OUTBOX') }}</p>
+						{% endif %}
+
+						<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+							{% if S_SHOW_RECIPIENTS %}
+								{{ lang('MESSAGE_TO') }} <span class="core-coloured">{{ messagerow.RECIPIENTS }}</span>
+							{% else %}
+								{{ lang('MESSAGE_BY_AUTHOR') }} {{ messagerow.MESSAGE_AUTHOR_FULL }}
+							{% endif %}
+							<span aria-hidden="true" class="inline-block rtl:-scale-x-100">&raquo;</span> {{ messagerow.SENT_TIME }}
+							{% if S_UNREAD %}
+								<span aria-hidden="true">&bull;</span> {% if messagerow.FOLDER %}<a href="{{ messagerow.U_FOLDER }}" class="font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-500 dark:hover:text-brand-300 transition-colors">{{ messagerow.FOLDER }}</a>{% else %}{{ lang('UNKNOWN_FOLDER') }}{% endif %}
+							{% endif %}
+						</p>
+
+						{% if messagerow.S_AUTHOR_DELETED %}
+							<p class="text-xs italic text-slate-500 dark:text-slate-400 mt-0.5">{{ lang('PM_FROM_REMOVED_AUTHOR') }}</p>
+						{% endif %}
+					</div>
+
+					<input type="checkbox" name="marked_msg_id[]" value="{{ messagerow.MESSAGE_ID }}" class="c-check" aria-label="{{ lang('MARK') ~ lang('COLON') }} {{ messagerow.SUBJECT|striptags }}" />
+				</li>
+			{% endfor %}
+		</ul>
+	{% else %}
+		<div class="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
+			<strong class="font-semibold">
+				{% if S_COMPOSE_PM_VIEW and S_NO_AUTH_SEND_MESSAGE %}
+					{{ lang(S_USER_NEW ? 'USER_NEW_PERMISSION_DISALLOWED' : 'NO_AUTH_SEND_MESSAGE') }}
+				{% else %}
+					{{ lang('NO_MESSAGES') }}
+				{% endif %}
+			</strong>
+		</div>
+	{% endif %}
+
+	{% if FOLDER_CUR_MESSAGES != 0 %}
+		{#- Two rows, as in prosilver: what to do with the marked messages, then the folder as a whole -#}
+		<div class="display-actions flex flex-col sm:flex-row sm:items-center justify-between gap-3 [@media(pointer:coarse)]:gap-4">
+			<div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+				<button type="button" data-marklist="viewfolder" data-marklist-name="marked_msg" data-marklist-state="1" class="c-text-action">{{ lang('MARK_ALL') }}</button>
+				<span aria-hidden="true">&bull;</span>
+				<button type="button" data-marklist="viewfolder" data-marklist-name="marked_msg" data-marklist-state="0" class="c-text-action">{{ lang('UNMARK_ALL') }}</button>
+			</div>
+			<div class="flex min-w-0 flex-wrap items-center gap-2">
+				<span id="mark-option-label" class="sr-only">{{ lang('OPTIONS') }}</span>
+				<select name="mark_option" aria-labelledby="mark-option-label" class="c-select min-w-0 flex-1 basis-28 max-w-max">{{ S_MARK_OPTIONS }}{{ S_MOVE_MARKED_OPTIONS }}</select>
+				<input type="submit" name="submit_mark" id="mark-option-go" aria-labelledby="mark-option-go mark-option-label" value="{{ lang('GO') }}" class="c-button-secondary shrink-0" />
+			</div>
+		</div>
+
+		<div class="action-bar bar-bottom flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
+			<div class="flex flex-wrap items-center gap-2">
+				<label for="export_option" id="export-option-label" class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ lang('EXPORT_FOLDER') ~ lang('COLON') }}</label>
+				<span class="flex min-w-0 flex-wrap items-center gap-2">
+					<select name="export_option" id="export_option" class="c-select min-w-0 flex-1 basis-28 max-w-max">
+						<option value="CSV">{{ lang('EXPORT_AS_CSV') }}</option>
+						<option value="CSV_EXCEL">{{ lang('EXPORT_AS_CSV_EXCEL') }}</option>
+						<option value="XML">{{ lang('EXPORT_AS_XML') }}</option>
+					</select>
+					<input type="submit" name="submit_export" id="export-option-go" aria-labelledby="export-option-go export-option-label" value="{{ lang('GO') }}" class="c-button-secondary shrink-0" />
+				</span>
+			</div>
+
+			<div class="flex flex-wrap items-center gap-2 [@media(pointer:coarse)]:gap-y-5 text-xs text-slate-600 dark:text-slate-400 sm:justify-end">
+				{% include 'display_options.html' %}
+				<input type="hidden" name="cur_folder_id" value="{{ CUR_FOLDER_ID }}" />
+				<span>{{ TOTAL_MESSAGES }}</span>
+				{% if loops.pagination %}
+					{% include 'pagination.html' with {pagination_landmark: false} %}
+				{% else %}
+					<span aria-hidden="true">&bull;</span> <span>{{ PAGE_NUMBER }}</span>
+				{% endif %}
+			</div>
+		</div>
+	{% endif %}
+
+	{% include 'ucp_pm_message_footer.html' %}
+	{% endif %}
+
+	{% include 'ucp_footer.html' %}
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html.twig" %}
+
+{% block content %}
+
+	{# The index has no visible page title, so the board name is its top-level heading #}
+	<h1 class="sr-only">{{ SITENAME }}</h1>
+
+	{% EVENT index_body_markforums_before %}
+	<div class="flex flex-wrap items-center justify-between gap-x-4 mb-2">
+		<p class="text-xs text-slate-500 dark:text-slate-400">{{ CURRENT_TIME }}</p>
+		{% if not S_IS_BOT and U_MARK_FORUMS %}
+			<div class="action-bar compact ms-auto">
+				<a href="{{ U_MARK_FORUMS }}" class="c-hit py-2 text-xs font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400 transition-colors flex items-center gap-1.5" accesskey="m" data-ajax="mark_forums_read">
+					{{ Icon('font', 'check', '', true, 'w-3.5 h-3.5 text-brand-500') }}
+					{{ lang('MARK_FORUMS_READ') }}
+				</a>
+			</div>
+		{% endif %}
+	</div>
+	{% EVENT index_body_markforums_after %}
+
+	{% EVENT index_body_forumlist_body_before %}
+
+	{% include 'forumlist_body.html' %}
+
+	{% EVENT index_body_forumlist_body_after %}
+
+	{% if not S_USER_LOGGED_IN and not S_IS_BOT %}
+		{# Quick login (guests only) #}
+		<div class="quick-login-block mt-6 p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm transition-colors duration-200">
+			<div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+				<div class="flex items-center gap-2">
+					{{ Icon('font', 'right-to-bracket', '', true, 'w-4 h-4 text-brand-500 rtl:-scale-x-100') }}
+					<h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-200">
+						<a href="{{ U_LOGIN_LOGOUT }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('LOGIN_LOGOUT') }}</a>
+					</h2>
+				</div>
+				{% if S_REGISTER_ENABLED %}
+					<a href="{{ U_REGISTER }}" class="c-hit text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1.5 transition-colors">
+						{{ Icon('font', 'user-plus', '', true, 'w-3.5 h-3.5') }}
+						{{ lang('REGISTER') }}
+					</a>
+				{% endif %}
+			</div>
+
+			<form method="post" action="{{ S_LOGIN_ACTION }}" id="quick-login">
+				<fieldset class="quick-login border-0 p-0 m-0">
+					<legend class="sr-only">{{ lang('LOGIN_LOGOUT') }}</legend>
+
+					<div class="flex flex-col md:flex-row md:items-end gap-3 md:gap-4">
+						<div class="flex-1 min-w-0">
+							<label for="username" class="block text-2xs uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+								{{ lang('USERNAME') }}
+							</label>
+							<div class="relative">
+								<div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
+									{{ Icon('font', 'user', '', true, 'w-4 h-4 text-slate-400') }}
+								</div>
+								<input type="text" name="username" id="username" title="{{ lang('USERNAME') }}" autocomplete="username"
+									class="inputbox c-input w-full ps-10" />
+							</div>
+						</div>
+
+						<div class="flex-1 min-w-0">
+							<label for="password" class="block text-2xs uppercase font-extrabold tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+								{{ lang('PASSWORD') }}
+							</label>
+							<div class="relative">
+								<div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
+									{{ Icon('font', 'key', '', true, 'w-4 h-4 text-slate-400') }}
+								</div>
+								<input type="password" name="password" id="password" title="{{ lang('PASSWORD') }}" autocomplete="current-password"
+									class="inputbox c-input w-full ps-10" />
+							</div>
+						</div>
+
+						<div class="md:flex-shrink-0">
+							<button type="submit" name="login" value="{{ lang('LOGIN') }}"
+								class="c-button-primary w-full md:w-auto">
+								{{ Icon('font', 'right-to-bracket', '', true, 'w-4 h-4 rtl:-scale-x-100') }}
+								{{ lang('LOGIN') }}
+							</button>
+						</div>
+					</div>
+
+					<div class="flex items-center flex-wrap gap-x-4 gap-y-2 mt-3.5">
+						{% if S_AUTOLOGIN_ENABLED %}
+							<label for="autologin" class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+								<input type="checkbox" name="autologin" id="autologin" checked class="c-check" />
+								{{ lang('LOG_ME_IN') }}
+							</label>
+						{% endif %}
+						{% if U_SEND_PASSWORD %}
+							<a href="{{ U_SEND_PASSWORD }}" class="c-hit text-xs font-semibold text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400 transition-colors">
+								{{ lang('FORGOT_PASS') }}
+							</a>
+						{% endif %}
+					</div>
+
+					{{ S_LOGIN_REDIRECT }}
+					{{ S_FORM_TOKEN_LOGIN }}
+				</fieldset>
+			</form>
+		</div>
+	{% endif %}
+
+	{% EVENT index_body_stat_blocks_before %}
+
+	{% if S_DISPLAY_ONLINE_LIST %}
+		<div class="stat-block online-list p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-3.5 mt-6 transition-colors duration-200">
+			<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+				{{ Icon('font', 'users', '', true, 'w-4 h-4 text-brand-500') }}
+				<h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-200">
+					{% if U_VIEWONLINE %}
+						<a href="{{ U_VIEWONLINE }}" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">{{ lang('WHO_IS_ONLINE') }}</a>
+					{% else %}
+						{{ lang('WHO_IS_ONLINE') }}
+					{% endif %}
+				</h2>
+			</div>
+			{% EVENT index_body_block_online_prepend %}
+			<p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+				{{ TOTAL_USERS_ONLINE }} ({{ lang('ONLINE_EXPLAIN') }})
+			</p>
+			{% if RECORD_USERS %}
+				<p class="text-xs text-slate-500 dark:text-slate-400">
+					{{ RECORD_USERS }}
+				</p>
+			{% endif %}
+			{% if U_VIEWONLINE %}
+				{# The user list and legend need the view-online permission, as in prosilver #}
+				<p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 break-words">
+					{{ LOGGED_IN_USER_LIST }}
+				</p>
+				{% if LEGEND|length > 0 %}
+					<p class="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/60">
+						<span class="font-bold text-slate-600 dark:text-slate-300">{{ lang('LEGEND') ~ lang('COLON') }}</span>
+						{% for group in LEGEND -%}
+							{%- if group.GROUP_URL -%}
+								<a href="{{ group.GROUP_URL }}"{% if group.GROUP_COLOR %} class="group-coloured font-semibold hover:underline underline-offset-2" style="color: #{{ group.GROUP_COLOR }}"{% else %} class="font-semibold text-brand-600 dark:text-brand-400 hover:underline underline-offset-2"{% endif %}>{{ group.GROUP_NAME }}</a>
+							{%- else -%}
+								<span{% if group.GROUP_COLOR %} class="group-coloured font-semibold" style="color: #{{ group.GROUP_COLOR }}"{% else %} class="font-semibold"{% endif %}>{{ group.GROUP_NAME }}</span>
+							{%- endif -%}
+							{%- if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif -%}
+						{%- endfor %}
+					</p>
+				{% endif %}
+			{% elseif not S_USER_LOGGED_IN and not S_IS_BOT %}
+				<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+					{{ lang('LOGIN_EXPLAIN_VIEWONLINE') }}
+				</p>
+			{% endif %}
+			{% EVENT index_body_block_online_append %}
+		</div>
+	{% endif %}
+
+	{% EVENT index_body_birthday_block_before %}
+	{% if S_DISPLAY_BIRTHDAY_LIST %}
+		<div class="stat-block birthday-list p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-2 mt-4 transition-colors duration-200">
+			<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+				{{ Icon('font', 'cake-candles', '', true, 'w-4 h-4 text-rose-500') }}
+				<h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-200">{{ lang('BIRTHDAYS') }}</h2>
+			</div>
+			{% EVENT index_body_block_birthday_prepend %}
+			<p class="text-xs sm:text-sm leading-relaxed">
+				{% if loops.birthdays|length -%}
+					{{ lang('CONGRATULATIONS') ~ lang('COLON') }}
+					<strong class="font-semibold text-slate-800 dark:text-slate-100">
+						{%- for birthday in loops.birthdays -%}
+							{{ birthday.USERNAME }}{% if birthday.AGE is not null and birthday.AGE is not same as('') %} ({{ birthday.AGE }}){% endif %}
+							{%- if not loop.last %}{{ lang('COMMA_SEPARATOR') }}{% endif -%}
+						{%- endfor -%}
+					</strong>
+				{%- else -%}
+					{{ lang('NO_BIRTHDAYS') }}
+				{%- endif %}
+			</p>
+			{% EVENT index_body_block_birthday_append %}
+		</div>
+	{% endif %}
+
+	{% if NEWEST_USER %}
+		<div class="stat-block statistics p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-sm text-sm text-slate-600 dark:text-slate-300 space-y-2 mt-4 transition-colors duration-200">
+			<div class="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+				{{ Icon('font', 'chart-column', '', true, 'w-4 h-4 text-emerald-700 dark:text-emerald-400') }}
+				<h2 class="text-sm sm:text-base font-black text-slate-800 dark:text-slate-200">{{ lang('STATISTICS') }}</h2>
+			</div>
+			{% EVENT index_body_block_stats_prepend %}
+			<p class="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400 break-words">
+				{{ TOTAL_POSTS }} <span aria-hidden="true">&bull;</span> {{ TOTAL_TOPICS }} <span aria-hidden="true">&bull;</span> {{ TOTAL_USERS }} <span aria-hidden="true">&bull;</span> {{ NEWEST_USER }}
+			</p>
+			{% EVENT index_body_block_stats_append %}
+		</div>
+	{% endif %}
+	{% EVENT index_body_stat_blocks_after %}
+{% endblock %}

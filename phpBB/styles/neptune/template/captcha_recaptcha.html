@@ -1,0 +1,14 @@
+{#
+	reCAPTCHA v2, invisible: nothing to fill in. Google's script calls phpbbRecaptchaOnLoad /
+	phpbbRecaptchaOnSubmit, which theme.js defines ("reCAPTCHA").
+#}
+{% if S_RECAPTCHA_AVAILABLE %}
+	<noscript>
+		<p class="my-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('RECAPTCHA_NOSCRIPT') }}</p>
+	</noscript>
+	{% INCLUDEJS RECAPTCHA_SERVER ~ '.js?onload=phpbbRecaptchaOnLoad&hl=' ~ lang('RECAPTCHA_LANG') %}
+	{# The g-recaptcha class is used in JavaScript #}
+	<div class="g-recaptcha" data-sitekey="{{ RECAPTCHA_PUBKEY }}" data-callback="phpbbRecaptchaOnSubmit" data-size="invisible"></div>
+{% else %}
+	<p class="my-3 p-3 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 text-sm text-amber-800 dark:text-amber-200">{{ lang('RECAPTCHA_NOT_AVAILABLE') }}</p>
+{% endif %}
