@@ -148,4 +148,16 @@ class phpbb_forum_helper_test extends phpbb_test_case
 			$captured_sql_ary['LEFT_JOIN'][1]['ON']
 		);
 	}
+
+	public function test_get_forums_rows_returns_empty_array_when_fetchrowset_returns_false(): void
+	{
+		$this->db->method('sql_build_query')->willReturn('SELECT ...');
+		$this->db->method('sql_query')->willReturn(false);
+		$this->db->method('sql_fetchrowset')->willReturn(false);
+
+		$helper = new helper($this->config, $this->db, $this->dispatcher, $this->user);
+		$rows = $helper->get_forums_rows(null);
+
+		$this->assertSame([], $rows);
+	}
 }

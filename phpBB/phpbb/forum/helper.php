@@ -53,9 +53,9 @@ class helper
 	 *
 	 * @param array|null $root_data            Root forum data, or null to fetch rows from the top level
 	 * @param bool       $include_forum_access Whether to join FORUMS_ACCESS_TABLE for password checks
-	 * @return array|false Array of forum rows, or false on failure
+	 * @return array Array of forum rows
 	 */
-	public function get_forums_rows(array|null $root_data, bool $include_forum_access = false): array|false
+	public function get_forums_rows(array|null $root_data, bool $include_forum_access = false): array
 	{
 		if ($root_data === null || empty($root_data['forum_id']))
 		{
@@ -122,7 +122,7 @@ class helper
 		$data = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
-		return $data;
+		return is_array($data) ? $data : [];
 	}
 
 	/**
