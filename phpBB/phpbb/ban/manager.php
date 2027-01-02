@@ -343,22 +343,24 @@ class manager
 					continue;
 				}
 
+				// Compare case-insensitively, e.g. for emails
+				$user_value = utf8_strtolower((string) $user_data[$user_column]);
+
 				foreach ($ban_rows as $ban_row)
 				{
 					if (!$ban_row['end'] || $ban_row['end'] >= time())
 					{
 						if (stripos($ban_row['item'], '*') === false)
 						{
-							// Compare case-insensitively, e.g. for emails, same as for wildcard bans
-							if (strcasecmp((string) $ban_row['item'], (string) $user_data[$user_column]) === 0)
+							if (utf8_strtolower((string) $ban_row['item']) === $user_value)
 							{
 								return $ban_row + ['mode' => $mode];
 							}
 						}
 						else
 						{
-							$regex = '#^' . str_replace('\*', '.*?', preg_quote($ban_row['item'], '#')) . '$#i';
-							if (preg_match($regex, $user_data[$user_column]))
+							$regex = '#^' . str_replace('\*', '.*?', preg_quote($ban_row['item'], '#')) . '$#iu';
+							if (preg_match($regex, $user_value))
 							{
 								return $ban_row + ['mode' => $mode];
 							}

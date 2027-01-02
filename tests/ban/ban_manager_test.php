@@ -204,6 +204,31 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertEquals($expected, $this->ban_manager->check($user_data));
 	}
 
+	public static function data_check_ban_email_utf8(): array
+	{
+		return [
+			'same case'					=> ['üser@example.com', 'üser@example.com', true],
+			'uppercase ban'				=> ['ÜSER@example.com', 'üser@example.com', true],
+			'uppercase user'			=> ['üser@example.com', 'ÜSER@example.com', true],
+			'different character'		=> ['üser@example.com', 'user@example.com', false],
+			'wildcard uppercase ban'	=> ['*@MÜNCHEN.example', 'user@münchen.example', true],
+			'wildcard uppercase user'	=> ['*@münchen.example', 'user@MÜNCHEN.example', true],
+			'wildcard other domain'		=> ['*@münchen.example', 'user@munchen.example', false],
+		];
+	}
+
+	#[DataProvider('data_check_ban_email_utf8')]
+	public function test_check_ban_email_utf8($ban_item, $user_email, $expected_banned)
+	{
+		$start_time = new \DateTime();
+		$start_time->setTimestamp(1000);
+		$end_time = new \DateTime();
+		$end_time->setTimestamp(0);
+		$this->ban_manager->ban('email', [$ban_item], $start_time, $end_time, '');
+
+		$this->assertSame($expected_banned, $this->ban_manager->check(['user_email' => $user_email]) !== false);
+	}
+
 	public static function data_get_bans(): array
 	{
 		return [
