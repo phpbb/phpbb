@@ -302,7 +302,6 @@ $lang = array_merge($lang, array(
 
 	'NOTIFY'				=> 'Notification',
 	'NO_ADMIN'				=> 'You are not authorised to administer this board.',
-	'NO_EMAILS_DEFINED'		=> 'No valid email addresses found.',
 	'NO_FILES_TO_DELETE'	=> 'Attachments you selected for deletion do not exist.',
 	'NO_PASSWORD_SUPPLIED'	=> 'You need to enter your password to access the Administration Control Panel.',
 
@@ -557,7 +556,9 @@ $lang = array_merge($lang, array(
 
 	'LOG_BAN_USER'			=> '<strong>Banned user</strong> for reason “<em>%1$s</em>”<br />» %2$s',
 	'LOG_BAN_IP'			=> '<strong>Banned IP</strong> for reason “<em>%1$s</em>”<br />» %2$s',
+	'LOG_BAN_IP_NOT_CONVERTED'	=> '<strong>Removed IP bans during update</strong><br />IP bans with wildcards are no longer supported and could not be converted to IP ranges in CIDR notation. Please ban these IP addresses again if needed:<br />» %s',
 	'LOG_BAN_EMAIL'			=> '<strong>Banned email</strong> for reason “<em>%1$s</em>”<br />» %2$s',
+	'LOG_BAN_EXCLUSIONS_REMOVED'	=> '<strong>Removed ban exclusions during update</strong><br />Ban exclusions are no longer supported. Bans that were overridden by one of these exclusions have been removed, please check whether any remaining bans still affect them:<br />» %s',
 	'LOG_UNBAN_USER'		=> '<strong>Unbanned user</strong><br />» %s',
 	'LOG_UNBAN_IP'			=> '<strong>Unbanned IP</strong><br />» %s',
 	'LOG_UNBAN_EMAIL'		=> '<strong>Unbanned email</strong><br />» %s',

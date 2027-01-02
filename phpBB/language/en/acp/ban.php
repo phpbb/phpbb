@@ -44,6 +44,7 @@ $lang = array_merge($lang, array(
 
 	'ACP_BAN_EXPLAIN'	=> 'Here you can control the banning of users by name, IP or email address. These methods prevent a user reaching any part of the board. You can give a short (maximum 3000 characters) reason for the ban if you wish. This will be displayed in the admin log. The duration of a ban can also be specified. If you want the ban to end on a specific date rather than after a set time period select <em>Until &raquo;</em> for the ban length and enter a date in <kbd>YYYY-MM-DD</kbd> format.',
 
+	'BAN_END_PASSED'		=> 'The end of the ban has to be in the future.',
 	'BAN_LENGTH'			=> 'Length of ban',
 	'BAN_REASON'			=> 'Reason for ban',
 	'BAN_GIVE_REASON'		=> 'Reason shown to the banned',
@@ -58,8 +59,8 @@ $lang = array_merge($lang, array(
 	'EMAIL_UNBAN_EXPLAIN'		=> 'You can unban multiple email addresses in one go using the appropriate combination of mouse and keyboard for your computer and browser.',
 
 	'IP_BAN'					=> 'Ban one or more IPs',
-	'IP_BAN_EXPLAIN'			=> 'To specify several different IPs or hostnames enter each on a new line. To specify a range of IP addresses separate the start and end with a hyphen (-), to specify a wildcard use “*”.',
-	'IP_HOSTNAME'				=> 'IP addresses or hostnames',
+	'IP_BAN_ADDRESSES'			=> 'IP addresses or ranges',
+	'IP_BAN_EXPLAIN'			=> 'To specify several different IP addresses enter each on a new line. To specify a range of IP addresses use the CIDR notation, e.g. <samp>192.168.1.0/24</samp> or <samp>2001:db8::/32</samp>.',
 	'IP_NO_BANNED'				=> 'No banned IP addresses',
 	'IP_UNBAN'					=> 'Un-ban IPs',
 	'IP_UNBAN_EXPLAIN'			=> 'You can unban multiple IP addresses in one go using the appropriate combination of mouse and keyboard for your computer and browser.',

@@ -1165,14 +1165,14 @@ class session
 
 		/** @var \phpbb\ban\manager $ban_manager */
 		$ban_manager = $phpbb_container->get('ban.manager');
-		$ban_row = $ban_manager->check(['user_id' => $user_id, 'user_email' => $user_email]);
-		if (empty($ban_row))
-		{
-			return false;
-		}
+		$ban_row = $ban_manager->check([
+			'user_id'		=> $user_id,
+			'user_ip'		=> $user_ips,
+			'user_email'	=> $user_email,
+		]);
 
-		$banned = true;
-		$ban_triggered_by = $ban_row['mode'];
+		$banned = !empty($ban_row);
+		$ban_triggered_by = $banned ? $ban_row['mode'] : 'user';
 
 		/**
 		* Event to set custom ban type
@@ -1184,7 +1184,6 @@ class session
 		* @var	string		ban_triggered_by	Method that caused ban, can be your custom method
 		* @since 3.1.3-RC1
 		*/
-		$ban_row = isset($ban_row) ? $ban_row : false;
 		$vars = array('return', 'banned', 'ban_row', 'ban_triggered_by');
 		extract($phpbb_dispatcher->trigger_event('core.session_set_custom_ban', compact($vars)));
 
@@ -1192,8 +1191,16 @@ class session
 		{
 			global $config, $phpbb_root_path, $phpEx;
 
+			if (!$ban_row)
+			{
+				$ban_row = ['end' => 0, 'reason' => ''];
+			}
+
 			// Initiate environment ... since it won't be set at this stage
 			$this->setup();
+
+			// Users banned while logging in or while logged in need to see the ban message instead of another login box
+			$was_guest = $this->data['user_id'] == ANONYMOUS;
 
 			// Logout the user, banned users are unable to use the normal 'logout' link
 			if ($this->data['user_id'] != ANONYMOUS)
@@ -1202,7 +1209,7 @@ class session
 			}
 
 			// We show a login box here to allow founders accessing the board if banned by IP
-			if (defined('IN_LOGIN') && $this->data['user_id'] == ANONYMOUS)
+			if ($was_guest && defined('IN_LOGIN') && $this->data['user_id'] == ANONYMOUS)
 			{
 				$this->setup('ucp');
 				$this->data['is_registered'] = $this->data['is_bot'] = false;
@@ -1264,13 +1271,13 @@ class session
 		{
 			if (!$config['forwarded_for_check'])
 			{
-				$this->check_ban($this->data['user_id'], $this->ip);
+				$this->check_ban($this->data['user_id'], $this->ip, $this->data['user_email']);
 			}
 			else
 			{
 				$ips = explode(' ', $this->forwarded_for);
 				$ips[] = $this->ip;
-				$this->check_ban($this->data['user_id'], $ips);
+				$this->check_ban($this->data['user_id'], $ips, $this->data['user_email']);
 			}
 		}
 	}

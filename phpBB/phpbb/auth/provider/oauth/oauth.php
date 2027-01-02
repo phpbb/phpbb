@@ -297,31 +297,6 @@ class oauth extends base
 				];
 			}
 
-			/**
-			 * Check if the user is banned.
-			 * The fourth parameter (return) has to be true, otherwise the OAuth login is still called and
-			 * an uncaught exception is thrown as there is no token stored in the database.
-			 */
-			$ban = $this->user->check_ban($row['user_id'], $row['user_ip'], $row['user_email'], true);
-
-			if (!empty($ban))
-			{
-				$till_date = !empty($ban['ban_end']) ? $this->user->format_date($ban['ban_end']) : '';
-				$message = !empty($ban['ban_end']) ? 'BOARD_BAN_TIME' : 'BOARD_BAN_PERM';
-
-				$contact_link = phpbb_get_board_contact_link($this->config, $this->root_path, $this->php_ext);
-
-				$message = $this->language->lang($message, $till_date, '<a href="' . $contact_link . '">', '</a>');
-				$message .= !empty($ban['ban_give_reason']) ? '<br /><br />' . $this->language->lang('BOARD_BAN_REASON', $ban['ban_give_reason']) : '';
-				$message .= !empty($ban['ban_triggered_by']) ? '<br /><br /><em>' . $this->language->lang('BAN_TRIGGERED_BY_' . utf8_strtoupper($ban['ban_triggered_by'])) . '</em>' : '';
-
-				return [
-					'status'	=> LOGIN_BREAK,
-					'error_msg'	=> $message,
-					'user_row'	=> $row,
-				];
-			}
-
 			// Update token storage to store the user_id
 			$storage->set_user_id($row['user_id']);
 

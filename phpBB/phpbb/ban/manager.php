@@ -91,17 +91,25 @@ class manager
 	 * @param string $display_reason	An optional reason which should be displayed to the banned
 	 *
 	 * @return bool
+	 * @throws invalid_length_exception If the ban end is not after the start or can't be stored
 	 */
 	public function ban(string $mode, array $items, \DateTimeInterface $start, \DateTimeInterface $end, string $reason, string $display_reason = ''): bool
 	{
-		if ($start > $end && $end->getTimestamp() !== 0)
+		$end_time = $end->getTimestamp();
+
+		if ($end_time !== 0 && $end_time <= $start->getTimestamp())
+		{
+			throw new invalid_length_exception('BAN_END_PASSED');
+		}
+
+		// Timestamps are stored as signed 32-bit integers on some databases
+		if ($end_time > 0x7FFFFFFF)
 		{
 			throw new invalid_length_exception('LENGTH_BAN_INVALID');
 		}
 
-		/** @var type_interface $ban_mode */
 		$ban_mode = $this->find_type($mode);
-		if ($ban_mode === false)
+		if ($ban_mode === null)
 		{
 			throw new type_not_found_exception();
 		}
@@ -141,6 +149,10 @@ class manager
 
 		$this->db->sql_multi_insert($this->bans_table, $insert_array);
 
+		// Enforce the bans right away, logging out and adding log entries might take a while for many users
+		$this->cache->destroy(self::CACHE_KEY_INFO);
+		$this->cache->destroy(self::CACHE_KEY_USERS);
+
 		$ban_data = [
 			'items'				=> $ban_items,
 			'start'				=> $start,
@@ -150,7 +162,25 @@ class manager
 		];
 
 		// Add to admin log, moderator log and user notes
-		$ban_list_log = implode(', ', $items);
+		$ban_items_log = $ban_items;
+		$usernames = [];
+		if ($mode === 'user' && !empty($this->users_table))
+		{
+			// Show the usernames instead of the user IDs for user bans in the logs
+			$sql = 'SELECT user_id, username
+				FROM ' . $this->users_table . '
+				WHERE ' . $this->db->sql_in_set('user_id', array_map('intval', $ban_items)) . '
+				ORDER BY username_clean';
+			$result = $this->db->sql_query($sql);
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$usernames[$row['user_id']] = $row['username'];
+			}
+			$ban_items_log = $usernames;
+			$this->db->sql_freeresult($result);
+		}
+		$ban_list_log = implode(', ', $ban_items_log);
 
 		$log_operation = 'LOG_BAN_' . strtoupper($mode);
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$reason, $ban_list_log]);
@@ -163,18 +193,16 @@ class manager
 
 		if ($banlist_ary = $ban_mode->after_ban($ban_data))
 		{
+			// Only add the user's own name to the user notes, the other logs contain the full list
 			foreach ($banlist_ary as $user_id)
 			{
 				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
-					'reportee_id' => $user_id,
+					'reportee_id' => (int) $user_id,
 					$reason,
-					$ban_list_log
+					$usernames[$user_id] ?? $ban_list_log
 				]);
 			}
 		}
-
-		$this->cache->destroy(self::CACHE_KEY_INFO);
-		$this->cache->destroy(self::CACHE_KEY_USERS);
 
 		return true;
 	}
@@ -187,9 +215,8 @@ class manager
 	 */
 	public function unban(string $mode, array $items)
 	{
-		/** @var type_interface $ban_mode */
 		$ban_mode = $this->find_type($mode);
-		if ($ban_mode === false)
+		if ($ban_mode === null)
 		{
 			throw new type_not_found_exception();
 		}
@@ -199,21 +226,63 @@ class manager
 
 		if (count($sql_ids))
 		{
-			$sql = 'SELECT ban_item
-				FROM ' . $this->bans_table . '
-				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids);
+			$sql_array = [
+				'SELECT'	=> 'b.ban_item, b.ban_userid',
+				'FROM'		=> [
+					$this->bans_table	=> 'b',
+				],
+				'WHERE'		=> $this->db->sql_in_set('b.ban_id', $sql_ids) . "
+					AND b.ban_mode = '" . $this->db->sql_escape($mode) . "'",
+				'ORDER_BY'	=> 'b.ban_id',
+			];
+
+			if (!empty($this->users_table))
+			{
+				$sql_array['SELECT'] .= ', u.username';
+				$sql_array['LEFT_JOIN'] = [
+					[
+						'FROM'	=> [$this->users_table => 'u'],
+						'ON'	=> 'u.user_id = b.ban_userid AND b.ban_userid <> 0',
+					],
+				];
+			}
+
+			$sql = $this->db->sql_build_query('SELECT', $sql_array);
 			$result = $this->db->sql_query($sql);
 
-			$unbanned_items = [];
+			$unbanned_items = $unbanned_items_log = $usernames = [];
 			while ($row = $this->db->sql_fetchrow($result))
 			{
 				$unbanned_items[] = $row['ban_item'];
+
+				// Show the username instead of the user ID for user bans in the logs
+				$unbanned_items_log[] = !empty($row['username']) ? $row['username'] : $row['ban_item'];
+
+				if (!empty($row['username']))
+				{
+					$usernames[$row['ban_userid']] = $row['username'];
+				}
 			}
 			$this->db->sql_freeresult($result);
 
+			// Bans might have already been removed, e.g. because they have expired
+			if (empty($unbanned_items))
+			{
+				$this->cache->destroy(self::CACHE_KEY_INFO);
+				$this->cache->destroy(self::CACHE_KEY_USERS);
+
+				return;
+			}
+
+			$unban_list_log = implode(', ', $unbanned_items_log);
+
 			$sql = 'DELETE FROM ' . $this->bans_table . '
-				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids);
+				WHERE ' . $this->db->sql_in_set('ban_id', $sql_ids) . "
+					AND ban_mode = '" . $this->db->sql_escape($mode) . "'";
 			$this->db->sql_query($sql);
+
+			$this->cache->destroy(self::CACHE_KEY_INFO);
+			$this->cache->destroy(self::CACHE_KEY_USERS);
 
 			$unban_data = [
 				'items' => $unbanned_items,
@@ -222,26 +291,22 @@ class manager
 
 			// Add to moderator log, admin log and user notes
 			$log_operation = 'LOG_UNBAN_' . strtoupper($mode);
-			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$unbanned_users]);
+			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [$unban_list_log]);
 			$this->log->add('mod', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
 				'forum_id' => 0,
 				'topic_id' => 0,
-				$unbanned_users
+				$unban_list_log
 			]);
-			if (count($unbanned_users))
+
+			// Only add the user's own name to the user notes, the other logs contain the full list
+			foreach ($unbanned_users as $user_id)
 			{
-				foreach ($unbanned_users as $user_id)
-				{
-					$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, array(
-						'reportee_id' => $user_id,
-						$unbanned_users
-					));
-				}
+				$this->log->add('user', $this->user->data['user_id'], $this->user->ip, $log_operation, false, [
+					'reportee_id' => (int) $user_id,
+					$usernames[$user_id] ?? $unban_list_log
+				]);
 			}
 		}
-
-		$this->cache->destroy(self::CACHE_KEY_INFO);
-		$this->cache->destroy(self::CACHE_KEY_USERS);
 	}
 
 	/**
@@ -264,9 +329,8 @@ class manager
 
 		foreach ($ban_info as $mode => $ban_rows)
 		{
-			/** @var type_interface $ban_mode */
 			$ban_mode = $this->find_type($mode);
-			if ($ban_mode === false)
+			if ($ban_mode === null)
 			{
 				continue;
 			}
@@ -287,21 +351,24 @@ class manager
 					continue;
 				}
 
+				// Compare case-insensitively, e.g. for emails
+				$user_value = utf8_strtolower((string) $user_data[$user_column]);
+
 				foreach ($ban_rows as $ban_row)
 				{
-					if (!$ban_row['end'] || $ban_row['end'] > time())
+					if (!$ban_row['end'] || $ban_row['end'] >= time())
 					{
 						if (stripos($ban_row['item'], '*') === false)
 						{
-							if ($ban_row['item'] == $user_data[$user_column])
+							if (utf8_strtolower((string) $ban_row['item']) === $user_value)
 							{
 								return $ban_row + ['mode' => $mode];
 							}
 						}
 						else
 						{
-							$regex = '#^' . str_replace('\*', '.*?', preg_quote($ban_row['item'], '#')) . '$#i';
-							if (preg_match($regex, $user_data[$user_column]))
+							$regex = '#^' . str_replace('\*', '.*?', preg_quote($ban_row['item'], '#')) . '$#iu';
+							if (preg_match($regex, $user_value))
 							{
 								return $ban_row + ['mode' => $mode];
 							}
@@ -315,17 +382,16 @@ class manager
 	}
 
 	/**
-	 * Returns all bans for a given ban type. False, if none were found
+	 * Returns all bans for a given ban type
 	 *
 	 * @param string	$mode	The ban type for which the entries should be retrieved
 	 *
-	 * @return array|bool
+	 * @return array
 	 */
-	public function get_bans(string $mode)
+	public function get_bans(string $mode): array
 	{
-		/** @var type_interface $ban_type */
 		$ban_type = $this->find_type($mode);
-		if ($ban_type === false)
+		if ($ban_type === null)
 		{
 			throw new type_not_found_exception();
 		}
@@ -346,6 +412,7 @@ class manager
 		$banned_users = $this->cache->get(self::CACHE_KEY_USERS);
 		if ($banned_users === false)
 		{
+			$current_time = time();
 			$manual_modes = [];
 			$where_array = [];
 
@@ -359,11 +426,25 @@ class manager
 					continue;
 				}
 
-				$where_column = $user_column == 'user_id' ? 'b.ban_userid' : 'b.ban_item';
+				if ($user_column == 'user_id')
+				{
+					$where_item = ['b.ban_userid', '=', 'u.' . $user_column];
+				}
+				else
+				{
+					// Also compare with the lowercase ban item, e.g. for emails which are stored in lowercase.
+					// Do not apply any function to the user column as its index can't be used otherwise.
+					$where_item = ['OR',
+						[
+							['b.ban_item', '=', 'u.' . $user_column],
+							[$this->db->sql_lower_text('b.ban_item'), '=', 'u.' . $user_column],
+						],
+					];
+				}
 
 				$where_array[] = ['AND',
 					[
-						[$where_column, '=', 'u.' . $user_column],
+						$where_item,
 						['b.ban_mode', '=', "'{$ban_mode->get_type()}'"],
 					],
 				];
@@ -381,6 +462,12 @@ class manager
 							$where_array,
 						],
 						['u.user_type', '<>', USER_FOUNDER],
+						['OR',
+							[
+								['b.ban_end', '=', 0],
+								['b.ban_end', '>=', $current_time],
+							],
+						],
 					],
 				],
 			];
@@ -390,12 +477,7 @@ class manager
 			$banned_users = [];
 			while ($row = $this->db->sql_fetchrow($result))
 			{
-				$user_id = (int) $row['user_id'];
-				$end = (int) $row['ban_end'];
-				if (!isset($banned_users[$user_id]) || ($banned_users[$user_id] > 0 && $banned_users[$user_id] < $end))
-				{
-					$banned_users[$user_id] = $end;
-				}
+				$this->add_banned_user($banned_users, (int) $row['user_id'], (int) $row['ban_end']);
 			}
 			$this->db->sql_freeresult($result);
 
@@ -405,19 +487,46 @@ class manager
 				$mode_banned_users = $manual_mode->get_banned_users();
 				foreach ($mode_banned_users as $user_id => $end)
 				{
-					$user_id = (int) $user_id;
-					$end = (int) $end;
-					if (!isset($banned_users[$user_id]) || ($banned_users[$user_id] > 0 && $banned_users[$user_id] < $end))
+					if ((int) $end > 0 && (int) $end < $current_time)
 					{
-						$banned_users[$user_id] = $end;
+						continue;
 					}
+
+					$this->add_banned_user($banned_users, (int) $user_id, (int) $end);
 				}
 			}
 
-			$this->cache->put(self::CACHE_KEY_USERS, $banned_users, self::CACHE_TTL);
+			// Don't cache the banned users longer than the first temporary ban lasts
+			$cache_ttl = self::CACHE_TTL;
+			foreach ($banned_users as $end)
+			{
+				if ($end > 0)
+				{
+					$cache_ttl = min($cache_ttl, $end - $current_time);
+				}
+			}
+
+			$this->cache->put(self::CACHE_KEY_USERS, $banned_users, max(1, $cache_ttl));
 		}
 
 		return $banned_users;
+	}
+
+	/**
+	 * Add banned user to list of banned users. Permanent bans take precedence
+	 * over temporary bans, otherwise the ban that lasts longer is kept.
+	 *
+	 * @param array $banned_users List of banned users with user ID as key and ban end as value
+	 * @param int $user_id User ID
+	 * @param int $end Ban end, 0 for permanent bans
+	 * @return void
+	 */
+	protected function add_banned_user(array &$banned_users, int $user_id, int $end): void
+	{
+		if (!isset($banned_users[$user_id]) || ($banned_users[$user_id] > 0 && ($end === 0 || $end > $banned_users[$user_id])))
+		{
+			$banned_users[$user_id] = $end;
+		}
 	}
 
 	/**
@@ -427,6 +536,7 @@ class manager
 	 * @param int $length Ban length in minutes
 	 * @param string $end_date Ban end date as YYYY-MM-DD string
 	 * @return \DateTimeInterface Ban end as DateTimeInterface instance
+	 * @throws invalid_length_exception If the end date is invalid or the ban end has already passed
 	 */
 	public function get_ban_end(\DateTimeInterface $ban_start, int $length, string $end_date): \DateTimeInterface
 	{
@@ -435,23 +545,29 @@ class manager
 
 		if ($length)
 		{
-			if ($length != -1 || !$end_date)
+			if ($length != -1)
 			{
-				$end_time = max($current_time, $current_time + ($length) * 60);
+				$end_time = $current_time + $length * 60;
 			}
 			else
 			{
-				if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date))
+				if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $end_date, $match) && checkdate((int) $match[2], (int) $match[3], (int) $match[1]))
 				{
-					$end_time = max(
-						$current_time,
-						\DateTime::createFromFormat('Y-m-d', $end_date, $this->user->timezone)->getTimestamp()
-					);
+					// The ban ends at the start of the given day in the timezone of the current user
+					$end_date_time = $this->user->create_datetime()
+						->setDate((int) $match[1], (int) $match[2], (int) $match[3])
+						->setTime(0, 0, 0);
+					$end_time = $end_date_time->getTimestamp();
 				}
 				else
 				{
 					throw new invalid_length_exception('LENGTH_BAN_INVALID');
 				}
+			}
+
+			if ($end_time <= $current_time)
+			{
+				throw new invalid_length_exception('BAN_END_PASSED');
 			}
 		}
 
@@ -485,9 +601,9 @@ class manager
 	 *
 	 * @param string $mode	The mode string
 	 *
-	 * @return bool|type\type_interface
+	 * @return null|type_interface
 	 */
-	protected function find_type(string $mode)
+	protected function find_type(string $mode): type_interface|null
 	{
 		/** @var type_interface $type */
 		foreach ($this->types as $type)
@@ -498,7 +614,7 @@ class manager
 			}
 		}
 
-		return false;
+		return null;
 	}
 
 	/**

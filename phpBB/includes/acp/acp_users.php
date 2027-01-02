@@ -339,8 +339,22 @@ class acp_users
 							$ban_reason = $request->variable('ban_reason', $user->lang[$reason], true);
 							$ban_give_reason = $request->variable('ban_give_reason', '', true);
 
-							// Log not used at the moment, we simply utilize the ban function.
-							$result = user_ban(substr($action, 3), $ban, 0, 0, 0, $ban_reason, $ban_give_reason);
+							try
+							{
+								/** @var \phpbb\ban\manager $ban_manager */
+								$ban_manager = $phpbb_container->get('ban.manager');
+
+								$items = array_unique(array_filter($ban, 'strlen'));
+
+								$start = new \DateTime();
+								$end = $ban_manager->get_ban_end($start, 0, '');
+
+								$result = $ban_manager->ban(substr($action, 3), $items, $start, $end, $ban_reason, $ban_give_reason);
+							}
+							catch (\phpbb\exception\exception_interface $exception)
+							{
+								trigger_error($language->lang_array($exception->getMessage(), $exception->get_parameters()) . adm_back_link($this->u_action . '&amp;u=' . $user_id), E_USER_WARNING);
+							}
 
 							trigger_error((($result === false) ? $user->lang['BAN_ALREADY_ENTERED'] : $user->lang['BAN_SUCCESSFUL']) . adm_back_link($this->u_action . '&amp;u=' . $user_id));
 

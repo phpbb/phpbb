@@ -38,11 +38,6 @@ class acp_ban
 		/** @var manager $ban_manager */
 		$ban_manager = $phpbb_container->get('ban.manager');
 
-		if (!function_exists('user_ban'))
-		{
-			include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
-		}
-
 		$bansubmit	= $request->is_set_post('bansubmit');
 		$unbansubmit = $request->is_set_post('unbansubmit');
 
@@ -101,17 +96,17 @@ class acp_ban
 				}
 
 				$ban_start = new \DateTime();
-				$ban_start->setTimestamp(time());
-				$ban_end = $ban_manager->get_ban_end($ban_start, $ban_length, $ban_length_other);
 
-				$ban = explode("\n", $ban);
+				$items = is_array($ban) ? $ban : explode("\n", $ban);
+				$items = array_unique(array_filter(array_map('trim', $items), 'strlen'));
 				try
 				{
-					$ban_manager->ban($mode, $ban, $ban_start, $ban_end, $ban_reason, $ban_give_reason);
+					$ban_end = $ban_manager->get_ban_end($ban_start, $ban_length, $ban_length_other);
+					$ban_manager->ban($mode, $items, $ban_start, $ban_end, $ban_reason, $ban_give_reason);
 				}
 				catch (\phpbb\exception\exception_interface $exception)
 				{
-					trigger_error($language->lang_array($exception->getMessage(), $exception->get_parameters()), E_USER_WARNING);
+					trigger_error($language->lang_array($exception->getMessage(), $exception->get_parameters()) . adm_back_link($this->u_action), E_USER_WARNING);
 				}
 
 				/**
@@ -166,7 +161,7 @@ class acp_ban
 			break;
 
 			case 'ip':
-				$l_ban_cell = $language->lang('IP_HOSTNAME');
+				$l_ban_cell = $language->lang('IP_BAN_ADDRESSES');
 			break;
 
 			case 'email':
