@@ -339,7 +339,6 @@ class acp_users
 							$ban_reason = $request->variable('ban_reason', $user->lang[$reason], true);
 							$ban_give_reason = $request->variable('ban_give_reason', '', true);
 
-							// Log not used at the moment, we simply utilize the ban function.
 							try
 							{
 								/** @var \phpbb\ban\manager $ban_manager */
