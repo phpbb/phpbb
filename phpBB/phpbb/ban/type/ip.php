@@ -101,7 +101,8 @@ class ip extends base
 			if ($prefix_length !== null)
 			{
 				$max_prefix_length = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 128 : 32;
-				if (!ctype_digit($prefix_length) || (int) $prefix_length > $max_prefix_length)
+				// A prefix length of 0 would ban all IPs
+				if (!ctype_digit($prefix_length) || (int) $prefix_length < 1 || (int) $prefix_length > $max_prefix_length)
 				{
 					continue;
 				}
