@@ -95,6 +95,18 @@ class environment extends \Twig\Environment
 	}
 
 	/**
+	* Include the enabled extensions in the compiled template class name
+	* to prevent stale template events after extension state changes.
+	*/
+	public function getTemplateClass($name, $index = null)
+	{
+		$set = hash('md5', implode(',', array_keys($this->get_phpbb_extensions())));
+
+		return parent::getTemplateClass($name) . '_' . $set
+			. ($index === null ? '' : '___' . $index);
+	}
+
+	/**
 	* Get phpBB config
 	*
 	* @return \phpbb\config\config
