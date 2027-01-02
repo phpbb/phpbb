@@ -68,6 +68,11 @@ class mark_all_read
 	{
 		$this->language->add_lang('viewforum');
 
+		if ((!$this->user->data['is_registered'] && !$this->config['load_anon_lastread']) || !empty($this->user->data['is_bot']))
+		{
+			throw new http_exception(403, 'NOT_AUTHORISED');
+		}
+
 		$token = $this->request->variable('hash', '');
 		if (!check_link_hash($token, 'global'))
 		{
@@ -82,7 +87,7 @@ class mark_all_read
 			$data = [
 				'NO_UNREAD_POSTS'	=> $this->language->lang('NO_UNREAD_POSTS'),
 				'UNREAD_POSTS'		=> $this->language->lang('UNREAD_POSTS'),
-				'U_MARK_FORUMS'		=> ($this->user->data['is_registered'] || $this->config['load_anon_lastread']) ? $this->controller_helper->route('phpbb_forum_mark_all_read', ['hash' => generate_link_hash('global'), 'mark_time' => time()], false) : '',
+				'U_MARK_FORUMS'		=> $this->controller_helper->route('phpbb_forum_mark_all_read', ['hash' => generate_link_hash('global'), 'mark_time' => time()], false),
 				'MESSAGE_TITLE'		=> $this->language->lang('INFORMATION'),
 				'MESSAGE_TEXT'		=> $this->language->lang('FORUMS_MARKED'),
 			];

@@ -281,7 +281,7 @@ class phpbb_forum_controller_mark_topics_read_test extends phpbb_test_case
 		$this->assertArrayHasKey('MESSAGE_TEXT', $data);
 	}
 
-	public function test_handle_valid_hash_ajax_anonymous(): void
+	public function test_handle_anonymous_without_load_anon_throws_403(): void
 	{
 		$forum_data = [
 			'forum_id' => 5,
@@ -290,14 +290,64 @@ class phpbb_forum_controller_mark_topics_read_test extends phpbb_test_case
 		$this->forum_helper->method('get_forum_data')->with(5)->willReturn($forum_data);
 		$this->auth->method('acl_gets')->with('f_read', 'f_list_topics', 5)->willReturn(true);
 
+		$this->user->data['user_id'] = ANONYMOUS;
+		$this->user->data['is_registered'] = false;
+		$this->user->data['user_form_salt'] = '';
+		$this->config->set('load_anon_lastread', false);
+
 		$valid_hash = generate_link_hash('global');
 		$this->request->method('variable')->willReturnMap([
 			['hash', '', $valid_hash],
 			['mark_time', 0, 1600000000],
 		]);
 		$this->request->method('is_ajax')->willReturn(true);
+
+		$controller = new mark_topics_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+
+		try
+		{
+			$controller->handle(5);
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('NOT_AUTHORISED', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
+	}
+
+	public function test_handle_valid_hash_ajax_anonymous_with_load_anon(): void
+	{
+		$forum_data = [
+			'forum_id' => 5,
+			'forum_name' => 'General Discussion',
+		];
+		$this->forum_helper->method('get_forum_data')->with(5)->willReturn($forum_data);
+		$this->auth->method('acl_gets')->with('f_read', 'f_list_topics', 5)->willReturn(true);
+
+		$this->user->data['user_id'] = ANONYMOUS;
 		$this->user->data['is_registered'] = false;
-		$this->config->set('load_anon_lastread', false);
+		$this->user->data['user_form_salt'] = '';
+		$this->config->set('load_anon_lastread', true);
+
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', $valid_hash],
+			['mark_time', 0, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
 
 		$controller = new mark_topics_read(
 			$this->auth,
@@ -312,9 +362,45 @@ class phpbb_forum_controller_mark_topics_read_test extends phpbb_test_case
 		);
 		$response = $controller->handle(5);
 
+		$this->assertTrue($this->markread_called);
 		$this->assertInstanceOf(JsonResponse::class, $response);
 		$data = json_decode($response->getContent(), true);
-		$this->assertSame('', $data['U_MARK_TOPICS']);
+		$this->assertNotEmpty($data['U_MARK_TOPICS']);
+	}
+
+	public function test_handle_bot_throws_403_even_with_load_anon(): void
+	{
+		$this->forum_helper->expects($this->never())->method('get_forum_data');
+
+		$this->user->data['user_id'] = 50;
+		$this->user->data['is_registered'] = false;
+		$this->user->data['is_bot'] = true;
+		$this->config->set('load_anon_lastread', true);
+
+		$controller = new mark_topics_read(
+			$this->auth,
+			$this->config,
+			$this->controller_helper,
+			$this->forum_helper,
+			$this->language,
+			$this->request,
+			$this->user,
+			$this->phpbb_root_path,
+			$this->php_ext
+		);
+
+		try
+		{
+			$controller->handle(5);
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('NOT_AUTHORISED', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
 	}
 
 	public function test_handle_valid_hash_non_ajax(): void
@@ -418,6 +504,7 @@ class phpbb_forum_controller_mark_topics_read_test extends phpbb_test_case
 		$this->forum_helper->method('get_forum_data')->with(5)->willReturn($forum_data);
 		$this->auth->method('acl_gets')->with('f_read', 'f_list_topics', 5)->willReturn(false);
 		$this->user->data['user_id'] = ANONYMOUS;
+		$this->user->data['is_registered'] = false;
 		$this->request->method('is_ajax')->willReturn(true);
 
 		$controller = new mark_topics_read(

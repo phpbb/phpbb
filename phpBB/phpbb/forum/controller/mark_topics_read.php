@@ -91,6 +91,11 @@ class mark_topics_read
 	{
 		$this->language->add_lang('viewforum');
 
+		if (!empty($this->user->data['is_bot']))
+		{
+			throw new http_exception(403, 'NOT_AUTHORISED');
+		}
+
 		$forum_data = $this->forum_helper->get_forum_data($id);
 
 		if (!$forum_data)
@@ -111,6 +116,11 @@ class mark_topics_read
 			}
 
 			login_box("{$this->phpbb_root_path}viewforum.{$this->php_ext}?f=" . $id, $this->language->lang('LOGIN_VIEWFORUM'));
+		}
+
+		if (!$this->user->data['is_registered'] && !$this->config['load_anon_lastread'])
+		{
+			throw new http_exception(403, 'NOT_AUTHORISED');
 		}
 
 		// Topics only exist in standard forums (FORUM_POST), there is nothing to mark in categories or links
@@ -150,7 +160,7 @@ class mark_topics_read
 			$data = [
 				'NO_UNREAD_POSTS' => $this->language->lang('NO_UNREAD_POSTS'),
 				'UNREAD_POSTS'    => $this->language->lang('UNREAD_POSTS'),
-				'U_MARK_TOPICS'   => ($this->user->data['is_registered'] || $this->config['load_anon_lastread']) ? $this->controller_helper->route('phpbb_forum_mark_topics_read', ['id' => $id, 'hash' => generate_link_hash('global'), 'mark_time' => time()], false) : '',
+				'U_MARK_TOPICS'   => $this->controller_helper->route('phpbb_forum_mark_topics_read', ['id' => $id, 'hash' => generate_link_hash('global'), 'mark_time' => time()], false),
 				'MESSAGE_TITLE'   => $this->language->lang('INFORMATION'),
 				'MESSAGE_TEXT'    => $this->language->lang('TOPICS_MARKED')
 			];

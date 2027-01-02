@@ -162,7 +162,7 @@ class phpbb_forum_controller_mark_all_read_test extends phpbb_test_case
 		$this->assertArrayHasKey('MESSAGE_TEXT', $data);
 	}
 
-	public function test_handle_valid_hash_ajax_anonymous(): void
+	public function test_handle_anonymous_without_load_anon_throws_403(): void
 	{
 		$valid_hash = generate_link_hash('global');
 		$this->request->method('variable')->willReturnMap([
@@ -170,15 +170,24 @@ class phpbb_forum_controller_mark_all_read_test extends phpbb_test_case
 			['mark_time', 0, 1600000000],
 		]);
 		$this->request->method('is_ajax')->willReturn(true);
+		$this->user->data['user_id'] = ANONYMOUS;
 		$this->user->data['is_registered'] = false;
 		$this->config->set('load_anon_lastread', false);
 
 		$controller = new mark_all_read($this->config, $this->controller_helper, $this->language, $this->request, $this->user);
-		$response = $controller->handle();
 
-		$this->assertInstanceOf(JsonResponse::class, $response);
-		$data = json_decode($response->getContent(), true);
-		$this->assertSame('', $data['U_MARK_FORUMS']);
+		try
+		{
+			$controller->handle();
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('NOT_AUTHORISED', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
 	}
 
 	public function test_handle_valid_hash_ajax_anonymous_with_load_anon(): void
@@ -189,15 +198,46 @@ class phpbb_forum_controller_mark_all_read_test extends phpbb_test_case
 			['mark_time', 0, 1600000000],
 		]);
 		$this->request->method('is_ajax')->willReturn(true);
+		$this->user->data['user_id'] = ANONYMOUS;
 		$this->user->data['is_registered'] = false;
 		$this->config->set('load_anon_lastread', true);
 
 		$controller = new mark_all_read($this->config, $this->controller_helper, $this->language, $this->request, $this->user);
 		$response = $controller->handle();
 
+		$this->assertTrue($this->markread_called);
 		$this->assertInstanceOf(JsonResponse::class, $response);
 		$data = json_decode($response->getContent(), true);
 		$this->assertNotEmpty($data['U_MARK_FORUMS']);
+	}
+
+	public function test_handle_bot_throws_403_even_with_load_anon(): void
+	{
+		$valid_hash = generate_link_hash('global');
+		$this->request->method('variable')->willReturnMap([
+			['hash', '', $valid_hash],
+			['mark_time', 0, 1600000000],
+		]);
+		$this->request->method('is_ajax')->willReturn(true);
+		$this->user->data['user_id'] = 50;
+		$this->user->data['is_registered'] = false;
+		$this->user->data['is_bot'] = true;
+		$this->config->set('load_anon_lastread', true);
+
+		$controller = new mark_all_read($this->config, $this->controller_helper, $this->language, $this->request, $this->user);
+
+		try
+		{
+			$controller->handle();
+			$this->fail('Expected http_exception was not thrown');
+		}
+		catch (http_exception $e)
+		{
+			$this->assertSame(403, $e->getStatusCode());
+			$this->assertSame('NOT_AUTHORISED', $e->getMessage());
+		}
+
+		$this->assertFalse($this->markread_called);
 	}
 
 	public function test_handle_valid_hash_non_ajax(): void

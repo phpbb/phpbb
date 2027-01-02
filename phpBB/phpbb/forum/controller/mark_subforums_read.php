@@ -91,6 +91,11 @@ class mark_subforums_read
 	{
 		$this->language->add_lang('viewforum');
 
+		if (!empty($this->user->data['is_bot']))
+		{
+			throw new http_exception(403, 'NOT_AUTHORISED');
+		}
+
 		$root_data = $this->forum_helper->get_forum_data($id);
 
 		if (!$root_data)
@@ -111,6 +116,11 @@ class mark_subforums_read
 			}
 
 			login_box("{$this->phpbb_root_path}viewforum.{$this->php_ext}?f=" . $id, $this->language->lang('LOGIN_VIEWFORUM'));
+		}
+
+		if (!$this->user->data['is_registered'] && !$this->config['load_anon_lastread'])
+		{
+			throw new http_exception(403, 'NOT_AUTHORISED');
 		}
 
 		$token = $this->request->variable('hash', '');
@@ -177,7 +187,7 @@ class mark_subforums_read
 			$data = [
 				'NO_UNREAD_POSTS'	=> $this->language->lang('NO_UNREAD_POSTS'),
 				'UNREAD_POSTS'		=> $this->language->lang('UNREAD_POSTS'),
-				'U_MARK_FORUMS'		=> ($this->user->data['is_registered'] || $this->config['load_anon_lastread']) ? $this->controller_helper->route('phpbb_forum_mark_subforums_read', ['id' => $root_data['forum_id'], 'hash' => generate_link_hash('global'), 'mark_time' => time()], false) : '',
+				'U_MARK_FORUMS'		=> $this->controller_helper->route('phpbb_forum_mark_subforums_read', ['id' => $root_data['forum_id'], 'hash' => generate_link_hash('global'), 'mark_time' => time()], false),
 				'MESSAGE_TITLE'		=> $this->language->lang('INFORMATION'),
 				'MESSAGE_TEXT'		=> $this->language->lang('FORUMS_MARKED')
 			];
