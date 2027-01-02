@@ -42,7 +42,7 @@ class user extends base
 	public function after_ban(array $data): array
 	{
 		$this->logout_affected_users($data['items']);
-		return $this->banned_users;
+		return array_keys($this->banned_users);
 	}
 
 	/**

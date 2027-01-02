@@ -743,6 +743,53 @@ class ban_manager_test extends \phpbb_session_test_case
 		$this->assertSame($expected_reportees, $reportees);
 	}
 
+	public static function data_test_ban_user_notes(): array
+	{
+		return [
+			['user', ['normal_user', 'another_user'], [3, 5]],
+			['email', ['normal_user@foo.bar'], [3, 4]],
+			['ip', ['21.22.23.25'], []],
+		];
+	}
+
+	/**
+	 * @dataProvider data_test_ban_user_notes
+	 */
+	public function test_ban_user_notes($mode, $items, $expected_reportees)
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$collection = new \phpbb\di\service_collection($this->phpbb_container);
+		$collection->add('ban.type.email');
+		$collection->add('ban.type.user');
+		$collection->add('ban.type.ip');
+
+		$language = new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx));
+		$user = new \phpbb\user($language, '\phpbb\datetime');
+		$user->data['user_id'] = 2;
+		$user->data['user_email'] = 'foo@bar.com';
+		$user->ip = '127.0.0.1';
+
+		// Record the users who get a note about their ban
+		$reportees = [];
+		$phpbb_log = $this->createMock(\phpbb\log\log_interface::class);
+		$phpbb_log->method('add')
+			->willReturnCallback(function ($mode, $user_id, $log_ip, $log_operation, $log_time = false, $additional_data = []) use (&$reportees)
+			{
+				if ($mode === 'user')
+				{
+					$reportees[] = $additional_data['reportee_id'];
+				}
+				return 1;
+			});
+
+		$ban_manager = new \phpbb\ban\manager($collection, new \phpbb\cache\driver\dummy(), $this->db, $language, $phpbb_log, $user, 'phpbb_bans', 'phpbb_users');
+		$ban_manager->ban($mode, $items, new \DateTime(), (new \DateTime())->setTimestamp(0), 'reason');
+
+		sort($reportees);
+		$this->assertSame($expected_reportees, $reportees);
+	}
+
 	public function test_unban_invalid_type()
 	{
 		$this->expectException(type_not_found_exception::class);

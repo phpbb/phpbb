@@ -54,7 +54,7 @@ interface type_interface
 	 *                    the bans, like the reason or the start
 	 *                    and end of the ban
 	 *
-	 * @return array List of banned users
+	 * @return array List of the IDs of the banned users
 	 */
 	public function after_ban(array $data): array;
 
